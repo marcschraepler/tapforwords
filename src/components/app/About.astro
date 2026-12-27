@@ -1,7 +1,7 @@
 ---
 /**
- * “Über die App” on the website. What the app says about itself, the project and its maker is taken word for word
- * from the app pages (about.ts, story-texts.ts); only what the app shows elsewhere comes from web-texts.ts.
+ * “Über die App” on the website: purpose, benefits and maker at a glance (public-texts.ts). Everything else the app says about
+ * itself (about.ts, story-texts.ts, web-texts.ts) is in expandable sections, see AGENTS.md, “Public website editorial quality”.
  */
 import { Icon } from 'astro-icon/components';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -15,9 +15,11 @@ import { siteTexts } from '../../lib/site-shell';
 import { WEB_TEXTS } from '../../lib/web-texts';
 import { boardsPrintPath } from '../../lib/board-templates';
 import { BOARD_TEXTS } from '../../lib/board-texts';
-import { MAKER, STORY_TEXTS, makerLink } from '../../lib/story-texts';
+import { STORY_TEXTS, makerLink } from '../../lib/story-texts';
 import { fillProvider } from '../../lib/find-word';
+import { PUBLIC_TEXTS } from '../../lib/public-texts';
 import ExternalNotice from './content/ExternalNotice.astro';
+import SiteDisclosure from './content/SiteDisclosure.astro';
 
 interface Props { language: Language; alternates: { hreflang: string; href: string }[] }
 const { language, alternates } = Astro.props;
@@ -29,8 +31,11 @@ const og = previewImage(language);
 const x = WEB_TEXTS[language].ueber;
 const a = aboutAppTexts(language);
 const { offline, onDevice, external } = technologyTexts(language);
-const [guidanceTitle, guidanceText, forFamily] = x.begleitung;
+const [, guidanceText, forFamily] = x.begleitung;
 const story = STORY_TEXTS[language];
+const t = PUBLIC_TEXTS[language].about;
+const examples = t.examples ?? story.sections[0]![1];
+const PRINCIPLE_ICONS = ['ph:hand-tap-bold', 'ph:user-bold', 'ph:person-simple-circle-bold'];
 const maker = makerLink(language);
 const entries = x.eintraege
   .map(([title, text], i) => ({ titel: title, text: fillProvider(text), icon: ['ph:speaker-high-bold', 'ph:keyboard-bold', 'ph:pencil-simple-bold', 'ph:image-bold', 'ph:identification-card-bold', 'ph:chat-circle-bold'][i]! }))
@@ -60,90 +65,92 @@ const jsonLd = productData('AboutPage', language, `${f.basis}about/`, u.title, u
         <header class="us-welt-kopf">
           <h1 class="app-site-h1">{f.helpPage.areas.info.titel}</h1>
           <h2 class="us-welt-anliegen">{a.purpose}</h2>
-          <p class="app-site-lede">{a.paragraph1}</p>
-          <p class="us-welt-ansatz">{a.approach}</p>
-          <p class="us-welt-kurz">{a.paragraph2}</p>
+          <p class="app-site-lede">{examples}</p>
+          <p class="app-site-lede">{t.helps}</p>
         </header>
 
-        <div class="us-welt-raster">
-          <div class="us-welt-details">
-            <section aria-labelledby="us-funktionen">
-              <h2 class="app-site-h2" id="us-funktionen">{x.makeTitle}</h2>
-              <ul class="us-welt-liste" role="list">
-                {entries.map((e) => (
-                  <li>
-                    <Icon name={e.icon} aria-hidden="true" />
-                    <div>
-                      <h3>{e.titel}</h3>
-                      <p>{e.text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section aria-labelledby="us-brauchen">
-              <h2 class="app-site-h2" id="us-brauchen">{x.brauchen[0]}</h2>
-              <p>{x.brauchen[1]}</p>
-            </section>
-            <section aria-labelledby="us-therapie">
-              <h2 class="app-site-h2" id="us-therapie">{x.therapie[0]}</h2>
-              <p>{x.therapie[1]}</p>
-            </section>
-          </div>
-
-          <div class="us-welt-details">
-            <section aria-labelledby="us-daten">
-              <h2 class="app-site-h2" id="us-daten">{a.nav.technik}</h2>
-              <p>{a.technology.intro[0]}</p>
-              <h3>{offline[0]}</h3>
-              <p>{offline[1]}</p>
-              <h3>{onDevice[0]}</h3>
-              <p>{onDevice[1]}</p>
-              <p>{a.technology.limit}</p>
-              <p>{a.technology.browser}</p>
-              <p>{x.daten[0]}</p>
-              {external[1] && <h3>{external[0]}</h3>}
-              {external[1] && <p>{external[1]} {fillProvider(x.dataWord)}</p>}
-              <h3>{f.helpPage.areas.ton.titel}</h3>
-              <p>{u.voiceNotice}</p>
-              <h3>{a.technology.statistics}</h3>
-              <p>{x.daten[1]}</p>
-            </section>
-            <section aria-labelledby="us-begleitung">
-              <h2 class="app-site-h2" id="us-begleitung">{guidanceTitle}</h2>
-              {x.gruppen.map((text) => <p>{text}</p>)}
-              <p>{guidanceText}</p>
-              <p>{SCOPE_TEXTS[language].languagesText}</p>
-              <p class="us-welt-links">
-                <a class="app-site-link" href={w.pfade.forschung} hreflang={w.researchForeignLanguage ? 'en' : undefined}>{a.nav.fachkraefte}</a>
-                <a class="app-site-link" href={f.pfade.angehoerige}>{forFamily}</a>
-                <a class="app-site-link" href={boardsPrintPath(language)}>{BOARD_TEXTS[language].printTitle}</a>
-                <a class="app-site-link" href={f.pfade.karte}>{f.cardPage.heading}</a>
-              </p>
-            </section>
-          </div>
-        </div>
+        <ul class="us-welt-prinzipien" role="list">
+          {t.principles.map(([title, text], i) => (
+            <li>
+              <Icon name={PRINCIPLE_ICONS[i]!} aria-hidden="true" />
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ul>
 
         <section class="us-welt-hinter" aria-labelledby="us-hinter">
-          <h2 class="app-site-h2" id="us-hinter">{story.title}</h2>
-          {story.sections.map(([title, first, second]) => (
-            <>
-              <h3>{title}</h3>
-              <p>{first}</p>
-              <p>{second}</p>
-            </>
-          ))}
-          <ul role="list">
-            <li><a class="app-site-link" href={w.pfade.kontakt}>{story.share}</a></li>
-            <li><a class="app-site-link" href={maker.href} hreflang={maker.hreflang} target="_blank" rel="noopener">{story.creator}<ExternalNotice text={f.frame.newWindow} /></a><span>{MAKER}</span></li>
-          </ul>
+          <h2 class="app-site-h2" id="us-hinter">{story.sections[1]![0]}</h2>
+          <p>{t.origin}</p>
+          <p class="us-welt-links">
+            <a class="app-site-link" href={maker.href} hreflang={maker.hreflang} target="_blank" rel="noopener">{story.creator}<ExternalNotice text={f.frame.newWindow} /></a>
+          </p>
         </section>
+
+        <div class="us-welt-details">
+          <SiteDisclosure level={2} id="us-funktionen" title={x.makeTitle}>
+            <p>{a.paragraph1}</p>
+            <ul class="us-welt-liste" role="list">
+              {entries.map((e) => (
+                <li>
+                  <Icon name={e.icon} aria-hidden="true" />
+                  <div>
+                    <h3>{e.titel}</h3>
+                    <p>{e.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <h3>{x.brauchen[0]}</h3>
+            <p>{x.brauchen[1]}</p>
+            <h3>{x.therapie[0]}</h3>
+            <p>{x.therapie[1]}</p>
+          </SiteDisclosure>
+          <SiteDisclosure level={2} id="us-daten" title={a.nav.technik}>
+            <p>{a.technology.intro[0]}</p>
+            <h3>{offline[0]}</h3>
+            <p>{offline[1]}</p>
+            <h3>{onDevice[0]}</h3>
+            <p>{onDevice[1]}</p>
+            <p>{a.technology.limit}</p>
+            <p>{a.technology.browser}</p>
+            <p>{x.daten[0]}</p>
+            {external[1] && <h3>{external[0]}</h3>}
+            {external[1] && <p>{external[1]} {fillProvider(x.dataWord)}</p>}
+            <h3>{f.helpPage.areas.ton.titel}</h3>
+            <p>{u.voiceNotice}</p>
+            <h3>{a.technology.statistics}</h3>
+            <p>{x.daten[1]}</p>
+          </SiteDisclosure>
+          <SiteDisclosure level={2} id="us-begleitung" title={t.families}>
+            {x.gruppen.map((text) => <p>{text}</p>)}
+            <p>{guidanceText}</p>
+            <p>{SCOPE_TEXTS[language].languagesText}</p>
+            <p class="us-welt-links">
+              <a class="app-site-link" href={w.pfade.forschung} hreflang={w.researchForeignLanguage ? 'en' : undefined}>{a.nav.fachkraefte}</a>
+              <a class="app-site-link" href={f.pfade.angehoerige}>{forFamily}</a>
+              <a class="app-site-link" href={boardsPrintPath(language)}>{BOARD_TEXTS[language].printTitle}</a>
+              <a class="app-site-link" href={f.pfade.karte}>{f.cardPage.heading}</a>
+            </p>
+          </SiteDisclosure>
+          <SiteDisclosure level={2} id="us-geschichte" title={story.title}>
+            <p>{a.approach}</p>
+            {story.sections.map(([title, first, second]) => (
+              <>
+                <h3>{title}</h3>
+                <p>{first}</p>
+                <p>{second}</p>
+              </>
+            ))}
+            <p class="us-welt-links">
+              <a class="app-site-link" href={w.pfade.kontakt}>{story.share}</a>
+              <a class="app-site-link" href="https://github.com/marcschraepler/tapforwords" target="_blank" rel="noopener">{x.sourceCode}<ExternalNotice text={f.frame.newWindow} /></a>
+            </p>
+          </SiteDisclosure>
+        </div>
 
         <div class="us-welt-abschluss">
           <a class="app-site-button" href={w.pfade.anwendung}>{x.tryOut}</a>
-          <p class="us-welt-links">
-            <a class="app-site-link us-welt-quellcode" href="https://github.com/marcschraepler/tapforwords" target="_blank" rel="noopener">{x.sourceCode}<ExternalNotice text={f.frame.newWindow} /></a>
-          </p>
         </div>
       </article>
     </div>
@@ -152,30 +159,35 @@ const jsonLd = productData('AboutPage', language, `${f.basis}about/`, u.title, u
 </BaseLayout>
 
 <style>
-  .us-welt-kopf { max-width: 44rem; margin-bottom: 2.5rem; }
-  .us-welt-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
-  @media (min-width: 54rem) {
-    .us-welt-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5rem; align-items: start; }
+  .us-welt-kopf { margin-bottom: 2rem; }
+  .us-welt-kopf .app-site-h1 { margin-bottom: 0.75rem; font-size: clamp(1.25rem, 2.5vw, 1.625rem); line-height: 1.3; }
+  .us-welt-anliegen { margin: 0 0 1rem; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+  .us-welt-kopf .app-site-lede { margin-bottom: 0.5rem; font-size: clamp(1.125rem, 2vw, 1.375rem); line-height: 1.5; }
+  .us-welt-prinzipien { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin: 0 0 2rem; padding: 0 0 2rem; border-bottom: 1px solid var(--tfw-divider); list-style: none; }
+  .us-welt-prinzipien li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-content: start; column-gap: 0.875rem; }
+  .us-welt-prinzipien svg { grid-row: span 2; align-self: center; width: 2.5rem; height: 2.5rem; color: var(--color-brand-blue-dark); }
+  .us-welt-prinzipien h3 { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.6; }
+  .us-welt-prinzipien p { margin: 0; }
+  @media (min-width: 48rem) {
+    .us-welt-prinzipien { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+    .us-welt-prinzipien li { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+    .us-welt-prinzipien svg { grid-row: auto; width: 3.5rem; height: 3.5rem; margin-bottom: 0.5rem; }
+    .us-welt-prinzipien h3 { font-size: 1.5rem; line-height: 1.4; }
   }
+  .us-welt-hinter { margin-bottom: 1.5rem; }
+  .us-welt-hinter > p { max-width: 52rem; }
+  .us-welt-hinter p { margin: 0 0 0.5rem; }
+  @media (min-width: 48rem) {
+    .us-welt-hinter .app-site-h2 { font-size: 1.625rem; }
+    .us-welt-hinter > p, .us-welt-prinzipien p { font-size: 1.125rem; }
+    .us-welt-details :global(.site-disclosure-title) { font-size: 1.25rem; }
+  }
+  .us-welt-details { border-top: 1px solid var(--tfw-divider); }
   .us-welt-liste { display: grid; gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
   .us-welt-liste li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.875rem; }
   .us-welt-liste svg { width: 1.5rem; height: 1.5rem; margin-top: 0.125rem; color: var(--color-brand-blue-dark); }
-  .us-welt-details .us-welt-liste h3 { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.5; }
-  .us-welt-liste p, .us-welt-details p { margin: 0; }
-  .us-welt-details p + p { margin-top: 0.75rem; }
-  .us-welt-anliegen { margin: 0 0 0.75rem; font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
-  .us-welt-ansatz { margin: 0 0 0.75rem; color: var(--tfw-muted); }
-  .us-welt-kurz { margin: 0; font-weight: 600; }
-  .us-welt-details h3, .us-welt-hinter h3 { margin: 1rem 0 0.25rem; font-size: 1.125rem; font-weight: 700; line-height: 1.5; }
-  .us-welt-details h2 + h3 { margin-top: 0; }
-  .us-welt-details section + section { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--tfw-divider); }
-  .us-welt-hinter { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--tfw-divider); }
-  .us-welt-hinter p { max-width: 44rem; margin: 0; }
-  .us-welt-hinter ul { margin: 1.25rem 0 0; padding: 0; list-style: none; }
-  .us-welt-hinter li span { display: block; color: var(--tfw-muted); }
-  .us-welt-hinter li + li { margin-top: 0.5rem; }
-  .us-welt-hinter p + p { margin-top: 0.75rem; }
-  .us-welt-abschluss { display: grid; justify-items: start; gap: 0.5rem; margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--tfw-divider); }
+  .us-welt-liste h3, .us-welt-liste p { margin: 0; }
   .us-welt-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; }
-  .us-welt-links .us-welt-quellcode { color: var(--tfw-muted); font-weight: 400; }
+  .us-welt-abschluss { margin-top: 2rem; }
+  @media (max-width: 48rem) { .us-welt-abschluss a { width: 100%; box-sizing: border-box; } }
 </style>

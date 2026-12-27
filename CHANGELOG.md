@@ -4,6 +4,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** The website presents Tap for Words, its purpose and professional information more clearly, with detailed information available when needed.
 - **Fixed:** On a computer, the text of the aphasia card is no longer oversized and matches the rest of the app.
 
 ## [1.19.0] - 2026-12-27

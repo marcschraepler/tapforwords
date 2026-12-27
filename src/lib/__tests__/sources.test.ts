@@ -86,11 +86,22 @@ describe('Website: Forschungsseite', () => {
     const word = wordSearchNote(language);
     const expected = [...PROFESSIONAL_TEXTS[language].design.sections.map(([title, text], i) => ({ title, text: [text], evidence: [...DESIGN_EVIDENCE[i]!] as string[] })), word];
     expect([...dok.querySelectorAll('.uh-prinzip')].map((li) => ({
-      title: li.querySelector('h3')!.textContent,
+      title: li.querySelector('.uh-prinzip-titel')!.textContent,
       text: [...li.querySelectorAll('.uh-prinzip-text')].map((p) => p.textContent),
       evidence: [...li.querySelectorAll('.uh-prinzip-belege a')].map((a) => a.getAttribute('href')),
     }))).toEqual(expected.map((e) => ({ ...e, evidence: e.evidence.map((id) => sourceById(id)!.href) })));
     expect(dok.querySelectorAll('.uh-prinzip > svg')).toHaveLength(expected.length);
+  });
+
+  it.each(LANGUAGES)('keeps evidence, studies, guidelines and sources in the page, each in its section (%s)', (language) => {
+    const dok = new DOMParser().parseFromString(page(backgroundPath(language)), 'text/html');
+    const inside = (id: string, selector: string) => dok.querySelectorAll(`details#${id} ${selector}`).length;
+    expect(inside('uh-design', '.uh-prinzip')).toBe(DESIGN_EVIDENCE.length + 1);
+    expect(inside('uh-studien', '[data-study]')).toBe(PICTURE_STUDIES.length);
+    expect(inside('uh-studien', 'figure[data-study-chart]')).toBe(1);
+    expect(inside('uh-leitlinien', '.uh-leitlinien a')).toBe(3);
+    expect(inside('uh-quellen', '.uh-literatur > li')).toBe(STUDIES.length + PRACTICE.length);
+    for (const id of ['uh-first-use', 'uh-aphasia-card', 'uh-word-finding']) expect(inside('uh-design', `#${id}`), id).toBe(1);
   });
 });
 

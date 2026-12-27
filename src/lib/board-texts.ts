@@ -41,9 +41,6 @@ export interface BoardTexts {
   offline: string;
   /** For professionals, on the research page of the website. */
   professionals: string;
-  desktopTitle: string;
-  desktopText: string;
-  desktopLink: string;
   /** {word} and {sentence} come from the board. */
   example: string;
   names: Record<BoardId, BoardName>;
@@ -67,9 +64,6 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     scan: 'Scannen Sie den Code oder geben Sie den Link weiter.',
     offline: 'Diese Tafel ist noch nicht auf diesem Gerät verfügbar. Öffnen Sie sie mit Internetverbindung.',
     professionals: 'Nutzen Sie die Tafeln direkt am Bildschirm oder auf Papier. Der QR-Code auf jedem Ausdruck öffnet dieselbe Tafel in derselben Sprache. Prüfen Sie gemeinsam, welche Bilder und Aussagen für die Person passen.',
-    desktopTitle: 'Im Krankenhaus, beim Arzt oder unterwegs',
-    desktopText: 'Öffnen Sie eine passende Tafel und tippen Sie auf ein Bild. Tap for Words liest den Satz vor. Alle sechs Tafeln gibt es auch zum Ausdrucken.',
-    desktopLink: 'Tafeln ausprobieren',
     example: 'Zeigen Sie, was Sie sagen möchten. Tippen Sie zum Beispiel auf „{word}“. Die App sagt: „{sentence}“',
     names: {
       hospital: { name: 'Krankenhaus und Pflege', short: 'Krankenhaus', place: 'Im Krankenhaus', title: 'Kommunikationstafel fürs Krankenhaus' },
@@ -97,9 +91,6 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     scan: 'Scan the code or pass on the link.',
     offline: 'This board is not on this device yet. Open it while you are connected to the internet.',
     professionals: 'Use the boards on the screen or on paper. The QR code on every printout opens the same board in the same language. Check together which pictures and sentences suit the person.',
-    desktopTitle: 'In the hospital, at the doctor’s or on the go',
-    desktopText: 'Open the board you need and tap a picture. Tap for Words reads the sentence aloud. You can also print all six boards.',
-    desktopLink: 'Try the boards',
     example: 'Show what you want to say. For example, tap “{word}”. The app says: “{sentence}”',
     names: {
       hospital: { name: 'Hospital and care', short: 'Hospital', place: 'In the hospital', title: 'Communication board for the hospital' },
@@ -127,9 +118,6 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     scan: 'Scannez le code ou transmettez le lien.',
     offline: 'Ce tableau n’est pas encore disponible sur cet appareil. Ouvrez-le avec une connexion internet.',
     professionals: 'Utilisez les tableaux à l’écran ou sur papier. Le code QR de chaque feuille ouvre le même tableau dans la même langue. Vérifiez ensemble quelles images et quelles phrases conviennent à la personne.',
-    desktopTitle: 'À l’hôpital, chez le médecin ou en déplacement',
-    desktopText: 'Ouvrez le tableau qui convient et touchez une image. Tap for Words lit la phrase à voix haute. Les six tableaux peuvent aussi être imprimés.',
-    desktopLink: 'Essayer les tableaux',
     example: 'Montrez ce que vous voulez dire. Touchez par exemple « {word} ». L’application dit : « {sentence} »',
     names: {
       hospital: { name: 'Hôpital et soins', short: 'Hôpital', place: 'À l’hôpital', title: 'Tableau de communication pour l’hôpital' },
@@ -157,9 +145,6 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     scan: 'Scansioni il codice o condivida il link.',
     offline: 'Questa tavola non è ancora disponibile su questo dispositivo. La apra con una connessione internet.',
     professionals: 'Usi le tavole sullo schermo o su carta. Il codice QR su ogni stampa apre la stessa tavola nella stessa lingua. Verificate insieme quali immagini e frasi sono adatte alla persona.',
-    desktopTitle: 'In ospedale, dal medico o fuori casa',
-    desktopText: 'Apra la tavola adatta e tocchi un’immagine. Tap for Words legge la frase ad alta voce. Tutte e sei le tavole si possono anche stampare.',
-    desktopLink: 'Provi le tavole',
     example: 'Mostri che cosa vuole dire. Tocchi per esempio «{word}». L’app dice: «{sentence}»',
     names: {
       hospital: { name: 'Ospedale e assistenza', short: 'Ospedale', place: 'In ospedale', title: 'Tavola di comunicazione per l’ospedale' },
@@ -187,9 +172,6 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     scan: 'Skanna koden eller skicka länken vidare.',
     offline: 'Den här tavlan finns inte på enheten än. Öppna den när du har internet.',
     professionals: 'Använd tavlorna på skärmen eller på papper. QR-koden på varje utskrift öppnar samma tavla på samma språk. Kontrollera tillsammans vilka bilder och meningar som passar personen.',
-    desktopTitle: 'På sjukhuset, hos läkaren eller på väg',
-    desktopText: 'Öppna en tavla som passar och tryck på en bild. Tap for Words läser upp meningen. Alla sex tavlorna går också att skriva ut.',
-    desktopLink: 'Prova tavlorna',
     example: 'Visa vad du vill säga. Tryck till exempel på ”{word}”. Appen säger: ”{sentence}”',
     names: {
       hospital: { name: 'Sjukhus och vård', short: 'Sjukhus', place: 'På sjukhuset', title: 'Kommunikationstavla för sjukhuset' },
@@ -217,9 +199,6 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     scan: 'Escanee el código o comparta el enlace.',
     offline: 'Este tablero aún no está disponible en este dispositivo. Ábralo con conexión a internet.',
     professionals: 'Use los tableros en la pantalla o en papel. El código QR de cada hoja abre el mismo tablero en el mismo idioma. Comprueben juntos qué imágenes y frases le sirven a la persona.',
-    desktopTitle: 'En el hospital, en el médico o fuera de casa',
-    desktopText: 'Abra el tablero adecuado y toque una imagen. Tap for Words lee la frase en voz alta. Los seis tableros también se pueden imprimir.',
-    desktopLink: 'Probar los tableros',
     example: 'Muestre lo que quiere decir. Toque, por ejemplo, «{word}». La aplicación dice: «{sentence}»',
     names: {
       hospital: { name: 'Hospital y cuidados', short: 'Hospital', place: 'En el hospital', title: 'Tablero de comunicación para el hospital' },
@@ -247,9 +226,6 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     scan: 'Escaneie o código ou compartilhe o link.',
     offline: 'Esta prancha ainda não está disponível neste aparelho. Abra-a com conexão à internet.',
     professionals: 'Use as pranchas na tela ou no papel. O código QR de cada folha abre a mesma prancha no mesmo idioma. Verifiquem juntos quais imagens e frases servem para a pessoa.',
-    desktopTitle: 'No hospital, no médico ou na rua',
-    desktopText: 'Abra a prancha adequada e toque em uma imagem. O Tap for Words lê a frase em voz alta. Todas as seis pranchas também podem ser impressas.',
-    desktopLink: 'Experimentar as pranchas',
     example: 'Mostre o que você quer dizer. Toque, por exemplo, em “{word}”. O aplicativo diz: “{sentence}”',
     names: {
       hospital: { name: 'Hospital e cuidados', short: 'Hospital', place: 'No hospital', title: 'Prancha de comunicação para o hospital' },
@@ -277,9 +253,6 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     scan: 'Scan de code of geef de link door.',
     offline: 'Dit bord staat nog niet op dit apparaat. Open het met een internetverbinding.',
     professionals: 'Gebruik de borden op het scherm of op papier. De QR-code op elke afdruk opent hetzelfde bord in dezelfde taal. Bekijk samen welke plaatjes en zinnen bij de persoon passen.',
-    desktopTitle: 'In het ziekenhuis, bij de dokter of onderweg',
-    desktopText: 'Open een passend bord en tik op een plaatje. Tap for Words leest de zin voor. Alle zes borden kunt u ook printen.',
-    desktopLink: 'Borden proberen',
     example: 'Laat zien wat u wilt zeggen. Tik bijvoorbeeld op „{word}”. De app zegt: „{sentence}”',
     names: {
       hospital: { name: 'Ziekenhuis en zorg', short: 'Ziekenhuis', place: 'In het ziekenhuis', title: 'Communicatiebord voor het ziekenhuis' },
@@ -307,9 +280,6 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     scan: 'Zeskanuj kod lub przekaż link.',
     offline: 'Tej tablicy nie ma jeszcze na tym urządzeniu. Otwórz ją przy połączeniu z internetem.',
     professionals: 'Używaj tablic na ekranie lub na papierze. Kod QR na każdym wydruku otwiera tę samą tablicę w tym samym języku. Sprawdźcie razem, które obrazki i zdania pasują do tej osoby.',
-    desktopTitle: 'W szpitalu, u lekarza lub w drodze',
-    desktopText: 'Otwórz odpowiednią tablicę i dotknij obrazka. Tap for Words przeczyta zdanie na głos. Wszystkie sześć tablic można też wydrukować.',
-    desktopLink: 'Wypróbuj tablice',
     example: 'Pokaż, co chcesz powiedzieć. Dotknij na przykład „{word}”. Aplikacja powie: „{sentence}”',
     names: {
       hospital: { name: 'Szpital i opieka', short: 'Szpital', place: 'W szpitalu', title: 'Tablica komunikacyjna do szpitala' },
@@ -337,9 +307,6 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     scan: 'Kodu okutun veya bağlantıyı paylaşın.',
     offline: 'Bu pano henüz bu cihazda yok. İnternet bağlantısı varken açın.',
     professionals: 'Panoları ekranda veya kâğıtta kullanın. Her çıktıdaki QR kodu aynı panoyu aynı dilde açar. Hangi resim ve cümlelerin kişiye uygun olduğuna birlikte bakın.',
-    desktopTitle: 'Hastanede, doktorda veya dışarıda',
-    desktopText: 'Uygun panoyu açın ve bir resme dokunun. Tap for Words cümleyi sesli okur. Altı panonun hepsini yazdırabilirsiniz.',
-    desktopLink: 'Panoları deneyin',
     example: 'Söylemek istediğinizi gösterin. Örneğin “{word}” resmine dokunun. Uygulama şunu söyler: “{sentence}”',
     names: {
       hospital: { name: 'Hastane ve bakım', short: 'Hastane', place: 'Hastanede', title: 'Hastane için iletişim panosu' },
@@ -367,9 +334,6 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     scan: 'Відскануйте код або передайте посилання.',
     offline: 'Цієї дошки ще немає на цьому пристрої. Відкрийте її, коли буде інтернет.',
     professionals: 'Користуйтеся дошками на екрані або на папері. QR-код на кожному аркуші відкриває ту саму дошку тією самою мовою. Разом перевірте, які картинки й речення підходять людині.',
-    desktopTitle: 'У лікарні, у лікаря чи в дорозі',
-    desktopText: 'Відкрийте потрібну дошку й торкніться картинки. Tap for Words прочитає речення вголос. Усі шість дощок можна також надрукувати.',
-    desktopLink: 'Спробувати дошки',
     example: 'Покажіть, що Ви хочете сказати. Торкніться, наприклад, «{word}». Застосунок скаже: «{sentence}»',
     names: {
       hospital: { name: 'Лікарня і догляд', short: 'Лікарня', place: 'У лікарні', title: 'Дошка для спілкування в лікарні' },
@@ -397,9 +361,6 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     scan: 'Отсканируйте код или передайте ссылку.',
     offline: 'Этой доски ещё нет на этом устройстве. Откройте её, когда будет интернет.',
     professionals: 'Используйте доски на экране или на бумаге. QR-код на каждом листе открывает ту же доску на том же языке. Вместе проверьте, какие картинки и фразы подходят человеку.',
-    desktopTitle: 'В больнице, у врача или в дороге',
-    desktopText: 'Откройте нужную доску и нажмите на картинку. Tap for Words прочитает фразу вслух. Все шесть досок можно также распечатать.',
-    desktopLink: 'Попробовать доски',
     example: 'Покажите, что вы хотите сказать. Нажмите, например, «{word}». Приложение скажет: «{sentence}»',
     names: {
       hospital: { name: 'Больница и уход', short: 'Больница', place: 'В больнице', title: 'Доска для общения в больнице' },
@@ -427,9 +388,6 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     scan: '请扫描二维码，或把链接发给别人。',
     offline: '这台设备上还没有这块沟通板。请在联网时打开。',
     professionals: '沟通板可以在屏幕上使用，也可以打印在纸上。每张打印页上的二维码会打开同一语言的同一块沟通板。请一起确认哪些图片和句子适合对方。',
-    desktopTitle: '在医院、看医生或外出时',
-    desktopText: '打开合适的沟通板，点一张图片。Tap for Words 会把句子读出来。六块沟通板都可以打印。',
-    desktopLink: '试用沟通板',
     example: '指出您想说的话。例如点“{word}”，应用会说：“{sentence}”',
     names: {
       hospital: { name: '医院和护理', short: '医院', place: '在医院', title: '医院用沟通板' },

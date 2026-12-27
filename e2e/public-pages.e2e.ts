@@ -1,0 +1,100 @@
+import { test, expect } from './helpers';
+
+const LANGUAGES = ['', 'de/', 'fr/', 'it/', 'sv/', 'es/', 'pt/', 'nl/', 'pl/', 'tr/', 'uk/', 'ru/', 'zh/'];
+
+test('on a computer the column shows headline, description, try instruction and QR code without scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  for (const language of LANGUAGES) {
+    await page.goto(`/${language}`);
+    for (const part of ['.app-column h1, .app-column h2', '.app-column-description', '.app-column-try', '.app-column-code']) await expect(page.locator(part).first(), `/${language} ${part}`).toBeInViewport({ ratio: 1 });
+    expect(await page.locator('.app-column').evaluate((e) => e.scrollWidth - e.clientWidth), language).toBeLessThanOrEqual(0);
+  }
+});
+
+test('beside the column the app still works and its rows lead to boards, drawing, card and research', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await page.locator('[data-app-start] .app-tile').first().click();
+  await expect(page.locator('[data-app-large-text]')).toBeVisible();
+  for (const [index, heading] of [[0, /boards/], [1, /draw/], [2, /my-card/]] as const) {
+    await page.goto('/');
+    await page.locator('.app-column-rows a').nth(index).click();
+    await expect(page).toHaveURL(heading);
+  }
+  await page.goto('/');
+  await page.locator('.app-column-professionals a').click();
+  await expect(page).toHaveURL(/\/background\/$/);
+});
+
+test('the column belongs to the computer, not to the phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('.app-column')).toBeHidden();
+});
+
+test('details open and close by keyboard and keep the focus', async ({ page }) => {
+  for (const path of ['/about/', '/background/']) {
+    await page.goto(path);
+    const details = page.locator('details[data-site-disclosure]').first();
+    const summary = details.locator('summary');
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await expect(details).toHaveAttribute('open', '');
+    await page.keyboard.press('Space');
+    await expect(details).not.toHaveAttribute('open');
+    await expect(summary).toBeFocused();
+  }
+});
+
+for (const id of ['uh-first-use', 'uh-aphasia-card', 'uh-word-finding', 'uh-studien-0-0', 'uh-quellen'])
+  test(`an address with #${id} opens the section it is in`, async ({ page }) => {
+    await page.goto(`/background/#${id}`);
+    const target = page.locator(`[id="${id}"]`);
+    await expect(target).toBeInViewport();
+    expect(await target.evaluate((e) => e.closest('details')!.open)).toBe(true);
+    expect(new URL(page.url()).hash).toBe(`#${id}`);
+    await page.goto('/about/');
+    await page.goto('/background/');
+    await page.evaluate((hash) => { location.hash = hash; }, id);
+    await expect(target).toBeInViewport();
+  });
+
+for (const [width, size] of [[320, 100], [390, 200], [1280, 200]] as const)
+  test(`${width} px, ${size} % text: nothing is cut off in any language, open or closed`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height: 844 });
+    const wrong: string[] = [];
+    for (const language of LANGUAGES)
+      for (const path of ['about/', 'background/']) {
+        await page.goto(`/${language}${path}`);
+        await page.addStyleTag({ content: `html { font-size: ${size}% !important; }` });
+        for (const open of [false, true]) {
+          const over = await page.evaluate((o) => {
+            document.querySelectorAll('details').forEach((d) => { d.open = o; });
+            const cut = [...document.querySelectorAll<HTMLElement>('.app-site-main :is(p, li, h1, h2, h3, h4, a, summary, dd)')].filter((e) => e.checkVisibility() && !e.closest('.sr-only') && e.getBoundingClientRect().right > innerWidth + 1);
+            return [document.documentElement.scrollWidth - innerWidth, cut.length];
+          }, open);
+          if (over[0]! > 0 || over[1]! > 0) wrong.push(`/${language}${path} open=${open} ${over.join(' ')}`);
+        }
+      }
+    expect(wrong).toEqual([]);
+  });
+
+test('a link from another page of the website to an anchor opens its section', async ({ page }) => {
+  await page.goto('/about/');
+  await page.evaluate(() => {
+    const link = Object.assign(document.createElement('a'), { href: '/background/#uh-aphasia-card', textContent: 'anchor', id: 'to-anchor' });
+    document.querySelector('.app-site-main')!.prepend(link);
+  });
+  await page.locator('#to-anchor').click();
+  await expect(page).toHaveURL(/\/background\/#uh-aphasia-card$/);
+  await expect(page.locator('#uh-aphasia-card')).toBeInViewport();
+});
+
+test('printing shows every section and closes it again afterwards', async ({ page }) => {
+  await page.goto('/background/');
+  await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+  await expect(page.locator('details[data-site-disclosure]:not([open])')).toHaveCount(0);
+  await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+  await expect(page.locator('details[data-site-disclosure][open]')).toHaveCount(0);
+});

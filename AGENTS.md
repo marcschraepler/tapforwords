@@ -49,6 +49,26 @@ Stable navigation is particularly important for people with aphasia and cognitiv
 - These rules apply equally to the primary agent, delegated agents, subagents and review agents. Every delegated task affecting UI must explicitly include the relevant scope and navigation constraints.
 - Regression tests must protect approved product decisions, not merely reproduce the current DOM. If a test conflicts with an approved product decision, correct the implementation and update the test to enforce that decision.
 
+## Public website editorial quality
+
+The public website is not a mirror of application documentation (approved by Marc, 27.12.2026).
+
+- Website and application share facts, terminology, positioning and scientific evidence. They may present these differently.
+- The public Try it page prioritizes immediate product experience.
+- About prioritizes purpose, human context and essential benefits.
+- For professionals prioritizes rapid assessment, practical resources, limitations and access to evidence.
+- New features, technical details or research findings do not automatically justify new visible paragraphs or sections.
+- Before adding visible copy, determine whether existing content can be replaced, shortened or moved into progressive disclosure.
+- Preserve the approved public page structure and editorial budgets.
+- Scientific findings, references and relevant qualifications must not be removed to achieve brevity.
+- Critical limitations remain visible.
+- Agents must not rewrite approved headlines, product positioning or public page structures without an explicit request.
+- Do not propagate an application documentation change into public-facing marketing copy without assessing the editorial effect.
+- Any public copy or layout change must be reviewed through actual desktop and mobile screenshots.
+- All delegated agents are bound by the same scope and editorial constraints.
+
+Page structure, budgets and disclosure approach: `docs/ios-hig-audit-and-design-system.md`, section 14.
+
 ## Git: `main` only
 
 Marc works alone on this project.

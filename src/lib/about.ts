@@ -25,7 +25,6 @@ export interface BackgroundTexts {
   description: string;
   guidelines: [string, string, string, string];
   studiesNotice: string;
-  sourcesTitle: string;
   sourcesPractice: string;
   stand: string;
 }
@@ -112,7 +111,6 @@ const de: BackgroundTexts = {
   description: 'Forschung zu Aphasie, Unterstützter Kommunikation (UK) und digitaler Barrierefreiheit, an der sich Tap for Words orientiert. Mit Quellen.',
   guidelines: ['Bei der Gestaltung orientieren wir uns außerdem an den ', ', den ', ' und dem ', '.'],
   studiesNotice: 'Die genannten Studien beschreiben allgemeine Forschungsbefunde. Die Umsetzung in Tap for Words ist unsere Gestaltungsentscheidung.',
-  sourcesTitle: 'Wissenschaftliche Quellen und Referenzen',
   sourcesPractice: 'Praxis und Leitlinien',
   stand: 'Stand: Dezember 2026',
 };
@@ -123,7 +121,6 @@ const fr: BackgroundTexts = {
   description: 'Recherches sur l’aphasie, la communication alternative et améliorée (CAA) et l’accessibilité numérique sur lesquelles s’appuie Tap for Words.',
   guidelines: ['Pour la conception, nous nous appuyons également sur les ', ', les ', ' et le ', '.'],
   studiesNotice: 'Les études citées décrivent des résultats de recherche généraux. Leur mise en œuvre dans Tap for Words relève de nos choix de conception.',
-  sourcesTitle: 'Sources et références scientifiques',
   sourcesPractice: 'Pratique et recommandations',
   stand: 'État : décembre 2026',
 };
@@ -134,7 +131,6 @@ const en: BackgroundTexts = {
   description: 'Research on aphasia, augmentative and alternative communication (AAC) and digital accessibility that Tap for Words draws on, with sources.',
   guidelines: ['In our design we also follow ', ', the ', ' and the ', '.'],
   studiesNotice: 'The studies cited describe general research findings. How they are applied in Tap for Words is our own design decision.',
-  sourcesTitle: 'Scientific sources and references',
   sourcesPractice: 'Practice and guidelines',
   stand: 'As of December 2026',
 };
@@ -149,7 +145,6 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Ricerche su afasia, Comunicazione Aumentativa Alternativa (CAA) e accessibilità digitale a cui si ispira Tap for Words, con fonti.',
     guidelines: ["Nel design ci orientiamo inoltre alle ", ", alle ", " e al ", "."] as [string, string, string, string],
     studiesNotice: 'Gli studi citati descrivono risultati generali della ricerca. La loro applicazione in Tap for Words è una nostra scelta di design.',
-    sourcesTitle: "Fonti e riferimenti scientifici",
     sourcesPractice: "Pratica e linee guida",
     stand: "Aggiornato a dicembre 2026",
   },
@@ -159,7 +154,6 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Forskning om afasi, alternativ och kompletterande kommunikation (AKK) och digital tillgänglighet som vägleder Tap for Words, med källor.',
     guidelines: ["I utformningen utgår vi dessutom från ", ", ", " och ", "."] as [string, string, string, string],
     studiesNotice: 'De nämnda studierna beskriver allmänna forskningsresultat. Hur de tillämpas i Tap for Words är vårt eget designbeslut.',
-    sourcesTitle: "Vetenskapliga källor och referenser",
     sourcesPractice: "Praxis och riktlinjer",
     stand: "Uppdaterad december 2026",
   },
@@ -169,7 +163,6 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Investigación sobre afasia, comunicación aumentativa y alternativa (CAA) y accesibilidad digital que orienta Tap for Words, con fuentes.',
     guidelines: ["En el diseño nos orientamos además por las ", ", las ", " y el ", "."] as [string, string, string, string],
     studiesNotice: 'Los estudios citados describen resultados generales de la investigación. Su aplicación en Tap for Words es una decisión de diseño nuestra.',
-    sourcesTitle: "Fuentes y referencias científicas",
     sourcesPractice: "Práctica y guías",
     stand: "Actualizado en diciembre de 2026",
   },
@@ -179,7 +172,6 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Pesquisas sobre afasia, comunicação aumentativa e alternativa (CAA) e acessibilidade digital que orientam o Tap for Words, com fontes.',
     guidelines: ["No design, também nos orientamos pelas ", ", pelas ", " e pelo ", "."] as [string, string, string, string],
     studiesNotice: 'Os estudos citados descrevem resultados gerais de pesquisa. A aplicação deles no Tap for Words é uma decisão de design nossa.',
-    sourcesTitle: "Fontes e referências científicas",
     sourcesPractice: "Prática e diretrizes",
     stand: "Atualizado em dezembro de 2026",
   },
@@ -189,7 +181,6 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Onderzoek naar afasie, ondersteunde communicatie (OC) en digitale toegankelijkheid waar Tap for Words gebruik van maakt, met bronnen.',
     guidelines: ["Bij het ontwerp richten we ons daarnaast op de ", ", de ", " en het ", "."] as [string, string, string, string],
     studiesNotice: 'De genoemde studies beschrijven algemene onderzoeksresultaten. De toepassing ervan in Tap for Words is onze eigen ontwerpkeuze.',
-    sourcesTitle: "Wetenschappelijke bronnen en referenties",
     sourcesPractice: "Praktijk en richtlijnen",
     stand: "Bijgewerkt in december 2026",
   },
@@ -199,7 +190,6 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Badania nad afazją, komunikacją wspomagającą i alternatywną (AAC) oraz dostępnością cyfrową, z których czerpie Tap for Words. Ze źródłami.',
     guidelines: ["Przy projektowaniu kierujemy się ponadto wytycznymi ", ", ", " oraz ", "."] as [string, string, string, string],
     studiesNotice: 'Przytoczone badania opisują ogólne wyniki naukowe. Ich zastosowanie w Tap for Words to nasza decyzja projektowa.',
-    sourcesTitle: "Źródła i literatura naukowa",
     sourcesPractice: "Praktyka i wytyczne",
     stand: "Stan: grudzień 2026",
   },
@@ -209,7 +199,6 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Tap for Words uygulamasının yararlandığı afazi, alternatif ve destekleyici iletişim (ADİ) ve dijital erişilebilirlik araştırmaları, kaynaklarıyla.',
     guidelines: ['Tasarımda ayrıca şunları temel alıyoruz: ', ', ', ' ve ', '.'],
     studiesNotice: 'Adı geçen çalışmalar genel araştırma bulgularını anlatır. Bunların Tap for Words içinde uygulanması bizim tasarım kararımızdır.',
-    sourcesTitle: 'Bilimsel kaynaklar',
     sourcesPractice: 'Uygulama ve kılavuzlar',
     stand: 'Aralık 2026 itibarıyla',
   },
@@ -219,7 +208,6 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Дослідження афазії, альтернативної та додаткової комунікації (АДК) і цифрової доступності, на які орієнтується Tap for Words. Із джерелами.',
     guidelines: ['У дизайні ми також орієнтуємося на такі джерела: ', ', ', ' та ', '.'],
     studiesNotice: 'Наведені дослідження описують загальні наукові висновки. Те, як їх застосовано в Tap for Words, є нашим дизайнерським рішенням.',
-    sourcesTitle: 'Наукові джерела',
     sourcesPractice: 'Практика й рекомендації',
     stand: 'Станом на грудень 2026',
   },
@@ -229,7 +217,6 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Исследования афазии, альтернативной и дополнительной коммуникации (АДК) и цифровой доступности, на которые ориентируется Tap for Words. С источниками.',
     guidelines: ['В дизайне мы также ориентируемся на такие источники: ', ', ', ' и ', '.'],
     studiesNotice: 'Приведённые исследования описывают общие научные выводы. То, как они применены в Tap for Words, является нашим дизайнерским решением.',
-    sourcesTitle: 'Научные источники',
     sourcesPractice: 'Практика и рекомендации',
     stand: 'По состоянию на декабрь 2026',
   },
@@ -239,7 +226,6 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Tap for Words 参考的失语症、辅助沟通（AAC）和数字无障碍研究，附来源。',
     guidelines: ['设计时我们还参考了：', '、', '和', '。'],
     studiesNotice: '上面的研究说明的是一般的科学发现。怎样用在 Tap for Words 里，是我们自己的设计决定。',
-    sourcesTitle: '科学来源',
     sourcesPractice: '实践和建议',
     stand: '更新于 2026 年 12 月',
   },

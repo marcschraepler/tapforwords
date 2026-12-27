@@ -8,15 +8,14 @@ const { s, newWindow } = Astro.props;
 const rows = ['people', 'result', 'limit', 'use'] as const;
 ---
 
-<section class="ps" aria-labelledby="ps-title">
-  <h2 class="app-site-h2" id="ps-title">{s.heading}</h2>
+<div class="ps">
   <p class="ps-lede">{s.intro}</p>
   <ul class="ps-list" role="list">
     {PICTURE_STUDIES.map((id, i) => {
       const source = sourceById(id)!;
       return (
         <li class="ps-study" data-study={id}>
-          <h3 class="ps-source"><a href={source.href} target="_blank" rel="noopener">{source.kurz}<ExternalNotice text={newWindow} /></a></h3>
+          <h4 class="ps-source"><a href={source.href} target="_blank" rel="noopener">{source.kurz}<ExternalNotice text={newWindow} /></a></h4>
           <dl class="ps-facts">
             {rows.map((row) => <div><dt>{s.labels[row]}</dt><dd>{s.studies[i]![row]}</dd></div>)}
           </dl>
@@ -35,10 +34,9 @@ const rows = ['people', 'result', 'limit', 'use'] as const;
     })}
   </ul>
   <p class="ps-lede">{s.open}</p>
-</section>
+</div>
 
 <style>
-  .ps { margin-bottom: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--tfw-divider); }
   .ps-lede { max-width: 44rem; margin: 0 0 1.5rem; }
   .ps-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem 3.5rem; margin: 0 0 2rem; padding: 0; list-style: none; }
   @media (min-width: 48rem) {

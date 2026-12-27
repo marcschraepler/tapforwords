@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { aboutAppTexts, backgroundTexts } from '../about';
 import { siteTexts } from '../site-shell';
 import { WEB_TEXTS } from '../web-texts';
+import { PUBLIC_TEXTS } from '../public-texts';
 import { PROFESSIONAL_TEXTS, notEvaluated } from '../professional-texts';
 import { voicesOf } from '../voice-data';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -704,9 +705,9 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
   it.each(LANGUAGES)('leads from “Über” to the pages for professionals and families, the boards and the card, with the word search last (%s)', (language) => {
     const f = appContent(language);
     const about = page(siteTexts(language).pfade.ueber);
-    const [title, , family] = WEB_TEXTS[language].ueber.begleitung;
-    const section = about.match(/<section aria-labelledby="us-begleitung"[\s\S]*?<\/section>/)![0];
-    expect(section).toContain(`>${title}</h2>`);
+    const [, , family] = WEB_TEXTS[language].ueber.begleitung;
+    const section = about.match(/<details[^>]* id="us-begleitung"[\s\S]*?<\/details>/)![0];
+    expect(section).toContain(`>${PUBLIC_TEXTS[language].about.families}</h2>`);
     expect([...section.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([[siteTexts(language).pfade.forschung, aboutAppTexts(language).nav.fachkraefte], [f.pfade.angehoerige, family], [boardsPrintPath(language), BOARD_TEXTS[language].printTitle], [f.pfade.karte, f.cardPage.heading]]);
     const list = about.match(/<ul class="us-welt-liste"[\s\S]*?<\/ul>/)![0];
     expect([...list.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map((m) => m[1])).toEqual(WEB_TEXTS[language].ueber.eintraege.map(([t]) => t));
@@ -716,7 +717,9 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const html = page(`${appContent(language).pfade.tafel}background/`);
     const section = html.match(/<section class="uh-austausch"[\s\S]*?<\/section>/)![0];
     const { overview, contact } = PROFESSIONAL_TEXTS[language];
-    for (const text of [overview.exchange.title, ...overview.exchange.text, contact.topics, ...contact.topicsList, aboutAppTexts(language).nav.kontakt]) expect(section).toContain(text);
+    for (const text of [PUBLIC_TEXTS[language].professionals.collaboration, PUBLIC_TEXTS[language].professionals.exchange, aboutAppTexts(language).nav.kontakt]) expect(section).toContain(text);
+    const details = html.match(/<details[^>]* id="uh-einsatz"[\s\S]*?<\/details>/)![0];
+    for (const text of [overview.exchange.title, ...overview.exchange.text, contact.topics, ...contact.topicsList]) expect(details).toContain(text);
     expect(section).toContain(`href="${siteTexts(language).pfade.kontakt}"`);
   });
 
@@ -749,20 +752,19 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
   it.each(LANGUAGES)('names purpose, features and QR code in the companion column (%s)', (language) => {
     const f = appContent(language);
     const column = page(f.pfade.tafel).match(/<aside class="app-column"[\s\S]*?<\/aside>/)![0];
-    const { overview } = PROFESSIONAL_TEXTS[language];
-    const { paragraph1, paragraph2 } = aboutAppTexts(language);
+    const t = PUBLIC_TEXTS[language].tryIt;
     const features = [...column.match(/<ul class="app-column-features"[\s\S]*?<\/ul>/)![0].matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map((m) => m[1]);
-    expect(features).toHaveLength(4);
-    for (const text of features.slice(0, 3)) expect(paragraph2).toContain(text);
-    expect(features[3]).toBe(f.desktop.languages);
-    for (const text of [f.desktop.titel, paragraph1, overview.research.text[0]!, notEvaluated(language)]) expect(column).toContain(text);
-    // The research block comes last and leads to the existing page; opening the app stays the main action.
-    expect(column.indexOf(overview.research.title)).toBeGreaterThan(column.indexOf(f.desktop.cardTitle));
-    expect(column).toContain(`href="${backgroundTexts(language).path}"`);
-    expect(column.indexOf(f.desktop.drawTitle)).toBeLessThan(column.indexOf(f.desktop.cardTitle));
-    expect(column).toContain(`href="${f.pfade.zeichnen}"`);
-    expect(column).toContain(`href="${f.pfade.karte}"`);
+    expect(features).toEqual([...t.benefits, f.desktop.languages]);
+    for (const text of [f.desktop.titel, t.subline, t.description, f.desktop.tryOut, f.desktop.qr, t.scan]) expect(column.replace(/<\/?span[^>]*>/g, '').split(text), text).toHaveLength(2);
+    // Explanations belong on the pages of the website, not beside the working app.
+    const { overview } = PROFESSIONAL_TEXTS[language];
+    for (const text of [aboutAppTexts(language).paragraph1, overview.research.text[0]!, notEvaluated(language)]) expect(column).not.toContain(text);
+    const rows = column.match(/<ul class="app-column-rows"[\s\S]*?<\/ul>/)![0];
+    expect([...rows.matchAll(/<a href="([^"]*)"[\s\S]*?<span[^>]*>([^<]*)<\/span>/g)].map((m) => [m[1], m[2]])).toEqual([[boardsPath(language), t.boards], [f.pfade.zeichnen, t.draw], [f.pfade.karte, t.card]]);
+    expect(column).toMatch(new RegExp(`href="${backgroundTexts(language).path}"[^>]*>${t.professionals}</a>`));
     expect(column).not.toContain(`href="${f.pfade.wortFinden}"`);
+    // On the card the column says so itself.
+    expect(page(f.pfade.karte).match(/<ul class="app-column-rows"[\s\S]*?<\/ul>/)![0]).not.toContain(`href="${f.pfade.karte}"`);
     expect(column).toContain('data-app-copy');
   });
 
@@ -924,7 +926,7 @@ describe.skipIf(!existsSync(dist))('Voice on the device', () => {
     const board = page(f.pfade.tafel);
     expect(board).toContain('class="app-header-action app-idcard-banner"');
     expect(board).toContain(f.boardPage.cardShort);
-    expect(board).toContain('class="app-column-card"');
+    expect(board).toContain('class="app-column-rows"');
     expect(board).not.toContain('#uh-aphasia-card');
     const card = page(f.pfade.karte);
     expect(card).not.toContain('Card preview');

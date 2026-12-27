@@ -1,16 +1,16 @@
 ---
 /**
- * Radically slimmed-down desktop companion column (flat design, according to the reference HTML):
- * recognize the product, try it out directly, open it on the phone or pass it on.
- * In-depth information is in the product navigation (“Über die Sprechhilfe”, “Forschung & Erprobung”).
+ * Column beside the phone frame: recognize the product, try it out, open it on the phone or pass it on.
+ * The working app is the main thing here. Explanations belong on the pages of the product navigation.
  */
+import { Icon } from 'astro-icon/components';
 import QRCode from 'qrcode';
 import { appContent, type Language } from '../../lib/app';
-import { aboutAppTexts, backgroundTexts } from '../../lib/about';
+import { backgroundTexts } from '../../lib/about';
 import { boardPdfPath, boardPhrases, boardsPath, type BoardId } from '../../lib/board-templates';
 import { CARD_TEXTS } from '../../lib/card-texts';
 import { BOARD_TEXTS, fillBoardText } from '../../lib/board-texts';
-import { PROFESSIONAL_TEXTS, notEvaluated } from '../../lib/professional-texts';
+import { PUBLIC_TEXTS } from '../../lib/public-texts';
 
 interface Props {
   language: Language;
@@ -24,14 +24,20 @@ interface Props {
 const { language, qrPath = Astro.url.pathname, hinweis: notice = 'fest', board } = Astro.props;
 const f = appContent(language);
 const d = f.desktop;
-const a = aboutAppTexts(language);
-const { overview, design } = PROFESSIONAL_TEXTS[language];
-/** “Kostenlos. Werbefrei. Ohne Anmeldung.” from “Über die App”, plus the number of languages. */
-const features = [...a.paragraph2.split(/[.。]\s*/).filter(Boolean), d.languages];
+const t = PUBLIC_TEXTS[language].tryIt;
+const features = [...t.benefits, d.languages];
 const noticeText = { schreiben: d.tryOutWrite, zeichnen: d.tryOutDraw, karte: d.tryOutCard, tafel: d.tryOut, fest: d.tryOut, keiner: d.tryOut }[notice];
+/** The last sentence starts a new line. */
+const [, first, last] = t.description.match(/^(.*[.。]\s*)([^.。]+[.。])$/)!;
 const origin = new URL(f.url).origin;
 const copyTarget = `${origin}${qrPath}`;
 const toBoards = qrPath.startsWith(boardsPath(language));
+/** On the boards and on the card the column has a notice of its own instead of the row. */
+const rows = [
+  ...(toBoards ? [] : [{ href: boardsPath(language), label: t.boards, icon: 'ph:squares-four-bold' }]),
+  { href: f.pfade.zeichnen, label: t.draw, icon: 'ph:pencil-simple-bold' },
+  ...(notice === 'karte' ? [] : [{ href: f.pfade.karte, label: t.card, icon: 'ph:identification-card-bold' }]),
+];
 const qrTarget = toBoards ? copyTarget : `${copyTarget}?von=desktop&utm_source=qr&utm_medium=praesentation&utm_campaign=tapforwords`;
 const boardTexts = BOARD_TEXTS[language];
 const c = CARD_TEXTS[language];
@@ -53,8 +59,9 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
   ) : (
     <>
       <h2 class="app-column-title">{notice === 'karte' ? c.entryTitle : d.titel}</h2>
-      <p class="app-column-description">{notice === 'karte' ? c.entryText : a.paragraph1}</p>
-      <p class="app-column-try" data-app-try={notice === 'tafel' ? '' : undefined} data-empty={notice === 'keiner' ? '' : undefined}>{noticeText}</p>
+      {notice !== 'karte' && <p class="app-column-subline">{t.subline}</p>}
+      <p class="app-column-description">{notice === 'karte' ? c.entryText : <>{first}<span>{last}</span></>}</p>
+      <p class:list={['app-column-try', { 'app-column-try-large': noticeText === d.tryOut }]} data-app-try={notice === 'tafel' ? '' : undefined} data-empty={notice === 'keiner' ? '' : undefined}>{noticeText}</p>
       <ul class="app-column-features" role="list">
         {features.map((feature) => <li>{feature}</li>)}
       </ul>
@@ -65,7 +72,7 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
     <span class="app-column-code" role="img" aria-label={`QR: ${address}`} set:html={qrSvg} />
     <div class="app-column-qr-info">
       <h3 id="app-column-qr-title" class="app-column-qr-title">{board ? boardTexts.openOnPhone : d.qr}</h3>
-      <p class="app-column-qr-hint">{board ? boardTexts.scan : d.qrNotice}</p>
+      <p class="app-column-qr-hint">{board ? boardTexts.scan : t.scan}</p>
       <div class="app-column-qr-action">
         <button
           type="button"
@@ -75,41 +82,29 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
           data-app-copied={d.copied}
           data-copied="false"
         >
+          <Icon name="ph:link-bold" aria-hidden="true" />
           <span data-app-copy-text>{d.copy}</span>
         </button>
         <span class="app-full" role="status" aria-live="polite" data-app-copy-status></span>
+        <p class="app-column-address"><span>{domain}</span><wbr /><span>{path}</span></p>
       </div>
-      <p class="app-column-address"><span>{domain}</span><wbr /><span>{path}</span></p>
     </div>
   </section>
 
   {!board && (
     <>
-      {!toBoards && (
-        <section class="app-column-card" aria-labelledby="app-column-boards-title">
-          <h3 id="app-column-boards-title" class="app-column-card-title">{boardTexts.desktopTitle}</h3>
-          <p class="app-column-card-text">{boardTexts.desktopText}</p>
-          <p class="app-column-next"><a class="app-site-link" href={boardsPath(language)}>{boardTexts.desktopLink}</a></p>
-        </section>
-      )}
-      <section class="app-column-card" aria-labelledby="app-column-draw-title">
-        <h3 id="app-column-draw-title" class="app-column-card-title">{d.drawTitle}</h3>
-        <p class="app-column-card-text">{d.drawText}</p>
-        <p class="app-column-next"><a class="app-site-link" href={f.pfade.zeichnen}>{d.drawNotice}</a></p>
-      </section>
-      {notice !== 'karte' && (
-        <section class="app-column-card" aria-labelledby="app-column-card-title">
-          <h3 id="app-column-card-title" class="app-column-card-title">{d.cardTitle}</h3>
-          <p class="app-column-card-text">{d.cardText}</p>
-          <p class="app-column-next"><a class="app-site-link" href={f.pfade.karte}>{d.cardNotice}</a></p>
-        </section>
-      )}
-      <section class="app-column-card" aria-labelledby="app-column-research-title">
-        <h3 id="app-column-research-title" class="app-column-card-title">{overview.research.title}</h3>
-        <p class="app-column-card-text">{overview.research.text[0]}</p>
-        <p class="app-column-card-text">{notEvaluated(language)}</p>
-        <p class="app-column-next"><a class="app-site-link" href={backgroundTexts(language).path}>{design.link}</a></p>
-      </section>
+      <ul class="app-column-rows" role="list">
+        {rows.map((row) => (
+          <li>
+            <a href={row.href}>
+              <Icon name={row.icon} aria-hidden="true" />
+              <span>{row.label}</span>
+              <Icon name="ph:caret-right-bold" class="app-column-chevron" aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="app-column-professionals"><a class="app-site-link" href={backgroundTexts(language).path}>{t.professionals}</a></p>
     </>
   )}
 </aside>
@@ -129,12 +124,15 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
 
     .app-column-title {
       margin: 0 0 0.75rem;
-      font-size: 2.5rem;
+      font-size: 2.6875rem;
       font-weight: 700;
-      line-height: 1.15;
-      letter-spacing: -0.015em;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
     }
-    .app-column-description { margin: 0; font-size: 1.125rem; max-width: 44ch; }
+    .app-column-subline { margin: 0 0 0.75rem; font-size: 1.1875rem; color: var(--tfw-muted); }
+    .app-column-description { margin: 0; font-size: 1.25rem; line-height: 1.5; }
+    .app-column-description > span { display: block; }
     .app-column-try {
       margin: 1rem 0;
       font-size: 1.125rem;
@@ -142,6 +140,7 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
       color: var(--color-brand-blue-dark);
       min-height: 1lh;
     }
+    .app-column-try-large { font-size: 1.75rem; line-height: 1.3; }
     .app-column-try[data-empty] { visibility: hidden; }
     .app-column-features { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; color: var(--tfw-muted); }
     .app-column-features li + li::before { content: "·"; margin-inline: 0.5rem; }
@@ -165,22 +164,21 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
     }
     .app-column-code svg { display: block; width: 100%; height: 100%; }
     .app-column-qr-title {
-      margin: 0 0 0.25rem;
-      font-size: 1.125rem;
+      margin: 0;
+      font-size: 1.375rem;
       font-weight: 700;
       line-height: 1.3;
       color: #0f1419;
     }
     .app-column-qr-hint {
-      margin: 0 0 0.875rem;
+      margin: 0 0 0.75rem;
       color: var(--tfw-muted);
     }
-    .app-column-qr-action {
-      margin-bottom: 0.5rem;
-    }
+    .app-column-qr-action { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
     .app-column-copy {
       display: inline-flex;
       align-items: center;
+      gap: 0.625rem;
       min-height: 44px;
       padding: 0 1rem;
       border: 1px solid #cbd2d9;
@@ -192,6 +190,7 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
       font-weight: 600;
       cursor: pointer;
     }
+    .app-column-copy svg { flex: none; width: 1.25rem; height: 1.25rem; }
     .app-column-copy:hover {
       background: #eef4fb;
       border-color: var(--color-brand-blue-dark, #004a94);
@@ -217,20 +216,24 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
     }
     .app-column-address span { white-space: nowrap; }
 
-    .app-column-card {
-      margin-top: 1.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--tfw-divider);
-    }
-    .app-column-card-title { margin: 0 0 0.25rem; font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
-    .app-column-card-text { margin: 0; color: var(--tfw-muted); max-width: 48ch; }
+    .app-column-rows { margin: 1.5rem 0 0; padding: 0; border-top: 1px solid var(--tfw-divider); list-style: none; }
+    .app-column-rows li { border-bottom: 1px solid var(--tfw-divider); }
+    .app-column-rows a { display: flex; align-items: center; gap: 1.25rem; min-height: 3.25rem; color: var(--tfw-ink); font-size: 1.125rem; font-weight: 700; text-decoration: none; }
+    .app-column-rows a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+    .app-column-rows a:focus-visible { outline: 3px solid var(--tfw-focus); outline-offset: 2px; border-radius: 4px; }
+    .app-column-rows a > span { flex: 1; min-width: 0; }
+    .app-column-rows svg { flex: none; width: 1.5rem; height: 1.5rem; color: var(--tfw-ink); }
+    .app-column-rows .app-column-chevron { width: 1.125rem; height: 1.125rem; color: var(--tfw-chevron, #8e8e93); }
+    .app-column-professionals { margin: 0.75rem 0 0; }
   }
 
   /* On low screens (1280 × 720) the QR code should stay visible without scrolling even with the longest texts. */
   @media screen and (max-height: 50rem) {
-    .app-column-title { margin-bottom: 0.5rem; font-size: 2rem; }
+    .app-column-title { margin-bottom: 0.5rem; font-size: 2.5rem; }
+    .app-column-subline { margin-bottom: 0.5rem; }
     .app-column-try { margin: 0.5rem 0; }
     .app-column-qr { margin-top: 1rem; padding-top: 1rem; }
     .app-column-code { width: 6.5rem; height: 6.5rem; }
+    .app-column-rows { margin-top: 1rem; }
   }
 </style>

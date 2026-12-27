@@ -1,7 +1,7 @@
 ---
 /**
- * “Für Fachpersonen” on the website: the three app pages for professionals word for word (professional-texts.ts), and what
- * the app only links to, the scientific documentation: evidence for each decision, picture studies, limits and all sources.
+ * “Für Fachpersonen” on the website: use, limits and materials at a glance (public-texts.ts), below them the complete scientific
+ * documentation in expandable sections: evidence for each decision, picture studies, limits and all sources.
  */
 import { Icon } from 'astro-icon/components';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -16,15 +16,15 @@ import SourceList from './content/SourceList.astro';
 import type { Language } from '../../lib/bases';
 import { siteTexts } from '../../lib/site-shell';
 import { appContent } from '../../lib/app';
-import { helpTexts } from '../../lib/help-texts';
 import { WEB_TEXTS } from '../../lib/web-texts';
 import { SCOPE_TEXTS } from '../../lib/scope-texts';
 import { boardsPath, boardsPrintPath, cardPdfPath } from '../../lib/board-templates';
 import { CARD_TEXTS } from '../../lib/card-texts';
 import { BOARD_TEXTS } from '../../lib/board-texts';
-import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 import { STUDY_TEXTS } from '../../lib/study-texts';
+import { PUBLIC_TEXTS } from '../../lib/public-texts';
 import PictureStudies from './content/PictureStudies.astro';
+import SiteDisclosure from './content/SiteDisclosure.astro';
 
 interface Props { language: Language; alternates: { hreflang: string; href: string }[] }
 const { language, alternates } = Astro.props;
@@ -38,7 +38,8 @@ const n = aboutAppTexts(language).nav;
 const { overview, design, contact } = PROFESSIONAL_TEXTS[language];
 const s = SCOPE_TEXTS[language];
 const b = BOARD_TEXTS[language];
-const symbols = ['ph:squares-four-bold', 'ph:image-bold', 'ph:speaker-high-bold', 'ph:hand-tap-bold', 'ph:users-bold'];
+const t = PUBLIC_TEXTS[language].professionals;
+const symbols = ['ph:list-bullets-bold', 'ph:user-bold', 'ph:stack-bold', 'ph:hand-tap-bold', 'ph:users-bold'];
 /** Published addresses point to these anchors. */
 const anchors = ['uh-first-use', undefined, undefined, undefined, 'uh-aphasia-card'];
 const decisions = [
@@ -63,81 +64,100 @@ const decisions = [
       <article class="uh-welt">
         <header class="uh-oben">
           <h1 class="app-site-h1">{n.fachkraefte}</h1>
-          {overview.intro.map((text, i) => <p class:list={{ 'app-site-lede': i === 0 }}>{text}</p>)}
-          <h2 class="app-site-h2">{overview.use.title}</h2>
-          {overview.use.text.map((text) => <p>{text}</p>)}
-          <h2 class="app-site-h2">{overview.principles.title}</h2>
-          {overview.principles.text.map((text) => <p>{text}</p>)}
-          <ul>{overview.principles.list.map((text) => <li>{text}</li>)}</ul>
-          <h2 class="app-site-h2">{overview.research.title}</h2>
-          {overview.research.text.map((text) => <p>{text}</p>)}
+          <p class="app-site-lede">{t.intro}</p>
         </header>
 
-        <section class="uh-design" aria-labelledby="uh-design-h">
-          <h2 class="app-site-h2" id="uh-design-h">{n.design}</h2>
-          <p>{design.intro}</p>
-          <ul class="uh-prinzipien" role="list">
-            {decisions.map((d) => (
-              <li class="uh-prinzip" id={d.id}>
-                <Icon name={d.symbol} class="uh-symbol" aria-hidden="true" />
-                <div>
-                  <h3 class="uh-prinzip-titel">{d.title}</h3>
-                  {d.text.map((text) => <p class="uh-prinzip-text">{text}</p>)}
-                  <EvidenceLine label={sources} evidence={d.evidence} newWindow={newWindow} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <PictureStudies s={STUDY_TEXTS[language]} newWindow={newWindow} />
-
-        <div class="uh-leitlinien-box">
-          <p>{h.studiesNotice}</p>
-          <Guidelines teile={h.guidelines} newWindow={newWindow} />
+        <div class="uh-rahmen">
+          {[t.use, t.limits].map(([title, list], i) => (
+            <section aria-labelledby={`uh-rahmen-${i}`}>
+              <h2 class="app-site-h2" id={`uh-rahmen-${i}`}>{title}</h2>
+              <ul>{list.map((text) => <li>{text}</li>)}</ul>
+            </section>
+          ))}
         </div>
 
-        <section class="uh-stand" aria-labelledby="uh-einsatz-h">
-          <h2 class="app-site-h2" id="uh-einsatz-h">{s.title}</h2>
-          <h3>{s.fits}</h3>
-          <ul>{s.fitsList.map((x) => <li>{x}</li>)}</ul>
-          <h3>{s.notFor}</h3>
-          <ul>{s.notForList.map((x) => <li>{x}</li>)}</ul>
-          <h3>{s.setUp}</h3>
-          <p>{s.setUpText}</p>
-        </section>
-
-        <section class="uh-stand" aria-labelledby="uh-stand-h">
-          <h2 class="app-site-h2" id="uh-stand-h">{overview.evaluation.title}</h2>
-          {overview.evaluation.text.map((text) => <p>{text}</p>)}
-          <p>{s.unknownText}</p>
-          <h3>{s.trial}</h3>
-          <p>{s.trialText}</p>
-        </section>
-
-        <section class="uh-stand" aria-labelledby="uh-material-h">
-          <h2 class="app-site-h2" id="uh-material-h">{overview.resources.title}</h2>
-          {overview.resources.text.map((text) => <p>{text}</p>)}
-          <p>{CARD_TEXTS[language].together}</p>
-          <p>{b.professionals}</p>
-          <ul>
-            <li><a class="app-site-link" href={boardsPath(language)}>{b.boardsLabel}</a></li>
-            <li><a class="app-site-link" href={boardsPrintPath(language)}>{SETTINGS_TEXTS[language].printBoards}</a></li>
-            <li><a class="app-site-link" href={f.pfade.karte}>{f.cardPage.heading}</a></li>
-            <li><a class="app-site-link" href={cardPdfPath(language)}>{CARD_TEXTS[language].readyPdf}</a></li>
-            <li><a class="app-site-link" href={f.pfade.angehoerige}>{helpTexts(language).nav.angehoerige}</a></li>
+        <section class="uh-abschnitt" aria-labelledby="uh-prinzipien-h">
+          <h2 class="app-site-h2" id="uh-prinzipien-h">{n.design}</h2>
+          <ul class="uh-kurz" role="list">
+            {design.sections.map(([title], i) => <li><Icon name={symbols[i]!} class="uh-symbol" aria-hidden="true" /><span>{title}</span></li>)}
           </ul>
+        </section>
+
+        <section class="uh-abschnitt" aria-labelledby="uh-material-h">
+          <h2 class="app-site-h2" id="uh-material-h">{t.resources}</h2>
+          <ul class="uh-material" role="list">
+            <li><a class="app-site-link" href={boardsPath(language)}>{PUBLIC_TEXTS[language].tryIt.boards}</a></li>
+            <li><a class="app-site-link" href={boardsPrintPath(language)}>{t.printable}</a></li>
+            <li><a class="app-site-link" href={f.pfade.karte}>{PUBLIC_TEXTS[language].tryIt.card}</a></li>
+            <li><a class="app-site-link" href={cardPdfPath(language)}>{CARD_TEXTS[language].readyPdf}</a></li>
+            <li><a class="app-site-link" href={f.pfade.angehoerige}>{t.families}</a></li>
+          </ul>
+        </section>
+
+        <section class="uh-abschnitt" aria-labelledby="uh-doku-h">
+          <h2 class="app-site-h2" id="uh-doku-h">{design.link}</h2>
+          <p>{t.research}</p>
+          <div class="uh-doku">
+            <SiteDisclosure id="uh-design" title={t.design}>
+              <h4>{overview.principles.title}</h4>
+              {overview.principles.text.map((text) => <p>{text}</p>)}
+              <ul>{overview.principles.list.map((text) => <li>{text}</li>)}</ul>
+              <h4>{overview.research.title}</h4>
+              {overview.research.text.map((text) => <p>{text}</p>)}
+              <p>{design.intro}</p>
+              <ul class="uh-prinzipien" role="list">
+                {decisions.map((d) => (
+                  <li class="uh-prinzip" id={d.id}>
+                    <Icon name={d.symbol} class="uh-symbol" aria-hidden="true" />
+                    <div>
+                      <h4 class="uh-prinzip-titel">{d.title}</h4>
+                      {d.text.map((text) => <p class="uh-prinzip-text">{text}</p>)}
+                      <EvidenceLine label={sources} evidence={d.evidence} newWindow={newWindow} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </SiteDisclosure>
+            <SiteDisclosure id="uh-studien" title={STUDY_TEXTS[language].heading}>
+              <PictureStudies s={STUDY_TEXTS[language]} newWindow={newWindow} />
+              <p>{h.studiesNotice}</p>
+            </SiteDisclosure>
+            <SiteDisclosure id="uh-leitlinien" title={t.guidelines}>
+              <Guidelines teile={h.guidelines} newWindow={newWindow} />
+            </SiteDisclosure>
+            <SiteDisclosure id="uh-einsatz" title={t.evaluation}>
+              {overview.intro.map((text) => <p>{text}</p>)}
+              <h4>{overview.use.title}</h4>
+              {overview.use.text.map((text) => <p>{text}</p>)}
+              <h4>{s.fits}</h4>
+              <ul>{s.fitsList.map((x) => <li>{x}</li>)}</ul>
+              <h4>{s.notFor}</h4>
+              <ul>{s.notForList.map((x) => <li>{x}</li>)}</ul>
+              <h4>{s.setUp}</h4>
+              <p>{s.setUpText}</p>
+              <h4>{overview.resources.title}</h4>
+              {overview.resources.text.map((text) => <p>{text}</p>)}
+              <p>{CARD_TEXTS[language].together}</p>
+              <p>{b.professionals}</p>
+              <h4>{overview.evaluation.title}</h4>
+              {overview.evaluation.text.map((text) => <p>{text}</p>)}
+              <p>{s.unknownText}</p>
+              <h4>{s.trial}</h4>
+              <p>{s.trialText}</p>
+              <h4>{overview.exchange.title}</h4>
+              {overview.exchange.text.map((text) => <p>{text}</p>)}
+              <p>{contact.topics}</p>
+              <ul>{contact.topicsList.map((text) => <li>{text}</li>)}</ul>
+            </SiteDisclosure>
+            <SourceList title={design.references[0]} h={h} kinds={aboutAppTexts(language).sources} newWindow={newWindow} />
+          </div>
         </section>
 
         <section class="uh-austausch" aria-labelledby="uh-austausch-h">
-          <h2 class="app-site-h2" id="uh-austausch-h">{overview.exchange.title}</h2>
-          {overview.exchange.text.map((text) => <p>{text}</p>)}
-          <p>{contact.topics}</p>
-          <ul>{contact.topicsList.map((text) => <li>{text}</li>)}</ul>
-          <a class="app-site-button-side" href={w.pfade.kontakt}>{n.kontakt}</a>
+          <h2 class="app-site-h2" id="uh-austausch-h">{t.collaboration}</h2>
+          <p>{t.exchange}</p>
+          <a class="app-site-link" href={w.pfade.kontakt}>{n.kontakt}</a>
         </section>
-
-        <SourceList h={h} kinds={aboutAppTexts(language).sources} newWindow={newWindow} />
       </article>
     </div>
     <AppFooter language={language} />
@@ -145,25 +165,44 @@ const decisions = [
 </BaseLayout>
 
 <style>
-  .uh-oben { max-width: 44rem; margin-bottom: 2.5rem; }
-  .uh-oben p, .uh-design > p { margin: 0 0 0.75rem; }
-  .uh-oben h2 { margin-top: 1.5rem; }
-  .uh-design > p { max-width: 44rem; margin-bottom: 1.5rem; }
-
-  .uh-prinzipien { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem 3.5rem; margin: 0 0 2.5rem; padding: 0; list-style: none; }
+  .uh-oben { max-width: 48rem; margin-bottom: 1.5rem; }
+  @media (min-width: 48rem) {
+    .uh-welt .app-site-h1 { font-size: 2.75rem; }
+    .uh-welt .app-site-h2 { font-size: 1.625rem; }
+    .uh-welt .uh-rahmen h2 { font-size: 1.375rem; }
+    .uh-oben .app-site-lede { font-size: 1.25rem; }
+    :is(.uh-rahmen, .uh-kurz) li, .uh-abschnitt > p, .uh-austausch p { font-size: 1.125rem; }
+  }
+  .uh-rahmen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 2rem; }
+  @media (min-width: 48rem) { .uh-rahmen { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; } }
+  /* vw limits: at strongly enlarged text the padding must not take the room of the words. */
+  .uh-rahmen section { padding: 1.25rem min(1.5rem, 4vw); border: 1px solid var(--tfw-control-border); border-radius: 0.75rem; background: var(--tfw-surface); }
+  .uh-rahmen ul { margin: 0; padding-left: min(1.375rem, 6vw); list-style: disc; }
+  .uh-oben h1, .uh-rahmen :is(h2, li) { hyphens: auto; hyphenate-limit-chars: 12 4 4; }
+  .uh-rahmen li + li { margin-top: 0.25rem; }
+  .uh-abschnitt { margin-bottom: 2rem; }
+  .uh-welt .app-site-h2 { margin-bottom: 0.5rem; }
+  .uh-abschnitt > p { max-width: 52rem; margin: 0 0 1rem; }
+  .uh-austausch p { margin: 0; }
+  .uh-kurz, .uh-material { margin: 0; padding: 0; list-style: none; }
+  .uh-kurz li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: 1.25rem; min-height: 3rem; border-bottom: 1px solid var(--tfw-divider); }
+  .uh-kurz .uh-symbol { width: 1.75rem; height: 1.75rem; }
+  @media (min-width: 48rem) {
+    .uh-kurz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
+    /* The line before the first link of every row lies outside the clipped area; the rest leaves room for the focus ring. */
+    .uh-material { display: flex; flex-wrap: wrap; margin-left: -0.875rem; clip-path: inset(-6px -6px -6px calc(0.875rem - 6px)); }
+    .uh-material li { display: flex; align-items: center; padding-right: 0.875rem; }
+    .uh-material li::before { content: ""; width: 1px; height: 1.125rem; margin-right: 0.875rem; background: var(--tfw-control-border); }
+  }
+  .uh-doku { border: 1px solid var(--tfw-control-border); border-radius: 0.75rem; background: var(--tfw-surface); }
+  .uh-doku :global(.site-disclosure) { padding-inline: min(1.25rem, 4vw); }
+  .uh-doku :global(.site-disclosure:last-child) { border-bottom: 0; }
+  .uh-prinzipien { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem 3.5rem; max-width: none; margin: 1.5rem 0 0; padding: 0; list-style: none; }
   @media (min-width: 48rem) { .uh-prinzipien { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .uh-prinzip { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); align-content: start; gap: 0.875rem; scroll-margin-top: 7.5rem; }
-  @media (min-width: 48rem) { .uh-prinzip:last-child:nth-child(odd) { grid-column: 1 / -1; } }
   .uh-symbol { width: 1.5rem; height: 1.5rem; color: var(--color-brand-blue-dark); }
-  .uh-prinzip-titel { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+  .uh-prinzip-titel { margin: 0 0 0.375rem; font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
   .uh-prinzip-text { margin: 0 0 0.375rem; }
-  .uh-leitlinien-box { max-width: 44rem; margin-bottom: 2.5rem; }
-  .uh-leitlinien-box > p { margin: 0 0 0.75rem; }
-  .uh-stand, .uh-austausch { padding-top: 2rem; border-top: 1px solid var(--tfw-divider); margin-bottom: 2rem; }
-  :is(.uh-stand, .uh-austausch) h3 { margin: 1.25rem 0 0.375rem; font-size: 1.125rem; font-weight: 700; }
-  :is(.uh-oben, .uh-stand, .uh-austausch) ul { max-width: 44rem; margin: 0 0 0.75rem; padding-left: 1.375rem; list-style: disc; }
-  :is(.uh-oben, .uh-stand, .uh-austausch) li + li { margin-top: 0.375rem; }
-  .uh-stand p, .uh-austausch p { max-width: 44rem; margin: 0 0 0.75rem; }
   /* Building blocks shared with the app: in body text size only on the website. */
   .uh-welt :global(:is(.uh-prinzip-belege, .uh-leitlinien, .uh-literatur, .uh-quellen-gruppe, .uh-grau)) { font-size: 1rem; line-height: 1.6; color: var(--tfw-muted); }
 </style>

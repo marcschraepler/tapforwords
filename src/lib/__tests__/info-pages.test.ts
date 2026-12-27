@@ -6,8 +6,9 @@ import { appContent, LANGUAGES } from '../app';
 import { legalPaths } from '../legal';
 import { MAKER, STORY_TEXTS, makerLink } from '../story-texts';
 import { siteTexts } from '../site-shell';
+import { PUBLIC_TEXTS } from '../public-texts';
 import { PROFESSIONAL_TEXTS, notEvaluated } from '../professional-texts';
-import { boardsPrintPath, cardPdfPath } from '../board-templates';
+import { boardsPath, boardsPrintPath, cardPdfPath } from '../board-templates';
 import { CARD_TEXTS } from '../card-texts';
 import { WEB_TEXTS } from '../web-texts';
 import { SCOPE_TEXTS } from '../scope-texts';
@@ -19,6 +20,70 @@ import { backgroundTexts, aboutAppTexts, aboutSiteTexts, STUDIES, PRACTICE, cita
 const page = (path: string) => readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8');
 const mainPart = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('.app-content')!;
 const routesFrom = (path: string) => [...mainPart(path).querySelectorAll('.app-paths a')].map((a) => a.getAttribute('href'));
+
+/** What a page of the website shows before anything is expanded. */
+const visible = (root: Element): string => {
+  const copy = root.cloneNode(true) as Element;
+  copy.querySelectorAll('.sr-only, script, style, details:not([open]) > :not(summary)').forEach((x) => x.remove());
+  copy.querySelectorAll('*').forEach((x) => x.append(' '));
+  return copy.textContent!.replace(/\s+/g, ' ').trim();
+};
+
+describe('Public website: editorial quality (Marc, 27.12.2026)', () => {
+  const site = (path: string, part: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector(part)!;
+
+  it.each([['/', '.app-column', 120], ['/about/', '.app-site-main', 200], ['/background/', '.app-site-main', 300]] as const)('%s stays within its budget of visible words', (path, part, budget) => {
+    const words = visible(site(path, part)).split(' ').filter((x) => /[\p{L}\p{N}]/u.test(x));
+    expect(words.length).toBeGreaterThan(40);
+    expect(words.length).toBeLessThanOrEqual(budget);
+  });
+
+  it.each(LANGUAGES)('details are closed, no paragraph is said twice (%s)', (language) => {
+    const w = siteTexts(language).pfade;
+    for (const [path, count] of [[w.ueber, 4], [w.forschung, 5]] as const) {
+      const main = site(path, '.app-site-main');
+      expect(main.querySelectorAll('details'), path).toHaveLength(count);
+      expect(main.querySelectorAll('details[open], details details'), path).toHaveLength(0);
+      const said = [...main.querySelectorAll('p')].filter((x) => !x.closest('details')).map((x) => x.textContent!.trim());
+      expect(new Set(said).size, path).toBe(said.length);
+    }
+  });
+
+  /** Marc's wording, literally: a change here needs his approval. */
+  const APPROVED = {
+    en: [
+      ['Communicate when words are hard to find.', 'Free communication aid for adults with aphasia.', 'Tap a picture. The app speaks for you. Write or draw what you want to say.', 'Try it now.', 'Ad-free', 'No sign-up', 'In 13 languages', 'Use it or share it', 'Scan with your phone.', 'Communication boards', 'Draw what you mean', 'Aphasia card', 'For professionals and researchers'],
+      ['Everyone deserves to be heard.', 'Making a choice. Asking for help. Sharing a thought. Taking part in a conversation.', 'Tap for Words helps adults with aphasia communicate in everyday life.', 'Large buttons. Clear pictures.', 'Your words. Your photos.', 'Free. No ads. No sign-up.', 'A personal beginning', 'Marc Schraepler von Gerlach created Tap for Words after experiencing a stroke himself. It is an independent project informed by lived experience and research.'],
+      ['Tap for Words is a communication aid for adults with aphasia. It is designed to complement existing communication strategies and professional support.', 'Everyday communication', 'Expressing needs and preferences', 'Supported conversations', 'Not a therapy tool', 'Not yet evaluated in a clinical study', 'Not for emergencies, medical decisions or consent', 'Research informs the design of Tap for Words. The app itself has not yet been evaluated in a clinical study.', 'Feedback and independent evaluation are welcome.', 'Design and evidence', 'Practical resources', 'Printable boards', 'Information for families', 'Scientific references', 'Research and collaboration'],
+    ],
+    de: [
+      ['Sich mitteilen, wenn Worte fehlen.', 'Kostenlose Kommunikationshilfe für Erwachsene mit Aphasie.', 'Tippen Sie auf ein Bild. Die App spricht für Sie. Schreiben oder zeichnen Sie, was Sie mitteilen möchten.', 'Probieren Sie es gleich aus.', 'Werbefrei', 'Ohne Anmeldung', 'In 13 Sprachen', 'Nutzen oder weiterempfehlen', 'Mit dem Handy scannen.', 'Kommunikationstafeln', 'Zeichnen', 'Aphasie-Ausweis', 'Für Fachpersonen und Forschende'],
+      ['Jeder Mensch soll sich mitteilen können.', 'Eine Entscheidung treffen. Um Hilfe bitten. Einen Gedanken teilen. An einem Gespräch teilnehmen.', 'Tap for Words hilft Erwachsenen mit Aphasie, sich im Alltag mitzuteilen.', 'Große Schaltflächen. Klare Bilder.', 'Ihre Worte. Ihre Fotos.', 'Kostenlos. Ohne Werbung. Ohne Anmeldung.', 'Ein persönlicher Anfang', 'Marc Schraepler von Gerlach entwickelte Tap for Words, nachdem er selbst einen Schlaganfall erlebt hatte. Das unabhängige Projekt verbindet persönliche Erfahrung mit Erkenntnissen aus der Forschung.'],
+      ['Tap for Words ist eine Kommunikationshilfe für Erwachsene mit Aphasie. Die App ergänzt bestehende Kommunikationsstrategien und die fachliche Begleitung.', 'Kommunikation im Alltag', 'Bedürfnisse und Wünsche ausdrücken', 'Unterstützte Gespräche', 'Kein Therapieangebot', 'Noch nicht klinisch untersucht', 'Nicht für Notrufe, medizinische Entscheidungen oder Einwilligungen', 'Wissenschaftliche Erkenntnisse fließen in die Gestaltung von Tap for Words ein. Die App selbst wurde noch nicht klinisch untersucht.', 'Rückmeldungen und unabhängige wissenschaftliche Untersuchungen sind willkommen.'],
+    ],
+    fr: [
+      ['Communiquer quand les mots manquent.', 'Aide à la communication gratuite pour les adultes vivant avec une aphasie.', 'Touchez une image. L’application parle pour vous. Écrivez ou dessinez ce que vous voulez dire.', 'Essayez dès maintenant.', 'Sans publicité', 'Sans inscription', 'En 13 langues', 'Utiliser ou partager', 'Scannez avec votre téléphone.', 'Tableaux de communication', 'Dessiner', 'Carte d’aphasie', 'Pour les professionnels et les chercheurs'],
+      ['Tap for Words aide les adultes vivant avec une aphasie à communiquer au quotidien.', 'De grands boutons. Des images claires.', 'Vos mots. Vos photos.', 'Gratuite. Sans publicité. Sans inscription.', 'Une démarche personnelle', 'Marc Schraepler von Gerlach a créé Tap for Words après avoir lui-même vécu un AVC. Ce projet indépendant s’appuie sur l’expérience vécue et les connaissances issues de la recherche.'],
+      ['Tap for Words est une aide à la communication pour les adultes vivant avec une aphasie. Elle complète les stratégies de communication existantes et l’accompagnement professionnel.', 'Communication au quotidien', 'Expression des besoins et des préférences', 'Conversations accompagnées', 'Pas un outil de thérapie', 'Pas encore évaluée dans une étude clinique', 'Pas pour les urgences, les décisions médicales ou les consentements', 'La conception de Tap for Words s’appuie sur la recherche. L’application elle-même n’a pas encore fait l’objet d’une étude clinique.', 'Les retours d’expérience et les évaluations indépendantes sont les bienvenus.'],
+    ],
+  } as const;
+  it.each(['en', 'de', 'fr'] as const)('shows the approved copy word for word (%s)', (language) => {
+    const w = siteTexts(language).pfade;
+    for (const [i, [path, part]] of ([[appContent(language).pfade.tafel, '.app-column'], [w.ueber, '.app-site-main'], [w.forschung, '.app-site-main']] as const).entries()) {
+      const shown = visible(site(path, part));
+      expect(APPROVED[language][i]!.filter((x) => !shown.includes(x)), path).toEqual([]);
+    }
+  });
+
+  it('has its own wording in every language, never English', () => {
+    const sentences = (value: unknown): string[] => (typeof value === 'string' ? [value] : Object.values(value as object).flatMap(sentences));
+    const english = new Set(sentences(PUBLIC_TEXTS.en));
+    for (const language of LANGUAGES.filter((x) => x !== 'en')) {
+      const own = sentences(PUBLIC_TEXTS[language]);
+      expect(own.filter((x) => x.trim() === '' || (x.includes(' ') && english.has(x))), language).toEqual([]);
+    }
+  });
+});
 
 describe('Tap for Words: information pages in the app', () => {
   it.each(LANGUAGES)('shows only purpose, product, approach and access, two groups and the version under „Über“ (%s)', (language) => {
@@ -158,28 +223,34 @@ describe('Tap for Words: information pages in the app', () => {
     for (const path of [p.info, p.geschichte, p.fachkraefte, p.forschung, p.kontakt, p.technik, p.rueckmeldung, w.ueber, w.forschung, w.kontakt]) expect(page(path), path).not.toMatch(/schlaganfall-navigator\.de|Schlaganfall[- ]Navigator/i);
   });
 
-  it.each(LANGUAGES)('website and app say the same about the app, the project, its maker and research (%s)', (language) => {
+  it.each(LANGUAGES)('the website summarises in its own words and keeps everything the app says reachable (%s)', (language) => {
     const p = appContent(language).pfade;
     const w = siteTexts(language).pfade;
-    const n = aboutAppTexts(language).nav;
-    const { design, contact } = PROFESSIONAL_TEXTS[language];
-    const website = (path: string) => {
-      const article = new DOMParser().parseFromString(page(path), 'text/html').querySelector('article')!;
-      article.querySelectorAll('.sr-only').forEach((x) => x.remove());
-      return article;
-    };
+    const u = aboutAppTexts(language);
+    const n = u.nav;
+    const { overview, design, contact } = PROFESSIONAL_TEXTS[language];
+    const t = PUBLIC_TEXTS[language];
+    const website = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('article')!;
     const about = website(w.ueber);
     const professionals = website(w.forschung);
-    // Only in the app: the way to the documentation, which is this very page of the website, the notice above its form and the second opening sentence.
-    const onlyApp = [...design.references, design.link, contact.privacy, aboutAppTexts(language).technology.intro[1]];
+    // Said in short form only, or leading to this very page.
+    const elsewhere = [u.paragraph2, ...design.references, design.link, contact.privacy, u.technology.intro[1]];
     for (const [path, site] of [[p.info, about], [p.geschichte, about], [p.technik, about], [p.fachkraefte, professionals], [p.forschung, professionals], [p.kontakt, professionals]] as const) {
-      const shown = [...site.querySelectorAll('h2, h3, p, li')].map((e) => e.textContent!.trim());
-      const missing = texts(path).filter((t) => !onlyApp.includes(t) && !shown.some((x) => x.includes(t)));
-      expect(missing, path).toEqual([]);
+      const all = site.textContent!.replace(/\s+/g, ' ');
+      expect(texts(path).filter((x) => !elsewhere.includes(x) && !all.includes(x)), path).toEqual([]);
     }
+    const open = visible(about);
+    for (const x of [u.purpose, t.about.examples ?? STORY_TEXTS[language].sections[0]![1], t.about.helps, ...t.about.principles.flat(), t.about.origin]) expect(open).toContain(x);
+    for (const x of [u.paragraph1, STORY_TEXTS[language].sections[1]![1]]) expect(open).not.toContain(x);
+    // Limits stay in sight; the long overview does not come back into the opening.
+    const brief = visible(professionals);
+    for (const x of [t.professionals.intro, ...t.professionals.use.flat(), ...t.professionals.limits.flat(), t.professionals.research]) expect(brief).toContain(x);
+    for (const x of [...overview.intro, ...overview.use.text, ...overview.research.text]) expect(brief).not.toContain(x);
+    for (const path of [boardsPath(language), boardsPrintPath(language), p.karte, cardPdfPath(language), p.angehoerige]) expect(professionals.querySelector(`.uh-material a[href="${path}"]`), path).not.toBeNull();
     expect(website(w.kontakt).textContent).toContain(contact.privacy);
     expect(website(w.kontakt).textContent).toContain(PROFESSIONAL_TEXTS[language].overview.exchange.text[0]);
-    expect([...about.querySelectorAll('.us-welt-hinter a')].map((x) => x.getAttribute('href'))).toEqual([w.kontakt, makerLink(language).href]);
+    expect([...about.querySelectorAll('.us-welt-hinter a')].map((x) => x.getAttribute('href'))).toEqual([makerLink(language).href]);
+    expect(about.querySelector(`#us-geschichte a[href="${w.kontakt}"]`)).not.toBeNull();
     // One name per page: heading and navigation of the website, row and title in the app.
     const header = [...new DOMParser().parseFromString(page(w.ueber), 'text/html').querySelectorAll('.app-site-nav a')].map((x) => x.textContent!.trim());
     expect(header.slice(1)).toEqual([appContent(language).helpPage.areas.info.titel, n.fachkraefte]);

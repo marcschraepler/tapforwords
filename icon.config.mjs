@@ -83,6 +83,8 @@ export const ICON_PH = [
   'gear-six-bold',
   'gear-six-fill',
   'squares-four-bold',
+  'person-simple-circle-bold',
+  'stack-bold',
   'list-bullets-bold',
   'list-bullets-fill',
   'question-bold',

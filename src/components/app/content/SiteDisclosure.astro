@@ -1,0 +1,56 @@
+---
+/** Expandable section of the public website; native <details>, so that it works by keyboard, with a screen reader and without script. */
+import { Icon } from 'astro-icon/components';
+interface Props { title: string; id: string; level?: 2 | 3 }
+const { title, id, level = 3 } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
+---
+
+<details class="site-disclosure" id={id} data-site-disclosure>
+  <summary><Heading class="site-disclosure-title">{title}</Heading><Icon name="ph:caret-down-bold" class="site-disclosure-mark" aria-hidden="true" /></summary>
+  <div class="site-disclosure-content"><slot /></div>
+</details>
+
+<style>
+  .site-disclosure { border-bottom: 1px solid var(--tfw-divider); scroll-margin-top: 7.5rem; }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding-block: 0.5rem; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .site-disclosure-mark { flex: none; width: 1.25rem; height: 1.25rem; }
+  .site-disclosure[open] > summary > .site-disclosure-mark { transform: rotate(180deg); }
+  summary:hover .site-disclosure-title { text-decoration: underline; text-underline-offset: 3px; }
+  summary:focus-visible { outline: 3px solid var(--tfw-focus); outline-offset: 2px; border-radius: 4px; }
+  .site-disclosure-title { min-width: 0; margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+  .site-disclosure-content { padding: 0.5rem 0 2rem; }
+  :global(:where(.site-disclosure-content) :where(p, ul, dl)) { max-width: 44rem; margin: 0 0 0.75rem; }
+  :global(:where(.site-disclosure-content) :where(ul:not([role]))) { padding-left: 1.375rem; list-style: disc; }
+  :global(:where(.site-disclosure-content) :where(ul:not([role]) li + li)) { margin-top: 0.375rem; }
+  :global(:where(.site-disclosure-content) :where(h3, h4)) { margin: 1.5rem 0 0.25rem; font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
+  :global(:where(.site-disclosure-content) > :where(h3, h4):first-child) { margin-top: 0; }
+  @media print {
+    .site-disclosure-mark { display: none; }
+    .site-disclosure::details-content { display: block; height: auto; content-visibility: visible; }
+  }
+</style>
+
+<script>
+  /** Browsers that do not open a closed <details> for an address with an anchor, and those that would print it closed. */
+  const reveal = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    const closed = target?.closest<HTMLDetailsElement>('details[data-site-disclosure]:not([open])');
+    if (!target || !closed) return;
+    closed.open = true;
+    target.scrollIntoView();
+  };
+  let opened: HTMLDetailsElement[] = [];
+  document.addEventListener('astro:page-load', reveal);
+  addEventListener('hashchange', reveal);
+  addEventListener('beforeprint', () => {
+    opened = [...document.querySelectorAll<HTMLDetailsElement>('details[data-site-disclosure]:not([open])')];
+    for (const d of opened) d.open = true;
+  });
+  addEventListener('afterprint', () => {
+    for (const d of opened) d.open = false;
+    opened = [];
+  });
+</script>
