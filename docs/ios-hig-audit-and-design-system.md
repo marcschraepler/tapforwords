@@ -684,6 +684,18 @@ Marc's decision of 27.12.2026. This is the reference for the groups of the setti
 - **No visible headings.** Every group has a name for screen readers only; a group with one row has the name of that row. All groups look the same.
 - **Changes need Marc's explicit approval first**, with exact place and reason: another entry, group, order or name. People with aphasia find their way by place; a moved row has to be learned again. The tests in `data.test.ts` and `boards.e2e.ts` protect this decision.
 
+## 38. A home page that can be small (27.12.2026)
+
+Approved by Marc. 18 tiles on three pages are too much for some people, and the topics under “More words” repeated what the home page already showed.
+
+- **Six tiles for a new device:** `hilfe`, `toilette`, `durst`, `schmerzen`, `verstehe`, `noch-einmal`, one page without paging. The other twelve wait under “Hidden tiles”; `zeit`, `ja-oder-nein` and `nicht-das` are on no ready-made board and are only reachable there. That six is the right number has not been tested with people with aphasia.
+- **Nobody loses a tile:** `DEFAULT_START_IDS` stays at 18 and is what a device without a stored order shows. A new device gets a stored order instead (`src/lib/new-device.ts`), written before the grid is drawn. New is only who has no value of the app in storage and no service worker, in any language; in doubt a device counts as known. The native apps go by the counter of their recovery copy.
+- **Backups:** the untouched six are no content. A file without an order brings all 18 to a new device. The file of a new device never hides one of the twelve on a device in use, because nobody chose to hide them.
+- **“Add to start page”** stands in the corner of the large view of a ready-made board, where home tiles have “Edit”. The tile goes to the end, so learned places stay, and it stays on the board too. If it is on the home page, the same place says so as a status, not a button: a second tap must never remove a tile. Removing stays Edit, then Hide.
+- **No marks on the small tiles:** a check mark there can be read as “chosen” or “yes”. No selection mode in “More words”: a tap there always speaks.
+- **“Hide all”** stands below the tiles in “My tiles”, applies at once and can be undone. Own tiles stay. No tile is forced; Yes, No and Don’t know are always there.
+- **Hospital board:** what the home page does not have comes first (`aufstehen`, `erklaeren`, `kalt`, `warm`). The other five topics keep their order.
+
 ## Text size and zoom in the native apps
 
 Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 %): on iOS read from the system body style, on Android from the font scale, with the WebView's text zoom off. From 150 % `<html>` carries `app-large-font`: the bottom bar labels stay at 17 px, as iOS tab bars do not grow with Dynamic Type, the board's page buttons are no longer sticky, and below 600 px the board has one column.

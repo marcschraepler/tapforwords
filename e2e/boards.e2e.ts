@@ -5,7 +5,7 @@ import { layoutFaults, show, type View } from './layout-audit';
 const LANGUAGES = ['de', 'en', 'fr', 'it', 'es', 'pt', 'nl', 'sv', 'pl', 'tr', 'uk', 'ru', 'zh'];
 const base = (language: string) => (language === 'en' ? '/' : `/${language}/`);
 const BOARDS = ['hospital', 'doctor', 'pharmacy', 'office', 'home', 'travel'];
-const HOSPITAL = ['Hilfe', 'Toilette', 'Durst', 'Schmerzen', 'Aufstehen', 'Erklären', 'Hunger', 'Kalt', 'Warm'];
+const HOSPITAL = ['Aufstehen', 'Erklären', 'Kalt', 'Warm', 'Hilfe', 'Toilette', 'Durst', 'Schmerzen', 'Hunger'];
 
 const shown = (page: Page) => page.locator('[data-app-tiles] > li:not([data-app-off]):not([data-app-hidden])');
 const words = async (page: Page) => (await shown(page).locator('.app-word').allTextContents()).map((w) => w.replace(/\u00ad/g, '').trim());
@@ -18,12 +18,12 @@ const size = (page: Page, value: string) => page.addInitScript((g) => localStora
 
 test('A board speaks and shows its sentence like the personal one', async ({ page }) => {
   await page.goto('/de/boards/hospital/');
-  await page.locator('[data-sentence="Ich habe Durst."]').first().click();
-  await expect(page.locator('[data-app-large-text]')).toHaveText('Ich habe Durst.');
+  await page.locator('[data-sentence="Bitte helfen Sie mir beim Aufstehen."]').first().click();
+  await expect(page.locator('[data-app-large-text]')).toHaveText('Bitte helfen Sie mir beim Aufstehen.');
   await expect(page.locator('[data-app-large-edit]')).toBeHidden();
   await close(page);
-  await expect(page.locator('[data-sentence="Ich habe Durst."]').first()).toBeFocused();
-  expect(await spoken(page)).toEqual(['Ich habe Durst.']);
+  await expect(page.locator('[data-sentence="Bitte helfen Sie mir beim Aufstehen."]').first()).toBeFocused();
+  expect(await spoken(page)).toEqual(['Bitte helfen Sie mir beim Aufstehen.']);
 });
 
 for (const [value, per] of [['standard', 6], ['gross', 4], ['sehr-gross', 2]] as const)
@@ -62,7 +62,7 @@ test('With blocked session storage a board speaks, and Write leads back to it', 
   await page.goto('/de/boards/hospital/');
   await expect(state(page)).toHaveText(/^1 von/);
   await shown(page).first().locator('.app-tile').click();
-  await expect(page.locator('[data-app-large-text]')).toHaveText('Ich brauche bitte Hilfe.');
+  await expect(page.locator('[data-app-large-text]')).toHaveText('Bitte helfen Sie mir beim Aufstehen.');
   await pause(page);
   await page.locator('[data-app-close]').click();
   await pause(page);
@@ -212,8 +212,8 @@ test('Offline after the first visit: selection, all boards and the PDF list', as
   await request.post('/__stoerung', { data: { aus: true } });
   for (const path of ['', ...BOARDS.map((b) => `${b}/`), 'print/']) await designed(page, `/de/boards/${path}`);
   await page.goto('/de/boards/hospital/');
-  await page.locator('[data-sentence="Ich habe Durst."]').first().click();
-  await expect(page.locator('[data-app-large-text]')).toHaveText('Ich habe Durst.');
+  await page.locator('[data-sentence="Bitte helfen Sie mir beim Aufstehen."]').first().click();
+  await expect(page.locator('[data-app-large-text]')).toHaveText('Bitte helfen Sie mir beim Aufstehen.');
 });
 
 test('A board that could not be stored says so offline, never shows another one, and is added later', async ({ page, request }) => {

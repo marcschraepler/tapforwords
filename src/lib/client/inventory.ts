@@ -1,6 +1,7 @@
 import { loadOrder, BOARD, type OrderEntry } from '../order';
 import { loadCustom } from '../sentences';
-import { buildBoard, brauchtBoard, insert, unify } from '../board';
+import { BUNDLED_IDS, buildBoard, brauchtBoard, insert, unify } from '../board';
+import { DEFAULT_START_IDS } from '../library';
 import { sentenceUid } from '../order';
 import { read, write, STORAGE_KEYS } from './storage';
 
@@ -88,4 +89,20 @@ export function appendToBoard(uid: string, custom?: readonly string[]): boolean 
   if (board.r.includes(uid)) return true;
   const order = loadOrder(read(STORAGE_KEYS.ORDER));
   return write(STORAGE_KEYS.ORDER, JSON.stringify({ ...order, [BOARD]: { ...insert(board, uid), aus: board.aus.filter((k) => k !== uid) } }));
+}
+
+/** Whether a bundled tile is shown on the home page. */
+export function isOnHome(uid: string): boolean {
+  const board = loadBoardOrDefault();
+  return !board.aus.includes(uid) && (DEFAULT_START_IDS.includes(uid) || Boolean(board.ein?.includes(uid)));
+}
+
+/** Shows a bundled tile at the end of the home page, even if it had a place further ahead once: every place already learned stays. */
+export function addToHome(uid: string): boolean {
+  if (!BUNDLED_IDS.includes(uid)) return false;
+  if (isOnHome(uid)) return true;
+  const board = loadBoardOrDefault();
+  const on = DEFAULT_START_IDS.includes(uid) ? board.ein : [...new Set([...(board.ein ?? []), uid])];
+  const updated: OrderEntry = { ...board, r: [...board.r.filter((k) => k !== uid), uid], aus: board.aus.filter((k) => k !== uid), ...(on && { ein: on }) };
+  return write(STORAGE_KEYS.ORDER, JSON.stringify({ ...loadOrder(read(STORAGE_KEYS.ORDER)), [BOARD]: updated }));
 }

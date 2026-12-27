@@ -46,7 +46,7 @@ type Open =
 type Back =
   | { art: 'satz'; satz: string; index: number; bild?: SentenceImage; tafel: OrderEntry; ton: Blob | null }
   | { art: 'foto'; foto: Photo; tafel: OrderEntry; ton: Blob | null }
-  | { art: 'aus'; uid: string };
+  | { art: 'aus'; uids: string[] };
 
 function imageElement(href: string): SVGSVGElement {
   return createImageSvg(href);
@@ -214,11 +214,12 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   const removeUid = (uid: string) => {
     saveBoard(removeOff(board(), (k) => k === uid));
   };
-  const placeOff = (uid: string, off: boolean) => {
+  const placeOff = (uids: readonly string[], off: boolean) => {
     const e = withSequence(board());
-    const without = e.aus.filter((k) => k !== uid);
-    const on = off || !grid.querySelector(`li[data-app-id="${CSS.escape(uid)}"][data-app-default-off]`) ? e.ein : [...new Set([...(e.ein ?? []), uid])];
-    saveBoard({ ...e, aus: off ? [...without, uid] : without, ...(on && { ein: on }) });
+    const without = e.aus.filter((k) => !uids.includes(k));
+    const more = off ? [] : uids.filter((k) => grid.querySelector(`li[data-app-id="${CSS.escape(k)}"][data-app-default-off]`));
+    const on = more.length ? [...new Set([...(e.ein ?? []), ...more])] : e.ein;
+    saveBoard({ ...e, aus: off ? [...without, ...uids] : without, ...(on && { ein: on }) });
   };
 
   const tiles = () =>
@@ -527,6 +528,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     save: saveAdjustment,
     swapped: t.swapped,
     ausgeblendet: () => hiddenItems().length,
+    mitgeliefert: () => bundledShown().length,
     highlight: (k) => highlight(k),
     closeBar,
     guard,
@@ -954,11 +956,24 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     const name = nameTile(uid);
     inventory.check();
     const slot = slotFrom(uid);
-    placeOff(uid, true);
+    placeOff([uid], true);
     sheetTrigger = null;
     closeSheet();
-    showBar(fill(t.hiddenMessage, { satz: name }), { art: 'aus', uid });
+    showBar(fill(t.hiddenMessage, { satz: name }), { art: 'aus', uids: [uid] });
     focusAmSlot(slot);
+  };
+
+  const bundledShown = () => tiles().filter((k) => !k.eigen && !k.aus).map((k) => k.uid);
+  /** Own tiles stay. Applies at once, like bringing one back, and with one tap everything is as before. */
+  const hideAll = (button: HTMLElement) => {
+    inventory.check();
+    const uids = bundledShown();
+    if (!uids.length) return;
+    placeOff(uids, true);
+    order.draw();
+    showBar(button.dataset.done ?? '', { art: 'aus', uids });
+    el('[data-app-return-button]').focus({ preventScroll: true });
+    bar.scrollIntoView?.({ block: 'nearest' });
   };
 
   const takeBack = async () => {
@@ -967,8 +982,9 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     if (!was) return;
     inventory.check();
     if (was.art === 'aus') {
-      placeOff(was.uid, false);
-      focusTile(was.uid);
+      placeOff(was.uids, false);
+      order.draw();
+      focusTile(was.uids[0]!);
     } else if (was.art === 'satz') {
       if (was.bild) images = { ...images, [was.satz]: was.bild };
       saveSentences(setAgainOn(sentences, was.satz, was.index));
@@ -1022,13 +1038,16 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       const editButton = match('[data-app-large-edit]');
       if (editButton) return edit(editButton.dataset.appUid ?? '');
       if (match('[data-app-tile-new]')) return openSheet({ art: 'neu' });
+      const all = match('[data-app-hide-all]');
+      if (all) return hideAll(all);
       if (match('[data-app-arrange-hidden]')) return openHidden();
       const on = match('[data-app-unhide]');
       if (on) {
         const buttons = () => [...list.querySelectorAll<HTMLElement>('[data-app-unhide]')];
         const index = buttons().indexOf(on);
         shown = on.dataset.appUnhide!;
-        placeOff(shown, false);
+        closeBar();
+        placeOff([shown], false);
         order.draw();
         const rest = buttons();
         if (rest.length === 0) {

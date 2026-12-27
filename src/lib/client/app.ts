@@ -15,6 +15,7 @@ import { keepAwake } from './wakelock';
 import { SPEAK_EVENT, SOUND_ERROR_EVENT, SOUND_START_EVENT, activeGender, initVoice, canSpeakFreely, canSpeak, speak, speakRecording, speaksCurrent, voicesState, stop, soundRunning, showPlayback, stopMeant } from './speak';
 import { recordingUrl } from './recordings';
 import { announce } from './announcement';
+import { addToHome, isOnHome } from './inventory';
 import { staysStored, remove, read, write, STORAGE_KEYS } from './storage';
 import { settingsValues, arrowChoice } from './choice';
 import { appearanceChoice, readAppearance } from './appearance';
@@ -344,6 +345,16 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     reportSilent(speaks);
   };
 
+  /** On a ready-made board: put the shown tile on the home page as well, or say that it is there. */
+  const toHome = root.querySelector<HTMLElement>('[data-app-to-home]');
+  const onHome = root.querySelector<HTMLElement>('[data-app-on-home]');
+  const showHome = () => {
+    if (!toHome || !onHome) return;
+    const there = Boolean(shownTile) && isOnHome(shownTile!);
+    toHome.hidden = !shownTile || there;
+    onHome.hidden = !there;
+  };
+
   const showLarge = (sentence: string, from: HTMLElement, imageUrl?: string, motif = false) => {
     if (!dialog || !largeText) return;
     waiting = null;
@@ -359,6 +370,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
       largeEdit.hidden = !uid;
       largeEdit.dataset.appUid = uid ?? '';
     }
+    showHome();
     largeText.textContent = sentence;
     if (largeImage) {
       largeImage.hidden = !imageUrl;
@@ -411,6 +423,18 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
         trackUmami('sprechhilfe-gross', { quelle: 'karte', app: asApp() });
       }
       if (target.closest('[data-app-close]')) dialog?.close();
+      if (toHome && target.closest('[data-app-to-home]') && shownTile) {
+        if (addToHome(shownTile)) {
+          haptics('leicht');
+          staysStored();
+          showHome();
+          // The button is gone; the focus also reads the new state aloud.
+          onHome?.focus({ preventScroll: true });
+        } else if (noVoice) {
+          noVoice.textContent = toHome.dataset.failed ?? '';
+          showNoVoice(true);
+        }
+      }
       if (target.closest('[data-app-replay]') && largeText && (largeText.textContent || recording())) {
         if (soundRunning()) {
           if (!stopMeant(e)) return;

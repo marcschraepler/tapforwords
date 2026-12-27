@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createCopy, OPEN, COUNTER, type Store } from '../../../native/web/copy';
+import { NEW_START_STORED } from '../new-device';
 import type { Photo } from '../client/photos';
 import type { Recording } from '../client/recordings';
 
 const SENTENCES = 'navigator-sprechhilfe-saetze';
+const ORDER = 'navigator-sprechhilfe-ordnung';
 
 function newStorage() {
   const m = new Map<string, string>();
@@ -195,5 +197,30 @@ describe('Recovery copy', () => {
     await start().start(true);
     expect(storage.getItem(OPEN)).toBeNull();
     expect(states().some(([, s]) => s.includes('Spät.'))).toBe(true);
+  });
+
+  it('is still restored when the page took the cleared device for a new one', async () => {
+    await withData();
+    await start().start(false);
+    lose();
+    storage.setItem(ORDER, NEW_START_STORED);
+    expect(await start().start(false)).toBe('daten');
+    expect(storage.getItem(SENTENCES)).toBe('["Hallo."]');
+    expect(storage.getItem(ORDER)).toBeNull();
+  });
+
+  it('gives all tiles back to somebody who had stored nothing', async () => {
+    await start().start(false);
+    lose();
+    storage.setItem(ORDER, NEW_START_STORED);
+    expect(await start().start(false)).toBe('daten');
+    expect(storage.getItem(ORDER)).toBeNull();
+    expect(storage.getItem(COUNTER)).not.toBeNull();
+  });
+
+  it('keeps the six tiles of a new device', async () => {
+    storage.setItem(ORDER, NEW_START_STORED);
+    expect(await start().start(false)).toBe('nichts');
+    expect(storage.getItem(ORDER)).toBe(NEW_START_STORED);
   });
 });

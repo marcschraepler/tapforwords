@@ -18,6 +18,7 @@ import { CARD_TEXTS } from '../lib/card-texts';
 import { NATIVE } from '../lib/native';
 import { audioDirectory } from '../lib/voice-data';
 import { FIRST_USE_ACTIVE, FIRST_USE_KNOWN } from '../lib/first-use';
+import { NEW_DEVICE_SCRIPT } from '../lib/new-device';
 
 interface Props {
   language: Language;
@@ -118,7 +119,10 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
       const chosen = /(?:^|;\s*)sh_lang=([a-z]{2})\b/.exec(document.cookie);
       if (chosen) {
         const choice = chosen[1];
-        if (choice !== 'en' && Object.prototype.hasOwnProperty.call(autoBases, choice)) location.replace(autoBases[choice] + location.search + location.hash);
+        if (choice !== 'en' && Object.prototype.hasOwnProperty.call(autoBases, choice)) {
+          window.appMovesOn = true;
+          location.replace(autoBases[choice] + location.search + location.hash);
+        }
         return;
       }
       const list = navigator.languages && navigator.languages.length ? navigator.languages : (navigator.language ? [navigator.language] : []);
@@ -129,10 +133,12 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
         if (Object.prototype.hasOwnProperty.call(autoBases, code)) { target = code; break; }
       }
       if (target !== 'en' && autoBases[target]) {
+        window.appMovesOn = true;
         location.replace(autoBases[target] + location.search + location.hash);
       }
     })();
   </script>
+  {!own && <script is:inline slot="head" set:html={NEW_DEVICE_SCRIPT} />}
   <div class="app-site-shell" data-app-site>
   <AppHeader
     language={language}
@@ -1325,6 +1331,10 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
   .app-large-text.app-large-long { font-size: clamp(min(1.375rem, 9vw), 5.5vw, 2.125rem); font-weight: 600; text-align: left; width: 100%; }
   .app-large-edit { margin-left: auto; text-decoration: none; display: inline-flex; align-items: center; gap: 0.375rem; flex: none; min-height: min(3rem, max(44px, 10dvh)); padding: 0 0.25rem; border: 0; border-radius: var(--app-radius-small); background: transparent; color: var(--app-blue-deep); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
   .app-large-edit[hidden] { display: none; }
+  /* A state, not a button: same place, but quiet. */
+  p.app-large-edit { margin-block: 0; color: var(--app-quiet); }
+  .app-large-edit:is([data-app-to-home], [data-app-on-home]) { flex: 0 1 auto; max-width: 100%; white-space: normal; text-align: start; }
+  .app-large-edit:is([data-app-to-home], [data-app-on-home]) span { min-width: 0; overflow-wrap: break-word; }
   .app-large-edit svg { width: 1.25rem; height: 1.25rem; flex: none; }
   /* In landscape height is scarce: picture and sentence side by side. */
   @media screen and (orientation: landscape) and (max-height: 500px) {
@@ -1734,6 +1744,9 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
   .app-arrange-new svg { flex: none; width: 1.375rem; height: 1.375rem; }
   .app-arrange-hidden { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3.25rem; margin-bottom: 0.625rem; }
   .app-arrange-hidden[hidden] { display: none; }
+  /* Below the tiles: seldom needed, and the tiles keep their place on the screen. */
+  .app-arrange-hideall { width: 100%; min-height: 3.25rem; margin-block: 0.75rem 0.625rem; }
+  .app-arrange-hideall[hidden] { display: none; }
   .app-arrange-hidden svg { flex: none; width: 1.25rem; height: 1.25rem; }
   .app-overview { display: grid; gap: 0.5rem; margin-inline: -0.375rem; }
   .app-overview section { min-width: 0; padding: 0.375rem; border-radius: var(--app-radius); background: var(--app-surface-secondary); }

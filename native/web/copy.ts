@@ -4,6 +4,8 @@
  */
 import type { Photo } from '../../src/lib/client/photos';
 import type { Recording } from '../../src/lib/client/recordings';
+import { STORAGE_KEYS } from '../../src/lib/constants';
+import { COPY_COUNTER, NEW_START_STORED } from '../../src/lib/new-device';
 
 export interface Store {
   /** Creates the folder (if needed) and lists it; throws if the storage does not work. */
@@ -34,7 +36,7 @@ type State = { schema: number; nr: number; zeit: number; eintraege: Record<strin
 const SCHEMA = 1;
 const STATES = ['stand-a.json', 'stand-b.json'] as const;
 const stateFile = (nr: number) => STATES[nr % 2]!;
-export const COUNTER = 'tfw-kopie-nr';
+export const COUNTER = COPY_COUNTER;
 export const OPEN = 'tfw-kopie-offen';
 /** As long as one of these has a value, web storage counts as present. */
 const OWN = ['saetze', 'satzbilder', 'kacheln', 'ordnung', 'karte'].map((n) => `navigator-sprechhilfe-${n}`).concat('navigator-kommunikationskarte');
@@ -179,12 +181,15 @@ export function createCopy({ store, storage, fotos: photos, recordings }: { stor
         if (newer) return 'nichts';
         locked = false;
         last = state;
-        const empty = OWN.every((k) => storage.getItem(k) === null);
+        // After the system has cleared web storage, the page looks new and has already stored its first six tiles.
+        const looksNew = storage.getItem(STORAGE_KEYS.ORDER) === NEW_START_STORED;
+        const empty = OWN.every((k) => storage.getItem(k) === null || (looksNew && k === STORAGE_KEYS.ORDER));
         if (storage.getItem(COUNTER) === null) {
           // Restore nothing without a difference: a page change in the middle of the first write would otherwise reload.
-          const missing = !!state && (state.fotos.length > 0 || !!state.aufnahmen?.length || Object.entries(state.eintraege).some(([k, v]) => storage.getItem(k) !== v));
+          const missing = !!state && (state.fotos.length > 0 || !!state.aufnahmen?.length || (looksNew && !(STORAGE_KEYS.ORDER in state.eintraege)) || Object.entries(state.eintraege).some(([k, v]) => storage.getItem(k) !== v));
           if (state && empty && missing) {
             const complete = await retrievePhotos(state);
+            if (looksNew) storage.removeItem(STORAGE_KEYS.ORDER);
             for (const [k, v] of Object.entries(state.eintraege)) if (belongsToCopy(k)) storage.setItem(k, v);
             storage.setItem(COUNTER, String(state.nr));
             if (complete) storage.removeItem(OPEN);

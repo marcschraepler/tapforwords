@@ -29,6 +29,8 @@ interface Services {
   swapped: string;
   /** Number of tiles that can be brought back. */
   ausgeblendet: () => number;
+  /** Number of tiles of the app that are shown. */
+  mitgeliefert: () => number;
   highlight: (uid: string) => void;
   closeBar: () => void;
   guard: HistoryGuard;
@@ -57,6 +59,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
   const notice = text.parentElement!;
   const intro = root.querySelector<HTMLElement>('[data-app-arrange-intro]');
   const hidden = root.querySelector<HTMLElement>('[data-app-arrange-hidden]')!;
+  const hideAll = root.querySelector<HTMLElement>('[data-app-hide-all]');
   const leaveLink = root.querySelector<HTMLAnchorElement>('[data-app-arrange-leave]')!;
   const header = title.closest('header')!;
   const updated = root.querySelector<HTMLElement>('.app-arrange-new[data-app-tile-new]');
@@ -120,6 +123,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     const hiddenCount = d.ausgeblendet();
     if (!active) return;
     hidden.hidden = hiddenCount === 0;
+    if (hideAll) hideAll.hidden = d.mitgeliefert() === 0;
     hidden.querySelector('[data-app-number]')!.textContent = `(${hiddenCount})`;
     const state = JSON.stringify(pages.map((s) => s.map((k) => [k.uid, k.wort])));
     if (updated || state !== drawn) {
@@ -275,6 +279,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     delete root.dataset.appMode;
     field.hidden = notice.hidden = leaveLink.hidden = choice.hidden = overview.hidden = hidden.hidden = true;
     if (updated) updated.hidden = true;
+    if (hideAll) hideAll.hidden = true;
     if (intro) intro.hidden = true;
     overview.replaceChildren();
     header.classList.remove('app-bar-below');

@@ -2,7 +2,9 @@
 /**
  * A ready-made board for one situation. It works like the personal board (same tiles, pages, answers and large view) but
  * belongs to nobody: no arranging, no editing, no own pictures or recordings. Of the settings only the tile size applies.
+ * The large view can put a tile on the home page as well; the board itself never changes.
  */
+import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import Grid from './Grid.astro';
 import Paging from './Pager.astro';
@@ -14,10 +16,12 @@ import { boardPath, boardPhrases, boardsPath, type BoardId } from '../../lib/boa
 import { breadcrumbData } from '../../lib/structured-data';
 import { NATIVE } from '../../lib/native';
 import { BOARD_TEXTS, fillBoardText } from '../../lib/board-texts';
+import { HOME_TEXTS } from '../../lib/home-texts';
 
 interface Props { language: Language; board: BoardId }
 const { language, board } = Astro.props;
 const t = BOARD_TEXTS[language];
+const home = HOME_TEXTS[language];
 const phrases = boardPhrases(language, board);
 const words = phrases.slice(0, 3).map((p) => p.wort.replace(/\u00ad/g, '')).join(language === 'zh' ? '、' : ', ');
 ---
@@ -40,5 +44,15 @@ const words = phrases.slice(0, 3).map((p) => p.wort.replace(/\u00ad/g, '')).join
     <Paging language={language} />
   </div>
   <CommunicationActions slot="dock" language={language} />
+  <Fragment slot="gross-ecke">
+    <button type="button" class="app-large-edit" data-app-to-home data-failed={home.failed} aria-label={home.addLabel} hidden>
+      <Icon name="ph:plus-bold" aria-hidden="true" />
+      <span>{home.add}</span>
+    </button>
+    <p class="app-large-edit" data-app-on-home tabindex="-1" hidden>
+      <Icon name="ph:check-bold" aria-hidden="true" />
+      <span>{home.there}</span>
+    </p>
+  </Fragment>
   {!NATIVE && <BoardSheet slot="blatt" language={language} board={board} />}
 </AppLayout>

@@ -38,7 +38,11 @@ function fakeVoice(late: boolean): void {
   });
 }
 
-export const test = base.extend<{ voicesLate: boolean }>({
+export const test = base.extend<{ voicesLate: boolean; newDevice: boolean }>({
+  newDevice: [false, { option: true }],
+  // Somebody who has used the app before: all default tiles on the home page. `newDevice` starts with the six of a first visit.
+  storageState: async ({ newDevice, baseURL }, use) =>
+    use(newDevice ? undefined : { cookies: [], origins: [{ origin: baseURL!, localStorage: [{ name: 'navigator-sprechhilfe-erstinfo', value: 'gesehen' }] }] }),
   voicesLate: [false, { option: true }],
   // Playwright requires an object pattern here, even without dependencies.
   // eslint-disable-next-line no-empty-pattern

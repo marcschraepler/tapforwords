@@ -4,6 +4,7 @@ import { NATIVE } from '../../lib/native';
 import { STORAGE_ERROR_APP } from '../../lib/native-texts';
 import AppLayout from '../AppLayout.astro';
 import { INTRO_TEXTS } from '../../lib/intro-texts';
+import { HOME_TEXTS } from '../../lib/home-texts';
 import CustomTileManager from './CustomTileManager.astro';
 import { Icon } from 'astro-icon/components';
 import Grid, { type Tile } from './Grid.astro';
@@ -120,6 +121,7 @@ const groups = [
     </button>
     <p class="app-arrange-text" data-hint={w.arrangeNotice} data-second={w.chooseSecond} hidden data-pagefind-ignore data-app-not-print><span data-app-arrange-text></span></p>
     <div class="app-overview" data-app-overview data-page={w.seite} data-startpage={w.homePage} hidden data-pagefind-ignore data-app-not-print></div>
+    <button type="button" class="app-button app-arrange-hideall" data-app-hide-all data-done={HOME_TEXTS[language].allHidden} hidden data-pagefind-ignore data-app-not-print>{HOME_TEXTS[language].hideAll}</button>
   </div>
   <script type="application/json" id="app-library" is:inline set:html={libraryJson} />
   <CustomTileManager language={language} />

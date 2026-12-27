@@ -17,7 +17,8 @@ import { TILES_KIND } from '../tile-share';
 import { allPhotos, refusesFiles, savePhoto } from './photos';
 import { allRecordings, saveRecording, uidsOfTiles } from './recordings';
 import type { RecordingTexts } from '../recording-texts';
-import { staysStored, read, write, STORAGE_KEYS } from './storage';
+import { staysStored, read, remove, write, STORAGE_KEYS } from './storage';
+import { LATER_IDS, untouchedStart } from '../new-device';
 import { fill, quantities, pageTexts } from './texts';
 
 /** Save sentences, photos and order as a file and load them again on another device. */
@@ -72,7 +73,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
       }
       const recorded = Object.keys(recordings).length;
       const order = loadOrder(read(STORAGE_KEYS.ORDER));
-      const ordered = Object.keys(order).length > 0;
+      const ordered = Object.keys(order).length > 0 && !untouchedStart(order);
       const cardRaw = read(STORAGE_KEYS.APP_CARD);
       // A damaged entry reads as the standard card; restoring that would replace a good card on the other device.
       const readCard = cardRaw ? loadCard(cardRaw) : undefined;
@@ -207,9 +208,18 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
         }
       }
 
-      let ordered = Object.keys(content.ordnung).length > 0;
+      const stored = loadOrder(read(STORAGE_KEYS.ORDER));
+      const untouched = untouchedStart(stored);
+      const inFile = Object.keys(content.ordnung).length > 0;
+      // A file without an order comes from a device that showed all default tiles; the six of a new device would hide some.
+      if (!inFile && untouched) {
+        // Marks the device as known, otherwise it would count as new again on the next page.
+        write(STORAGE_KEYS.FIRST_USE, 'gesehen');
+        remove(STORAGE_KEYS.ORDER);
+      }
+      let ordered = inFile && !untouchedStart(content.ordnung);
       if (ordered) {
-        const local = loadOrder(read(STORAGE_KEYS.ORDER));
+        const local = untouched ? {} : stored;
         // `start` and `phrases` of the file only flow in via the board; locally they stay as they are.
         const fileBoard = content.ordnung.tafel;
         const other = Object.fromEntries(Object.entries(content.ordnung).filter(([k]) => !['start', 'phrases', 'tafel'].includes(k)));
@@ -227,7 +237,10 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
         const fromFile = mixed ? unify(rawFile, custom, true) : rawFile;
         const localBoard = mixed ? unify(rawLocal, sentencesBefore.map(sentenceUid)) : rawLocal;
         const updated = { ...local, ...other };
-        if (fromFile) updated.tafel = localBoard ? mergeStart(localBoard, fromFile) : fromFile;
+        // What a new device never showed is hidden in its file, although nobody chose that: a device in use keeps it.
+        const shownHere = untouched ? [] : LATER_IDS.filter((k) => !localBoard?.aus.includes(k));
+        const file = fromFile && { ...fromFile, aus: fromFile.aus.filter((k) => !shownHere.includes(k)) };
+        if (file) updated.tafel = localBoard ? mergeStart(localBoard, file) : file;
         else if (localBoard) updated.tafel = localBoard;
         ordered = remember(STORAGE_KEYS.ORDER, updated);
       }

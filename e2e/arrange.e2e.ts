@@ -124,10 +124,11 @@ test('Tapping: two tiles swap immediately, “Rückgängig” takes back each st
   await open(page);
   const before = await sequence(page);
   await tile(page, 'hilfe').click();
+  // Scrolling to the next tile puts it where the last tap was; within a second that counts as a stray second tap.
+  await page.waitForTimeout(1000);
   await tile(page, before[12]).click();
   const once = swapped(before, 'hilfe', before[12]);
   expect(await draft(page)).toEqual(once);
-  // Scrolling to the next tile puts it where the last tap was; within a second that counts as a stray second tap.
   await page.waitForTimeout(1000);
   await tile(page, 'durst').click();
   await tile(page, 'toilette').click();

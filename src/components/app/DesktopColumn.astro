@@ -46,7 +46,7 @@ const noticeText = selection ? `← ${boardTexts.choose}` : { schreiben: d.tryOu
 const modeHints = notice === 'schreiben' ? { 'data-app-try-write': noticeText, 'data-app-try-word': `← ${f.writePage.wortFinden.label}` } : {};
 const address = toBoards || notice === 'karte' ? `${new URL(f.url).host}${qrPath.replace(/\/$/, '')}` : f.shortAddress;
 // An example that says more than its picture.
-const sample = board && boardPhrases(language, board)[board === 'hospital' || board === 'doctor' ? 5 : 1];
+const sample = board && boardPhrases(language, board)[board === 'doctor' ? 5 : 1];
 const cut = address.indexOf('/');
 const [domain, path] = cut < 0 ? [address, ''] : [address.slice(0, cut), address.slice(cut)];
 const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' });

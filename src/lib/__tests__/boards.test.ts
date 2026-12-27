@@ -17,7 +17,7 @@ const texts = (d: Document, selector: string) => [...d.querySelectorAll(selector
 
 /** Fixed here on purpose: a changed selection or order must be a decision, not a side effect. */
 const GERMAN: Record<string, string[]> = {
-  hospital: ['Hilfe', 'Toilette', 'Durst', 'Schmerzen', 'Aufstehen', 'Erklären', 'Hunger', 'Kalt', 'Warm'],
+  hospital: ['Aufstehen', 'Erklären', 'Kalt', 'Warm', 'Hilfe', 'Toilette', 'Durst', 'Schmerzen', 'Hunger'],
   doctor: ['Schmerzen', 'Verstehe nicht', 'Langsam', 'Aufschreiben', 'Mit mir reden', 'Was nun?', 'Rezept', 'Überweisung', 'Therapie'],
   pharmacy: ['Rezept', 'Abholen', 'Das suche ich', 'Preis', 'Karte', 'Betrag zeigen', 'Verstehe nicht', 'Langsamer', 'Danke'],
   office: ['Antrag', 'Brief', 'Verstehe nicht', 'Mehr Zeit', 'Einfach', 'Schriftlich', 'Begleitung', 'Neuer Termin', 'Mit mir reden'],

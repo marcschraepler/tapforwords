@@ -4,6 +4,12 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** In “More words”, open a tile and tap “Add to start page” to have it on your start page too. If it is already there, the app says so.
+- **New:** “Hide all” in “My tiles” hides all tiles of the app at once. Your own tiles stay, and you can bring back only the ones you want.
+- **Improved:** New users start with six tiles on one page instead of 18 on three. The others are under “Hidden tiles”.
+- **Improved:** The hospital board shows first what is not on the start page.
+- **Data:** If you already use the app, your start page stays as it is. No tile is removed.
+
 ## [1.20.3] - 2026-12-27
 
 - **Improved:** On a computer, the code and link beside the aphasia card now say that they open the free card, without your personal details.
