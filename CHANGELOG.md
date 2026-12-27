@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-27
+
 - **New:** In the Android app you can now share your aphasia card as a picture, for example with WhatsApp or by e-mail. Until now the app could only save it.
 - **New:** The settings have a new entry, “Save & share card”, directly below “Edit my card”.
 - **Improved:** When you open your card from the board, only the card and “Read aloud” are there. The card fills the screen and shows your requests larger, also when you chose only one or none. In dark mode the lower part of the card stays light, so that others can read it like paper.
@@ -469,7 +471,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.16.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.17.0...HEAD
+[1.17.0]: https://github.com/marcschraepler/tapforwords/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/marcschraepler/tapforwords/compare/v1.15.2...v1.16.0
 [1.15.2]: https://github.com/marcschraepler/tapforwords/compare/v1.15.1...v1.15.2
 [1.15.1]: https://github.com/marcschraepler/tapforwords/compare/v1.15.0...v1.15.1
