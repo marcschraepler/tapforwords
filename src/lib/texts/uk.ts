@@ -21,7 +21,7 @@ export const uk: AppTexts = {
     ogDescription: 'Безкоштовна допомога у спілкуванні для дорослих з афазією. Малюнки, озвучення, письмо, малювання та власні плитки. Без реєстрації та реклами.',
     alt: 'Телефон із застосунком для спілкування, великими літерами: «{satz}»',
   },
-  slugs: { schreiben: 'write', hilfe: 'help', sprache: 'language', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', karteSpeichern: 'save', ton: 'sound', install: 'install', sicherung: 'backup', wortFinden: 'find-word', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
+  slugs: { schreiben: 'write', hilfe: 'help', sprache: 'language', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', karteSpeichern: 'save', karteVerwalten: 'my-card', ton: 'sound', install: 'install', sicherung: 'backup', wortFinden: 'find-word', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ',
   tabs: { hilfe: 'Налаштування' },
   antworten: [
@@ -727,7 +727,6 @@ export const uk: AppTexts = {
     heading: 'Моя картка афазії',
     editTitle: 'Редагувати мою картку',
     editDescription: 'Змініть побажання до спілкування, труднощі та необов’язкові особисті дані.',
-    bearbeiten: 'Редагувати картку',
     lockScreen: 'Екран блокування',
     drucken: 'Надрукувати або зберегти картку',
     printTitle: 'Надрукувати або зберегти картку',

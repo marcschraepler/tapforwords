@@ -4,6 +4,11 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** The settings have one entry for your card, “My aphasia card”. It leads to two choices: “Edit my card” and “Save & share”. “Back” and “Done” bring you back there.
+- **Improved:** Clearer titles when you edit your card: “What helps you communicate?” and “More about my card”.
+- **Fixed:** The help described buttons under the card that are no longer there in the app. It now shows the way through the settings.
+- **Fixed:** With the keyboard, the selected row in a list now has a complete frame. Before, it was cut off or missing.
+
 ## [1.17.0] - 2026-12-27
 
 - **New:** In the Android app you can now share your aphasia card as a picture, for example with WhatsApp or by e-mail. Until now the app could only save it.

@@ -14,7 +14,8 @@ As of 27.12.2026. The aim is the clearest and simplest card, ready to use at onc
 | Situation | What the page offers |
 |---|---|
 | Public address in a browser: search, link, bookmark, first visit or coming back | The card (own or standard), “Read aloud”, “Customize”, “Save & share”. The app and “Recommend this tool” stand below |
-| Card button on the board, installed app, store app | Only the card, its language and “Read aloud”. Changing, saving and sharing are in the settings |
+| Card button on the board, installed app, store app | Only the card, its language and “Read aloud”. Changing, saving and sharing are in the settings under “My aphasia card” |
+| Settings → “My aphasia card” | Two rows: “Edit my card”, “Save & share”. No card, nothing to read aloud |
 | A conversation | Card, read aloud, other language |
 | Always with you | Save as a picture, share, lock screen, PDF and print |
 | No personal details wanted | Standard card as a picture, or the ready-made PDF per language |
@@ -26,8 +27,9 @@ Two views of one page with one card and one set of data (Marc, handover V3, 27.1
 | Page | Leads to | “Back” |
 |---|---|---|
 | `my-card/` | Edit, save | Board |
-| `my-card/edit/` | “More options” (second view of the same form) | Where it was opened: card or settings |
-| `my-card/save/` | Picture and sharing on the spot, lock screen, print | Where it was opened: card or settings |
+| `my-card/edit/` | “More about my card” (second view of the same form) | Where it was opened: card or “My aphasia card” |
+| `my-card/save/` | Picture and sharing on the spot, lock screen, print | Where it was opened: card or “My aphasia card” |
+| `help/my-card/` (“My aphasia card”, not indexed) | Edit, save | Settings |
 | `aphasia-card/` (lock screen), `my-card/print/` | Sheets | Save page |
 
 The card button on the board opens `my-card/`. No address was renamed.
@@ -35,7 +37,7 @@ The card button on the board opens `my-card/`. No address was renamed.
 ## Decisions
 
 - **One card view.** The large card above the board is gone; the page is the card.
-- **Six requests, then “More options”.** Further requests, difficulties, own explanation, personal details and thanks are one step away. Everything that could be set before can still be set.
+- **Six requests, then “More about my card”.** Further requests, difficulties, own explanation, personal details and thanks are one step away. Everything that could be set before can still be set.
 - **Removed from the editor:** voice, lock screen, print. The voice is a setting of the app; the other two are ways to save.
 - **The standard sentence stays** until Marc decides. “Speaking and understanding can be difficult for me.” is a new choice under “My explanation”. That a shorter sentence works better is an assumption, not a finding. The same holds for requests as direct sentences (“Give me time.”); they are not built.
 - **Stored cards are never changed.** Only one new value for the explanation; IDs and storage keys are the same.
@@ -46,7 +48,7 @@ The card button on the board opens `my-card/`. No address was renamed.
 ## The card held out to someone
 
 - **It fills the screen however little is on it:** a smallest height, never a fixed one; longer content grows and scrolls. No request: the blue part fills the card and “Please” is gone. One short request: large and centred. Two to four: picture and text spread over the height. Five and more: closer together.
-- **Dark mode, look B:** the lower part of the card stays light, as on the board tiles and in the saved picture. Look A (dark like the app) was built for comparison: `PUBLIC_CARD_LOOK=theme npm run build`. Reasons for B: the other person knows neither the app nor its dark mode, black on white reads best in daylight, and the pictograms need no white boxes. Against it: brighter in a dark room. This is a judgement, not a tested preference. Marc has not confirmed B separately; to drop A, delete `src/lib/card-look.ts` and the `data-look` conditions in `MyCardPage.astro`; to choose A, delete the block “Look B” as well.
+- **Dark mode, look B:** the lower part of the card stays light, as on the board tiles and in the saved picture. Look A (dark like the app) was compared and dropped. Reasons for B: the other person knows neither the app nor its dark mode, black on white reads best in daylight, and the pictograms need no white boxes. Against it: brighter in a dark room. This is a judgement, not a tested preference. Marc confirmed B on 27.12.2026.
 - The styles hang on the page and this view only; the saved picture, PDF, print and lock screen do not use them.
 
 ## Pictures, sharing, PDF
@@ -92,7 +94,7 @@ No language except German has been checked by a native speaker ([language-review
 | fr, nl, uk, zh | The yes-or-no request on the card. An AI review suggests fr “Posez-moi des questions par oui ou par non”, nl “ja/nee-vragen”, uk “Ставте запитання на «так» чи «ні»”, zh “问能用“是”或“不是”回答的问题”. Not changed: it is on every card and has a recording |
 | nl | “bemoeilijkt mijn vermogen” in the standard explanation; suggestion: “Door afasie is het voor mij moeilijk om taal te gebruiken en te begrijpen.” Not changed, same reason |
 | es, pt, nl, pl | Names of the iPhone menu entries for saving a picture (check on a device) |
-| all | The texts in `src/lib/card-texts.ts` are new (27.12.2026), above all “Save & share”, “More options” and the short explanation |
+| all | The texts in `src/lib/card-texts.ts` are new (27.12.2026), above all “Save & share”, “More about my card” and the short explanation |
 
 ## Usability test (not carried out)
 

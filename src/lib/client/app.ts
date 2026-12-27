@@ -172,7 +172,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     if (visible && noVoice.hidden) announce(noVoice.textContent ?? '');
     noVoice.hidden = !visible;
   };
-  if (!/\/(?:my-card|aphasia-card)\//.test(location.pathname)) forgetCardLanguage();
+  if (!/\/(?:my-card|aphasia-card)\//.test(location.pathname) || /\/help\//.test(location.pathname)) forgetCardLanguage();
   // Before the card is shown, so that it already holds what the former page left behind.
   adoptOldCard();
   const card = cardView(root, signal);
@@ -258,11 +258,11 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   const back = root.querySelector<HTMLAnchorElement>('[data-app-back]');
   // Opened from a ready-made board, the visible link leads there too, even where the browser cannot go back (duplicated tab).
   if (back && previousPage && (JSON.parse(back.dataset.appBoards ?? '[]') as string[]).includes(previousPage)) back.href = previousPage;
-  // The card editor and “Save & share” are opened from the card or the settings; “Fertig” and “Zurück” lead to where that was.
+  // The card editor and “Save & share” are opened from the card or from “My aphasia card” in the settings; “Fertig” and “Zurück” lead to where that was.
   const done = root.querySelector<HTMLAnchorElement>('[data-app-card-done]');
   const opensFromTwo = done ?? root.querySelector('[data-app-card-save]');
   const opener = opensFromTwo && back && before
-    ? [back.pathname, back.dataset.appBack ?? '', ...(JSON.parse(back.dataset.appBackToo ?? '[]') as string[])].find((p) => p && new URL(before, location.origin).href === new URL(p, location.origin).href)
+    ? [back.pathname, ...(JSON.parse(back.dataset.appBackToo ?? '[]') as string[])].find((p) => p && new URL(before, location.origin).href === new URL(p, location.origin).href)
     : undefined;
   if (back && opener) back.href = opener;
   if (back && done && opener) {
@@ -276,8 +276,8 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
       { signal },
     );
   }
-  /** “Drucken” belongs to the settings but keeps its public address outside them; going back there would run in circles. */
-  const belowSettings = (path: string) => [...root.querySelectorAll<HTMLAnchorElement>('[data-app-settings] a')].some((a) => !a.hash && a.pathname === path);
+  /** “Drucken”, the card editor and “Save & share” belong to the settings but keep their public address outside them; going back there would run in circles. */
+  const belowSettings = (path: string) => /\/my-card\/(?:edit|save)\/$/.test(path) || [...root.querySelectorAll<HTMLAnchorElement>('[data-app-settings] a')].some((a) => !a.hash && a.pathname === path);
   back?.addEventListener(
     'click',
     (e) => {

@@ -23,6 +23,8 @@ async function savedPdf(page: Page) {
 
 /** The app ignores taps for 500 ms after a view opened. */
 const settle = (page: Page) => page.waitForTimeout(700);
+/** A tap within a second at nearly the same place counts as the second half of a trembling double tap (stray-tap.ts). */
+const apart = (page: Page) => page.waitForTimeout(1100);
 const recorded = (page: Page) =>
   page.evaluate(() => {
     const w = window as unknown as { played: string[] };
@@ -34,6 +36,13 @@ const recorded = (page: Page) =>
     };
   });
 const playedCount = (page: Page) => page.evaluate(() => (window as unknown as { played: string[] }).played.length);
+
+/** From the settings to the one place where the card is changed, saved and shared. */
+async function manageCard(page: Page): Promise<void> {
+  await page.locator('[data-app-settings] a').first().click();
+  await expect(page).toHaveURL(/\/help\/my-card\/$/);
+  await apart(page);
+}
 
 /** What only the public tool shows. */
 const TOOL = ['.sk-more-actions a[href$="/edit/"]', '.sk-more-actions a[href$="/save/"]', '.sk-free', '.sk-help'];
@@ -155,10 +164,9 @@ test('the settings lead to “Save & share” and back, also after a look at the
   await withCard(page, '/de/');
   await page.locator('.app-dock [data-app-settings-link]').click();
   await expect(page).toHaveURL(/\/de\/help\/$/);
-  const row = page.locator('[data-app-settings] a').nth(1);
-  await expect(row).toHaveText(/Ausweis speichern & teilen/);
   await settle(page);
-  await row.click();
+  await manageCard(page);
+  await page.locator('main a[href$="/my-card/save/"]').click();
   await expect(page).toHaveURL(/\/my-card\/save\/$/);
   for (const sheet of ['aphasia-card', 'my-card/print']) {
     await settle(page);
@@ -169,6 +177,9 @@ test('the settings lead to “Save & share” and back, also after a look at the
     await expect(page).toHaveURL(/\/my-card\/save\/$/);
   }
   await page.reload();
+  await settle(page);
+  await page.locator('[data-app-back]').click();
+  await expect(page).toHaveURL(/\/de\/help\/my-card\/$/);
   await settle(page);
   await page.locator('[data-app-back]').click();
   await expect(page).toHaveURL(/\/de\/help\/$/);
@@ -216,7 +227,7 @@ test('the six main requests come first; everything else waits in closed groups a
   await expect(page.locator('[data-app-card-group]').first()).toBeHidden();
   await expect(page.locator('[data-app-card-more-count]')).toBeVisible();
   await page.locator('[data-app-card-open-more]').click();
-  await expect(page.locator('h1')).toHaveText(/Weitere Möglichkeiten/);
+  await expect(page.locator('h1')).toHaveText(/Weitere Angaben zum Ausweis/);
   const groups = page.locator('[data-app-card-group]');
   await expect(groups).toHaveCount(5);
   await expect(page.locator('[name="name"]')).toBeHidden();
@@ -232,7 +243,7 @@ test('the six main requests come first; everything else waits in closed groups a
   await expect(page.locator('[data-app-card-status]')).not.toBeEmpty();
 });
 
-test('“More options” is left step by step with “Back” and completely with “Done”', async ({ page }) => {
+test('“More about my card” is left step by step with “Back” and completely with “Done”', async ({ page }) => {
   await withCard(page, '/de/my-card/');
   const open = async () => {
     await page.locator('.sk-more-actions a[href$="/edit/"]').click();
@@ -253,6 +264,7 @@ test('“More options” is left step by step with “Back” and completely wit
     await settle(page);
   }
   await open();
+  await apart(page);
   await page.locator('[data-app-card-done]').click();
   await expect(page).toHaveURL(/\/de\/my-card\/$/);
 });
@@ -264,22 +276,37 @@ test('editing keeps the consent to name and phone on the lock screen', async ({ 
   expect(await stored(page)).toMatchObject({ aufSperrbild: true });
 });
 
-test('opened from the settings, the editor leads back there; opened from the card, to the card', async ({ page }) => {
+test('opened from the settings, the editor leads back to “My aphasia card”; opened from the card, to the card', async ({ page }) => {
   await withCard(page, '/de/');
   await page.locator('.app-dock [data-app-settings-link]').click();
-  const row = page.locator('[data-app-settings] a').first();
-  for (const way of ['[data-app-card-done]', '[data-app-back]']) {
-    await expect(row).toHaveText(/Meinen Ausweis bearbeiten/);
-    await row.click();
+  await expect(page).toHaveURL(/\/de\/help\/$/);
+  await settle(page);
+  // Exactly one row for the card, and behind it exactly two.
+  await expect(page.locator('[data-app-settings] a').filter({ hasText: 'Ausweis' })).toHaveCount(1);
+  await manageCard(page);
+  await expect(page.locator('main a.app-path-link')).toHaveText([/Ausweis bearbeiten/, /Speichern & teilen/]);
+  const edit = page.locator('main a[href$="/my-card/edit/"]');
+  const ways = [() => page.locator('[data-app-card-done]').click(), () => page.locator('[data-app-back]').click(), () => page.goBack()];
+  for (const way of ways) {
+    await edit.click();
     await expect(page).toHaveURL(/\/de\/my-card\/edit\/$/);
-    await page.locator(way).click();
-    await expect(page).toHaveURL(/\/de\/help\/$/);
+    await settle(page);
+    await way();
+    await expect(page).toHaveURL(/\/de\/help\/my-card\/$/);
+    await settle(page);
   }
-  await row.click();
+  await edit.click();
   await expect(page).toHaveURL(/\/de\/my-card\/edit\/$/);
   await page.reload();
+  await settle(page);
+  await page.locator('[data-app-card-open-more]').click();
+  await apart(page);
   await page.locator('[data-app-card-done]').click();
+  await expect(page).toHaveURL(/\/de\/help\/my-card\/$/);
+  await settle(page);
+  await page.locator('[data-app-back]').click();
   await expect(page).toHaveURL(/\/de\/help\/$/);
+  await settle(page);
   await page.locator('[data-app-back]').click();
   await expect(page).toHaveURL(/\/de\/$/);
 
@@ -320,7 +347,11 @@ test('when saving fails, the page says so, claims nothing and does not leave wit
 });
 
 test('after a failed save “Back” does not discard the entry at once either', async ({ page }) => {
-  await withCard(page, '/de/my-card/edit/');
+  await withCard(page, '/de/help/my-card/');
+  await settle(page);
+  await page.locator('main a[href$="/my-card/edit/"]').click();
+  await expect(page).toHaveURL(/my-card\/edit/);
+  await settle(page);
   await page.evaluate(() => {
     Storage.prototype.setItem = () => {
       throw new DOMException('full', 'QuotaExceededError');
@@ -330,7 +361,7 @@ test('after a failed save “Back” does not discard the entry at once either',
   await page.locator('[data-app-back]').click();
   await expect(page).toHaveURL(/my-card\/edit/);
   await page.locator('[data-app-back]').click();
-  await expect(page).toHaveURL(/\/de\/help\/$/);
+  await expect(page).toHaveURL(/\/de\/help\/my-card\/$/);
 });
 
 test('a change in one window reaches the card in the other', async ({ page, context }) => {
@@ -950,4 +981,62 @@ test('a tap on the board before the scripts have loaded holds the card out too, 
   await expect(page).toHaveURL(/\/de\/$/);
   await page.goto('/de/my-card/');
   for (const part of TOOL) await expect(page.locator(part)).toBeVisible();
+});
+
+test('used by keyboard, “My aphasia card” leads to both tasks and back with a visible focus', async ({ page }) => {
+  await page.goto('/de/help/my-card/');
+  await settle(page);
+  for (const [i, target] of ['edit', 'save'].entries()) {
+    const row = page.locator('main a.app-path-link').nth(i);
+    await page.keyboard.press('Tab');
+    await row.focus();
+    // The list clips what lies outside a row, so the ring must be inside it.
+    const ring = await row.evaluate((e) => ({ style: getComputedStyle(e).outlineStyle, width: parseFloat(getComputedStyle(e).outlineWidth), offset: parseFloat(getComputedStyle(e).outlineOffset) }));
+    expect(ring.style).toBe('solid');
+    expect(ring.offset).toBeLessThanOrEqual(-ring.width);
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`/my-card/${target}/$`));
+    await settle(page);
+    await page.locator('[data-app-back]').click();
+    await expect(page).toHaveURL(/\/help\/my-card\/$/);
+    await settle(page);
+  }
+});
+
+test('the hint about a short card comes only with many requests, and there is no limit', async ({ page }) => {
+  await withCard(page, '/de/my-card/edit/', { ...FULL, eigeneBitte: '', bitten: ['zeit', 'langsam', 'jaNein'] });
+  const hint = page.locator('[data-app-card-long]');
+  await expect(hint).toBeHidden();
+  const boxes = page.locator('[name="bitten"]:visible');
+  for (const box of await boxes.all()) await box.check();
+  await expect(hint).toBeVisible();
+  await boxes.first().uncheck();
+  await expect(hint).toBeHidden();
+});
+
+test('a card language chosen under “Save & share” ends on “My aphasia card”', async ({ page }) => {
+  await withCard(page, '/de/help/my-card/');
+  await settle(page);
+  const save = page.locator('main a[href$="/my-card/save/"]');
+  const language = page.locator('[data-app-cardlanguage] select, select[data-app-cardlanguage]').first();
+  await save.click();
+  await settle(page);
+  await language.selectOption('fr');
+  await page.locator('[data-app-back]').click();
+  await expect(page).toHaveURL(/\/de\/help\/my-card\/$/);
+  await settle(page);
+  await save.click();
+  await expect(page).toHaveURL(/\/my-card\/save\/$/);
+  await expect(language).toHaveValue('de');
+});
+
+test('“Back” in the settings never leads into the card editor', async ({ page }) => {
+  await withCard(page, '/de/my-card/');
+  await settle(page);
+  await page.locator('.sk-more-actions a[href$="/edit/"]').click();
+  await expect(page).toHaveURL(/\/edit\/$/);
+  await page.goto('/de/help/');
+  await settle(page);
+  await page.locator('[data-app-back]').click();
+  await expect(page).toHaveURL(/\/de\/$/);
 });

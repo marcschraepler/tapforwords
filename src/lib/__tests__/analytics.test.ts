@@ -95,6 +95,7 @@ describe('Analytics: payload filter', () => {
   it('only knows addresses of the app and coarsens places and conversation aids', () => {
     expect(cleanPath('/de/pharmacy/')).toBe('/de/situation/');
     expect(cleanPath('/how-much/')).toBe('/conversation/');
+    expect(cleanPath('/fr/help/my-card/')).toBe('/fr/help/my-card/');
     expect(cleanPath('/fr/my-card/edit/')).toBe('/fr/my-card/edit/');
     expect(cleanPath('/de/ich-habe-schmerzen/')).toBeNull();
     expect(send({ url: '/Erika%20Muster' })).toBeNull();

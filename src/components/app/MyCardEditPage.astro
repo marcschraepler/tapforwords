@@ -1,6 +1,6 @@
 ---
 /**
- * Edit the personal card: the six most common requests come first, everything else waits behind “More options” in five
+ * Edit the personal card: the six most common requests come first, everything else waits behind “More about my card” in five
  * closed groups that say what is filled in. Both views are one form, so that nothing is lost when switching or saving.
  * Voice, lock screen and print are deliberately not here (docs/aphasia-card-product-strategy.md).
  */
@@ -58,6 +58,7 @@ const person = [
   heading={c.editTitle}
   intro={INTRO_TEXTS[language].cardEdit}
   backHref={f.pfade.karte}
+  zurueckAuch={[f.pfade.karteVerwalten]}
   gear={false}
   jaNein={false}
 >
@@ -182,6 +183,10 @@ const person = [
 </AppLayout>
 
 <style>
+  /* The title is a whole question: with the largest text on a small phone its longest word would break in the middle. */
+  :global(.app:has(.skb-form) .app-bar-below .app-title) {
+    font-size: min(1.375rem, 11vw);
+  }
   .skb-form {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

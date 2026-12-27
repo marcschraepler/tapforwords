@@ -21,7 +21,7 @@ export const sv: AppTexts = {
     ogDescription: 'Gratis kommunikationsstöd för vuxna med afasi. Med bilder, uppläsning, skrivande, ritande och personliga rutor. Utan konto och reklam.',
     alt: 'Telefon som visar samtalsstödet med stor text: ”{satz}”',
   },
-  slugs: { schreiben: 'skriv', hilfe: 'hjalp', sprache: 'sprak', ausweis: 'afasikort', karte: 'mitt-kort', karteBearbeiten: 'andra', karteDrucken: 'skriv-ut', karteSpeichern: 'save', ton: 'ljud', install: 'installera', sicherung: 'sakerhetskopia', wortFinden: 'hitta-ord', info: 'om', forschung: 'research', kontakt: 'contact', lizenzen: 'licenser', rueckmeldung: 'synpunkter', stimme: 'valj-rost', stimmenNeu: 'lagg-till-roster', tonhilfe: 'ljudhjalp', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
+  slugs: { schreiben: 'skriv', hilfe: 'hjalp', sprache: 'sprak', ausweis: 'afasikort', karte: 'mitt-kort', karteBearbeiten: 'andra', karteDrucken: 'skriv-ut', karteSpeichern: 'save', karteVerwalten: 'my-card', ton: 'ljud', install: 'installera', sicherung: 'sakerhetskopia', wortFinden: 'hitta-ord', info: 'om', forschung: 'research', kontakt: 'contact', lizenzen: 'licenser', rueckmeldung: 'synpunkter', stimme: 'valj-rost', stimmenNeu: 'lagg-till-roster', tonhilfe: 'ljudhjalp', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ',
   tabs: { hilfe: 'Inställningar' },
   antworten: [
@@ -725,7 +725,6 @@ export const sv: AppTexts = {
     heading: 'Mitt afasikort',
     editTitle: 'Ändra mitt kort',
     editDescription: 'Anpassa dina kommunikationsönskemål, svårigheter och frivilliga uppgifter.',
-    bearbeiten: 'Ändra mitt kort',
     lockScreen: 'Låsskärm',
     drucken: 'Skriv ut eller spara kortet',
     printTitle: 'Skriv ut eller spara kortet',

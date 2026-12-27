@@ -32,7 +32,7 @@ Une personne qui ne connaît pas l’aphasie lit la carte pendant dix secondes. 
 
 ## Comparer l’explication
 
-Montrer les deux versions, dans l’ordre inverse pour une personne sur deux. À changer sous « Autres options », « Mon explication ». A : « L’aphasie affecte ma capacité à utiliser et à comprendre le langage. L’aphasie en soi n’affecte pas l’intelligence. » B : « Parler et comprendre peuvent être difficiles pour moi. » Demander : « Laquelle voulez-vous montrer ? » et, si possible, « Pourquoi ? »
+Montrer les deux versions, dans l’ordre inverse pour une personne sur deux. À changer sous « Autres informations sur ma carte », « Mon explication ». A : « L’aphasie affecte ma capacité à utiliser et à comprendre le langage. L’aphasie en soi n’affecte pas l’intelligence. » B : « Parler et comprendre peuvent être difficiles pour moi. » Demander : « Laquelle voulez-vous montrer ? » et, si possible, « Pourquoi ? »
 
 ## Fiche d’observation (une page par personne)
 

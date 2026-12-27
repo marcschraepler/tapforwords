@@ -32,7 +32,7 @@ Eine Person, die Aphasie nicht kennt, liest den Ausweis zehn Sekunden. Handy weg
 
 ## Vergleich der Erklärung
 
-Beide Fassungen zeigen, bei jeder zweiten Person in umgekehrter Reihenfolge. Umstellen unter „Weitere Möglichkeiten“, „Meine Erklärung“. A: „Aphasie erschwert es mir, Sprache zu verwenden und zu verstehen. Aphasie selbst beeinträchtigt nicht die Intelligenz.“ B: „Sprechen und Verstehen können mir schwerfallen.“ Fragen: „Welche möchten Sie zeigen?“ und, wenn möglich, „Warum?“
+Beide Fassungen zeigen, bei jeder zweiten Person in umgekehrter Reihenfolge. Umstellen unter „Weitere Angaben zum Ausweis“, „Meine Erklärung“. A: „Aphasie erschwert es mir, Sprache zu verwenden und zu verstehen. Aphasie selbst beeinträchtigt nicht die Intelligenz.“ B: „Sprechen und Verstehen können mir schwerfallen.“ Fragen: „Welche möchten Sie zeigen?“ und, wenn möglich, „Warum?“
 
 ## Protokoll (eine Seite pro Person)
 

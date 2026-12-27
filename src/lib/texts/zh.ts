@@ -22,7 +22,7 @@ export const zh: AppTexts = {
     ogDescription: '为成年失语症人士提供的免费沟通工具。图片、朗读、写字、画画和自己的图卡。无需注册，没有广告。',
     alt: '手机上的沟通应用，大字显示：“{satz}”',
   },
-  slugs: { schreiben: 'write', hilfe: 'help', sprache: 'language', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', karteSpeichern: 'save', ton: 'sound', install: 'install', sicherung: 'backup', wortFinden: 'find-word', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
+  slugs: { schreiben: 'write', hilfe: 'help', sprache: 'language', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', karteSpeichern: 'save', karteVerwalten: 'my-card', ton: 'sound', install: 'install', sicherung: 'backup', wortFinden: 'find-word', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   /** No letter board: Chinese is written with the keyboard of the device. */
   buchstaben: '',
   tabs: { hilfe: '设置' },
@@ -729,7 +729,6 @@ export const zh: AppTexts = {
     heading: '我的失语症卡片',
     editTitle: '修改我的卡片',
     editDescription: '修改沟通请求、困难和可不填的个人信息。',
-    bearbeiten: '修改卡片',
     lockScreen: '锁屏',
     drucken: '打印或保存卡片',
     printTitle: '打印或保存卡片',

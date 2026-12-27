@@ -603,11 +603,11 @@ No text below 16 px in these parts.
 
 ## 33. Editing the aphasia card from the settings (26.12.2026)
 
-Marc's decision of 26.12.2026. The settings have nine entries; this replaces “eight entries” and “aphasia card only on the board” in sections 16, 23 and 30.
+Marc's decision of 26.12.2026. The settings got a row for the card (entries and way back as of 27.12.2026: section 35); this replaces “eight entries” and “aphasia card only on the board” in sections 16, 23 and 30.
 
-- **First row: “Edit my card”**, above “My tiles”. It carries the name of the page it opens, not “My aphasia card”: nobody should expect the card to show there.
+- ~~First row: “Edit my card”.~~ Replaced on 27.12.2026, section 35.
 - **Two ways on purpose:** the board shows the card, the settings change it. The card button on the board and “Edit” on the card stay.
-- **“Done” and “Back” lead to where the editor was opened:** the settings, the board or the card page. Opened directly by address, both lead to the card page.
+- **“Done” and “Back” lead to where the editor was opened:** “My aphasia card” in the settings or the card page. Opened directly by address, both lead to the card page.
 - **“Edit” on the shown card opens the editor directly** (Marc, 26.12.2026). Before, it led from the board to the card page, which showed the same card again with a second “Edit”. The link stays on the card, because a mistake is noticed there.
 - ~~Voice, Lock screen and Print stand below the groups of the editor.~~ Replaced on 27.12.2026, section 34.
 
@@ -619,10 +619,20 @@ Replaces the full view above the board (section 18), the public version with “
 - **“Read aloud”, “Customize” and “Save & share” stay at the bottom edge** while a long card scrolls. If they would take more than about a quarter of the screen (small phones, large text), only “Read aloud” stays there and the others follow the card. “Done” in the editor follows the same idea, and the focus always stays clear of it.
 - **Controls:** main buttons 56 px, others at least 48 px, 12 to 16 px apart.
 - **Card language: a pill in the header** (`CardLanguage.astro`), a native `select`, the same place on card, save, lock screen and print page. A second language is added on the print page only.
-- **Held out from the board or in the installed app, only “Read aloud” is there** (Marc, 27.12.2026); the public page keeps all three. The settings have ten entries: “Save & share card” follows “Edit my card”.
-- **“More options” is a second view, not an accordion:** the first view has only requests. Browser “back” leads to the first view.
+- **Held out from the board or in the installed app, only “Read aloud” is there** (Marc, 27.12.2026); the public page keeps all three.
+- **“More about my card” (until 27.12.2026 “More options”) is a second view, not an accordion:** the first view has only requests. Browser “back” leads to the first view.
 - **“Save & share” names results, not techniques:** save as a picture, share, lock screen, PDF and print. The first two act at once, without a further page.
 - **Computer:** the card stands in the phone frame like every other screen of the app; the column beside it names the card and its QR code leads to the card. The mock-up shows the card without a frame; one frame for all screens was preferred.
+
+## 35. One entry for the card in the settings (27.12.2026)
+
+Marc's decision of 27.12.2026: fewer decisions, not more visible functions. Replaces the two card rows of sections 33 and 34.
+
+- **The settings have nine entries**, and exactly one for the card: “My aphasia card”, at the top, with the card icon.
+- **It opens a page with exactly two rows:** “Edit my card” and “Save & share” (`MyCardManagePage.astro`, `/help/my-card/`, not indexed). No preview, no read aloud, no language choice, no advertising: the card is shown from the board. The page uses the same list, header and type as the settings.
+- **Back:** “Done” and “Back” in the editor and “Back” in “Save & share” lead to this page, then to the settings. Lock screen and PDF lead to “Save & share” first. Opened from the public card, both lead back to the card. Opened directly by address, too.
+- **Texts of the editor:** the title asks “What helps you communicate?”, the second view is called “More about my card”. French says “Autres informations sur ma carte”, because “En savoir plus” means “learn more” and promises an explanation.
+- **Three contexts, never mixed:** show (board → card), manage (settings → “My aphasia card”), public tool (web address of the card).
 
 ## Text size and zoom in the native apps
 

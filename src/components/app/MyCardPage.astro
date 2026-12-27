@@ -14,7 +14,6 @@ import { siteTexts } from '../../lib/site-shell';
 import { breadcrumbData } from '../../lib/structured-data';
 import { CARD_TEXTS } from '../../lib/card-texts';
 import { CARD_ANSWERS } from '../../lib/card-answers';
-import { CARD_LOOK } from '../../lib/card-look';
 
 interface Props {
   language: Language;
@@ -47,7 +46,7 @@ const answersTexts = CARD_ANSWERS ? JSON.stringify(Object.fromEntries(LANGUAGES.
 
   <div class="sk-overview" data-app-card-view>
     <p class="sk-entry-text app-visitor">{c.entryText}</p>
-    <div class="sk-shown" data-app-card-preview data-look={CARD_LOOK}>
+    <div class="sk-shown" data-app-card-preview>
       <p class="app-large-hint app-freetext-hint" data-app-freetext-hint hidden>{t.freeTextNotice}</p>
       <AphasiaCard language={language} withCallLink />
     </div>
@@ -315,10 +314,10 @@ const answersTexts = CARD_ANSWERS ? JSON.stringify(Object.fromEntries(LANGUAGES.
     .app:not([data-app-entry]) .sk-actions .app-large-replay { position: static; }
   }
 
-  /* Look B, see src/lib/card-look.ts: the body of the card stays light like the board tiles and the saved picture. */
+  /* Dark mode: the body of the card stays light like the board tiles and the saved picture (Marc, 27.12.2026). */
   @media screen {
-    html.dark .app:not([data-app-entry]) .sk-shown[data-look='light'] .sk-idcard { border-color: #C5CCD4; }
-    html.dark .app:not([data-app-entry]) .sk-shown[data-look='light'] .sk-idcard-body {
+    html.dark .app:not([data-app-entry]) .sk-shown .sk-idcard { border-color: #C5CCD4; }
+    html.dark .app:not([data-app-entry]) .sk-shown .sk-idcard-body {
       --app-surface: #FBFCFE;
       --app-ink: #14283D;
       --app-quiet: #52606D;
@@ -332,6 +331,6 @@ const answersTexts = CARD_ANSWERS ? JSON.stringify(Object.fromEntries(LANGUAGES.
       color-scheme: light;
       color: var(--app-ink);
     }
-    html.dark .app:not([data-app-entry]) .sk-shown[data-look='light'] .sk-idcard-body .app-image { background: none; mix-blend-mode: multiply; }
+    html.dark .app:not([data-app-entry]) .sk-shown .sk-idcard-body .app-image { background: none; mix-blend-mode: multiply; }
   }
 </style>

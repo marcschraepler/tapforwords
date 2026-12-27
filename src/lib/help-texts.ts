@@ -66,7 +66,7 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{myData}', saetze: ['Ihre eigenen Kacheln bleiben auf diesem Gerät. In den Einstellungen unter „{myData}“ können Sie sie sichern und wiederherstellen.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Tippen Sie unten auf das Zahnrad „{settings}“.', 'Tippen Sie dann ganz oben auf „{mineTiles}“.', 'Tippen Sie auf eine Kachel und dann auf eine zweite. Die beiden tauschen die Plätze.', 'Tippen Sie auf „{fertig}“, um Ihre Änderungen zu speichern.'], saetze: ['„{undo}“ nimmt die letzte Änderung zurück.', 'Sie können eine Kachel auch mit dem Finger auf eine andere ziehen.', 'Unter „{perPage}“ wählen Sie, wie groß die Kacheln sind.', 'Mit „{back}“ verlassen Sie die Seite. Haben Sie etwas geändert, fragt die App vorher nach. Neue Kacheln bleiben gespeichert.'] },
+        { steps: ['Tippen Sie unten auf das Zahnrad „{settings}“.', 'Tippen Sie dann auf „{mineTiles}“.', 'Tippen Sie auf eine Kachel und dann auf eine zweite. Die beiden tauschen die Plätze.', 'Tippen Sie auf „{fertig}“, um Ihre Änderungen zu speichern.'], saetze: ['„{undo}“ nimmt die letzte Änderung zurück.', 'Sie können eine Kachel auch mit dem Finger auf eine andere ziehen.', 'Unter „{perPage}“ wählen Sie, wie groß die Kacheln sind.', 'Mit „{back}“ verlassen Sie die Seite. Haben Sie etwas geändert, fragt die App vorher nach. Neue Kacheln bleiben gespeichert.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Tippen Sie unten auf „{schreiben}“.', 'Schreiben Sie, was Sie sagen möchten.', 'Tippen Sie auf „{showSpeak}“. Die App zeigt den Text groß und liest ihn vor.'], saetze: ['„{largeKeys}“ zeigt große Buchstaben statt der normalen Tastatur.'] },
@@ -81,7 +81,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Der Aphasie-Ausweis erklärt anderen Menschen, dass Sie Aphasie haben.'] },
         { steps: ['Tippen Sie auf der Tafel oben auf „{card}“.', 'Zeigen Sie den Bildschirm.'] },
-        { titel: 'Ausweis ändern, drucken oder speichern', steps: ['Tippen Sie unter dem Ausweis auf „{customize}“.', 'Wählen Sie, was auf dem Ausweis stehen soll. Zum Speichern, Teilen oder Drucken tippen Sie unter dem Ausweis auf „{saveShare}“.'], saetze: ['Tragen Sie nur Informationen ein, die Sie anderen Menschen zeigen möchten.'] },
+        { titel: 'Ausweis ändern, drucken oder speichern', steps: ['Tippen Sie unten auf das Zahnrad „{settings}“ und dann auf „{mineCard}“.', 'Zum Ändern tippen Sie auf „{editCard}“. Zum Speichern, Teilen oder Drucken tippen Sie auf „{saveShare}“.'], saetze: ['Tragen Sie nur Informationen ein, die Sie anderen Menschen zeigen möchten.'] },
       ],
       angehoerige: [
         { titel: 'Gemeinsam einrichten', saetze: ['Wählen Sie gemeinsam Wörter und Sätze aus, die im Alltag wichtig sind.', 'Verwenden Sie persönliche Fotos, zum Beispiel von Menschen, Orten oder Gegenständen.', 'Sie können auch gemeinsam Sprachaufnahmen für persönliche Kacheln erstellen.', 'Legen Sie häufig benötigte Kacheln an gut erreichbare Stellen.', 'Probieren Sie gemeinsam aus, welche Kachelgröße und welche Stimme angenehm sind.'] },
@@ -126,7 +126,7 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{myData}', saetze: ['Your own tiles stay on this device. You can back them up and restore them in the settings under “{myData}”.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Tap the gear “{settings}” at the bottom.', 'Then tap “{mineTiles}” at the very top.', 'Tap one tile, then a second one. The two swap places.', 'Tap “{fertig}” to save your changes.'], saetze: ['“{undo}” takes back the last change.', 'You can also drag a tile onto another one with your finger.', 'Under “{perPage}” you choose how large the tiles are.', '“{back}” leaves the page. If you changed something, the app asks first. New tiles stay saved.'] },
+        { steps: ['Tap the gear “{settings}” at the bottom.', 'Then tap “{mineTiles}”.', 'Tap one tile, then a second one. The two swap places.', 'Tap “{fertig}” to save your changes.'], saetze: ['“{undo}” takes back the last change.', 'You can also drag a tile onto another one with your finger.', 'Under “{perPage}” you choose how large the tiles are.', '“{back}” leaves the page. If you changed something, the app asks first. New tiles stay saved.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Tap “{schreiben}” at the bottom.', 'Write what you want to say.', 'Tap “{showSpeak}”. The app shows the text large and reads it aloud.'], saetze: ['“{largeKeys}” shows large letters instead of the standard keyboard.'] },
@@ -141,7 +141,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['The aphasia card tells other people that you have aphasia.'] },
         { steps: ['On the board, tap “{card}” at the top.', 'Show the screen.'] },
-        { titel: 'Edit, print or save the card', steps: ['Tap “{customize}” below the card.', 'Choose what the card should say. To save, share or print, tap “{saveShare}” below the card.'], saetze: ['Only enter information that you want other people to see.'] },
+        { titel: 'Edit, print or save the card', steps: ['Tap the gear “{settings}” at the bottom, then tap “{mineCard}”.', 'To change it, tap “{editCard}”. To save, share or print it, tap “{saveShare}”.'], saetze: ['Only enter information that you want other people to see.'] },
       ],
       angehoerige: [
         { titel: 'Set it up together', saetze: ['Choose together words and sentences that matter in daily life.', 'Use personal photos, for example of people, places or objects.', 'You can also make voice recordings for personal tiles together.', 'Put the tiles that are used often where they are easy to reach.', 'Try out together which tile size and which voice feel right.'] },
@@ -186,7 +186,7 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{myData}', saetze: ['Vos propres cases restent sur cet appareil. Vous pouvez les sauvegarder et les restaurer dans les réglages, sous « {myData} ».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Touchez la roue dentée « {settings} » en bas.', 'Touchez ensuite « {mineTiles} » tout en haut.', 'Touchez une case, puis une deuxième. Elles échangent leurs places.', 'Touchez « {fertig} » pour enregistrer vos changements.'], saetze: ['« {undo} » annule le dernier changement.', 'Vous pouvez aussi faire glisser une case sur une autre avec le doigt.', 'Sous « {perPage} », vous choisissez la taille des cases.', '« {back} » quitte la page. Si vous avez changé quelque chose, l’application vous pose d’abord la question. Les nouvelles cases restent enregistrées.'] },
+        { steps: ['Touchez la roue dentée « {settings} » en bas.', 'Touchez ensuite « {mineTiles} ».', 'Touchez une case, puis une deuxième. Elles échangent leurs places.', 'Touchez « {fertig} » pour enregistrer vos changements.'], saetze: ['« {undo} » annule le dernier changement.', 'Vous pouvez aussi faire glisser une case sur une autre avec le doigt.', 'Sous « {perPage} », vous choisissez la taille des cases.', '« {back} » quitte la page. Si vous avez changé quelque chose, l’application vous pose d’abord la question. Les nouvelles cases restent enregistrées.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Touchez « {schreiben} » en bas.', 'Écrivez ce que vous voulez dire.', 'Touchez « {showSpeak} ». L’application affiche le texte en grand et le lit.'], saetze: ['« {largeKeys} » affiche de grandes lettres à la place du clavier normal.'] },
@@ -201,7 +201,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['La carte d’aphasie explique aux autres que vous êtes aphasique.'] },
         { steps: ['Sur le tableau, touchez « {card} » en haut.', 'Montrez l’écran.'] },
-        { titel: 'Modifier, imprimer ou enregistrer la carte', steps: ['Touchez « {customize} » sous la carte.', 'Choisissez ce que la carte doit dire. Pour enregistrer, partager ou imprimer, touchez « {saveShare} » sous la carte.'], saetze: ['Indiquez seulement les informations que vous voulez montrer.'] },
+        { titel: 'Modifier, imprimer ou enregistrer la carte', steps: ['Touchez la roue dentée « {settings} » en bas, puis « {mineCard} ».', 'Pour la modifier, touchez « {editCard} ». Pour l’enregistrer, la partager ou l’imprimer, touchez « {saveShare} ».'], saetze: ['Indiquez seulement les informations que vous voulez montrer.'] },
       ],
       angehoerige: [
         { titel: 'Préparer ensemble', saetze: ['Choisissez ensemble les mots et les phrases utiles au quotidien.', 'Utilisez des photos personnelles, par exemple de personnes, de lieux ou d’objets.', 'Vous pouvez aussi enregistrer ensemble des voix pour les cases personnelles.', 'Placez les cases utiles là où elles sont faciles à toucher.', 'Essayez ensemble quelle taille de case et quelle voix conviennent.'] },
@@ -246,7 +246,7 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{myData}', saetze: ['Le Sue caselle restano su questo dispositivo. Può farne una copia e ripristinarla nelle impostazioni, in «{myData}».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Tocchi in basso l’ingranaggio «{settings}».', 'Poi tocchi «{mineTiles}» in alto.', 'Tocchi una casella e poi una seconda. Le due si scambiano di posto.', 'Tocchi «{fertig}» per salvare le modifiche.'], saetze: ['«{undo}» annulla l’ultima modifica.', 'Può anche trascinare una casella su un’altra con il dito.', 'In «{perPage}» sceglie quanto sono grandi le caselle.', 'Con «{back}» lascia la pagina. Se ha cambiato qualcosa, l’app prima chiede conferma. Le nuove caselle restano salvate.'] },
+        { steps: ['Tocchi in basso l’ingranaggio «{settings}».', 'Poi tocchi «{mineTiles}».', 'Tocchi una casella e poi una seconda. Le due si scambiano di posto.', 'Tocchi «{fertig}» per salvare le modifiche.'], saetze: ['«{undo}» annulla l’ultima modifica.', 'Può anche trascinare una casella su un’altra con il dito.', 'In «{perPage}» sceglie quanto sono grandi le caselle.', 'Con «{back}» lascia la pagina. Se ha cambiato qualcosa, l’app prima chiede conferma. Le nuove caselle restano salvate.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Tocchi «{schreiben}» in basso.', 'Scriva quello che vuole dire.', 'Tocchi «{showSpeak}». L’app mostra il testo in grande e lo legge.'], saetze: ['«{largeKeys}» mostra lettere grandi al posto della tastiera normale.'] },
@@ -261,7 +261,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['La scheda spiega agli altri che Lei ha l’afasia.'] },
         { steps: ['Sulla tavola tocchi «{card}» in alto.', 'Mostri lo schermo.'] },
-        { titel: 'Modificare, stampare o salvare la scheda', steps: ['Tocchi «{customize}» sotto la scheda.', 'Scelga che cosa deve dire la scheda. Per salvare, condividere o stampare, tocchi «{saveShare}» sotto la scheda.'], saetze: ['Inserisca solo informazioni che vuole mostrare agli altri.'] },
+        { titel: 'Modificare, stampare o salvare la scheda', steps: ['Tocchi in basso l’ingranaggio «{settings}» e poi «{mineCard}».', 'Per modificarla, tocchi «{editCard}». Per salvarla, condividerla o stamparla, tocchi «{saveShare}».'], saetze: ['Inserisca solo informazioni che vuole mostrare agli altri.'] },
       ],
       angehoerige: [
         { titel: 'Preparare insieme', saetze: ['Scegliete insieme parole e frasi importanti nella vita di ogni giorno.', 'Usate foto personali, per esempio di persone, luoghi o oggetti.', 'Potete anche registrare insieme la voce per le caselle personali.', 'Mettete le caselle usate spesso dove si toccano facilmente.', 'Provate insieme quale grandezza e quale voce vanno bene.'] },
@@ -306,7 +306,7 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{myData}', saetze: ['Sus propias casillas se quedan en este dispositivo. Puede hacer una copia y restaurarla en los ajustes, en «{myData}».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Toque abajo la rueda dentada «{settings}».', 'Luego toque «{mineTiles}», arriba del todo.', 'Toque una casilla y después otra. Las dos cambian de sitio.', 'Toque «{fertig}» para guardar los cambios.'], saetze: ['«{undo}» deshace el último cambio.', 'También puede arrastrar una casilla sobre otra con el dedo.', 'En «{perPage}» elige el tamaño de las casillas.', 'Con «{back}» sale de la página. Si ha cambiado algo, la app pregunta antes. Las casillas nuevas siguen guardadas.'] },
+        { steps: ['Toque abajo la rueda dentada «{settings}».', 'Luego toque «{mineTiles}».', 'Toque una casilla y después otra. Las dos cambian de sitio.', 'Toque «{fertig}» para guardar los cambios.'], saetze: ['«{undo}» deshace el último cambio.', 'También puede arrastrar una casilla sobre otra con el dedo.', 'En «{perPage}» elige el tamaño de las casillas.', 'Con «{back}» sale de la página. Si ha cambiado algo, la app pregunta antes. Las casillas nuevas siguen guardadas.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Toque «{schreiben}» abajo.', 'Escriba lo que quiere decir.', 'Toque «{showSpeak}». La app muestra el texto en grande y lo lee.'], saetze: ['«{largeKeys}» muestra letras grandes en lugar del teclado normal.'] },
@@ -321,7 +321,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['La tarjeta explica a otras personas que usted tiene afasia.'] },
         { steps: ['En el tablero, toque «{card}» arriba.', 'Enseñe la pantalla.'] },
-        { titel: 'Editar, imprimir o guardar la tarjeta', steps: ['Toque «{customize}» debajo de la tarjeta.', 'Elija lo que debe decir la tarjeta. Para guardar, compartir o imprimir, toque «{saveShare}» debajo de la tarjeta.'], saetze: ['Escriba solo información que quiera mostrar a otras personas.'] },
+        { titel: 'Editar, imprimir o guardar la tarjeta', steps: ['Toque abajo la rueda dentada «{settings}» y luego «{mineCard}».', 'Para cambiarla, toque «{editCard}». Para guardarla, compartirla o imprimirla, toque «{saveShare}».'], saetze: ['Escriba solo información que quiera mostrar a otras personas.'] },
       ],
       angehoerige: [
         { titel: 'Prepararlo juntos', saetze: ['Elijan juntos palabras y frases importantes para el día a día.', 'Usen fotos personales, por ejemplo de personas, lugares u objetos.', 'También pueden hacer juntos grabaciones de voz para casillas personales.', 'Pongan las casillas que se usan mucho donde sea fácil tocarlas.', 'Prueben juntos qué tamaño de casilla y qué voz resultan cómodos.'] },
@@ -366,7 +366,7 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{myData}', saetze: ['Seus próprios blocos ficam neste dispositivo. Você pode fazer backup e restaurá-los nos ajustes, em «{myData}».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Toque na engrenagem «{settings}» na parte de baixo.', 'Depois toque em «{mineTiles}», bem no alto.', 'Toque em um bloco e depois em outro. Os dois trocam de lugar.', 'Toque em «{fertig}» para salvar as mudanças.'], saetze: ['«{undo}» desfaz a última mudança.', 'Você também pode arrastar um bloco até outro com o dedo.', 'Em «{perPage}» você escolhe o tamanho dos blocos.', 'Com «{back}» você sai da página. Se mudou algo, o app pergunta antes. Os blocos novos continuam salvos.'] },
+        { steps: ['Toque na engrenagem «{settings}» na parte de baixo.', 'Depois toque em «{mineTiles}».', 'Toque em um bloco e depois em outro. Os dois trocam de lugar.', 'Toque em «{fertig}» para salvar as mudanças.'], saetze: ['«{undo}» desfaz a última mudança.', 'Você também pode arrastar um bloco até outro com o dedo.', 'Em «{perPage}» você escolhe o tamanho dos blocos.', 'Com «{back}» você sai da página. Se mudou algo, o app pergunta antes. Os blocos novos continuam salvos.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Toque em «{schreiben}» embaixo.', 'Escreva o que você quer dizer.', 'Toque em «{showSpeak}». O app mostra o texto grande e lê em voz alta.'], saetze: ['«{largeKeys}» mostra letras grandes no lugar do teclado normal.'] },
@@ -381,7 +381,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['O cartão explica a outras pessoas que você tem afasia.'] },
         { steps: ['Na prancha, toque em «{card}» no alto.', 'Mostre a tela.'] },
-        { titel: 'Editar, imprimir ou salvar o cartão', steps: ['Toque em «{customize}» abaixo do cartão.', 'Escolha o que o cartão deve dizer. Para salvar, compartilhar ou imprimir, toque em «{saveShare}» abaixo do cartão.'], saetze: ['Escreva só informações que você quer mostrar a outras pessoas.'] },
+        { titel: 'Editar, imprimir ou salvar o cartão', steps: ['Toque na engrenagem «{settings}» na parte de baixo e depois em «{mineCard}».', 'Para alterar, toque em «{editCard}». Para salvar, compartilhar ou imprimir, toque em «{saveShare}».'], saetze: ['Escreva só informações que você quer mostrar a outras pessoas.'] },
       ],
       angehoerige: [
         { titel: 'Preparar juntos', saetze: ['Escolham juntos palavras e frases importantes no dia a dia.', 'Usem fotos pessoais, por exemplo de pessoas, lugares ou objetos.', 'Vocês também podem fazer juntos gravações de voz para blocos pessoais.', 'Coloquem os blocos mais usados onde são fáceis de tocar.', 'Experimentem juntos qual tamanho de bloco e qual voz agradam.'] },
@@ -426,7 +426,7 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{myData}', saetze: ['Uw eigen tegels blijven op dit apparaat. In de instellingen kunt u bij ‘{myData}’ een back-up maken en terugzetten.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Tik onderaan op het tandwiel ‘{settings}’.', 'Tik dan helemaal bovenaan op ‘{mineTiles}’.', 'Tik op een tegel en dan op een tweede. De twee wisselen van plaats.', 'Tik op ‘{fertig}’ om uw wijzigingen op te slaan.'], saetze: ['‘{undo}’ draait de laatste wijziging terug.', 'U kunt een tegel ook met uw vinger naar een andere slepen.', 'Bij ‘{perPage}’ kiest u hoe groot de tegels zijn.', 'Met ‘{back}’ verlaat u de pagina. Hebt u iets gewijzigd, dan vraagt de app het eerst. Nieuwe tegels blijven bewaard.'] },
+        { steps: ['Tik onderaan op het tandwiel ‘{settings}’.', 'Tik dan op ‘{mineTiles}’.', 'Tik op een tegel en dan op een tweede. De twee wisselen van plaats.', 'Tik op ‘{fertig}’ om uw wijzigingen op te slaan.'], saetze: ['‘{undo}’ draait de laatste wijziging terug.', 'U kunt een tegel ook met uw vinger naar een andere slepen.', 'Bij ‘{perPage}’ kiest u hoe groot de tegels zijn.', 'Met ‘{back}’ verlaat u de pagina. Hebt u iets gewijzigd, dan vraagt de app het eerst. Nieuwe tegels blijven bewaard.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Tik onderaan op ‘{schreiben}’.', 'Schrijf wat u wilt zeggen.', 'Tik op ‘{showSpeak}’. De app toont de tekst groot en leest hem voor.'], saetze: ['‘{largeKeys}’ toont grote letters in plaats van het gewone toetsenbord.'] },
@@ -441,7 +441,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['De afasiekaart legt anderen uit dat u afasie hebt.'] },
         { steps: ['Tik op het bord bovenaan op ‘{card}’.', 'Laat het scherm zien.'] },
-        { titel: 'De kaart wijzigen, printen of bewaren', steps: ['Tik onder de kaart op ‘{customize}’.', 'Kies wat er op de kaart moet staan. Tik onder de kaart op ‘{saveShare}’ om te bewaren, te delen of te printen.'], saetze: ['Vul alleen gegevens in die anderen mogen zien.'] },
+        { titel: 'De kaart wijzigen, printen of opslaan', steps: ['Tik onderaan op het tandwiel ‘{settings}’ en dan op ‘{mineCard}’.', 'Tik op ‘{editCard}’ om de kaart te wijzigen. Tik op ‘{saveShare}’ om de kaart op te slaan, te delen of te printen.'], saetze: ['Vul alleen gegevens in die anderen mogen zien.'] },
       ],
       angehoerige: [
         { titel: 'Samen instellen', saetze: ['Kies samen woorden en zinnen die in het dagelijks leven belangrijk zijn.', 'Gebruik eigen foto’s, bijvoorbeeld van mensen, plaatsen of dingen.', 'U kunt ook samen stemopnamen maken voor persoonlijke tegels.', 'Zet veelgebruikte tegels op een makkelijke plek.', 'Probeer samen welke tegelgrootte en welke stem prettig zijn.'] },
@@ -486,7 +486,7 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{myData}', saetze: ['Dina egna rutor stannar på den här enheten. I inställningarna under ”{myData}” kan du säkerhetskopiera och återställa dem.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Tryck på kugghjulet ”{settings}” längst ner.', 'Tryck sedan på ”{mineTiles}” högst upp.', 'Tryck på en ruta och sedan på en annan. De två byter plats.', 'Tryck på ”{fertig}” för att spara ändringarna.'], saetze: ['”{undo}” tar tillbaka den senaste ändringen.', 'Du kan också dra en ruta till en annan med fingret.', 'Under ”{perPage}” väljer du hur stora rutorna är.', 'Med ”{back}” lämnar du sidan. Har du ändrat något frågar appen först. Nya rutor är kvar.'] },
+        { steps: ['Tryck på kugghjulet ”{settings}” längst ner.', 'Tryck sedan på ”{mineTiles}”.', 'Tryck på en ruta och sedan på en annan. De två byter plats.', 'Tryck på ”{fertig}” för att spara ändringarna.'], saetze: ['”{undo}” tar tillbaka den senaste ändringen.', 'Du kan också dra en ruta till en annan med fingret.', 'Under ”{perPage}” väljer du hur stora rutorna är.', 'Med ”{back}” lämnar du sidan. Har du ändrat något frågar appen först. Nya rutor är kvar.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Tryck på ”{schreiben}” längst ner.', 'Skriv det du vill säga.', 'Tryck på ”{showSpeak}”. Appen visar texten stort och läser upp den.'], saetze: ['”{largeKeys}” visar stora bokstäver i stället för det vanliga tangentbordet.'] },
@@ -501,7 +501,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Afasikortet förklarar för andra att du har afasi.'] },
         { steps: ['Tryck på ”{card}” högst upp på tavlan.', 'Visa skärmen.'] },
-        { titel: 'Ändra, skriva ut eller spara kortet', steps: ['Tryck på ”{customize}” under kortet.', 'Välj vad som ska stå på kortet. Tryck på ”{saveShare}” under kortet för att spara, dela eller skriva ut.'], saetze: ['Skriv bara uppgifter som du vill visa för andra.'] },
+        { titel: 'Ändra, skriva ut eller spara kortet', steps: ['Tryck på kugghjulet ”{settings}” längst ner och sedan på ”{mineCard}”.', 'Tryck på ”{editCard}” för att ändra kortet. Tryck på ”{saveShare}” för att spara, dela eller skriva ut det.'], saetze: ['Skriv bara uppgifter som du vill visa för andra.'] },
       ],
       angehoerige: [
         { titel: 'Ställ in tillsammans', saetze: ['Välj tillsammans ord och meningar som är viktiga i vardagen.', 'Använd egna foton, till exempel av människor, platser eller saker.', 'Ni kan också spela in röster till personliga rutor tillsammans.', 'Lägg rutor som används ofta så att de är lätta att nå.', 'Prova tillsammans vilken storlek och vilken röst som känns bra.'] },
@@ -546,7 +546,7 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{myData}', saetze: ['Twoje własne kafelki zostają na tym urządzeniu. W ustawieniach, w „{myData}”, możesz utworzyć ich kopię i je przywrócić.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Dotknij na dole koła zębatego „{settings}”.', 'Potem dotknij „{mineTiles}” na samej górze.', 'Dotknij jednego kafelka, a potem drugiego. Zamienią się miejscami.', 'Dotknij „{fertig}”, aby zapisać zmiany.'], saetze: ['„{undo}” cofa ostatnią zmianę.', 'Możesz też przeciągnąć kafelek palcem na inny.', 'W „{perPage}” wybierasz wielkość kafelków.', '„{back}” zamyka stronę. Jeśli coś zmienisz, aplikacja najpierw zapyta. Nowe kafelki pozostają zapisane.'] },
+        { steps: ['Dotknij na dole koła zębatego „{settings}”.', 'Potem dotknij „{mineTiles}”.', 'Dotknij jednego kafelka, a potem drugiego. Zamienią się miejscami.', 'Dotknij „{fertig}”, aby zapisać zmiany.'], saetze: ['„{undo}” cofa ostatnią zmianę.', 'Możesz też przeciągnąć kafelek palcem na inny.', 'W „{perPage}” wybierasz wielkość kafelków.', '„{back}” zamyka stronę. Jeśli coś zmienisz, aplikacja najpierw zapyta. Nowe kafelki pozostają zapisane.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Dotknij „{schreiben}” na dole.', 'Napisz to, co chcesz powiedzieć.', 'Dotknij „{showSpeak}”. Aplikacja pokaże tekst w dużym rozmiarze i go odczyta.'], saetze: ['„{largeKeys}” pokazuje duże litery zamiast zwykłej klawiatury.'] },
@@ -561,7 +561,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Karta afazji wyjaśnia innym, że masz afazję.'] },
         { steps: ['Na tablicy dotknij u góry „{card}”.', 'Pokaż ekran.'] },
-        { titel: 'Jak zmienić, wydrukować lub zapisać kartę', steps: ['Dotknij „{customize}” pod kartą.', 'Wybierz, co ma być na karcie. Aby zapisać, udostępnić lub wydrukować, dotknij „{saveShare}” pod kartą.'], saetze: ['Wpisuj tylko informacje, które chcesz pokazać innym.'] },
+        { titel: 'Jak zmienić, wydrukować lub zapisać kartę', steps: ['Dotknij na dole koła zębatego „{settings}”, a potem „{mineCard}”.', 'Aby zmienić kartę, dotknij „{editCard}”. Aby ją zapisać, udostępnić lub wydrukować, dotknij „{saveShare}”.'], saetze: ['Wpisuj tylko informacje, które chcesz pokazać innym.'] },
       ],
       angehoerige: [
         { titel: 'Ustawcie razem', saetze: ['Wybierzcie razem słowa i zdania ważne na co dzień.', 'Użyjcie własnych zdjęć, na przykład osób, miejsc lub przedmiotów.', 'Możecie też razem nagrać głos do własnych kafelków.', 'Często używane kafelki połóżcie tam, gdzie łatwo ich dotknąć.', 'Sprawdźcie razem, która wielkość kafelków i który głos są wygodne.'] },
@@ -606,7 +606,7 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{myData}', saetze: ['Kendi kutucuklarınız bu cihazda kalır. Ayarlarda “{myData}” bölümünde yedekleyebilir ve geri yükleyebilirsiniz.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Alttaki dişliye (“{settings}”) dokunun.', 'Sonra en üstteki “{mineTiles}” satırına dokunun.', 'Bir kutucuğa, sonra ikinci bir kutucuğa dokunun. İkisi yer değiştirir.', 'Değişiklikleri kaydetmek için “{fertig}” düğmesine dokunun.'], saetze: ['“{undo}” son değişikliği geri alır.', 'Bir kutucuğu parmağınızla başka bir kutucuğun üzerine de sürükleyebilirsiniz.', '“{perPage}” altında kutucukların büyüklüğünü seçersiniz.', '“{back}” ile sayfadan çıkarsınız. Bir şey değiştirdiyseniz uygulama önce sorar. Yeni kutucuklar kayıtlı kalır.'] },
+        { steps: ['Alttaki dişliye (“{settings}”) dokunun.', 'Sonra “{mineTiles}” satırına dokunun.', 'Bir kutucuğa, sonra ikinci bir kutucuğa dokunun. İkisi yer değiştirir.', 'Değişiklikleri kaydetmek için “{fertig}” düğmesine dokunun.'], saetze: ['“{undo}” son değişikliği geri alır.', 'Bir kutucuğu parmağınızla başka bir kutucuğun üzerine de sürükleyebilirsiniz.', '“{perPage}” altında kutucukların büyüklüğünü seçersiniz.', '“{back}” ile sayfadan çıkarsınız. Bir şey değiştirdiyseniz uygulama önce sorar. Yeni kutucuklar kayıtlı kalır.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Aşağıdaki “{schreiben}” düğmesine dokunun.', 'Söylemek istediğinizi yazın.', '“{showSpeak}” düğmesine dokunun. Uygulama yazıyı büyük gösterir ve sesli okur.'], saetze: ['“{largeKeys}” standart klavye yerine büyük harfler gösterir.'] },
@@ -621,7 +621,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Afazi kartı, başkalarına afaziniz olduğunu anlatır.'] },
         { steps: ['Panonun üstündeki “{card}” düğmesine dokunun.', 'Ekranı gösterin.'] },
-        { titel: 'Kartı değiştirme, yazdırma veya kaydetme', steps: ['Kartın altındaki “{customize}” düğmesine dokunun.', 'Kartta ne yazacağını seçin. Kaydetmek, paylaşmak veya yazdırmak için kartın altındaki “{saveShare}” düğmesine dokunun.'], saetze: ['Yalnızca başkalarının görmesini istediğiniz bilgileri yazın.'] },
+        { titel: 'Kartı değiştirme, yazdırma veya kaydetme', steps: ['Alttaki dişliye (“{settings}”), sonra “{mineCard}” satırına dokunun.', 'Değiştirmek için “{editCard}” satırına dokunun. Kaydetmek, paylaşmak veya yazdırmak için “{saveShare}” satırına dokunun.'], saetze: ['Yalnızca başkalarının görmesini istediğiniz bilgileri yazın.'] },
       ],
       angehoerige: [
         { titel: 'Birlikte hazırlayın', saetze: ['Günlük hayatta önemli olan kelimeleri ve cümleleri birlikte seçin.', 'Kişisel fotoğraflar kullanın, örneğin kişilerin, yerlerin ya da eşyaların fotoğraflarını.', 'Kişisel kutucuklar için birlikte ses kaydı da yapabilirsiniz.', 'Sık kullanılan kutucukları kolay ulaşılan yerlere koyun.', 'Hangi kutucuk boyunun ve hangi sesin iyi geldiğini birlikte deneyin.'] },
@@ -666,7 +666,7 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{myData}', saetze: ['Ваші плитки залишаються на цьому пристрої. Зберегти копію та відновити її можна в налаштуваннях, у розділі «{myData}».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Торкніться шестерні «{settings}» унизу.', 'Потім торкніться «{mineTiles}» на самому верху.', 'Торкніться однієї плитки, а потім другої. Вони поміняються місцями.', 'Торкніться «{fertig}», щоб зберегти зміни.'], saetze: ['«{undo}» скасовує останню зміну.', 'Плитку можна також перетягнути пальцем на іншу.', 'У розділі «{perPage}» Ви вибираєте розмір плиток.', '«{back}» закриває сторінку. Якщо Ви щось змінили, застосунок спершу запитає. Нові плитки залишаються збереженими.'] },
+        { steps: ['Торкніться шестерні «{settings}» унизу.', 'Потім торкніться «{mineTiles}».', 'Торкніться однієї плитки, а потім другої. Вони поміняються місцями.', 'Торкніться «{fertig}», щоб зберегти зміни.'], saetze: ['«{undo}» скасовує останню зміну.', 'Плитку можна також перетягнути пальцем на іншу.', 'У розділі «{perPage}» Ви вибираєте розмір плиток.', '«{back}» закриває сторінку. Якщо Ви щось змінили, застосунок спершу запитає. Нові плитки залишаються збереженими.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Торкніться «{schreiben}» унизу.', 'Напишіть, що хочете сказати.', 'Торкніться «{showSpeak}». Застосунок покаже текст великим і озвучить його.'], saetze: ['«{largeKeys}» показує великі літери замість звичайної клавіатури.'] },
@@ -681,7 +681,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Картка афазії пояснює іншим, що у Вас афазія.'] },
         { steps: ['На дошці торкніться вгорі «{card}».', 'Покажіть екран.'] },
-        { titel: 'Змінити, надрукувати або зберегти картку', steps: ['Торкніться «{customize}» під карткою.', 'Виберіть, що має бути на картці. Щоб зберегти, поділитися або надрукувати, торкніться «{saveShare}» під карткою.'], saetze: ['Вказуйте лише те, що можуть бачити інші.'] },
+        { titel: 'Змінити, надрукувати або зберегти картку', steps: ['Торкніться шестерні «{settings}» унизу, потім «{mineCard}».', 'Щоб змінити картку, торкніться «{editCard}». Щоб зберегти її, поділитися нею або надрукувати, торкніться «{saveShare}».'], saetze: ['Вказуйте лише те, що можуть бачити інші.'] },
       ],
       angehoerige: [
         { titel: 'Налаштуйте разом', saetze: ['Разом виберіть слова й речення, важливі у щоденному житті.', 'Використовуйте особисті фото, наприклад людей, місць або речей.', 'Для власних плиток можна разом записати голос.', 'Поставте плитки, які часто потрібні, туди, де їх легко дістати.', 'Разом спробуйте, який розмір плиток і який голос підходять.'] },
@@ -726,7 +726,7 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{myData}', saetze: ['Ваши плитки остаются на этом устройстве. Сохранить копию и восстановить её можно в настройках, в разделе «{myData}».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Коснитесь шестерёнки «{settings}» внизу.', 'Затем коснитесь «{mineTiles}» в самом верху.', 'Коснитесь одной плитки, а затем второй. Они поменяются местами.', 'Коснитесь «{fertig}», чтобы сохранить изменения.'], saetze: ['«{undo}» отменяет последнее изменение.', 'Плитку можно также перетащить пальцем на другую.', 'В разделе «{perPage}» вы выбираете размер плиток.', '«{back}» закрывает страницу. Если вы что-то изменили, приложение сначала спросит. Новые плитки остаются сохранёнными.'] },
+        { steps: ['Коснитесь шестерёнки «{settings}» внизу.', 'Затем коснитесь «{mineTiles}».', 'Коснитесь одной плитки, а затем второй. Они поменяются местами.', 'Коснитесь «{fertig}», чтобы сохранить изменения.'], saetze: ['«{undo}» отменяет последнее изменение.', 'Плитку можно также перетащить пальцем на другую.', 'В разделе «{perPage}» вы выбираете размер плиток.', '«{back}» закрывает страницу. Если вы что-то изменили, приложение сначала спросит. Новые плитки остаются сохранёнными.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Коснитесь «{schreiben}» внизу.', 'Напишите, что хотите сказать.', 'Коснитесь «{showSpeak}». Приложение покажет текст крупно и озвучит его.'], saetze: ['«{largeKeys}» показывает большие буквы вместо обычной клавиатуры.'] },
@@ -741,7 +741,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Карточка афазии объясняет другим, что у вас афазия.'] },
         { steps: ['На доске коснитесь вверху «{card}».', 'Покажите экран.'] },
-        { titel: 'Изменить, распечатать или сохранить карточку', steps: ['Коснитесь «{customize}» под карточкой.', 'Выберите, что должно быть на карточке. Чтобы сохранить, поделиться или распечатать, коснитесь «{saveShare}» под карточкой.'], saetze: ['Указывайте только то, что могут видеть другие.'] },
+        { titel: 'Изменить, распечатать или сохранить карточку', steps: ['Коснитесь шестерёнки «{settings}» внизу, затем «{mineCard}».', 'Чтобы изменить карточку, коснитесь «{editCard}». Чтобы сохранить её, поделиться ею или распечатать, коснитесь «{saveShare}».'], saetze: ['Указывайте только то, что могут видеть другие.'] },
       ],
       angehoerige: [
         { titel: 'Настройте вместе', saetze: ['Вместе выберите слова и предложения, важные в повседневной жизни.', 'Используйте личные фото, например людей, мест или вещей.', 'Для своих плиток можно вместе записать голос.', 'Поставьте плитки, которые часто нужны, туда, где их легко достать.', 'Вместе попробуйте, какой размер плиток и какой голос подходят.'] },
@@ -786,7 +786,7 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{myData}', saetze: ['您的图卡只留在这台设备上。备份和恢复在设置里的“{myData}”。'] },
       ],
       hilfeAnordnen: [
-        { steps: ['点下方的齿轮“{settings}”。', '然后点最上面的“{mineTiles}”。', '先点一张图卡，再点另一张，它们就会交换位置。', '点“{fertig}”保存修改。'], saetze: ['“{undo}”会撤回上一次修改。', '也可以用手指把一张图卡拖到另一张上。', '在“{perPage}”下选择图卡大小。', '点“{back}”离开页面。如果有修改，应用会先问您。新图卡已经保存。'] },
+        { steps: ['点下方的齿轮“{settings}”。', '然后点“{mineTiles}”。', '先点一张图卡，再点另一张，它们就会交换位置。', '点“{fertig}”保存修改。'], saetze: ['“{undo}”会撤回上一次修改。', '也可以用手指把一张图卡拖到另一张上。', '在“{perPage}”下选择图卡大小。', '点“{back}”离开页面。如果有修改，应用会先问您。新图卡已经保存。'] },
       ],
       hilfeSchreiben: [
         { steps: ['点下面的“{schreiben}”。', '写下您想说的话。', '点“{showSpeak}”。应用会把文字放大显示并读出来。'], saetze: ['用设备的键盘输入，拼音或手写都可以。'] },
@@ -801,7 +801,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['失语症卡片告诉别人您有失语症。'] },
         { steps: ['在沟通板上方点“{card}”。', '把屏幕给别人看。'] },
-        { titel: '修改、打印或保存卡片', steps: ['点卡片下方的“{customize}”。', '选择卡片上要写的内容。要保存、分享或打印，请点卡片下方的“{saveShare}”。'], saetze: ['只写可以让别人看到的内容。'] },
+        { titel: '修改、打印或保存卡片', steps: ['点下方的齿轮“{settings}”，然后点“{mineCard}”。', '要修改，请点“{editCard}”。要保存、分享或打印，请点“{saveShare}”。'], saetze: ['只写可以让别人看到的内容。'] },
       ],
       angehoerige: [
         { titel: '一起设置', saetze: ['一起选出日常生活中重要的词和句子。', '使用自己的照片，例如家人、地方或物品。', '可以一起为自己的图卡录音。', '把常用的图卡放在容易点到的地方。', '一起试试哪种图卡大小和声音合适。'] },
@@ -851,7 +851,8 @@ export function helpTexts(language: Language): HelpTexts {
     largeKeys: f.writePage.largeKeys,
     wort: f.writePage.wortFinden.titel,
     wordButton: fillProvider(f.writePage.wortFinden.knopf),
-    customize: CARD_TEXTS[language].customize,
+    mineCard: f.cardPage.heading,
+    editCard: f.cardPage.editTitle,
     saveShare: CARD_TEXTS[language].saveShare,
     edit: f.myPage.listenEdit,
     printMine: f.boardTools.tafelDrucken,

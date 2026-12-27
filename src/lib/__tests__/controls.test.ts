@@ -361,7 +361,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
   it('simplifies the settings overview and removes “Kacheln oder Liste” from “Startseite anpassen”', () => {
     const helpDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.hilfe}index.html`), 'utf8'), 'text/html');
     const routes = [...helpDok.querySelectorAll<HTMLAnchorElement>('[data-app-settings] a.app-path-link')].map((a) => a.getAttribute('href'));
-    expect(routes).toEqual([f.pfade.karteBearbeiten, f.pfade.karteSpeichern, `${f.pfade.tafel}#kacheln-anordnen`, boardsPrintPath('de'), f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
+    expect(routes).toEqual([f.pfade.karteVerwalten, `${f.pfade.tafel}#kacheln-anordnen`, boardsPrintPath('de'), f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
   });
 
   it('orders the board as header with card, tiles with paging, dock with answers and tools; answers only on the board', () => {

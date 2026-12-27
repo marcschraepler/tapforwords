@@ -15,6 +15,7 @@ import MyCardPage from '../components/app/MyCardPage.astro';
 import MyCardEditPage from '../components/app/MyCardEditPage.astro';
 import MyCardPrintPage from '../components/app/MyCardPrintPage.astro';
 import MyCardSavePage from '../components/app/MyCardSavePage.astro';
+import MyCardManagePage from '../components/app/MyCardManagePage.astro';
 import FeedbackPage from '../components/app/FeedbackPage.astro';
 import FindWordPage from '../components/app/FindWordPage.astro';
 import { WORD_FIND_ACTIVE } from '../lib/word-provider';
@@ -68,6 +69,7 @@ const PAGES: Partial<Record<PageKey, typeof BoardPage>> = {
   karteBearbeiten: MyCardEditPage,
   karteDrucken: MyCardPrintPage,
   karteSpeichern: MyCardSavePage,
+  karteVerwalten: MyCardManagePage,
   // Former pages, merged on 26.12.2026. Their addresses show the page that took over the content: a redirect would work neither offline nor in the store apps.
   einsatz: ProfessionalsPage,
   grundlagen: ResearchPage,

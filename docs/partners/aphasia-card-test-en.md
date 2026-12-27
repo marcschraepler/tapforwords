@@ -32,7 +32,7 @@ Someone who does not know aphasia reads the card for ten seconds. Put the phone 
 
 ## Comparing the explanation
 
-Show both versions, in reverse order for every second person. Switch under “More options”, “My explanation”. A: “Aphasia affects my ability to use and understand language. Aphasia itself does not affect intelligence.” B: “Speaking and understanding can be difficult for me.” Ask: “Which one would you show?” and, if possible, “Why?”
+Show both versions, in reverse order for every second person. Switch under “More about my card”, “My explanation”. A: “Aphasia affects my ability to use and understand language. Aphasia itself does not affect intelligence.” B: “Speaking and understanding can be difficult for me.” Ask: “Which one would you show?” and, if possible, “Why?”
 
 ## Record sheet (one page per person)
 
