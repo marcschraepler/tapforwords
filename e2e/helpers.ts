@@ -100,13 +100,13 @@ export async function tileManager(page: Page): Promise<void> {
   await expect(page.locator('[data-app-root]')).toHaveAttribute('data-app-mode', 'anordnen');
   // The page change is still cross-fading; measurements and gestures only afterwards.
   await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
+  // The size selection and “Neue Kachel” can lie where “Meine Kacheln” was tapped; within a second that counts as a double tap.
+  await page.waitForTimeout(1000);
 }
 
 /** “Neue Kachel” is in tile management above the size selection. */
 export async function newTile(page: Page): Promise<void> {
   await tileManager(page);
-  // “Neue Kachel” can lie where “Meine Kacheln” was tapped; within a second that counts as a double tap.
-  await page.waitForTimeout(1000);
   await page.locator('[data-app-tile-new]').click();
 }
 
