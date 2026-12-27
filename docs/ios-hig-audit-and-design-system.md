@@ -231,7 +231,7 @@ There is no separate help section: it repeated what the screens already show. So
 
 ## 16. Settings and My data (15.12.2026)
 
-- **Settings** (`HelpPage.astro`): five entries in two white groups without visible headings (the group names stay as `aria-label` for screen readers). First group: Voice, Language, Appearance (current values right-aligned). Second group: My data, About Tap for Words. Nothing that is already reachable elsewhere is listed (21.12.2026): the aphasia card opens from the board, where “Edit” in the large card leads to the card page (edit, lock screen, print); *Adjust tiles* and hidden tiles are on the board; Add app is under *About*.
+- **Settings** (`HelpPage.astro`; groups replaced on 27.12.2026, section 37): five entries in two white groups without visible headings (the group names stay as `aria-label` for screen readers). First group: Voice, Language, Appearance (current values right-aligned). Second group: My data, About Tap for Words. Nothing that is already reachable elsewhere is listed (21.12.2026): the aphasia card opens from the board, where “Edit” in the large card leads to the card page (edit, lock screen, print); *Adjust tiles* and hidden tiles are on the board; Add app is under *About*.
 - **Voice** (`SoundPage.astro`, as of 16.12.2026): selection list with a check mark like *Language*, one tap switches the voice and speaks the sample (no separate button). Then *Speak more slowly*, then *More voices* and *No sound?*. The check mark follows the gender even when a voice of the device speaks, because on iPhone and Mac “Male” often means a device voice; its name is then shown next to *More voices*. The download for personal phrases is at the top of *More voices* (`ChooseVoicePage.astro`).
 - **My data** (`BackupPage.astro`, route `backup`): one sentence about local storage, one group with *Back up data* and *Restore data* (real buttons, no chevron because they act immediately) and a separate row *Reset*. The note about what restoring does (`sicherung.ladenText`) appears when the row is tapped, before the file picker opens; the result message after saving or restoring is unchanged.
 - **Deleting my data** also removes changes to built-in tiles; they show their original text again.
@@ -371,7 +371,7 @@ Goal: create a personal tile with fewer decisions and without having to write. T
 
 Replaces the settings list and the placement of installation and word-finding help in sections 12, 14, 15 and 16.
 
-- **Settings:** four groups without visible headings: My tiles, Print communication board | Voice, Language, Appearance | My data | Help, About Tap for Words. Printing stands next to the tiles because the paper board is a way to communicate, not a backup (Marc, 23.12.2026). A current value that does not fit beside its title goes below it as a whole.
+- **Settings:** four groups without visible headings: My tiles, Print communication board | Voice, Language, Appearance | My data | Help, About Tap for Words. ~~Printing stands next to the tiles because the paper board is a way to communicate, not a backup (Marc, 23.12.2026).~~ Groups replaced on 27.12.2026, section 37. A current value that does not fit beside its title goes below it as a whole.
 - **Print page:** two sentences say what the paper board is for (screen only), then one button and the preview. Preview and paper share one set of rules: three columns, the same order and positions at every screen width. The preview is a picture of the sheet, so its text follows the width and not the text size; pinch zoom enlarges it. 18 tiles take two A4 pages on purpose: one page would shrink the pictures from about 26 to 18 mm and break with longer sentences or wider margins.
 - **Help** (`help/guide/`): Speak with tiles, Create your own tiles, Adjust tiles, Write text, Find a word, My aphasia card | No sound?, Install the app | For family and friends. One plain page per topic; no accordions, search or illustrations.
 - **About the app:** Our story and purpose, For professionals, Give feedback | Technology and privacy, Privacy policy, Legal notice | version and app update.
@@ -388,7 +388,7 @@ Replaces the bottom bar of section 23 and the "New tile" entry on the board. All
 
 - **Communication bar:** fixed at the bottom of every board page, part of the layout, no floating position, no animation. Order: **Write** (keyboard), **Draw** (pencil), gear (icon only, accessible name "Settings"). Write and Draw are equal neutral buttons (white surface, 1.5 px border, dark text, icon left of the label); the gear is a square in the quiet colour. When width or text size is tight, the icon moves above the label instead of truncating the word.
 - **Pagination:** replaced by section 25.
-- **One configuration entry:** the gear in the bottom bar is the only way to settings on communication pages. Settings has four groups: [My tiles, Print communication board] · [Voice, Language, Appearance] · [My data] · [Help, About]. "My tiles" carries no extra colour; position and its own group are enough.
+- **One configuration entry:** the gear in the bottom bar is the only way to settings on communication pages. Settings has four groups: [My tiles, Print communication board] · [Voice, Language, Appearance] · [My data] · [Help, About] (replaced on 27.12.2026, section 37). "My tiles" carries no extra colour; position and its own group are enough.
 - **Tile management** (arrange mode) is the only place to create tiles: "New tile" sits above the tile size. It is reached from "My tiles" in Settings (`#kacheln-anordnen`); that link restores the board page that was open before (same return marker as "Back"). Done and Back lead to where it was opened from, see section 30. A tile saved in the editor stays even if the draft is discarded.
 - **Write view (21.12.2026):** title "Write", visible field label removed (kept for screen readers), the text field takes all free height. Below it: "Show and speak" (primary), then [Find a word | Clear] (eraser icon), then "Large keys" full width. "Share message" and "Save as tile" were removed from this view; the empty hint and the undo row after "Clear" sit inside the field, so nothing below moves. On iOS the field shrinks with `visualViewport` while the system keyboard is open so "Show and speak" stays visible; Android resizes the page itself.
 - **Draw page** (`draw/`): one canvas that fills the page between header and buttons: "Choose photo" on its own full-width row, below it "Start over" and "Undo". No tools, colours, gallery, export or recognition. Unavailable buttons stay visible and greyed out (`aria-disabled`).
@@ -660,6 +660,24 @@ The hidden long press on the version is replaced by a visible area at the end of
 - New message `{ typ: 'build' }`: the build of the stored copy, for “Version details”.
 
 **Known limit.** If a new worker takes over while an old page stays open, files that page has not loaded yet are gone (picture and PDF of the card, voice models). The action reports an error; after changing the page or restarting it works.
+
+## 37. Structure of the settings (27.12.2026)
+
+Marc's decision of 27.12.2026. This is the reference for the groups of the settings; it replaces the groups named in sections 16, 23 and 24. The binding rules for agents are in `AGENTS.md`, “Settings information architecture”.
+
+| Group | Entries | Purpose |
+|---|---|---|
+| 1. Customization | My aphasia card, My tiles | Fit the person's own communication tools to them |
+| 2. Preferences | Voice, Language, Appearance | How the app behaves from now on; each row shows its current value |
+| 3. Personal data | My data | Back up, restore, share and delete own content |
+| 4. Auxiliary action | Print boards | Do something once, with a result outside the app |
+| 5. Help and information | Help, About the app | Understand the app, get support, see version and updates |
+
+- **Three intentions, never mixed.** *Customization* changes what the person says and shows. A *preference* is set once and stays in force. An *auxiliary action* changes nothing in the app. A shared topic is no reason for a shared group.
+- **Print boards stands alone, directly after My data and before Help.** From 23.12. to 27.12.2026 it was in the first group, because the paper board is a way to communicate too. That sorted by topic instead of intention: between two rows for adapting, it read as one more thing to adapt.
+- **It stays directly in the settings**, without a further level, and is the only entry for printing there (section 29). The links on the public “About” page, for professionals and in “Design and evidence” stay.
+- **No visible headings.** Every group has a name for screen readers only; a group with one row has the name of that row. All groups look the same.
+- **Changes need Marc's explicit approval first**, with exact place and reason: another entry, group, order or name. People with aphasia find their way by place; a moved row has to be learned again. The tests in `data.test.ts` and `boards.e2e.ts` protect this decision.
 
 ## Text size and zoom in the native apps
 

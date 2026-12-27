@@ -121,8 +121,11 @@ test('Printing: settings, “Tafeln drucken”, “Meine Tafel drucken”, and �
   await page.getByRole('link', { name: 'Tafeln drucken', exact: true }).click();
   await expect(page).toHaveURL(/\/boards\/print\/$/);
   await pause(page);
+  const pdf = await page.request.get((await page.locator('.app-boards-print a').first().getAttribute('href'))!);
+  expect([pdf.status(), (await pdf.body()).subarray(0, 5).toString()]).toEqual([200, '%PDF-']);
   await page.getByRole('link', { name: 'Meine Tafel drucken', exact: true }).click();
   await expect(page).toHaveURL(/\/help\/print-board\/$/);
+  await expect(page.locator('[data-app-board-print]')).toBeVisible();
   for (const address of [/\/boards\/print\/$/, /\/de\/help\/$/, /\/de\/$/]) {
     await pause(page);
     await back(page).click();
@@ -298,6 +301,39 @@ const VIEWS: View[] = [
   { width: 768, height: 1024 },
   { width: 1280, height: 800 },
 ];
+for (const language of LANGUAGES)
+  test(`Settings in ${language}: printing is a group of its own between “My data” and “Help”`, async ({ page }) => {
+    const print = `${base(language)}boards/print/`;
+    await page.goto(`${base(language)}help/`);
+    const groups = page.locator('[data-app-settings]').getByRole('list');
+    await expect(groups).toHaveCount(5);
+    const sizes = await groups.evaluateAll((all) => all.map((g) => g.querySelectorAll('a').length));
+    expect(sizes).toEqual([2, 3, 1, 1, 2]);
+    const links = page.locator('[data-app-settings] a');
+    const order = await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+    expect(order.indexOf(print)).toBe(6);
+    const faults: string[] = [];
+    for (const view of [...VIEWS.slice(0, 3), { width: 390, height: 844 }]) {
+      await show(page, view);
+      for (const fault of await layoutFaults(page)) faults.push(`${view.width}×${view.height}${view.text ? ` ${view.text} %` : ''}${view.dark ? ' dark' : ''}: ${fault}`);
+      // Same treatment as the other group with a single row.
+      const [data, own] = await Promise.all([2, 3].map((i) => groups.nth(i).evaluate((g) => {
+        const [c, box, row] = [getComputedStyle(g), g.getBoundingClientRect(), g.querySelector('a')!.getBoundingClientRect()];
+        return [c.backgroundColor, c.borderRadius, c.marginTop, Math.round(box.left), Math.round(box.width), row.height >= 44];
+      })));
+      expect(own).toEqual(data);
+    }
+    expect(faults).toEqual([]);
+    await links.nth(5).focus();
+    await page.keyboard.press('Tab');
+    await expect(links.nth(6)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`${print}$`));
+    await pause(page);
+    await back(page).click();
+    await expect(page.locator('[data-app-settings]')).toBeVisible();
+  });
+
 for (const language of LANGUAGES)
   test(`Layout in ${language}: nothing cut, covered or too small`, async ({ page }) => {
     test.slow();

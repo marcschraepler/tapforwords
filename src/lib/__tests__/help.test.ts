@@ -24,7 +24,7 @@ describe('Sprechhilfe: help', () => {
   it.each(LANGUAGES)('lists nine entries in the settings, “Hilfe” before “Über” (%s)', (language) => {
     const f = appContent(language);
     const groups = [...mainPart(f.pfade.hilfe).querySelectorAll('.app-paths')].map((u) => [...u.querySelectorAll('a')].map((a) => a.getAttribute('href')));
-    expect(groups).toEqual([[f.pfade.karteVerwalten, `${f.pfade.tafel}#kacheln-anordnen`, boardsPrintPath(language)], [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung], [f.pfade.sicherung], [f.pfade.anleitung, f.pfade.info]]);
+    expect(groups).toEqual([[f.pfade.karteVerwalten, `${f.pfade.tafel}#kacheln-anordnen`], [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung], [f.pfade.sicherung], [boardsPrintPath(language)], [f.pfade.anleitung, f.pfade.info]]);
   });
 
   it.each(LANGUAGES)('lists all topics under “Hilfe” in three groups named after what people want to do (%s)', (language) => {

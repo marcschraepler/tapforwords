@@ -8,6 +8,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **New:** “Version details” shows technical information and copies it, for example for a support request. It contains nothing you have entered.
 - **Fixed:** If the app stayed open while a new version was published, it could speak every sentence twice after you changed the page.
 - **Data:** An update keeps your tiles, photos, aphasia card, drawings and settings. If a drawing could not be saved, the app asks before it restarts.
+- **Improved:** Print boards now has its own place in Settings.
 - **Improved:** In German, the sentence at the top of “My aphasia card” is easier to read.
 
 ## [1.18.0] - 2026-12-27

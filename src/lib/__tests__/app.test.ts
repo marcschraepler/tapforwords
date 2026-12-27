@@ -773,8 +773,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const overview = page(f.pfade.hilfe);
     const allRoutes = [...overview.matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
     const routes = allRoutes;
-    // Nine entries; one for the card comes first, “Meine Kacheln” opens the board’s tile management, printing the board follows it, installing under “Hilfe”.
-    expect(routes).toEqual([f.pfade.karteVerwalten, `${f.pfade.tafel}#kacheln-anordnen`, boardsPrintPath(language), f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
+    // Nine entries; one for the card comes first, “Meine Kacheln” opens the board’s tile management, printing stands alone after “Meine Daten”, installing under “Hilfe”.
+    expect(routes).toEqual([f.pfade.karteVerwalten, `${f.pfade.tafel}#kacheln-anordnen`, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, boardsPrintPath(language), f.pfade.anleitung, f.pfade.info]);
     // One row for the card; behind it exactly two, and nothing that belongs to showing or advertising the card.
     const manage = page(f.pfade.karteVerwalten);
     expect([...manage.matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1])).toEqual([f.pfade.karteBearbeiten, f.pfade.karteSpeichern]);

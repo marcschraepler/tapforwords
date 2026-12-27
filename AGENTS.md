@@ -22,6 +22,33 @@ For every further development, adjustment or redesign of the user interface of *
 
 Deviate from classic iOS patterns only where the particular needs of people with aphasia explicitly justify it (e.g. tap targets larger than 44 pt, combined icon and text labels, mixed upper and lower case, stronger focus and active states, no gesture-only actions).
 
+## Settings information architecture
+
+The settings screen has a stable, intentional information architecture (approved by Marc, 27.12.2026). Its groups represent different user intentions, not technical implementation categories:
+
+1. **Personal communication customization:** My aphasia card, My tiles
+2. **Application preferences:** Voice, Language, Appearance
+3. **Personal data:** My data
+4. **Auxiliary action:** Print boards, a standalone group immediately after My data and before Help
+5. **Help** and the existing subsequent information, support and application-management entries
+
+- The first group is reserved exclusively for personalizing the user's communication tools, the second exclusively for persistent application preferences.
+- Auxiliary actions must not be inserted into either group merely because they relate to communication boards or other existing features.
+
+Rationale and reference structure: `docs/ios-hig-audit-and-design-system.md`, section 37.
+
+### Navigation stability and scope control
+
+Stable navigation is particularly important for people with aphasia and cognitive accessibility needs. Familiarity and predictability take precedence over opportunistic reorganization. These rules apply to all navigation, not only the settings:
+
+- Existing navigation, menu groups, item order, labels and entry points are intentional product decisions. Agents must preserve them unless Marc explicitly approves a change.
+- A feature implementation does not implicitly authorize changes to the information architecture, and new functionality does not automatically justify a new settings entry. The settings screen is not a dumping ground for new features.
+- Before proposing a new navigation entry, determine the user's intention, the expected usage context and whether an existing entry point is sufficient.
+- If a new entry or structural change is necessary, propose its exact placement and rationale to Marc and wait for approval.
+- Do not reorganize adjacent UI as an incidental part of another task, and do not reinterpret a narrowly scoped request as permission for a broader UX redesign.
+- These rules apply equally to the primary agent, delegated agents, subagents and review agents. Every delegated task affecting UI must explicitly include the relevant scope and navigation constraints.
+- Regression tests must protect approved product decisions, not merely reproduce the current DOM. If a test conflicts with an approved product decision, correct the implementation and update the test to enforce that decision.
+
 ## Git: `main` only
 
 Marc works alone on this project.

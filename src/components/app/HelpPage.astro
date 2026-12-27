@@ -1,11 +1,12 @@
 ---
 /**
- * Settings, reached via the gear at the bottom of the board (back leads there): nine entries in four groups.
+ * Settings, reached via the gear at the bottom of the board (back leads there): nine entries in five groups.
+ * The groups and their order are approved and binding (AGENTS.md, “Settings information architecture”); a change needs Marc’s yes first.
  * The groups carry only an invisible name for screen readers, no visible heading.
  * The gear is the only way to configuration (Marc, 21.12.2026). “Mein Aphasie-Ausweis” stands at the very top (Marc, 26.12.2026):
  * the board shows the card, this one row leads to changing, saving and sharing it (Marc, 27.12.2026). “Meine Kacheln” follows
- * and opens tile management, where new tiles are also created. Printing belongs next to it: boards on paper, not a
- * backup (Marc, 23.12.2026). It is the only way to print, for the personal and the ready-made boards (Marc, 25.12.2026).
+ * and opens tile management, where new tiles are also created. Printing is an action, not a customization, and therefore a group
+ * of its own after “Meine Daten” (Marc, 27.12.2026). It is the only way to print, for the personal and the ready-made boards (Marc, 25.12.2026).
  * One row pattern for all: symbol, name, current value, arrow. No explaining second line; explanations belong on the subpages (Marc, 25.12.2026).
  * Otherwise nothing that is already reachable elsewhere: “App installieren” under “Hilfe”.
  */
@@ -44,7 +45,6 @@ const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXT
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={f.boardTools.tafel}>
       <li><Route href={f.pfade.karteVerwalten} label={f.cardPage.heading} symbol="ph:identification-card-bold" /></li>
       <li><Route href={`${f.pfade.tafel}#kacheln-anordnen`} label={DRAW_TEXTS[language].mineTiles} symbol="ph:squares-four-bold" /></li>
-      <li><Route href={boardsPrintPath(language)} label={s.printBoards} symbol="ph:printer-bold" /></li>
     </ul>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={t.groups.anpassen}>
       <li><Route href={f.pfade.ton} label={t.areas.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: t.male, w: t.weiblich }} /></li>
@@ -53,6 +53,9 @@ const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXT
     </ul>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={DATA_TEXTS[language].titel}>
       <li><Route href={f.pfade.sicherung} label={DATA_TEXTS[language].titel} symbol="ph:floppy-disk-bold" /></li>
+    </ul>
+    <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={s.printBoards}>
+      <li><Route href={boardsPrintPath(language)} label={s.printBoards} symbol="ph:printer-bold" /></li>
     </ul>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={t.groups.hilfe}>
       <li><Route href={f.pfade.anleitung} label={helpTexts(language).nav.hilfe} symbol="ph:question-bold" /></li>

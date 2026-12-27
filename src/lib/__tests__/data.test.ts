@@ -11,44 +11,57 @@ import { SETTINGS_TEXTS } from '../settings-texts';
 import { TILE_SHARE_TEXTS } from '../tile-share-texts';
 import { DRAW_TEXTS } from '../draw-texts';
 
-/** Settings: the board (tiles, printing) first, then voice, language and appearance; „Meine Daten“ holds only backup, restore and reset. */
+/** Settings: the approved groups of AGENTS.md, “Settings information architecture”; „Meine Daten“ holds only backup, restore and reset. */
 const page = (path: string) => readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8');
 const mainPart = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('.app-content')!;
 const title = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('h1')!.textContent!.trim();
 
 describe('Sprechhilfe: settings and Meine Daten', () => {
-  it.each(LANGUAGES)('shows nine entries in four groups, the card, „Meine Kacheln“ and printing the board first, and no visible heading (%s)', (language) => {
+  it.each(LANGUAGES)('keeps the approved groups: customizing, preferences, data, printing on its own, then help, without a visible heading (%s)', (language) => {
     const f = appContent(language);
     const dok = mainPart(f.pfade.hilfe);
     const groups = [...dok.querySelectorAll('.app-paths')];
+    // A product decision, not a description of the page: if this fails, correct the page, or ask Marc first.
+    const customizing = [f.pfade.karteVerwalten, `${f.pfade.tafel}#kacheln-anordnen`];
+    const preferences = [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung];
+    const print = boardsPrintPath(language);
     expect(groups.map((g) => [...g.querySelectorAll('a')].map((a) => a.getAttribute('href')))).toEqual([
-      [f.pfade.karteVerwalten, `${f.pfade.tafel}#kacheln-anordnen`, boardsPrintPath(language)],
-      [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung],
+      customizing,
+      preferences,
       [f.pfade.sicherung],
+      [print],
       [f.pfade.anleitung, f.pfade.info],
     ]);
+    // No entry outside the groups, none twice, and no switch or button smuggled in beside the rows.
+    expect(groups.map((g) => g.children.length)).toEqual([2, 3, 1, 1, 2]);
+    expect(dok.querySelectorAll('a, button, input, select, textarea')).toHaveLength(9);
+    expect(dok.querySelectorAll(`a[href="${print}"]`)).toHaveLength(1);
     expect(dok.querySelectorAll('h2, h3')).toHaveLength(0);
     // The group names remain for screen readers.
     expect(groups.every((g) => (g.getAttribute('aria-label') ?? '') !== '')).toBe(true);
+    expect([groups[2]!, groups[3]!].map((g) => g.getAttribute('aria-label'))).toEqual([DATA_TEXTS[language].titel, SETTINGS_TEXTS[language].printBoards]);
     const names = dok.querySelectorAll('.app-paths a');
-    expect(names[0]!.textContent!.trim()).toBe(f.cardPage.heading);
-    expect(names[1]!.textContent!.trim()).toBe(DRAW_TEXTS[language].mineTiles);
+    const entry = (href: string) => dok.querySelector(`.app-paths a[href="${href}"]`)!;
+    const named = (href: string) => entry(href).textContent!.trim();
+    expect(customizing.map(named)).toEqual([f.cardPage.heading, DRAW_TEXTS[language].mineTiles]);
+    expect(named(f.pfade.sicherung)).toBe(DATA_TEXTS[language].titel);
+    expect(named(print)).toBe(SETTINGS_TEXTS[language].printBoards);
+    expect(entry(print).closest('.app-paths')!.className).toBe(entry(f.pfade.sicherung).closest('.app-paths')!.className);
     // The one second line: an app update, invisible until there is one.
     const updates = dok.querySelectorAll('[data-app-update-note]');
     expect([...updates].map((n) => [n.closest('a')!.getAttribute('href'), n.hasAttribute('hidden'), n.textContent])).toEqual([[f.pfade.info, true, UPDATE_TEXTS[language].available]]);
     updates.forEach((n) => n.remove());
     // One pattern: symbol, name, arrow, and a value only in the group with choices. No explaining second line.
-    names.forEach((a, i) => {
+    names.forEach((a) => {
+      const choice = preferences.includes(a.getAttribute('href')!);
       expect(a.querySelectorAll('svg')).toHaveLength(2);
-      expect(a.querySelectorAll('.app-path-value')).toHaveLength(i >= 3 && i <= 5 ? 1 : 0);
-      expect(a.querySelectorAll('.app-entry-inner > span > span')).toHaveLength(i >= 3 && i <= 5 ? 2 : 0);
+      expect(a.querySelectorAll('.app-path-value')).toHaveLength(choice ? 1 : 0);
+      expect(a.querySelectorAll('.app-entry-inner > span > span')).toHaveLength(choice ? 2 : 0);
     });
     const { system } = APPEARANCE_TEXTS[language];
-    expect(JSON.parse(names[5]!.querySelector<HTMLElement>('[data-values]')!.dataset.values!).system).toBe(system);
-    expect(names[2]!.textContent!.trim()).toBe(SETTINGS_TEXTS[language].printBoards);
-    expect(names[6]!.textContent!.trim()).toBe(DATA_TEXTS[language].titel);
-    expect(names[3]!.querySelector('[data-app-gender-value]')).not.toBeNull();
-    expect(names[4]!.querySelector('.app-path-value')).not.toBeNull();
+    expect(JSON.parse(entry(f.pfade.darstellung).querySelector<HTMLElement>('[data-values]')!.dataset.values!).system).toBe(system);
+    expect(entry(f.pfade.ton).querySelector('[data-app-gender-value]')).not.toBeNull();
+    expect(entry(f.pfade.sprache).querySelector('.app-path-value')).not.toBeNull();
   });
 
   it('names the entries in German and English as specified', () => {
