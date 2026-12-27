@@ -1,4 +1,4 @@
-/** Texts for choosing what stands on the home page: adding a tile from a ready-made board and hiding all tiles of the app. */
+/** Texts for choosing what stands on the home page: adding a tile from a ready-made board and resetting it. */
 import type { Language } from './bases';
 
 export interface HomeTexts {
@@ -9,22 +9,23 @@ export interface HomeTexts {
   /** Status in the same place. */
   there: string;
   failed: string;
-  hideAll: string;
-  allHidden: string;
+  /** Back to the six tiles of a first visit. */
+  resetHome: string;
+  homeIsReset: string;
 }
 
 export const HOME_TEXTS: Record<Language, HomeTexts> = {
-  de: { add: 'Zur Startseite', addLabel: 'Zur Startseite hinzufügen', there: 'Auf Startseite', failed: 'Das Speichern hat nicht geklappt. Bitte noch einmal.', hideAll: 'Alle ausblenden', allHidden: 'Alle Kacheln der App sind ausgeblendet.' },
-  en: { add: 'Add to start page', addLabel: 'Add to start page', there: 'On start page', failed: 'Saving did not work. Please try again.', hideAll: 'Hide all', allHidden: 'All tiles of the app are hidden.' },
-  fr: { add: 'Ajouter à l’accueil', addLabel: 'Ajouter à l’accueil', there: 'Sur l’accueil', failed: 'L’enregistrement n’a pas fonctionné. Veuillez réessayer.', hideAll: 'Tout masquer', allHidden: 'Toutes les cases de l’application sont masquées.' },
-  it: { add: 'Alla pagina iniziale', addLabel: 'Aggiungi alla pagina iniziale', there: 'Nella pagina iniziale', failed: 'Il salvataggio non è riuscito. Riprovi.', hideAll: 'Nascondi tutte', allHidden: 'Tutte le caselle dell’app sono nascoste.' },
-  sv: { add: 'Lägg på startsidan', addLabel: 'Lägg på startsidan', there: 'På startsidan', failed: 'Det gick inte att spara. Försök igen.', hideAll: 'Dölj alla', allHidden: 'Alla appens rutor är dolda.' },
-  es: { add: 'Añadir a inicio', addLabel: 'Añadir a inicio', there: 'En inicio', failed: 'No se pudo guardar. Inténtelo de nuevo.', hideAll: 'Ocultar todas', allHidden: 'Todas las casillas de la app están ocultas.' },
-  pt: { add: 'Pôr na página inicial', addLabel: 'Pôr na página inicial', there: 'Na página inicial', failed: 'Não deu para salvar. Tente de novo.', hideAll: 'Ocultar todos', allHidden: 'Todos os blocos do app estão ocultos.' },
-  nl: { add: 'Op startpagina zetten', addLabel: 'Op startpagina zetten', there: 'Op startpagina', failed: 'Opslaan is niet gelukt. Probeer het opnieuw.', hideAll: 'Alles verbergen', allHidden: 'Alle tegels van de app zijn verborgen.' },
-  pl: { add: 'Dodaj na stronę startową', addLabel: 'Dodaj na stronę startową', there: 'Na stronie startowej', failed: 'Nie udało się zapisać. Spróbuj ponownie.', hideAll: 'Ukryj wszystkie', allHidden: 'Wszystkie kafelki aplikacji są ukryte.' },
-  tr: { add: 'Başlangıca ekle', addLabel: 'Başlangıca ekle', there: 'Başlangıçta', failed: 'Kaydedilemedi. Lütfen yeniden deneyin.', hideAll: 'Tümünü gizle', allHidden: 'Uygulamanın tüm kutucukları gizli.' },
-  uk: { add: 'Додати на початкову', addLabel: 'Додати на початкову', there: 'На початковій', failed: 'Не вдалося зберегти. Спробуйте ще раз.', hideAll: 'Приховати всі', allHidden: 'Усі плитки застосунку приховано.' },
-  ru: { add: 'Добавить на главную', addLabel: 'Добавить на главную', there: 'На главной', failed: 'Не удалось сохранить. Попробуйте ещё раз.', hideAll: 'Скрыть все', allHidden: 'Все плитки приложения скрыты.' },
-  zh: { add: '添加到首页', addLabel: '添加到首页', there: '已在首页', failed: '没有保存成功。请再试一次。', hideAll: '全部隐藏', allHidden: '应用自带的图卡已全部隐藏。' },
+  de: { add: 'Zur Startseite', addLabel: 'Zur Startseite hinzufügen', there: 'Auf Startseite', failed: 'Das Speichern hat nicht geklappt. Bitte noch einmal.', resetHome: 'Startseite zurücksetzen', homeIsReset: 'Die Startseite ist zurückgesetzt. Eigene Kacheln bleiben.' },
+  en: { add: 'Add to start page', addLabel: 'Add to start page', there: 'On start page', failed: 'Saving did not work. Please try again.', resetHome: 'Reset start page', homeIsReset: 'The start page is reset. Your own tiles stay.' },
+  fr: { add: 'Ajouter à l’accueil', addLabel: 'Ajouter à l’accueil', there: 'Sur l’accueil', failed: 'L’enregistrement n’a pas fonctionné. Veuillez réessayer.', resetHome: 'Réinitialiser l’accueil', homeIsReset: 'L’accueil est réinitialisé. Vos propres cases restent.' },
+  it: { add: 'Alla pagina iniziale', addLabel: 'Aggiungi alla pagina iniziale', there: 'Nella pagina iniziale', failed: 'Il salvataggio non è riuscito. Riprovi.', resetHome: 'Ripristina la pagina iniziale', homeIsReset: 'La pagina iniziale è ripristinata. Le Sue caselle restano.' },
+  sv: { add: 'Lägg på startsidan', addLabel: 'Lägg på startsidan', there: 'På startsidan', failed: 'Det gick inte att spara. Försök igen.', resetHome: 'Återställ startsidan', homeIsReset: 'Startsidan är återställd. Dina egna rutor finns kvar.' },
+  es: { add: 'Añadir a inicio', addLabel: 'Añadir a inicio', there: 'En inicio', failed: 'No se pudo guardar. Inténtelo de nuevo.', resetHome: 'Restablecer inicio', homeIsReset: 'El inicio se ha restablecido. Sus casillas propias se conservan.' },
+  pt: { add: 'Pôr na página inicial', addLabel: 'Pôr na página inicial', there: 'Na página inicial', failed: 'Não deu para salvar. Tente de novo.', resetHome: 'Redefinir a página inicial', homeIsReset: 'A página inicial foi redefinida. Seus próprios blocos continuam.' },
+  nl: { add: 'Op startpagina zetten', addLabel: 'Op startpagina zetten', there: 'Op startpagina', failed: 'Opslaan is niet gelukt. Probeer het opnieuw.', resetHome: 'Startpagina herstellen', homeIsReset: 'De startpagina is hersteld. Uw eigen tegels blijven.' },
+  pl: { add: 'Dodaj na stronę startową', addLabel: 'Dodaj na stronę startową', there: 'Na stronie startowej', failed: 'Nie udało się zapisać. Spróbuj ponownie.', resetHome: 'Przywróć stronę startową', homeIsReset: 'Strona startowa została przywrócona. Własne kafelki zostają.' },
+  tr: { add: 'Başlangıca ekle', addLabel: 'Başlangıca ekle', there: 'Başlangıçta', failed: 'Kaydedilemedi. Lütfen yeniden deneyin.', resetHome: 'Başlangıcı sıfırla', homeIsReset: 'Başlangıç sıfırlandı. Kendi kutucuklarınız kalır.' },
+  uk: { add: 'Додати на початкову', addLabel: 'Додати на початкову', there: 'На початковій', failed: 'Не вдалося зберегти. Спробуйте ще раз.', resetHome: 'Скинути початкову', homeIsReset: 'Початкову сторінку скинуто. Ваші власні плитки залишаються.' },
+  ru: { add: 'Добавить на главную', addLabel: 'Добавить на главную', there: 'На главной', failed: 'Не удалось сохранить. Попробуйте ещё раз.', resetHome: 'Сбросить главную', homeIsReset: 'Главная страница сброшена. Ваши собственные плитки остаются.' },
+  zh: { add: '添加到首页', addLabel: '添加到首页', there: '已在首页', failed: '没有保存成功。请再试一次。', resetHome: '重置首页', homeIsReset: '首页已重置。您自己的图卡会保留。' },
 };

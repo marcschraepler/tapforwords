@@ -5,7 +5,8 @@
 import type { Photo } from '../../src/lib/client/photos';
 import type { Recording } from '../../src/lib/client/recordings';
 import { STORAGE_KEYS } from '../../src/lib/constants';
-import { COPY_COUNTER, NEW_START_STORED } from '../../src/lib/new-device';
+import { COPY_COUNTER, untouchedStart } from '../../src/lib/new-device';
+import { loadOrder } from '../../src/lib/order';
 
 export interface Store {
   /** Creates the folder (if needed) and lists it; throws if the storage does not work. */
@@ -182,7 +183,7 @@ export function createCopy({ store, storage, fotos: photos, recordings }: { stor
         locked = false;
         last = state;
         // After the system has cleared web storage, the page looks new and has already stored its first six tiles.
-        const looksNew = storage.getItem(STORAGE_KEYS.ORDER) === NEW_START_STORED;
+        const looksNew = untouchedStart(loadOrder(storage.getItem(STORAGE_KEYS.ORDER)));
         const empty = OWN.every((k) => storage.getItem(k) === null || (looksNew && k === STORAGE_KEYS.ORDER));
         if (storage.getItem(COUNTER) === null) {
           // Restore nothing without a difference: a page change in the middle of the first write would otherwise reload.

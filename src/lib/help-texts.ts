@@ -61,7 +61,7 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeEigene: [
         { steps: ['Tippen Sie unten auf das Zahnrad „{settings}“ und dann auf „{mineTiles}“.', 'Tippen Sie auf „{neu}“.', 'Schreiben Sie ein Wort oder einen Satz. Sie können auch ein Foto auswählen.', 'Tippen Sie auf „{speichern}“.'] },
-        { titel: 'Kachel ändern oder löschen', steps: ['Tippen Sie auf der Tafel auf die Kachel.', 'Tippen Sie oben auf „{edit}“.', 'Ändern Sie den Text oder das Bild.', 'Tippen Sie auf „{speichern}“.'], saetze: ['Eigene Kacheln können Sie dort auch löschen. Die Kacheln der App können Sie ausblenden.', 'Ausgeblendete Kacheln holen Sie unter „{mineTiles}“ zurück.', 'Unter „{mineTiles}“ können Sie mit „{hideAll}“ alle Kacheln der App auf einmal ausblenden.'] },
+        { titel: 'Kachel ändern oder löschen', steps: ['Tippen Sie auf der Tafel auf die Kachel.', 'Tippen Sie oben auf „{edit}“.', 'Ändern Sie den Text oder das Bild.', 'Tippen Sie auf „{speichern}“.'], saetze: ['Eigene Kacheln können Sie dort auch löschen. Die Kacheln der App können Sie ausblenden.', 'Ausgeblendete Kacheln holen Sie unter „{mineTiles}“ zurück.', 'Mit „{homeReset}“ zeigt die Startseite wieder die ersten sechs Kacheln. Eigene Kacheln bleiben.'] },
         { titel: '{imageAdd}', saetze: ['Sie können eigene Fotos oder die Bilder der App verwenden.', 'Ein Foto kann auch ohne Text als Kachel gespeichert werden.', 'Am Computer können Sie ein kopiertes Bild auch einfügen: mit Strg + V, am Mac mit Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['Mit „{aufnehmen}“ können Sie oder ein vertrauter Mensch den Text selbst sprechen.'] },
         { titel: '{myData}', saetze: ['Ihre eigenen Kacheln bleiben auf diesem Gerät. In den Einstellungen unter „{myData}“ können Sie sie sichern und wiederherstellen.'] },
@@ -121,7 +121,7 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeEigene: [
         { steps: ['Tap the gear “{settings}” at the bottom, then tap “{mineTiles}”.', 'Tap “{neu}”.', 'Write a word or a sentence. You can also choose a photo.', 'Tap “{speichern}”.'] },
-        { titel: 'Edit or delete a tile', steps: ['Tap the tile on the board.', 'Tap “{edit}” at the top.', 'Change the text or the picture.', 'Tap “{speichern}”.'], saetze: ['You can also delete your own tiles there. You can hide the tiles of the app.', 'Bring hidden tiles back under “{mineTiles}”.', 'Under “{mineTiles}”, “{hideAll}” hides all tiles of the app at once.'] },
+        { titel: 'Edit or delete a tile', steps: ['Tap the tile on the board.', 'Tap “{edit}” at the top.', 'Change the text or the picture.', 'Tap “{speichern}”.'], saetze: ['You can also delete your own tiles there. You can hide the tiles of the app.', 'Bring hidden tiles back under “{mineTiles}”.', '“{homeReset}” shows the first six tiles on the start page again. Your own tiles stay.'] },
         { titel: '{imageAdd}', saetze: ['You can use your own photos or the pictures in the app.', 'A photo can also be saved as a tile without any text.', 'On a computer, you can also paste a copied picture: with Ctrl + V, or Cmd + V on a Mac.'] },
         { titel: '{aufnehmen}', saetze: ['With “{aufnehmen}”, you or someone close to you can speak the text yourselves.'] },
         { titel: '{myData}', saetze: ['Your own tiles stay on this device. You can back them up and restore them in the settings under “{myData}”.'] },
@@ -181,7 +181,7 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeEigene: [
         { steps: ['Touchez la roue dentée « {settings} » en bas, puis « {mineTiles} ».', 'Touchez « {neu} ».', 'Écrivez un mot ou une phrase. Vous pouvez aussi choisir une photo.', 'Touchez « {speichern} ».'] },
-        { titel: 'Modifier ou supprimer une case', steps: ['Touchez la case sur le tableau.', 'Touchez « {edit} » en haut.', 'Changez le texte ou l’image.', 'Touchez « {speichern} ».'], saetze: ['Vous pouvez aussi y supprimer vos propres cases. Les cases de l’application peuvent être masquées.', 'Vous retrouvez les cases masquées sous « {mineTiles} ».', 'Sous « {mineTiles} », « {hideAll} » masque toutes les cases de l’application en une fois.'] },
+        { titel: 'Modifier ou supprimer une case', steps: ['Touchez la case sur le tableau.', 'Touchez « {edit} » en haut.', 'Changez le texte ou l’image.', 'Touchez « {speichern} ».'], saetze: ['Vous pouvez aussi y supprimer vos propres cases. Les cases de l’application peuvent être masquées.', 'Vous retrouvez les cases masquées sous « {mineTiles} ».', '« {homeReset} » affiche de nouveau les six premières cases à l’accueil. Vos propres cases restent.'] },
         { titel: '{imageAdd}', saetze: ['Vous pouvez utiliser vos photos ou les images de l’application.', 'Une photo sans texte peut aussi être une case.', 'Sur un ordinateur, vous pouvez aussi coller une image copiée : avec Ctrl + V, ou Cmd + V sur un Mac.'] },
         { titel: '{aufnehmen}', saetze: ['Avec « {aufnehmen} », vous ou un proche pouvez enregistrer le texte de votre propre voix.'] },
         { titel: '{myData}', saetze: ['Vos propres cases restent sur cet appareil. Vous pouvez les sauvegarder et les restaurer dans les réglages, sous « {myData} ».'] },
@@ -241,7 +241,7 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeEigene: [
         { steps: ['Tocchi in basso l’ingranaggio «{settings}» e poi «{mineTiles}».', 'Tocchi «{neu}».', 'Scriva una parola o una frase. Può anche scegliere una foto.', 'Tocchi «{speichern}».'] },
-        { titel: 'Modificare o eliminare una casella', steps: ['Tocchi la casella sulla tavola.', 'Tocchi «{edit}» in alto.', 'Cambi il testo o l’immagine.', 'Tocchi «{speichern}».'], saetze: ['Lì può anche eliminare le Sue caselle. Le caselle dell’app si possono nascondere.', 'Ritrova le caselle nascoste in «{mineTiles}».', 'In «{mineTiles}», «{hideAll}» nasconde tutte le caselle dell’app in una volta.'] },
+        { titel: 'Modificare o eliminare una casella', steps: ['Tocchi la casella sulla tavola.', 'Tocchi «{edit}» in alto.', 'Cambi il testo o l’immagine.', 'Tocchi «{speichern}».'], saetze: ['Lì può anche eliminare le Sue caselle. Le caselle dell’app si possono nascondere.', 'Ritrova le caselle nascoste in «{mineTiles}».', '«{homeReset}» mostra di nuovo le prime sei caselle nella pagina iniziale. Le Sue caselle restano.'] },
         { titel: '{imageAdd}', saetze: ['Può usare le Sue foto o le immagini dell’app.', 'Anche una foto senza testo può diventare una casella.', 'Al computer può anche incollare un’immagine copiata: con Ctrl + V, sul Mac con Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['Con «{aufnehmen}» Lei o una persona cara potete dire il testo con la vostra voce.'] },
         { titel: '{myData}', saetze: ['Le Sue caselle restano su questo dispositivo. Può farne una copia e ripristinarla nelle impostazioni, in «{myData}».'] },
@@ -301,7 +301,7 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeEigene: [
         { steps: ['Toque abajo la rueda dentada «{settings}» y luego «{mineTiles}».', 'Toque «{neu}».', 'Escriba una palabra o una frase. También puede elegir una foto.', 'Toque «{speichern}».'] },
-        { titel: 'Editar o eliminar una casilla', steps: ['Toque la casilla en el tablero.', 'Toque «{edit}» arriba.', 'Cambie el texto o la imagen.', 'Toque «{speichern}».'], saetze: ['Allí también puede eliminar sus propias casillas. Las casillas de la app se pueden ocultar.', 'Recupere las casillas ocultas en «{mineTiles}».', 'En «{mineTiles}», «{hideAll}» oculta todas las casillas de la app a la vez.'] },
+        { titel: 'Editar o eliminar una casilla', steps: ['Toque la casilla en el tablero.', 'Toque «{edit}» arriba.', 'Cambie el texto o la imagen.', 'Toque «{speichern}».'], saetze: ['Allí también puede eliminar sus propias casillas. Las casillas de la app se pueden ocultar.', 'Recupere las casillas ocultas en «{mineTiles}».', '«{homeReset}» muestra de nuevo las seis primeras casillas en inicio. Sus casillas propias se conservan.'] },
         { titel: '{imageAdd}', saetze: ['Puede usar sus fotos o las imágenes de la app.', 'Una foto sin texto también puede ser una casilla.', 'En un ordenador también puede pegar una imagen copiada: con Ctrl + V, o Cmd + V en un Mac.'] },
         { titel: '{aufnehmen}', saetze: ['Con «{aufnehmen}», usted o una persona cercana puede decir el texto con su voz.'] },
         { titel: '{myData}', saetze: ['Sus propias casillas se quedan en este dispositivo. Puede hacer una copia y restaurarla en los ajustes, en «{myData}».'] },
@@ -361,7 +361,7 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeEigene: [
         { steps: ['Toque na engrenagem «{settings}» na parte de baixo e depois em «{mineTiles}».', 'Toque em «{neu}».', 'Escreva uma palavra ou uma frase. Você também pode escolher uma foto.', 'Toque em «{speichern}».'] },
-        { titel: 'Editar ou apagar um bloco', steps: ['Toque no bloco na prancha.', 'Toque em «{edit}» no alto.', 'Mude o texto ou a imagem.', 'Toque em «{speichern}».'], saetze: ['Ali você também pode apagar os seus próprios blocos. Os blocos do app podem ser ocultados.', 'Recupere os blocos ocultos em «{mineTiles}».', 'Em «{mineTiles}», «{hideAll}» oculta todos os blocos do app de uma vez.'] },
+        { titel: 'Editar ou apagar um bloco', steps: ['Toque no bloco na prancha.', 'Toque em «{edit}» no alto.', 'Mude o texto ou a imagem.', 'Toque em «{speichern}».'], saetze: ['Ali você também pode apagar os seus próprios blocos. Os blocos do app podem ser ocultados.', 'Recupere os blocos ocultos em «{mineTiles}».', '«{homeReset}» mostra de novo os seis primeiros blocos na página inicial. Seus próprios blocos continuam.'] },
         { titel: '{imageAdd}', saetze: ['Você pode usar suas fotos ou as imagens do app.', 'Uma foto sem texto também pode ser um bloco.', 'No computador, você também pode colar uma imagem copiada: com Ctrl + V, ou Cmd + V no Mac.'] },
         { titel: '{aufnehmen}', saetze: ['Com «{aufnehmen}», você ou alguém próximo pode dizer o texto com a própria voz.'] },
         { titel: '{myData}', saetze: ['Seus próprios blocos ficam neste dispositivo. Você pode fazer backup e restaurá-los nos ajustes, em «{myData}».'] },
@@ -421,7 +421,7 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeEigene: [
         { steps: ['Tik onderaan op het tandwiel ‘{settings}’ en dan op ‘{mineTiles}’.', 'Tik op ‘{neu}’.', 'Schrijf een woord of een zin. U kunt ook een foto kiezen.', 'Tik op ‘{speichern}’.'] },
-        { titel: 'Een tegel wijzigen of verwijderen', steps: ['Tik op het bord op de tegel.', 'Tik bovenaan op ‘{edit}’.', 'Wijzig de tekst of de afbeelding.', 'Tik op ‘{speichern}’.'], saetze: ['Daar kunt u uw eigen tegels ook verwijderen. De tegels van de app kunt u verbergen.', 'Verborgen tegels haalt u terug bij ‘{mineTiles}’.', 'Bij ‘{mineTiles}’ verbergt u met ‘{hideAll}’ alle tegels van de app in één keer.'] },
+        { titel: 'Een tegel wijzigen of verwijderen', steps: ['Tik op het bord op de tegel.', 'Tik bovenaan op ‘{edit}’.', 'Wijzig de tekst of de afbeelding.', 'Tik op ‘{speichern}’.'], saetze: ['Daar kunt u uw eigen tegels ook verwijderen. De tegels van de app kunt u verbergen.', 'Verborgen tegels haalt u terug bij ‘{mineTiles}’.', '‘{homeReset}’ toont weer de eerste zes tegels op de startpagina. Uw eigen tegels blijven.'] },
         { titel: '{imageAdd}', saetze: ['U kunt eigen foto’s of de plaatjes van de app gebruiken.', 'Een foto zonder tekst kan ook een tegel zijn.', 'Op een computer kunt u een gekopieerd plaatje ook plakken: met Ctrl + V, op een Mac met Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['Met ‘{aufnehmen}’ kunt u of een naaste de tekst zelf inspreken.'] },
         { titel: '{myData}', saetze: ['Uw eigen tegels blijven op dit apparaat. In de instellingen kunt u bij ‘{myData}’ een back-up maken en terugzetten.'] },
@@ -481,7 +481,7 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeEigene: [
         { steps: ['Tryck på kugghjulet ”{settings}” längst ner och sedan på ”{mineTiles}”.', 'Tryck på ”{neu}”.', 'Skriv ett ord eller en mening. Du kan också välja ett foto.', 'Tryck på ”{speichern}”.'] },
-        { titel: 'Ändra eller ta bort en ruta', steps: ['Tryck på rutan på tavlan.', 'Tryck på ”{edit}” högst upp.', 'Ändra texten eller bilden.', 'Tryck på ”{speichern}”.'], saetze: ['Där kan du också ta bort dina egna rutor. Appens rutor kan du dölja.', 'Dolda rutor hämtar du tillbaka under ”{mineTiles}”.', 'Under ”{mineTiles}” döljer du alla appens rutor på en gång med ”{hideAll}”.'] },
+        { titel: 'Ändra eller ta bort en ruta', steps: ['Tryck på rutan på tavlan.', 'Tryck på ”{edit}” högst upp.', 'Ändra texten eller bilden.', 'Tryck på ”{speichern}”.'], saetze: ['Där kan du också ta bort dina egna rutor. Appens rutor kan du dölja.', 'Dolda rutor hämtar du tillbaka under ”{mineTiles}”.', '”{homeReset}” visar de första sex rutorna på startsidan igen. Dina egna rutor finns kvar.'] },
         { titel: '{imageAdd}', saetze: ['Du kan använda egna foton eller bilderna i appen.', 'Ett foto utan text kan också vara en ruta.', 'På en dator kan du också klistra in en kopierad bild: med Ctrl + V, på en Mac med Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['Med ”{aufnehmen}” kan du eller en närstående själv läsa in texten.'] },
         { titel: '{myData}', saetze: ['Dina egna rutor stannar på den här enheten. I inställningarna under ”{myData}” kan du säkerhetskopiera och återställa dem.'] },
@@ -541,7 +541,7 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeEigene: [
         { steps: ['Dotknij na dole koła zębatego „{settings}”, a potem „{mineTiles}”.', 'Dotknij „{neu}”.', 'Napisz słowo lub zdanie. Możesz też wybrać zdjęcie.', 'Dotknij „{speichern}”.'] },
-        { titel: 'Jak zmienić lub usunąć kafelek', steps: ['Dotknij kafelka na tablicy.', 'Dotknij „{edit}” u góry.', 'Zmień tekst lub obrazek.', 'Dotknij „{speichern}”.'], saetze: ['Tam możesz też usunąć własne kafelki. Kafelki aplikacji można ukryć.', 'Ukryte kafelki przywrócisz w „{mineTiles}”.', 'W „{mineTiles}” przycisk „{hideAll}” ukrywa od razu wszystkie kafelki aplikacji.'] },
+        { titel: 'Jak zmienić lub usunąć kafelek', steps: ['Dotknij kafelka na tablicy.', 'Dotknij „{edit}” u góry.', 'Zmień tekst lub obrazek.', 'Dotknij „{speichern}”.'], saetze: ['Tam możesz też usunąć własne kafelki. Kafelki aplikacji można ukryć.', 'Ukryte kafelki przywrócisz w „{mineTiles}”.', '„{homeReset}” znów pokazuje na stronie startowej pierwsze sześć kafelków. Własne kafelki zostają.'] },
         { titel: '{imageAdd}', saetze: ['Możesz użyć własnych zdjęć lub obrazków z aplikacji.', 'Zdjęcie bez tekstu też może być kafelkiem.', 'Na komputerze możesz też wkleić skopiowany obrazek: Ctrl + V, a na Macu Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['Przyciskiem „{aufnehmen}” Ty lub bliska osoba możecie sami nagrać tekst.'] },
         { titel: '{myData}', saetze: ['Twoje własne kafelki zostają na tym urządzeniu. W ustawieniach, w „{myData}”, możesz utworzyć ich kopię i je przywrócić.'] },
@@ -601,7 +601,7 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeEigene: [
         { steps: ['Alttaki dişliye (“{settings}”), sonra “{mineTiles}” satırına dokunun.', '“{neu}” düğmesine dokunun.', 'Bir kelime ya da cümle yazın. Fotoğraf da seçebilirsiniz.', '“{speichern}” düğmesine dokunun.'] },
-        { titel: 'Kutucuğu değiştirme veya silme', steps: ['Panoda kutucuğa dokunun.', 'Üstteki “{edit}” düğmesine dokunun.', 'Yazıyı ya da resmi değiştirin.', '“{speichern}” düğmesine dokunun.'], saetze: ['Kendi kutucuklarınızı orada silebilirsiniz. Uygulamanın kutucuklarını gizleyebilirsiniz.', 'Gizli kutucukları “{mineTiles}” altında geri getirirsiniz.', '“{mineTiles}” altındaki “{hideAll}” uygulamanın tüm kutucuklarını bir kerede gizler.'] },
+        { titel: 'Kutucuğu değiştirme veya silme', steps: ['Panoda kutucuğa dokunun.', 'Üstteki “{edit}” düğmesine dokunun.', 'Yazıyı ya da resmi değiştirin.', '“{speichern}” düğmesine dokunun.'], saetze: ['Kendi kutucuklarınızı orada silebilirsiniz. Uygulamanın kutucuklarını gizleyebilirsiniz.', 'Gizli kutucukları “{mineTiles}” altında geri getirirsiniz.', '“{homeReset}” başlangıçta yeniden ilk altı kutucuğu gösterir. Kendi kutucuklarınız kalır.'] },
         { titel: '{imageAdd}', saetze: ['Kendi fotoğraflarınızı ya da uygulamadaki resimleri kullanabilirsiniz.', 'Bir fotoğrafı yazı olmadan da kutucuk olarak kaydedebilirsiniz.', 'Bilgisayarda kopyaladığınız bir resmi yapıştırabilirsiniz: Ctrl + V ile, Mac’te Cmd + V ile.'] },
         { titel: '{aufnehmen}', saetze: ['“{aufnehmen}” ile yazıyı siz ya da bir yakınınız kendi sesinizle okuyabilirsiniz.'] },
         { titel: '{myData}', saetze: ['Kendi kutucuklarınız bu cihazda kalır. Ayarlarda “{myData}” bölümünde yedekleyebilir ve geri yükleyebilirsiniz.'] },
@@ -661,7 +661,7 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeEigene: [
         { steps: ['Торкніться шестерні «{settings}» унизу, потім «{mineTiles}».', 'Торкніться «{neu}».', 'Напишіть слово або речення. Можна також вибрати фото.', 'Торкніться «{speichern}».'] },
-        { titel: 'Змінити або видалити плитку', steps: ['Торкніться плитки на дошці.', 'Торкніться «{edit}» угорі.', 'Змініть текст або малюнок.', 'Торкніться «{speichern}».'], saetze: ['Там можна також видалити власні плитки. Плитки застосунку можна приховати.', 'Приховані плитки можна повернути в розділі «{mineTiles}».', 'У розділі «{mineTiles}» кнопка «{hideAll}» приховує всі плитки застосунку одразу.'] },
+        { titel: 'Змінити або видалити плитку', steps: ['Торкніться плитки на дошці.', 'Торкніться «{edit}» угорі.', 'Змініть текст або малюнок.', 'Торкніться «{speichern}».'], saetze: ['Там можна також видалити власні плитки. Плитки застосунку можна приховати.', 'Приховані плитки можна повернути в розділі «{mineTiles}».', '«{homeReset}» знову показує на початковій перші шість плиток. Ваші власні плитки залишаються.'] },
         { titel: '{imageAdd}', saetze: ['Можна використовувати власні фото або малюнки із застосунку.', 'Фото можна зберегти як плитку і без тексту.', 'На комп’ютері можна також вставити скопійований малюнок: Ctrl + V, а на Mac Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['За допомогою «{aufnehmen}» Ви або хтось із близьких можете самі озвучити текст.'] },
         { titel: '{myData}', saetze: ['Ваші плитки залишаються на цьому пристрої. Зберегти копію та відновити її можна в налаштуваннях, у розділі «{myData}».'] },
@@ -721,7 +721,7 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeEigene: [
         { steps: ['Коснитесь шестерёнки «{settings}» внизу, затем «{mineTiles}».', 'Коснитесь «{neu}».', 'Напишите слово или предложение. Можно также выбрать фото.', 'Коснитесь «{speichern}».'] },
-        { titel: 'Изменить или удалить плитку', steps: ['Коснитесь плитки на доске.', 'Коснитесь «{edit}» вверху.', 'Измените текст или картинку.', 'Коснитесь «{speichern}».'], saetze: ['Там можно также удалить свои плитки. Плитки приложения можно скрыть.', 'Скрытые плитки можно вернуть в разделе «{mineTiles}».', 'В разделе «{mineTiles}» кнопка «{hideAll}» скрывает все плитки приложения сразу.'] },
+        { titel: 'Изменить или удалить плитку', steps: ['Коснитесь плитки на доске.', 'Коснитесь «{edit}» вверху.', 'Измените текст или картинку.', 'Коснитесь «{speichern}».'], saetze: ['Там можно также удалить свои плитки. Плитки приложения можно скрыть.', 'Скрытые плитки можно вернуть в разделе «{mineTiles}».', '«{homeReset}» снова показывает на главной первые шесть плиток. Ваши собственные плитки остаются.'] },
         { titel: '{imageAdd}', saetze: ['Можно использовать свои фото или картинки из приложения.', 'Фото можно сохранить как плитку и без текста.', 'На компьютере можно также вставить скопированную картинку: Ctrl + V, а на Mac Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['С помощью «{aufnehmen}» вы или кто-то из близких можете сами озвучить текст.'] },
         { titel: '{myData}', saetze: ['Ваши плитки остаются на этом устройстве. Сохранить копию и восстановить её можно в настройках, в разделе «{myData}».'] },
@@ -781,7 +781,7 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeEigene: [
         { steps: ['点下方的齿轮“{settings}”，然后点“{mineTiles}”。', '点“{neu}”。', '写一个词或一句话。也可以选一张照片。', '点“{speichern}”。'] },
-        { titel: '修改或删除图卡', steps: ['在沟通板上点这张图卡。', '点上方的“{edit}”。', '修改文字或图片。', '点“{speichern}”。'], saetze: ['自己的图卡也可以在那里删除。应用自带的图卡可以隐藏。', '隐藏的图卡可以在“{mineTiles}”里找回。', '在“{mineTiles}”里点“{hideAll}”，可以一次隐藏应用自带的所有图卡。'] },
+        { titel: '修改或删除图卡', steps: ['在沟通板上点这张图卡。', '点上方的“{edit}”。', '修改文字或图片。', '点“{speichern}”。'], saetze: ['自己的图卡也可以在那里删除。应用自带的图卡可以隐藏。', '隐藏的图卡可以在“{mineTiles}”里找回。', '“{homeReset}”会让首页重新显示最初的六张图卡。您自己的图卡会保留。'] },
         { titel: '{imageAdd}', saetze: ['可以用自己的照片，也可以用应用里的图片。', '照片也可以不配文字，直接存成图卡。', '在电脑上，也可以粘贴复制好的图片：按 Ctrl + V，Mac 上按 Cmd + V。'] },
         { titel: '{aufnehmen}', saetze: ['点“{aufnehmen}”，您或家人可以自己录音。'] },
         { titel: '{myData}', saetze: ['您的图卡只留在这台设备上。备份和恢复在设置里的“{myData}”。'] },
@@ -858,7 +858,7 @@ export function helpTexts(language: Language): HelpTexts {
     edit: f.myPage.listenEdit,
     printMine: f.boardTools.tafelDrucken,
     toHome: HOME_TEXTS[language].add,
-    hideAll: HOME_TEXTS[language].hideAll,
+    homeReset: HOME_TEXTS[language].resetHome,
     showSpeak: f.client.showAndSpeak,
     testen: RAW[language].ton.testen,
     moreVoices: f.helpPage.moreVoices,

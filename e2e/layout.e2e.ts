@@ -35,6 +35,13 @@ const STATES: Record<string, (page: Page) => Promise<void>> = {
   'large view': async (page) => tap(page, '[data-app-start] .app-tile'),
   'large view with a long own sentence': async (page) => tap(page, `[data-app-start] [data-sentence="${LONG}"]`),
   'arranging tiles': tileManager,
+  'hidden tiles': async (page) => {
+    await page.evaluate(() => localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r: ['hilfe'], aus: ['langsamer', 'nicht-das', 'entscheiden', 'mit-mir-reden', 'verstehe'], fest: true } })));
+    await page.reload();
+    await tileManager(page);
+    await tap(page, '[data-app-arrange-hidden]');
+    await expect(page.locator('[data-app-unhide]')).toHaveCount(5);
+  },
   'question before discarding the order': async (page) => {
     await tileManager(page);
     await page.locator('.app-arrange-tile').nth(0).click();

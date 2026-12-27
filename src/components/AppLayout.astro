@@ -1745,8 +1745,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
   .app-arrange-hidden { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3.25rem; margin-bottom: 0.625rem; }
   .app-arrange-hidden[hidden] { display: none; }
   /* Below the tiles: seldom needed, and the tiles keep their place on the screen. */
-  .app-arrange-hideall { width: 100%; min-height: 3.25rem; margin-block: 0.75rem 0.625rem; }
-  .app-arrange-hideall[hidden] { display: none; }
+  .app-arrange-reset { display: block; min-height: 3rem; margin: 0.5rem auto; padding: 0.5rem 1rem; border: 0; background: none; color: var(--app-quiet); font: inherit; font-size: 1rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+  .app-arrange-reset[hidden] { display: none; }
   .app-arrange-hidden svg { flex: none; width: 1.25rem; height: 1.25rem; }
   .app-overview { display: grid; gap: 0.5rem; margin-inline: -0.375rem; }
   .app-overview section { min-width: 0; padding: 0.375rem; border-radius: var(--app-radius); background: var(--app-surface-secondary); }

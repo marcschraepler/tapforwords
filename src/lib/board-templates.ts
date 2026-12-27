@@ -22,12 +22,13 @@ export interface BoardTemplate {
 
 export const PHRASES_PER_BOARD = 9;
 
+/** Every default tile outside the six of a new start page has to be on one of these boards, or a new device cannot reach it. */
 export const BOARD_TEMPLATES: readonly BoardTemplate[] = [
   // What the home page does not have comes first; otherwise the first page looks as if nothing had changed.
   { id: 'hospital', kind: 'station', phrases: ['aufstehen', 'erklaeren', 'kalt', 'warm', 'hilfe', 'toilette', 'durst', 'schmerzen', 'hunger'] },
   { id: 'doctor', kind: 'arzt', phrases: ['schmerzen', 'verstehe', 'arzt-langsamer', 'arzt-aufschreiben', 'mit-mir-reden', 'was-nun', 'rezept-neu', 'ueberweisung', 'therapie'] },
-  { id: 'pharmacy', kind: 'einkauf', phrases: ['rezept-haben', 'abholen', 'suche', 'preis', 'karte', 'betrag', 'verstehe', 'langsamer', 'danke-geduld'] },
-  { id: 'office', kind: 'amt', phrases: ['antrag', 'brief', 'verstehe', 'amt-zeit', 'einfach', 'schriftlich', 'begleitung', 'termin', 'mit-mir-reden'] },
+  { id: 'pharmacy', kind: 'einkauf', phrases: ['rezept-haben', 'abholen', 'suche', 'preis', 'karte', 'betrag', 'verstehe', 'nicht-das', 'zeit'] },
+  { id: 'office', kind: 'amt', phrases: ['antrag', 'brief', 'verstehe', 'amt-zeit', 'einfach', 'schriftlich', 'begleitung', 'termin', 'ja-oder-nein'] },
   { id: 'home', kind: 'zuhause', phrases: ['freude', 'traurig', 'angst', 'gefaellt', 'gefaellt-nicht', 'mitreden', 'entscheiden', 'erzaehlen', 'zusammen'] },
   { id: 'travel', kind: 'unterwegs', phrases: ['hilfe', 'verlaufen', 'weg-zeigen', 'haltestelle', 'wo-toilette', 'nach-hause', 'taxi', 'langsamer', 'danke-geduld'] },
 ];

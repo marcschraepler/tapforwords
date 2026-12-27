@@ -2,7 +2,7 @@ import { STORAGE_KEYS } from './constants';
 import { DEFAULT_START_IDS } from './library';
 import { BOARD, type Order, type OrderEntry } from './order';
 
-/** One page without paging. The other default tiles wait under “Ausgeblendete Kacheln”. */
+/** One page without paging. The other default tiles are offered under “More words”, each on at least one ready-made board. */
 export const NEW_START_COUNT = 6;
 export const LATER_IDS: readonly string[] = DEFAULT_START_IDS.slice(NEW_START_COUNT);
 
@@ -10,11 +10,21 @@ export const LATER_IDS: readonly string[] = DEFAULT_START_IDS.slice(NEW_START_CO
  * The home page of somebody new, stored like an arrangement of their own. `DEFAULT_START_IDS` stays what a device without an
  * entry shows: people who used the app before this rule and never changed anything have none, and must not lose a tile.
  */
-export const NEW_START: OrderEntry = { r: [...DEFAULT_START_IDS], aus: [...LATER_IDS], fest: true };
+export const NEW_START: OrderEntry = { r: [...DEFAULT_START_IDS], aus: [...LATER_IDS], fest: true, later: [...LATER_IDS] };
 export const NEW_START_STORED = JSON.stringify({ [BOARD]: NEW_START });
+/** What 1.21 and 1.22 stored for a new device, without `later`. */
+const NEW_START_BEFORE = JSON.stringify({ [BOARD]: { r: [...DEFAULT_START_IDS], aus: [...LATER_IDS], fest: true } });
+
+/** Hidden tiles that nobody chose to hide. A device that started with 1.21 or 1.22 is recognised by the twelve in their first order. */
+export const waitingTiles = (e: OrderEntry): readonly string[] => e.later ?? (LATER_IDS.every((k, i) => e.aus[i] === k) ? LATER_IDS : []);
+
+/** Once a tile was shown or hidden by a person, it no longer counts as waiting. */
+export function withoutWaiting(e: OrderEntry, uids: readonly string[]): OrderEntry {
+  return { ...e, later: waitingTiles(e).filter((k) => !uids.includes(k)) };
+}
 
 /** Nothing arranged, hidden or added yet since the first start. */
-export const untouchedStart = (order: Order): boolean => JSON.stringify(order) === NEW_START_STORED;
+export const untouchedStart = (order: Order): boolean => [NEW_START_STORED, NEW_START_BEFORE].includes(JSON.stringify(order));
 
 /** Counter of the recovery copy in the native apps (native/web/copy.ts): there since the first start, even if nothing was changed. */
 export const COPY_COUNTER = 'tfw-kopie-nr';

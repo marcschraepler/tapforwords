@@ -10,6 +10,8 @@ export interface OrderEntry {
   aus: string[];
   /** Built-in tiles hidden by default that were explicitly activated. */
   ein?: string[];
+  /** Part of `aus` that nobody chose to hide: on a new device these tiles are only offered under “More words”. */
+  later?: string[];
   /** `r` is the one sequence of all pages. If it is missing, the board dates from before `vereinheitliche()`. */
   fest?: true;
 }
@@ -82,7 +84,9 @@ export function checkOrder(data: unknown): Order {
       .map(([page, e]) => {
         const on = uids(e.ein);
         const r = uids(e.r);
-        return [page, { r, aus: uids(e.aus), ...(on.length > 0 && { ein: on }), ...(page === BOARD && e.fest === true && { fest: true as const }) }] as const;
+        const off = uids(e.aus);
+        const later = uids(e.later).filter((k) => off.includes(k));
+        return [page, { r, aus: off, ...(on.length > 0 && { ein: on }), ...(page === BOARD && e.fest === true && { fest: true as const }), ...(later.length > 0 && { later }) }] as const;
       })
       .filter(([page, e]) => page === PHRASES || page === BOARD || e.r.length > 0 || e.aus.length > 0 || (e.ein?.length ?? 0) > 0)
       .slice(0, MAX_PAGES),
@@ -262,11 +266,16 @@ export function mergeStart(local: OrderEntry, file: OrderEntry): OrderEntry {
   const known = new Set([...file.r, ...file.aus, ...(file.ein ?? [])]);
   const onlyLocal = (list: readonly string[] = []) => list.filter((k) => !known.has(k));
   const on = [...new Set([...(file.ein ?? []), ...onlyLocal(local.ein)])];
+  const off = [...new Set([...file.aus, ...onlyLocal(local.aus)])];
+  // Hidden on purpose on one of the two devices is enough to list it.
+  const chosen = (e: OrderEntry, k: string) => e.aus.includes(k) && !e.later?.includes(k);
+  const later = off.filter((k) => !chosen(file, k) && !chosen(local, k));
   return {
     r: [...new Set([...file.r, ...local.r])],
-    aus: [...new Set([...file.aus, ...onlyLocal(local.aus)])],
+    aus: off,
     ...(on.length > 0 && { ein: on }),
     ...(file.fest && { fest: true as const }),
+    ...(later.length > 0 && { later }),
   };
 }
 

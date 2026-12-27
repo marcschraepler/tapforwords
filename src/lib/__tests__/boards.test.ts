@@ -19,8 +19,8 @@ const texts = (d: Document, selector: string) => [...d.querySelectorAll(selector
 const GERMAN: Record<string, string[]> = {
   hospital: ['Aufstehen', 'Erklären', 'Kalt', 'Warm', 'Hilfe', 'Toilette', 'Durst', 'Schmerzen', 'Hunger'],
   doctor: ['Schmerzen', 'Verstehe nicht', 'Langsam', 'Aufschreiben', 'Mit mir reden', 'Was nun?', 'Rezept', 'Überweisung', 'Therapie'],
-  pharmacy: ['Rezept', 'Abholen', 'Das suche ich', 'Preis', 'Karte', 'Betrag zeigen', 'Verstehe nicht', 'Langsamer', 'Danke'],
-  office: ['Antrag', 'Brief', 'Verstehe nicht', 'Mehr Zeit', 'Einfach', 'Schriftlich', 'Begleitung', 'Neuer Termin', 'Mit mir reden'],
+  pharmacy: ['Rezept', 'Abholen', 'Das suche ich', 'Preis', 'Karte', 'Betrag zeigen', 'Verstehe nicht', 'Nicht gemeint', 'Mehr Zeit'],
+  office: ['Antrag', 'Brief', 'Verstehe nicht', 'Mehr Zeit', 'Einfach', 'Schriftlich', 'Begleitung', 'Neuer Termin', 'Ja oder Nein'],
   home: ['Freude', 'Traurig', 'Angst', 'Gefällt mir', 'Gefällt nicht', 'Mitreden', 'Entscheiden', 'Erzählen', 'Zusammen'],
   travel: ['Hilfe', 'Verlaufen', 'Weg zeigen', 'Haltestelle', 'Toilette', 'Nach Hause', 'Taxi', 'Langsamer', 'Danke'],
 };

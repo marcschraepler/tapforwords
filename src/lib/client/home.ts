@@ -1,5 +1,5 @@
 import { announce } from './announcement';
-import { buildPages, removeOff, replaceIn, insert, swap } from '../board';
+import { buildPages, isCustomUid, removeOff, replaceIn, insert, swap } from '../board';
 import { perPage, checkSize, type TileSize } from '../tile-size';
 import { readSize, saveSize } from './tile-size';
 import { arrange } from './arrange';
@@ -8,6 +8,7 @@ import { trackUmami } from '../umami-track';
 import { tileImage } from '../images';
 import { PHOTO_MAX_COUNT, cleanPhotoText } from '../photos';
 import { CUSTOM_MAX_COUNT } from '../limits';
+import { NEW_START, waitingTiles, withoutWaiting } from '../new-device';
 import { photoUid, loadOrder, mergeOrder, sentenceUid, BOARD, type OrderEntry } from '../order';
 import { cleanSentence, cleanWord, imageFrom, replaceSentence, loadCustom, loadSentenceImages, setAgainOn, type SentenceImage } from '../sentences';
 import { pastedImage } from './paste-image';
@@ -46,7 +47,8 @@ type Open =
 type Back =
   | { art: 'satz'; satz: string; index: number; bild?: SentenceImage; tafel: OrderEntry; ton: Blob | null }
   | { art: 'foto'; foto: Photo; tafel: OrderEntry; ton: Blob | null }
-  | { art: 'aus'; uids: string[] };
+  | { art: 'aus'; uids: string[] }
+  | { art: 'start'; tafel: OrderEntry };
 
 function imageElement(href: string): SVGSVGElement {
   return createImageSvg(href);
@@ -219,7 +221,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     const without = e.aus.filter((k) => !uids.includes(k));
     const more = off ? [] : uids.filter((k) => grid.querySelector(`li[data-app-id="${CSS.escape(k)}"][data-app-default-off]`));
     const on = more.length ? [...new Set([...(e.ein ?? []), ...more])] : e.ein;
-    saveBoard({ ...e, aus: off ? [...without, ...uids] : without, ...(on && { ein: on }) });
+    saveBoard({ ...withoutWaiting(e, uids), aus: off ? [...without, ...uids] : without, ...(on && { ein: on }) });
   };
 
   const tiles = () =>
@@ -384,7 +386,9 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
 
   /* Hidden tiles: only bundled ones that the user has hidden. */
   const hiddenItems = () => {
-    const off = new Set(board().aus);
+    const e = board();
+    const waiting = waitingTiles(e);
+    const off = new Set(e.aus.filter((k) => !waiting.includes(k)));
     return tiles().filter((k) => !k.eigen && k.aus && off.has(k.uid));
   };
   const list = el<HTMLUListElement>('[data-app-hidden-list]');
@@ -528,7 +532,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     save: saveAdjustment,
     swapped: t.swapped,
     ausgeblendet: () => hiddenItems().length,
-    mitgeliefert: () => bundledShown().length,
+    wieNeu: () => bundledShown().join() === NEW_START.r.filter((k) => !NEW_START.aus.includes(k)).join(),
     highlight: (k) => highlight(k),
     closeBar,
     guard,
@@ -964,14 +968,14 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   };
 
   const bundledShown = () => tiles().filter((k) => !k.eigen && !k.aus).map((k) => k.uid);
-  /** Own tiles stay. Applies at once, like bringing one back, and with one tap everything is as before. */
-  const hideAll = (button: HTMLElement) => {
+  /** The six tiles of a first visit in their first order, own tiles behind them. Nothing is lost: one tap brings the earlier page back. */
+  const resetHome = (button: HTMLElement) => {
     inventory.check();
-    const uids = bundledShown();
-    if (!uids.length) return;
-    placeOff(uids, true);
+    const before = withSequence(board());
+    saveBoard({ ...NEW_START, r: [...NEW_START.r, ...before.r.filter(isCustomUid)], aus: [...NEW_START.aus] });
+    everything();
     order.draw();
-    showBar(button.dataset.done ?? '', { art: 'aus', uids });
+    showBar(button.dataset.done ?? '', { art: 'start', tafel: before });
     el('[data-app-return-button]').focus({ preventScroll: true });
     bar.scrollIntoView?.({ block: 'nearest' });
   };
@@ -985,6 +989,11 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       placeOff(was.uids, false);
       order.draw();
       focusTile(was.uids[0]!);
+    } else if (was.art === 'start') {
+      saveBoard(was.tafel);
+      everything();
+      order.draw();
+      root.querySelector<HTMLElement>('.app-title')?.focus({ preventScroll: true });
     } else if (was.art === 'satz') {
       if (was.bild) images = { ...images, [was.satz]: was.bild };
       saveSentences(setAgainOn(sentences, was.satz, was.index));
@@ -1038,8 +1047,8 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       const editButton = match('[data-app-large-edit]');
       if (editButton) return edit(editButton.dataset.appUid ?? '');
       if (match('[data-app-tile-new]')) return openSheet({ art: 'neu' });
-      const all = match('[data-app-hide-all]');
-      if (all) return hideAll(all);
+      const toFirst = match('[data-app-reset-home]');
+      if (toFirst) return resetHome(toFirst);
       if (match('[data-app-arrange-hidden]')) return openHidden();
       const on = match('[data-app-unhide]');
       if (on) {

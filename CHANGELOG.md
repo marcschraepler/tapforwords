@@ -4,6 +4,12 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** “Reset start page” at the bottom of “My tiles” brings back the first six tiles. Your own tiles stay, and you can undo it.
+- **Improved:** “Hidden tiles” only lists tiles you have hidden yourself. “Hide all” is gone.
+- **Improved:** “More words” now has “More time” and “Not what I mean” under “Pharmacy and shopping”, and “Yes or no” under “Offices and insurance”. They replace three tiles that are also in other topics.
+- **Fixed:** After resetting the whole app, the start page has six tiles even if the app is still open in another window.
+- **Fixed:** With large text, words and buttons in “Hidden tiles” are no longer cut off.
+
 ## [1.22.0] - 2026-12-27
 
 - **New:** “Reset the whole app” under “My data”, “Delete my data” makes the app as if newly installed.

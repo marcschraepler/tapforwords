@@ -688,13 +688,14 @@ Marc's decision of 27.12.2026. This is the reference for the groups of the setti
 
 Approved by Marc. 18 tiles on three pages are too much for some people, and the topics under “More words” repeated what the home page already showed.
 
-- **Six tiles for a new device:** `hilfe`, `toilette`, `durst`, `schmerzen`, `verstehe`, `noch-einmal`, one page without paging. The other twelve wait under “Hidden tiles”; `zeit`, `ja-oder-nein` and `nicht-das` are on no ready-made board and are only reachable there. That six is the right number has not been tested with people with aphasia.
+- **Six tiles for a new device:** `hilfe`, `toilette`, `durst`, `schmerzen`, `verstehe`, `noch-einmal`, one page without paging. The other twelve are offered under “More words”, each on at least one ready-made board (a unit test checks it). That six is the right number has not been tested with people with aphasia.
 - **Nobody loses a tile:** `DEFAULT_START_IDS` stays at 18 and is what a device without a stored order shows. A new device gets a stored order instead (`src/lib/new-device.ts`), written before the grid is drawn. New is only who has no value of the app in storage and no service worker, in any language; in doubt a device counts as known. The native apps go by the counter of their recovery copy.
 - **Backups:** the untouched six are no content. A file without an order brings all 18 to a new device. The file of a new device never hides one of the twelve on a device in use, because nobody chose to hide them.
 - **“Add to start page”** stands in the corner of the large view of a ready-made board, where home tiles have “Edit”. The tile goes to the end, so learned places stay, and it stays on the board too. If it is on the home page, the same place says so as a status, not a button: a second tap must never remove a tile. Removing stays Edit, then Hide.
 - **No marks on the small tiles:** a check mark there can be read as “chosen” or “yes”. No selection mode in “More words”: a tap there always speaks.
-- **“Hide all”** stands below the tiles in “My tiles”, applies at once and can be undone. Own tiles stay. No tile is forced; Yes, No and Don’t know are always there.
-- **Hospital board:** what the home page does not have comes first (`aufstehen`, `erklaeren`, `kalt`, `warm`). The other five topics keep their order.
+- **No buttons for all tiles at once** (Marc, 27.12.2026): neither “Hide all” nor “Show all”. Single tiles are hidden with Edit, then Hide. “Hidden tiles” lists only what somebody hid and is missing while there is nothing; the tiles a new device never showed are marked with `later` in the stored order. No tile is forced; Yes, No and Don’t know are always there.
+- **“Reset start page”** (27.12.2026) is a quiet line of text below the tiles in “My tiles”, with a full-size tap area: a device that was in use before keeps its 18 tiles, and bringing tiles back one by one was the only way to a small page. It shows the first six in their first order, applies at once and can be undone. Own tiles stay behind them, tile size stays. Hidden while the page already looks like that. For handing a device on there is section 39.
+- **Hospital board:** what the home page does not have comes first (`aufstehen`, `erklaeren`, `kalt`, `warm`). Pharmacy got `nicht-das` and `zeit` instead of `langsamer` and `danke-geduld` (both still under Travel), Office got `ja-oder-nein` instead of `mit-mir-reden` (still under Doctor). A sheet has room for nine.
 
 ## 39. Resetting the whole app (27.12.2026)
 
@@ -703,6 +704,7 @@ Approved by Marc, first of all for testing: a first start without reinstalling.
 - **Place:** second button on the page “Delete my data”, below deleting own content. No row in the settings or in “My data”. Its own question, *Keep* as the main button, the same lock against double taps, a link to the backup.
 - **Effect:** own content, arrangement, all settings, the language choice, every offline worker and every offline copy of this website. The device then counts as new (section 38) and starts in the language of the system. Other websites are never touched. The installed app and a browser tab share one storage and are reset together.
 - **Order:** the network is checked first, because the offline copy goes too; without it nothing is deleted. Photos and recordings go before texts and settings, so a failure leaves something to try again with.
+- **Result:** the order of a new device is written first, then everything else is deleted. Without a stored order for even a moment, another open window answers by storing the 18 tiles again.
 - **Native apps:** no network needed. The recovery copy is deleted and stays locked until the next start (`startOver`), otherwise it would bring everything back.
 
 ## Text size and zoom in the native apps

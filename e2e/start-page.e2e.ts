@@ -20,7 +20,7 @@ const manage = async (page: Page) => {
 test.describe('first visit', () => {
   test.use({ newDevice: true });
 
-  test('six tiles on one page, the other twelve can be brought back', async ({ page }) => {
+  test('six tiles on one page, the other twelve are not listed as hidden', async ({ page }) => {
     await page.goto('/de/');
     expect(await home(page)).toEqual(SIX);
     await expect(page.locator('[data-app-start] [data-app-page="1"]')).toBeHidden();
@@ -28,7 +28,8 @@ test.describe('first visit', () => {
     await page.reload();
     expect(await home(page)).toEqual(SIX);
     await manage(page);
-    await expect(page.locator('[data-app-arrange-hidden]')).toContainText('(12)');
+    await expect(page.locator('[data-app-arrange-hidden]')).toBeHidden();
+    await expect(page.locator('[data-app-reset-home]')).toBeHidden();
   });
 
   test('is recognised on any page of the app and in every language', async ({ page }) => {
@@ -131,28 +132,73 @@ test('refused storage is said and the button stays', async ({ page }) => {
   await expect(toHome(page)).toBeVisible();
 });
 
-test('hide all: own tiles stay, undo brings everything back, a single tile can be brought back', async ({ page }) => {
+test('only what somebody hid is listed, and there is no button for all tiles at once', async ({ page }) => {
+  await manage(page);
+  await page.locator('[data-app-reset-home]').click();
+  await expect(page.locator('.app-arrange-tile')).toHaveCount(6);
+  await expect(page.locator('[data-app-arrange-hidden]')).toBeHidden();
+  await page.goto('/de/');
+  await openTile(page, 'durst');
+  await page.locator('[data-app-large-edit]').click();
+  await page.locator('[data-app-hide]').click();
+  await manage(page);
+  await expect(page.locator('[data-app-arrange-hidden]')).toContainText('(1)');
+  await page.locator('[data-app-arrange-hidden]').click();
+  await expect(page.locator('[data-app-unhide]')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: /^Alle (aus|ein)blenden$/ })).toHaveCount(0);
+  await page.waitForTimeout(700);
+  await page.locator('[data-app-unhide]').click();
+  await expect(page.locator('.app-arrange-tile')).toHaveCount(6);
+  await expect(page.locator('[data-app-arrange-hidden]')).toBeHidden();
+});
+
+test('reset start page: from 18 tiles to the first six, own tiles stay, undo brings the earlier page back', async ({ page }) => {
   await page.goto('/de/');
   await page.evaluate(() => localStorage.setItem('navigator-sprechhilfe-saetze', JSON.stringify(['Mein Testsatz.'])));
+  await page.goto('/de/boards/hospital/');
+  await openTile(page, 'aufstehen');
+  await toHome(page).click();
   await page.goto('/de/');
   const before = await home(page);
+  expect(before).toHaveLength(20);
   await manage(page);
-  await page.locator('[data-app-hide-all]').click();
-  await expect(page.locator('[data-app-arrange-hidden]')).toContainText('(18)');
-  await expect(page.locator('[data-app-hide-all]')).toBeHidden();
-  await expect(page.locator('.app-arrange-tile')).toHaveCount(1);
+  const reset = page.locator('[data-app-reset-home]');
+  await reset.click();
+  await expect(reset).toBeHidden();
+  await expect(page.locator('.app-arrange-tile')).toHaveCount(7);
+  await expect(page.locator('[data-app-arrange-hidden]')).toBeHidden();
   const undo = page.locator('[data-app-return-button]');
   await expect(undo).toBeFocused();
-  await expect(undo).toBeInViewport({ ratio: 1 });
   await undo.click();
+  await expect(page.locator('.app-arrange-tile')).toHaveCount(20);
   expect(await home(page)).toEqual(before);
-  await expect(page.locator('.app-arrange-tile')).toHaveCount(19);
-  await page.locator('[data-app-hide-all]').click();
-  await page.locator('[data-app-arrange-hidden]').click();
-  await page.waitForTimeout(700);
-  await page.locator('[data-app-unhide="toilette"]').click();
-  await page.locator('[data-app-hidden-close]').click();
+  await reset.click();
   await page.goto('/de/');
   await page.reload();
-  expect((await home(page)).filter((id) => !id!.startsWith('s:'))).toEqual(['toilette']);
+  const after = await home(page);
+  expect(after.slice(0, 6)).toEqual(SIX);
+  expect(after).toHaveLength(7);
+});
+
+test('reset start page also works from an empty page and undoes a changed order', async ({ page }) => {
+  await page.goto('/de/');
+  await page.evaluate((key) => {
+    // As left behind by “Hide all” of 1.21 and 1.22.
+    const all = [...document.querySelectorAll<HTMLElement>('[data-app-start] [data-app-tiles] > li:not([data-app-hidden])')].map((li) => li.dataset.appId);
+    localStorage.setItem(key, JSON.stringify({ tafel: { r: all, aus: all, fest: true } }));
+  }, ORDER);
+  await page.reload();
+  expect(await home(page)).toEqual([]);
+  await manage(page);
+  await page.locator('[data-app-reset-home]').click();
+  await expect(page.locator('.app-arrange-tile')).toHaveCount(6);
+  await page.locator('.app-arrange-tile').nth(0).click();
+  await page.locator('.app-arrange-tile').nth(1).click();
+  await page.locator('[data-app-arrange-done]').click();
+  // “Fertig” leads to the settings.
+  await expect(page).toHaveURL(/\/de\/help\/$/);
+  await manage(page);
+  await page.locator('[data-app-reset-home]').click();
+  await page.goto('/de/');
+  expect(await home(page)).toEqual(SIX);
 });

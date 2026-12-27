@@ -5,8 +5,9 @@ import { STORAGE_KEYS } from '../constants';
 import { addToHome, isOnHome } from '../client/inventory';
 import { HOME_TEXTS } from '../home-texts';
 import { DEFAULT_START_IDS } from '../library';
-import { COPY_COUNTER, LATER_IDS, NEW_DEVICE_SCRIPT, NEW_START_STORED, untouchedStart } from '../new-device';
-import { BOARD, loadOrder, orderStart } from '../order';
+import { BOARD_TEMPLATES } from '../board-templates';
+import { COPY_COUNTER, LATER_IDS, NEW_DEVICE_SCRIPT, NEW_START_STORED, untouchedStart, waitingTiles } from '../new-device';
+import { BOARD, loadOrder, orderStart, mergeStart } from '../order';
 
 const SIX = ['hilfe', 'toilette', 'durst', 'schmerzen', 'verstehe', 'noch-einmal'];
 const order = () => localStorage.getItem(STORAGE_KEYS.ORDER);
@@ -26,11 +27,12 @@ beforeEach(() => {
 });
 
 describe('home page of a new device', () => {
-  it('starts with six tiles; the other twelve can be brought back', () => {
+  it('starts with six tiles; the other twelve wait without counting as hidden by somebody', () => {
     open();
     expect(visible()).toEqual(SIX);
     expect(loadOrder(order())[BOARD]?.aus).toEqual(LATER_IDS);
     expect(LATER_IDS).toHaveLength(12);
+    expect(waitingTiles(loadOrder(order())[BOARD]!)).toEqual(LATER_IDS);
     expect(untouchedStart(loadOrder(order()))).toBe(true);
   });
 
@@ -61,6 +63,35 @@ describe('home page of a new device', () => {
     open({ controller: null, getRegistrations: async () => [] });
     await Promise.resolve();
     expect(order()).toBe(NEW_START_STORED);
+  });
+});
+
+describe('tiles that wait', () => {
+  it('are all on a ready-made board, otherwise a new device could not reach them', () => {
+    const onBoards = new Set(BOARD_TEMPLATES.flatMap((b) => b.phrases));
+    expect(LATER_IDS.filter((k) => !onBoards.has(k))).toEqual([]);
+  });
+
+  it('are recognised on a device that started with 1.21 or 1.22', () => {
+    const before = { [BOARD]: { r: [...DEFAULT_START_IDS], aus: [...LATER_IDS], fest: true as const } };
+    expect(untouchedStart(before)).toBe(true);
+    expect(waitingTiles(before[BOARD]!)).toEqual(LATER_IDS);
+    expect(waitingTiles({ r: [...DEFAULT_START_IDS], aus: ['hunger', 'zeit'], fest: true })).toEqual([]);
+  });
+
+  it('stop waiting once somebody has added them', () => {
+    open();
+    expect(addToHome('hunger')).toBe(true);
+    const board = loadOrder(order())[BOARD]!;
+    expect(waitingTiles(board)).toEqual(LATER_IDS.filter((k) => k !== 'hunger'));
+    expect(board.aus).not.toContain('hunger');
+  });
+
+  it('count as hidden after a merge if one device hid them on purpose', () => {
+    const fresh = { r: [...DEFAULT_START_IDS], aus: [...LATER_IDS], fest: true as const, later: [...LATER_IDS] };
+    const used = { r: [...DEFAULT_START_IDS], aus: ['hunger'], fest: true as const };
+    expect(waitingTiles(mergeStart(used, fresh))).toEqual(LATER_IDS.filter((k) => k !== 'hunger'));
+    expect(waitingTiles(mergeStart(fresh, used))).not.toContain('hunger');
   });
 });
 

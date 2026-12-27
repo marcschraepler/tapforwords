@@ -2,8 +2,10 @@ import { APP_BASES } from '../bases';
 import { appTargetForLanguages } from '../language';
 import { deleteDraftPhotos } from './drawing-draft';
 import { NATIVE } from '../native';
+import { NEW_START_STORED } from '../new-device';
 import { deleteAllPhotos } from './photos';
 import { deleteAllRecordings } from './recordings';
+import { STORAGE_KEYS } from './storage';
 import { latestRelease } from './update';
 
 const LOCK_MS = 800;
@@ -27,7 +29,10 @@ async function deleteEverything(): Promise<void> {
   if (typeof caches !== 'undefined') await Promise.all((await caches.keys()).map((name) => caches.delete(name)));
   document.cookie = 'sh_lang=; Path=/; Max-Age=0; SameSite=Lax';
   sessionStorage.clear();
-  localStorage.clear();
+  // First the six tiles, then everything else goes. Without an order for even a moment, another open window
+  // answers the change by storing the 18 tiles of a known device again.
+  localStorage.setItem(STORAGE_KEYS.ORDER, NEW_START_STORED);
+  for (const key of Object.keys(localStorage)) if (key !== STORAGE_KEYS.ORDER) localStorage.removeItem(key);
 }
 
 /** “App komplett zurücksetzen”: afterwards the app starts like on the first visit, in the language of the device. */

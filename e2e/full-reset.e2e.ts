@@ -69,6 +69,19 @@ test.describe('on a device set to German', () => {
   });
 });
 
+test('another open window does not bring the 18 tiles back', async ({ page, context }) => {
+  await used(page);
+  const other = await context.newPage();
+  await other.goto('/de/');
+  await offlineReady(other);
+  await askFullReset(page);
+  await page.waitForTimeout(900);
+  await page.locator('[data-app-full-delete]').click();
+  await expect(page).not.toHaveURL(/reset/);
+  await page.goto('/de/');
+  await expect(visible(page)).toHaveCount(6);
+});
+
 test('without a network nothing is deleted', async ({ page, request }) => {
   await used(page);
   await askFullReset(page);

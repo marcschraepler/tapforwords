@@ -2,6 +2,7 @@ import { loadOrder, BOARD, type OrderEntry } from '../order';
 import { loadCustom } from '../sentences';
 import { BUNDLED_IDS, buildBoard, brauchtBoard, insert, unify } from '../board';
 import { DEFAULT_START_IDS } from '../library';
+import { withoutWaiting } from '../new-device';
 import { sentenceUid } from '../order';
 import { read, write, STORAGE_KEYS } from './storage';
 
@@ -103,6 +104,6 @@ export function addToHome(uid: string): boolean {
   if (isOnHome(uid)) return true;
   const board = loadBoardOrDefault();
   const on = DEFAULT_START_IDS.includes(uid) ? board.ein : [...new Set([...(board.ein ?? []), uid])];
-  const updated: OrderEntry = { ...board, r: [...board.r.filter((k) => k !== uid), uid], aus: board.aus.filter((k) => k !== uid), ...(on && { ein: on }) };
+  const updated: OrderEntry = { ...withoutWaiting(board, [uid]), r: [...board.r.filter((k) => k !== uid), uid], aus: board.aus.filter((k) => k !== uid), ...(on && { ein: on }) };
   return write(STORAGE_KEYS.ORDER, JSON.stringify({ ...loadOrder(read(STORAGE_KEYS.ORDER)), [BOARD]: updated }));
 }
