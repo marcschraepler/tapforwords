@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.23.3] - 2026-12-28
+
 - **Improved:** The Android app, not yet in Google Play, has a new internal identifier. Nothing changes in how you use Tap for Words.
 - **Improved:** The start page of the website now says what the aphasia card is for: it shows others how to help you communicate.
 
@@ -540,7 +542,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.23.2...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.23.3...HEAD
+[1.23.3]: https://github.com/marcschraepler/tapforwords/compare/v1.23.2...v1.23.3
 [1.23.2]: https://github.com/marcschraepler/tapforwords/compare/v1.23.1...v1.23.2
 [1.23.1]: https://github.com/marcschraepler/tapforwords/compare/v1.23.0...v1.23.1
 [1.23.0]: https://github.com/marcschraepler/tapforwords/compare/v1.22.0...v1.23.0
