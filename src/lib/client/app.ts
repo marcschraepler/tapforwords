@@ -140,6 +140,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   if (dataInfo && deletes) dataInfo.textContent = [dataInfo.dataset.mayDelete, deletes === 'touch' ? dataInfo.dataset.homeScreen : ''].join(' ').trim();
   const { t } = pageTexts();
   let voiceMissingReported = false;
+  let shownLarge = false;
   let trigger: HTMLElement | null = null;
   let shownTile: string | undefined;
   /** Own recording of the tile shown large; it also speaks without any voice on the device. Looked up each time, because the address changes when recordings are read again. */
@@ -156,14 +157,15 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   // iOS Safari only shows :active if a touch listener exists.
   root.addEventListener('touchstart', () => {}, { passive: true, signal });
 
-  // Question of the recommendation mail: where do people drop off? Once per page view, without a sentence.
+  // Once per page view, without a sentence.
   const reportVoiceMissing = (reason: 'keine-stimme' | 'nicht-unterstuetzt' | 'ansage-fehlgeschlagen') => {
     if (voiceMissingReported) return;
     voiceMissingReported = true;
     trackUmami('sprechhilfe-stimme-fehlt', { grund: reason });
   };
+  // Only after something was shown large: automated page views have no voice either and would dominate the count.
   const checkVoiceMissing = () => {
-    if (voicesState() === 'keine') reportVoiceMissing(canSpeak() ? 'keine-stimme' : 'nicht-unterstuetzt');
+    if (shownLarge && voicesState() === 'keine') reportVoiceMissing(canSpeak() ? 'keine-stimme' : 'nicht-unterstuetzt');
   };
 
   const genderValue = root.querySelector<HTMLElement>('[data-app-gender-value]');
@@ -405,6 +407,8 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     if (sentence || recording()) say(sentence);
     else if (replayed) replayed.hidden = !canRepeat();
     trackUmami('sprechhilfe-gross', { quelle: areaGroup(sourceFrom(from)), app: asApp() });
+    shownLarge = true;
+    checkVoiceMissing();
     countTile(from.dataset.appCount ?? from.closest<HTMLElement>('[data-app-start] li')?.dataset.appId);
   };
 
@@ -423,6 +427,8 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
       if (target.closest('[data-app-card]')) {
         endFirstUse(root);
         trackUmami('sprechhilfe-gross', { quelle: 'karte', app: asApp() });
+        shownLarge = true;
+        checkVoiceMissing();
       }
       if (target.closest('[data-app-close]')) dialog?.close();
       if (toHome && target.closest('[data-app-to-home]') && shownTile) {

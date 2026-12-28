@@ -53,6 +53,44 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: nothing stays silent without fe
   });
 });
 
+const turkish = resolve(process.cwd(), 'dist/tr/index.html');
+describe.skipIf(!existsSync(turkish))('Sprechhilfe: missing voice in the statistics', () => {
+  afterEach(() => {
+    stop();
+    vi.useRealTimers();
+    vi.doUnmock('../umami-track');
+    vi.restoreAllMocks();
+    document.dispatchEvent(new Event('astro:before-swap'));
+    document.body.innerHTML = '';
+  });
+
+  it('counts only once a phrase is shown large, not on a mere page view', async () => {
+    vi.useFakeTimers();
+    voices = [];
+    listener = [];
+    fakeSynth();
+    // jsdom cannot play media.
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.open = true;
+    };
+    const dok = new DOMParser().parseFromString(readFileSync(turkish, 'utf8'), 'text/html');
+    // There are no bundled recordings for Turkish, so this device has no voice at all.
+    document.body.innerHTML = [...dok.querySelectorAll('script[type="application/json"]')].map((s) => s.outerHTML).join('');
+    document.body.append(document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true));
+    const tracked = vi.fn();
+    vi.resetModules();
+    vi.doMock('../umami-track', async (original) => ({ ...(await original<typeof import('../umami-track')>()), trackUmami: tracked }));
+    await import('../client/app');
+    const missing = () => tracked.mock.calls.filter(([name]) => name === 'sprechhilfe-stimme-fehlt');
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(missing()).toEqual([]);
+    document.querySelector<HTMLElement>('[data-sentence]')!.click();
+    expect(missing()).toEqual([['sprechhilfe-stimme-fehlt', { grund: 'keine-stimme' }]]);
+  });
+});
+
 describe('Sprechhilfe: „rechnet“ ends with the next announcement', () => {
   it('does not get stuck', () => {
     voices = [voice];

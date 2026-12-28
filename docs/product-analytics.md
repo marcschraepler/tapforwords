@@ -25,7 +25,7 @@ All names begin with `sprechhilfe-`. Each number means "in this many app loads t
 | --- | --- | --- | --- | --- |
 | `gross` | Sentence shown large | `quelle`: kacheln, gespraech, satzanfang, geschrieben, orte, eigene, verlauf, karte, sonst; `app`: installed yes/no | Is the core function used, and via which areas | Display does not equal successful communication; trying it out also counts |
 | `stopp` | Announcement aborted | `quelle`: gross, probe | Hint at announcements that are too long or unwanted | Aborting has many reasons |
-| `stimme-fehlt` | Announcement not possible | `grund`: keine-stimme, nicht-unterstuetzt, ansage-fehlgeschlagen | Technical reliability of speech output | Muted devices are not detected |
+| `stimme-fehlt` | Announcement not possible; without a voice only counted once something is shown large (since 28.12.2026, earlier numbers include mere page views) | `grund`: keine-stimme, nicht-unterstuetzt, ansage-fehlgeschlagen | Technical reliability of speech output | Muted devices are not detected |
 | `stimme` | Voice type chosen | `art`: sprechhilfe, geraet | Is the bundled voice worthwhile | Only those who change the setting |
 | `sprache` | Language switched | `ziel`: one of the 13 languages | Which language versions are in demand | The distribution of all users is shown by the page paths |
 | `satz-neu` | Custom sentence created | – | Is personalization used | Says nothing about quantity or content |
