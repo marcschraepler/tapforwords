@@ -51,7 +51,14 @@ Native builds put `https://tapforwords.app/app/…/write/#wort=…` into the pro
 
 ## Application identifier
 
-`app.tapforwords`, the reverse of the domain `tapforwords.app`, confirmed by Marc on 17.12.2026 and not yet registered with either store. It cannot be changed after the first store upload. Set in `capacitor.config.json`, the Xcode project, `android/app/build.gradle` and the Java package.
+| Platform | Identifier | Set in |
+| --- | --- | --- |
+| iOS bundle ID | `app.tapforwords` | `capacitor.config.json`, the Xcode project |
+| Android application ID | `app.tapforwords.android` | `android/app/build.gradle`, `strings.xml`, `native/templates/assetlinks.json` |
+
+Changed for Android on 28.12.2026: Google Play had `app.tapforwords` already taken. Neither identifier can be changed after the first upload to its store.
+
+The Android `namespace` and the Java package stay `app.tapforwords`; they are independent of the application ID. `cap sync` leaves all of this alone. `cap add android` would take `appId` from `capacitor.config.json`, so after recreating the Android project set the application ID again (a unit test checks it).
 
 Never change the WebView origin (scheme or hostname) after release: all user data is bound to it.
 

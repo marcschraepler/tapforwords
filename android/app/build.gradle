@@ -13,7 +13,8 @@ android {
     namespace = "app.tapforwords"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.tapforwords"
+        // Differs from namespace and iOS bundle ID: Google Play had "app.tapforwords" already taken.
+        applicationId "app.tapforwords.android"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode(tfwHaupt * 1000000 + tfwNeben * 10000 + tfwFehler * 100 + tfwBuild.toInteger())

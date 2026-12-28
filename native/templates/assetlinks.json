@@ -3,7 +3,7 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "app.tapforwords",
+      "package_name": "app.tapforwords.android",
       "sha256_cert_fingerprints": ["<SHA256_PLAY_1>", "<SHA256_PLAY_2>", "<SHA256_PLAY_3>"]
     }
   }

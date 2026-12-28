@@ -4,6 +4,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** The Android app, not yet in Google Play, has a new internal identifier. Nothing changes in how you use Tap for Words.
 - **Improved:** The start page of the website now says what the aphasia card is for: it shows others how to help you communicate.
 
 ## [1.23.2] - 2026-12-27

@@ -87,7 +87,7 @@ Before the first store release: the privacy policy (German, English, French) say
 
 1. Settle questions 1 and 4, then create the accounts.
 2. Apple: register `app.tapforwords` with Associated Domains, note the Team ID, create the app entry.
-3. Google: create the app, accept Play signing, create the upload key outside the repository, store it and its password in two safe places. Copy **all three** SHA-256 values from the signing page.
+3. Google: create the app with the package name `app.tapforwords.android`, accept Play signing, create the upload key outside the repository, store it and its password in two safe places. Copy **all three** SHA-256 values from the signing page.
 4. Deploy the website: privacy text and `/app/*` redirect.
 5. Publish the association files.
 6. Marc cuts the release (`npm run release`). Then `npm run native:release:ios` and `npm run native:release:android`. For another upload of the same version raise `TFW_BUILD`.
