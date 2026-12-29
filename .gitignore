@@ -56,3 +56,5 @@ docs/ki-kontext-tapforwords.md
 # Browser tests
 test-results/
 playwright-report/
+*.jks
+*.p12

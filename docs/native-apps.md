@@ -82,7 +82,7 @@ Never change the WebView origin (scheme or hostname) after release: all user dat
 | `npm run native:release:android` | `TFW_KEYSTORE`, `TFW_KEYSTORE_PASSWORD`, `TFW_KEY_ALIAS`, `TFW_KEY_PASSWORD` |
 | `npm run native:release:ios` | `TFW_APPLE_TEAM`, Xcode signed in |
 
-Both require a clean working tree and the live redirect, and neither uploads. No team, profile or upload key exists yet. Keys must not be committed.
+Both require a clean working tree and the live redirect, and neither uploads. No team or profile exists yet. The Android upload key and how to build with it: `android-signing.md`. Keys must not be committed.
 
 ## Tests
 
