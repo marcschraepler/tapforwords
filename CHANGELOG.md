@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** The Android app, not yet in Google Play, uses the same internal identifier as the iPhone app again. Nothing changes in how you use Tap for Words.
+
 ## [1.23.3] - 2026-12-28
 
 - **Improved:** The Android app, not yet in Google Play, has a new internal identifier. Nothing changes in how you use Tap for Words.
