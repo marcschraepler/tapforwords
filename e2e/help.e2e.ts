@@ -164,3 +164,40 @@ test('Installed web app: no entry under „Hilfe“, the page only says that the
   await expect(page.getByText('Tap for Words ist bereits installiert.')).toBeVisible();
   await expect(page.locator('main ol:visible')).toHaveCount(0);
 });
+
+test.describe('Help: “My Home” and “My topics”', () => {
+  test('the entry opens the page of that name; the former address shows the same content', async ({ page }) => {
+    for (const [href, name] of [['/de/help/guide-own-tiles/', 'Meine Startseite'], ['/de/help/guide-topics/', 'Meine Themen']] as const) {
+      await page.goto('/de/help/guide/');
+      await expect(entry(page, href)).toHaveText(name);
+      await entry(page, href).click();
+      await expect(title(page)).toHaveText(name);
+      await page.locator('.app-back').click();
+      await expect(page).toHaveURL(/\/de\/help\/guide\/$/);
+    }
+    const text = async (path: string) => {
+      expect((await page.goto(path))!.status()).toBe(200);
+      expect(new URL(page.url()).pathname).toBe(path);
+      return page.locator('.app-article').innerText();
+    };
+    expect(await text('/de/help/guide-arrange/')).toBe(await text('/de/help/guide-own-tiles/'));
+  });
+
+  test('what the help says about templates is what happens: order and own topics stay, only “Fertig” saves', async ({ page }) => {
+    await page.goto('/de/help/guide-topics/');
+    const said = await page.locator('.app-article').innerText();
+    await page.goto('/de/help/my-topics/');
+    const rows = () => page.locator('[data-topic-switch]').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.topicSwitch));
+    await expect(page.locator('[data-topic-switch]').first()).toBeVisible();
+    const before = await rows();
+    const choose = page.getByRole('button', { name: 'Vorlage auswählen' });
+    expect(said).toContain((await choose.innerText()).trim());
+    await choose.click();
+    // Taps right after a change of view are ignored on purpose.
+    await page.waitForTimeout(1100);
+    await page.locator('[data-preset]').first().click();
+    expect(await rows()).toEqual(before);
+    await expect(page.locator('[data-topics-undo]')).toHaveAttribute('aria-disabled', 'false');
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /themen|topics/.test(k)))).toEqual([]);
+  });
+});

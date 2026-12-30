@@ -28,7 +28,7 @@ An everyday communication aid. Not a therapy tool; not yet evaluated in a clinic
 
 ## Production
 
-A4 portrait, single page. Make an A5 portrait derivative from the same source, not a separate design. Place the heading and description at the top, then one real phone screenshot demonstrating the main board, three short benefits, and a clearly visible QR code with the written URL. Keep the limitation line readable. Do not add a dense feature list.
+A4 portrait, single page. Make an A5 portrait derivative from the same source, not a separate design. Place the heading and description at the top, then one real phone screenshot demonstrating Home, three short benefits, and a clearly visible QR code with the written URL. Keep the limitation line readable. Do not add a dense feature list.
 
 Use the existing brand identity. Use large readable text, generous spacing, high contrast and a light background suited to ordinary office printing. Aim for at least 12 pt for body text on the A5 version. Prefer selectable text and a tagged PDF. Verify QR scanning on a printed page, and inspect both sizes at actual print scale.
 

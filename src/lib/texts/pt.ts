@@ -38,7 +38,7 @@ export const pt: AppTexts = {
     grundlagen: 'science',
     einsatz: 'scope',
     technik: 'technology',
-    entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
+    entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeThemen: 'guide-topics', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁÂÃÉÊÍÓÔÕÚÇ',
   tabs: { hilfe: 'Ajustes' },
   antworten: [
@@ -373,7 +373,6 @@ export const pt: AppTexts = {
     sizeLarge: 'Grande',
     sizeVeryLarge: 'Muito grande',
     perPage: 'Blocos por página',
-    arrangeNotice: 'Toque em dois blocos, um depois do outro, para trocá-los de lugar.',
     seite: 'Página {n}',
     chooseSecond: 'Agora toque no segundo bloco.',
   },

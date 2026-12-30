@@ -38,7 +38,7 @@ export const es: AppTexts = {
     grundlagen: 'science',
     einsatz: 'scope',
     technik: 'technology',
-    entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
+    entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeThemen: 'guide-topics', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÑÁÉÍÓÚ',
   tabs: { hilfe: 'Ajustes' },
   antworten: [
@@ -373,7 +373,6 @@ export const es: AppTexts = {
     sizeLarge: 'Grande',
     sizeVeryLarge: 'Muy grande',
     perPage: 'Casillas por página',
-    arrangeNotice: 'Toque dos casillas, una después de otra, para intercambiarlas.',
     seite: 'Página {n}',
     chooseSecond: 'Ahora toque la segunda casilla.',
   },

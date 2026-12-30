@@ -6,6 +6,7 @@ import { STORAGE_ERROR_APP } from '../../lib/native-texts';
 import AppLayout from '../AppLayout.astro';
 import { INTRO_TEXTS } from '../../lib/intro-texts';
 import { HOME_TEXTS } from '../../lib/home-texts';
+import { SORT_TEXTS } from '../../lib/sort-texts';
 import CustomTileManager from './CustomTileManager.astro';
 import { Icon } from 'astro-icon/components';
 import Grid, { type Tile } from './Grid.astro';
@@ -119,7 +120,7 @@ const groups = [
       <span>{f.myPage.hiddenTiles}</span>
       <span data-app-number></span>
     </button>
-    <p class="app-arrange-text" data-hint={w.arrangeNotice} data-second={w.chooseSecond} hidden data-pagefind-ignore data-app-not-print><span data-app-arrange-text></span></p>
+    <p class="app-arrange-text" data-hint={SORT_TEXTS[language].tiles[0]} data-second={w.chooseSecond} hidden data-pagefind-ignore data-app-not-print><span data-app-arrange-text></span></p>
     <div class="app-overview" data-app-overview data-page={w.seite} data-startpage={TERMS[language].home} hidden data-pagefind-ignore data-app-not-print></div>
     <button type="button" class="app-arrange-reset" data-app-reset-home data-done={HOME_TEXTS[language].homeIsReset} hidden data-pagefind-ignore data-app-not-print>{HOME_TEXTS[language].resetHome}</button>
   </div>

@@ -13,7 +13,7 @@ Tap for Words is a communication aid for adults with aphasia. Tap a picture to s
 
 If you try it, I would be very interested to hear what is useful and what could be clearer.
 
-Suggested image: actual main board. Alt text: "Tap for Words communication board with large picture tiles and short words."
+Suggested image: actual Home screen. Alt text: "Tap for Words Home screen with large picture tiles and short words."
 
 ## 2. Personal aphasia card
 
@@ -32,12 +32,12 @@ Suggested asset: existing [English card portrait](../../../docs/launch/aphasia-c
 
 Communication does not always need a screen.
 
-https://tapforwords.app/boards/  
+https://tapforwords.app/boards/print/  
 Free, ad-free and no sign-up.
 
-Tap for Words offers communication boards for everyday situations, including visits to the doctor and hospital. The boards can also be printed.
+Tap for Words offers printable communication boards for everyday situations, including visits to the doctor and hospital.
 
-Suggested image: real printed board or real boards screen. Alt text should describe the specific board shown.
+Suggested image: real printed board. Alt text should describe the specific board shown.
 
 ## 4. Personal words
 
@@ -46,7 +46,7 @@ The words that matter most are often your own.
 https://tapforwords.app/  
 Free, ad-free and no sign-up.
 
-Tap for Words lets you create your own tiles with words, photos and voice recordings. You can set them up yourself or together with someone you trust.
+Tap for Words lets you create your own tiles with words, photos and voice recordings. You can also choose and arrange topics. Set everything up yourself or together with someone you trust.
 
 Suggested image: real personal tile screen using only fictional demonstration content.
 

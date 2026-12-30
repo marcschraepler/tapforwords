@@ -105,7 +105,7 @@ const BOARD_PAGES = new Set(['boards', 'boards/mine', 'boards/print', ...BOARD_I
 const PAGES = new Set([
   '', 'about', 'aphasia-card', 'background', 'contact', 'legal-notice', 'poster', 'privacy', 'write', 'draw',
   'my-card', 'my-card/edit', 'my-card/print', 'my-card/save', 'help',
-  ...['about', 'add-voices', 'appearance', 'backup', 'board', 'choose-voice', 'contact', 'display', 'feedback', 'find-word', 'family', 'guide', 'guide-arrange', 'guide-card', 'guide-own-tiles', 'guide-tiles', 'guide-write', 'guide-draw', 'install', 'language', 'licences', 'my-card', 'my-topics', 'origin', 'story', 'print', 'professionals', 'reset', 'research', 'science', 'scope', 'sound', 'sound-help', 'technology', 'tile-size', 'print-board'].map((s) => `help/${s}`),
+  ...['about', 'add-voices', 'appearance', 'backup', 'board', 'choose-voice', 'contact', 'display', 'feedback', 'find-word', 'family', 'guide', 'guide-arrange', 'guide-card', 'guide-own-tiles', 'guide-topics', 'guide-tiles', 'guide-write', 'guide-draw', 'install', 'language', 'licences', 'my-card', 'my-topics', 'origin', 'story', 'print', 'professionals', 'reset', 'research', 'science', 'scope', 'sound', 'sound-help', 'technology', 'tile-size', 'print-board'].map((s) => `help/${s}`),
 ]);
 
 /** Only addresses of the app; everything else (typos, pasted text) is `null`. */

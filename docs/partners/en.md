@@ -13,7 +13,7 @@ Tap for Words is a free, multilingual communication aid for adults with aphasia.
 | Name | Tap for Words |
 | For whom | Adults with aphasia who recognise pictures or short words and can tap them; their families and communication partners |
 | Purpose | Support for everyday communication, alongside speech, gestures, writing and drawing |
-| Main functions | 111 phrases with pictures; own tiles with photos and recordings; writing and drawing; aphasia card; six boards for situations such as hospital or doctor; all boards also as PDF for printing; passing on selected tiles to another device |
+| Main functions | 111 phrases with pictures; own tiles with photos and recordings; writing and drawing; aphasia card; topics for situations and interests that people can choose, arrange and create themselves; six communication boards, also as PDF for printing; passing on selected tiles to another device |
 | Languages | 13: Chinese (Simplified), Dutch, English, French, German, Italian, Polish, Portuguese, Russian, Spanish, Swedish, Turkish and Ukrainian |
 | Devices | Phone, tablet or computer with a current browser; can be added to the home screen. Apps for the App Store and Google Play are prepared but not published. |
 | Costs | Free, no advertising, no registration |
@@ -36,7 +36,7 @@ You may use this text on your website, in a newsletter or in information for mem
 
 > **Tap for Words: a free communication aid for adults with aphasia**
 >
-> Tap a picture, and the phone shows the phrase in large print and reads it aloud. Tap for Words also offers writing, drawing, an aphasia card and tiles with your own words and photos. It is available in 13 languages, free of charge and without registration or advertising. Personal content stays on your device. Boards for the hospital, the doctor and other situations can be printed. Tap for Words supports conversation. It does not replace therapy.
+> Tap a picture, and the phone shows the phrase in large print and reads it aloud. Tap for Words also offers writing, drawing, an aphasia card, and tiles and topics you can adapt with your own words and photos. It is available in 13 languages, free of charge and without registration or advertising. Personal content stays on your device. Boards for the hospital, the doctor and other situations can be printed. Tap for Words supports conversation. It does not replace therapy.
 >
 > tapforwords.app
 
@@ -69,9 +69,9 @@ This is a usability trial in everyday life, not a clinical study. A formal study
 5. Use a personal tile.
 6. Create a personal tile together: Settings, “My Home”.
 7. Prepare tiles on one device: Settings, “My data”, “Pass on tiles”. Send the file, for example by email. On the other device: Settings, “My data”, “Add tiles”.
-8. Use a board for a situation, for example the doctor.
+8. Under “Topics”, use a topic for a situation, for example the doctor.
 9. Use the app without internet: open it once with internet, then switch on flight mode.
-10. Use a printed board for the same purpose: Settings, “Print”.
+10. Use a printed board for the same purpose: Settings, “Print boards”.
 
 **Note for each task**
 

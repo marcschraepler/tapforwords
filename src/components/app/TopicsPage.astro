@@ -11,6 +11,7 @@ import CustomTileManager from './CustomTileManager.astro';
 import Grid from './Grid.astro';
 import { INTRO_TEXTS } from '../../lib/intro-texts';
 import { NATIVE } from '../../lib/native';
+import { SORT_TEXTS } from '../../lib/sort-texts';
 import { STORAGE_ERROR_APP } from '../../lib/native-texts';
 import { TOPIC_TEXTS } from '../../lib/topic-texts';
 import { PRESET_IDS, PRESETS, TEMPLATE_IDS, TOPIC_NAME_MAX, OWN_TOPICS_MAX } from '../../lib/topics';
@@ -74,7 +75,7 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
       </ul>
       <p class="app-error" data-create-error role="alert" hidden></p>
       <h2 class="app-fieldtitle">{t.topics}</h2>
-      <p class="app-arrange-text" data-topics-hint data-hint={t.sortHint} data-second={t.sortSecond}><span></span></p>
+      <p class="app-arrange-text" data-topics-hint data-hint={SORT_TEXTS[language].topics[0]} data-second={t.sortSecond}><span></span></p>
       <ul class="app-list-group app-topic-list" role="list" data-topics aria-label={t.topics}></ul>
     </section>
 
@@ -93,7 +94,7 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
       </div>
       <h2 class="app-fieldtitle">{t.tiles}</h2>
       <p class="app-text" data-tiles-open-hint>{t.tilesHint}</p>
-      <p class="app-arrange-text" data-tiles-hint data-hint={t.sortHint} data-second={t.sortSecond}><span></span></p>
+      <p class="app-arrange-text" data-tiles-hint data-hint={SORT_TEXTS[language].tiles[0]} data-second={t.sortSecond}><span></span></p>
       <div data-tiles></div>
       <p class="app-text" data-no-tiles hidden>{t.noTiles}</p>
       <button type="button" class="app-button app-topic-wide" data-open-add><Icon name="ph:plus-bold" aria-hidden="true" /><span>{t.addTiles}</span></button>

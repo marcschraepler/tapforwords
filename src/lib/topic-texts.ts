@@ -15,8 +15,7 @@ export interface TopicTexts {
   chooseSet: string;
   /** Heading of the list of all topics. */
   topics: string;
-  /** How rows change places, the same for topics and for the tiles of a topic; then what comes after the first tap. */
-  sortHint: string;
+  /** What comes after the first tap on a grip; the sentence before it stands in sort-texts.ts. */
   sortSecond: string;
   /** {a} {b} */
   swapped: string;
@@ -75,7 +74,6 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     description: 'Themen auswählen, anpassen und selbst erstellen.',
     chooseSet: 'Vorlage auswählen',
     topics: TERMS.de.topics,
-    sortHint: 'Tippen Sie auf die sechs Punkte zweier Zeilen, um sie zu tauschen.',
     sortSecond: 'Tippen Sie jetzt bei der zweiten Zeile auf die sechs Punkte.',
     swapped: 'Getauscht: „{a}“ und „{b}“',
     ownTopics: 'Eigene Themen',
@@ -132,7 +130,6 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     description: 'Choose and adapt topics or create your own.',
     chooseSet: 'Choose a template',
     topics: TERMS.en.topics,
-    sortHint: 'Tap the six dots on two rows to swap them.',
     sortSecond: 'Now tap the six dots on the second row.',
     swapped: 'Swapped: “{a}” and “{b}”',
     ownTopics: 'Your own topics',
@@ -189,7 +186,6 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     description: 'Choisir et adapter les thèmes ou créer les vôtres.',
     chooseSet: 'Choisir un modèle',
     topics: TERMS.fr.topics,
-    sortHint: 'Touchez les six points de deux lignes pour les échanger.',
     sortSecond: 'Touchez maintenant les six points de la deuxième ligne.',
     swapped: 'Échangés : « {a} » et « {b} »',
     ownTopics: 'Vos propres thèmes',
@@ -246,7 +242,6 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     description: 'Scegliere e adattare i temi o crearne di propri.',
     chooseSet: 'Scegli un modello',
     topics: TERMS.it.topics,
-    sortHint: 'Tocchi i sei punti di due righe per scambiarle.',
     sortSecond: 'Ora tocchi i sei punti della seconda riga.',
     swapped: 'Scambiati: «{a}» e «{b}»',
     ownTopics: 'Temi personali',
@@ -303,7 +298,6 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     description: 'Välj och anpassa ämnen eller skapa egna.',
     chooseSet: 'Välj en mall',
     topics: TERMS.sv.topics,
-    sortHint: 'Tryck på de sex prickarna på två rader, så byter de plats.',
     sortSecond: 'Tryck nu på de sex prickarna på den andra raden.',
     swapped: 'Bytt plats: ”{a}” och ”{b}”',
     ownTopics: 'Egna ämnen',
@@ -360,7 +354,6 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     description: 'Elegir y adaptar los temas o crear temas propios.',
     chooseSet: 'Elegir una plantilla',
     topics: TERMS.es.topics,
-    sortHint: 'Toque los seis puntos de dos filas para intercambiarlas.',
     sortSecond: 'Ahora toque los seis puntos de la segunda fila.',
     swapped: 'Intercambiados: «{a}» y «{b}»',
     ownTopics: 'Temas propios',
@@ -417,7 +410,6 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     description: 'Escolher e adaptar os temas ou criar temas próprios.',
     chooseSet: 'Escolher um modelo',
     topics: TERMS.pt.topics,
-    sortHint: 'Toque nos seis pontos de duas linhas para trocá-las de lugar.',
     sortSecond: 'Agora toque nos seis pontos da segunda linha.',
     swapped: 'Trocados: “{a}” e “{b}”',
     ownTopics: 'Temas próprios',
@@ -474,7 +466,6 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     description: 'Onderwerpen kiezen, aanpassen of zelf maken.',
     chooseSet: 'Sjabloon kiezen',
     topics: TERMS.nl.topics,
-    sortHint: 'Tik bij twee regels op de zes puntjes om ze te wisselen.',
     sortSecond: 'Tik nu bij de tweede regel op de zes puntjes.',
     swapped: 'Gewisseld: “{a}” en “{b}”',
     ownTopics: 'Eigen onderwerpen',
@@ -531,7 +522,6 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     description: 'Wybierz i dopasuj tematy albo utwórz własne.',
     chooseSet: 'Wybierz szablon',
     topics: TERMS.pl.topics,
-    sortHint: 'Dotknij sześciu kropek w dwóch wierszach, aby zamienić je miejscami.',
     sortSecond: 'Teraz dotknij sześciu kropek w drugim wierszu.',
     swapped: 'Zamieniono: „{a}” i „{b}”',
     ownTopics: 'Własne tematy',
@@ -588,7 +578,6 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     description: 'Konuları seçin, uyarlayın veya kendi konunuzu oluşturun.',
     chooseSet: 'Şablon seç',
     topics: TERMS.tr.topics,
-    sortHint: 'Yerlerini değiştirmek için iki satırdaki altı noktaya dokunun.',
     sortSecond: 'Şimdi ikinci satırdaki altı noktaya dokunun.',
     swapped: 'Yer değiştirdi: “{a}” ve “{b}”',
     ownTopics: 'Kendi konularınız',
@@ -645,7 +634,6 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     description: 'Виберіть і змініть теми або створіть власні.',
     chooseSet: 'Вибрати шаблон',
     topics: TERMS.uk.topics,
-    sortHint: 'Торкніться шести крапок у двох рядках, щоб поміняти їх місцями.',
     sortSecond: 'Тепер торкніться шести крапок у другому рядку.',
     swapped: 'Поміняно місцями: «{a}» і «{b}»',
     ownTopics: 'Власні теми',
@@ -702,7 +690,6 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     description: 'Выберите и измените темы или создайте свои.',
     chooseSet: 'Выбрать шаблон',
     topics: TERMS.ru.topics,
-    sortHint: 'Коснитесь шести точек в двух строках, чтобы поменять их местами.',
     sortSecond: 'Теперь коснитесь шести точек во второй строке.',
     swapped: 'Поменялись местами: «{a}» и «{b}»',
     ownTopics: 'Свои темы',
@@ -759,7 +746,6 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     description: '选择和调整主题，或创建自己的主题。',
     chooseSet: '选择模板',
     topics: TERMS.zh.topics,
-    sortHint: '先后点两行的六个圆点，就能交换它们的位置。',
     sortSecond: '现在请点第二行的六个圆点。',
     swapped: '已交换：“{a}”和“{b}”',
     ownTopics: '自己的主题',

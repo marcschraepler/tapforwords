@@ -315,7 +315,7 @@ test('The hint changes after the first tap without tiles shifting', async ({ pag
   await page.setViewportSize({ width: 320, height: 568 });
   await open(page);
   const notice = page.locator('[data-app-arrange-text]');
-  await expect(notice).toHaveText('Tippen Sie nacheinander auf zwei Kacheln, um sie zu tauschen.');
+  await expect(notice).toHaveText('Tippen Sie nacheinander auf die sechs Punkte zweier Kacheln, um ihre Plätze zu tauschen.');
   await tile(page, 'schmerzen').scrollIntoViewIfNeeded();
   const before = await middle(page, 'durst');
   await expect(page.locator('.app-paging, .app-dock, .app-header-action').filter({ visible: true })).toHaveCount(0);

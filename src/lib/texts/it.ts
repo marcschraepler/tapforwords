@@ -21,7 +21,7 @@ export const it: AppTexts = {
     ogDescription: 'Aiuto gratuito per comunicare, per adulti con afasia. Immagini, lettura ad alta voce, scrittura, disegno e caselle personali. Senza registrazione né pubblicità.',
     alt: 'Telefono con l’aiuto alla comunicazione, in grande: «{satz}»',
   },
-  slugs: { schreiben: 'scrivere', hilfe: 'aiuto', sprache: 'lingua', ausweis: 'tessera', karte: 'la-mia-tessera', karteBearbeiten: 'modifica', karteDrucken: 'stampa', karteSpeichern: 'save', karteVerwalten: 'my-card', themen: 'my-topics', ton: 'audio', install: 'installare', sicherung: 'copia', wortFinden: 'trovare-parola', info: 'informazioni', forschung: 'research', kontakt: 'contact', lizenzen: 'licenze', rueckmeldung: 'parere', stimme: 'scegliere-la-voce', stimmenNeu: 'aggiungere-voci', tonhilfe: 'aiuto-audio', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
+  slugs: { schreiben: 'scrivere', hilfe: 'aiuto', sprache: 'lingua', ausweis: 'tessera', karte: 'la-mia-tessera', karteBearbeiten: 'modifica', karteDrucken: 'stampa', karteSpeichern: 'save', karteVerwalten: 'my-card', themen: 'my-topics', ton: 'audio', install: 'installare', sicherung: 'copia', wortFinden: 'trovare-parola', info: 'informazioni', forschung: 'research', kontakt: 'contact', lizenzen: 'licenze', rueckmeldung: 'parere', stimme: 'scegliere-la-voce', stimmenNeu: 'aggiungere-voci', tonhilfe: 'aiuto-audio', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeThemen: 'guide-topics', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÈÉÌÒÙ',
   tabs: { hilfe: 'Impostazioni' },
   antworten: [
@@ -327,7 +327,6 @@ export const it: AppTexts = {
     sizeLarge: 'Grande',
     sizeVeryLarge: 'Molto grande',
     perPage: 'Caselle per pagina',
-    arrangeNotice: 'Tocchi due caselle, una dopo l’altra, per scambiarle.',
     seite: 'Pagina {n}',
     chooseSecond: 'Ora tocchi la seconda casella.',
   },

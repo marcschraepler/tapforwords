@@ -47,7 +47,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Tap for Words unterstützt die Verständigung in Alltagssituationen.',
           'Menschen mit Aphasie können damit Bedürfnisse, Wünsche und Gedanken ausdrücken: mit Bildern, gesprochenen Sätzen, Schreiben und Zeichnen.',
-          'Kacheln lassen sich mit eigenen Wörtern, Fotos und Sprachaufnahmen persönlich gestalten. Ein Aphasie-Ausweis erklärt dem Gegenüber, was im Gespräch hilft.',
+          'Themen und Kacheln lassen sich persönlich gestalten: mit eigenen Wörtern, Fotos und Sprachaufnahmen. Ein Aphasie-Ausweis erklärt dem Gegenüber, was im Gespräch hilft.',
           'Die App ist als Ergänzung zu vorhandenen Kommunikationswegen gedacht: zu Gesten, Sprechen, Schreiben, Kommunikationshilfen auf Papier und der Unterstützung durch das Gegenüber.',
           'Sie ist kein Sprachtraining und ersetzt weder Sprachtherapie noch individuell ausgewählte Kommunikationshilfen.',
         ],
@@ -57,6 +57,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Tap for Words soll unnötige kognitive, motorische und technische Anforderungen verringern.',
           'Unterstützung soll dann verfügbar sein, wenn sie gebraucht wird, mit möglichst wenigen Schritten.',
+          'Kacheln und Themen lassen sich individuell auswählen und anordnen. Ihre Positionen bleiben unverändert, bis die Person sie selbst neu anordnet.',
           'Die App folgt diesen Prinzipien:',
         ],
         list: [
@@ -136,7 +137,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Tap for Words supports communication in everyday situations.',
           'It allows people with aphasia to express needs, preferences and thoughts using pictures, spoken phrases, writing and drawing.',
-          'Tiles can be personalised with the person’s own words, photos and voice recordings. An aphasia card tells conversation partners what helps.',
+          'Topics and tiles can be personalised with the person’s own words, photos and voice recordings. An aphasia card tells conversation partners what helps.',
           'The app is intended for use alongside existing communication strategies, including gestures, speech, writing, paper-based communication aids and support from conversation partners.',
           'It is not a language training programme and does not replace speech and language therapy or individually selected communication aids.',
         ],
@@ -146,6 +147,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'The design of Tap for Words focuses on reducing unnecessary cognitive, motor and technical demands.',
           'The aim is to make communication support available when it is needed, with as few steps as possible.',
+          'Tiles and topics can be selected and arranged individually. Their positions stay unchanged until the person rearranges them.',
           'The app follows these principles:',
         ],
         list: [
@@ -220,7 +222,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Tap for Words facilite la communication dans les situations du quotidien.',
           'Les personnes vivant avec une aphasie peuvent exprimer des besoins, des préférences et des idées avec des images, des phrases lues à voix haute, l’écriture et le dessin.',
-          'Les cases peuvent être personnalisées avec ses propres mots, photos et enregistrements. Une carte d’aphasie explique aux interlocuteurs ce qui aide.',
+          'Les thèmes et les cases peuvent être personnalisés avec ses propres mots, photos et enregistrements. Une carte d’aphasie explique aux interlocuteurs ce qui aide.',
           'L’application s’utilise en complément des moyens de communication existants : gestes, parole, écriture, supports de communication sur papier et soutien des interlocuteurs.',
           'Elle n’est pas un programme d’entraînement du langage. Elle ne remplace ni la rééducation orthophonique ou logopédique, ni une aide à la communication choisie individuellement.',
         ],
@@ -230,6 +232,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'La conception de Tap for Words vise à réduire les efforts cognitifs, moteurs et techniques inutiles.',
           'L’objectif est de rendre l’aide disponible au moment où elle est nécessaire, en aussi peu d’étapes que possible.',
+          'Les cases et les thèmes peuvent être choisis et disposés individuellement. Leur position reste la même tant que la personne ne la change pas elle-même.',
           'L’application suit ces principes :',
         ],
         list: [
@@ -304,7 +307,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Tap for Words sostiene la comunicazione nelle situazioni di ogni giorno.',
           'Le persone con afasia possono esprimere bisogni, preferenze e pensieri con immagini, frasi lette ad alta voce, scrittura e disegno.',
-          'Le caselle si possono personalizzare con parole, foto e registrazioni proprie. Una scheda afasia spiega all’interlocutore che cosa aiuta.',
+          'I temi e le caselle si possono personalizzare con parole, foto e registrazioni proprie. Una scheda afasia spiega all’interlocutore che cosa aiuta.',
           'L’app va usata insieme ai modi di comunicare già presenti: gesti, parola, scrittura, ausili di comunicazione su carta e sostegno dell’interlocutore.',
           'Non è un programma di esercizio del linguaggio e non sostituisce la logopedia né ausili di comunicazione scelti per la singola persona.',
         ],
@@ -314,6 +317,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'La progettazione di Tap for Words mira a ridurre richieste cognitive, motorie e tecniche non necessarie.',
           'L’aiuto deve essere disponibile quando serve, con il minor numero possibile di passaggi.',
+          'Le caselle e i temi si possono scegliere e ordinare individualmente. La loro posizione resta invariata finché non è la persona stessa a cambiarla.',
           'L’app segue questi principi:',
         ],
         list: [
@@ -388,7 +392,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Tap for Words stöder kommunikationen i vardagliga situationer.',
           'Personer med afasi kan uttrycka behov, önskemål och tankar med bilder, upplästa fraser, skrivande och ritande.',
-          'Rutorna kan anpassas med egna ord, foton och röstinspelningar. Ett afasikort berättar för samtalspartnern vad som hjälper.',
+          'Ämnen och rutor kan anpassas med egna ord, foton och röstinspelningar. Ett afasikort berättar för samtalspartnern vad som hjälper.',
           'Appen är tänkt att användas tillsammans med befintliga sätt att kommunicera: gester, tal, skrift, kommunikationsstöd på papper och stöd från samtalspartnern.',
           'Den är inget program för språkträning och ersätter varken logopedisk behandling eller individuellt utvalda kommunikationshjälpmedel.',
         ],
@@ -398,6 +402,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Utformningen av Tap for Words ska minska onödiga kognitiva, motoriska och tekniska krav.',
           'Målet är att stödet ska finnas till hands när det behövs, med så få steg som möjligt.',
+          'Rutor och ämnen kan väljas och ordnas individuellt. Deras plats är oförändrad tills personen själv ordnar om dem.',
           'Appen följer dessa principer:',
         ],
         list: [
@@ -472,7 +477,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Tap for Words apoya la comunicación en situaciones cotidianas.',
           'Las personas con afasia pueden expresar necesidades, preferencias e ideas con imágenes, frases leídas en voz alta, escritura y dibujo.',
-          'Las casillas se pueden personalizar con palabras, fotos y grabaciones propias. Una tarjeta de afasia explica al interlocutor qué ayuda.',
+          'Los temas y las casillas se pueden personalizar con palabras, fotos y grabaciones propias. Una tarjeta de afasia explica al interlocutor qué ayuda.',
           'La aplicación está pensada para usarse junto con las formas de comunicación existentes: gestos, habla, escritura, ayudas de comunicación en papel y el apoyo del interlocutor.',
           'No es un programa de entrenamiento del lenguaje y no sustituye la logopedia ni las ayudas de comunicación elegidas para cada persona.',
         ],
@@ -482,6 +487,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'El diseño de Tap for Words busca reducir exigencias cognitivas, motoras y técnicas innecesarias.',
           'El objetivo es que el apoyo esté disponible cuando se necesita, con el menor número posible de pasos.',
+          'Las casillas y los temas se pueden elegir y ordenar individualmente. Su posición no cambia hasta que la propia persona los reordena.',
           'La aplicación sigue estos principios:',
         ],
         list: [
@@ -556,7 +562,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'O Tap for Words apoia a comunicação em situações do dia a dia.',
           'Pessoas com afasia podem expressar necessidades, preferências e ideias com imagens, frases lidas em voz alta, escrita e desenho.',
-          'Os blocos podem ser personalizados com palavras, fotos e gravações próprias. Um cartão de afasia explica ao interlocutor o que ajuda.',
+          'Os temas e os blocos podem ser personalizados com palavras, fotos e gravações próprias. Um cartão de afasia explica ao interlocutor o que ajuda.',
           'O aplicativo deve ser usado junto com as formas de comunicação existentes: gestos, fala, escrita, recursos de comunicação em papel e apoio do interlocutor.',
           'Ele não é um programa de treino da linguagem e não substitui a fonoaudiologia nem recursos de comunicação escolhidos para cada pessoa.',
         ],
@@ -566,6 +572,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'O design do Tap for Words busca reduzir exigências cognitivas, motoras e técnicas desnecessárias.',
           'O objetivo é que o apoio esteja disponível quando for necessário, com o menor número possível de passos.',
+          'Os blocos e os temas podem ser escolhidos e organizados individualmente. A posição deles não muda até que a própria pessoa os reorganize.',
           'O aplicativo segue estes princípios:',
         ],
         list: [
@@ -640,7 +647,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Tap for Words ondersteunt communicatie in alledaagse situaties.',
           'Mensen met afasie kunnen behoeften, voorkeuren en gedachten uitdrukken met afbeeldingen, voorgelezen zinnen, schrijven en tekenen.',
-          'Tegels zijn aan te passen met eigen woorden, foto’s en stemopnamen. Een afasiekaart vertelt gesprekspartners wat helpt.',
+          'Onderwerpen en tegels zijn aan te passen met eigen woorden, foto’s en stemopnamen. Een afasiekaart vertelt gesprekspartners wat helpt.',
           'De app is bedoeld naast bestaande manieren van communiceren: gebaren, spreken, schrijven, communicatiehulpmiddelen op papier en steun van gesprekspartners.',
           'De app is geen programma voor taaltraining en vervangt geen logopedie of persoonlijk gekozen communicatiehulpmiddelen.',
         ],
@@ -650,6 +657,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Het ontwerp van Tap for Words is erop gericht onnodige cognitieve, motorische en technische eisen te verminderen.',
           'Het doel is dat ondersteuning er is wanneer die nodig is, met zo min mogelijk stappen.',
+          'Tegels en onderwerpen zijn individueel te kiezen en te ordenen. Hun plaats blijft gelijk totdat de persoon ze zelf anders ordent.',
           'De app volgt deze principes:',
         ],
         list: [
@@ -724,7 +732,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Tap for Words wspiera porozumiewanie się w codziennych sytuacjach.',
           'Osoby z afazją mogą wyrażać potrzeby, preferencje i myśli za pomocą obrazków, zdań czytanych na głos, pisania i rysowania.',
-          'Kafelki można dostosować, dodając własne słowa, zdjęcia i nagrania głosu. Karta afazji wyjaśnia rozmówcy, co pomaga.',
+          'Tematy i kafelki można dostosować, dodając własne słowa, zdjęcia i nagrania głosu. Karta afazji wyjaśnia rozmówcy, co pomaga.',
           'Aplikacja jest przeznaczona do używania razem z dotychczasowymi sposobami komunikacji: gestami, mową, pismem, papierowymi pomocami komunikacyjnymi i wsparciem rozmówców.',
           'Nie jest programem do ćwiczenia mowy i nie zastępuje terapii logopedycznej ani indywidualnie dobranych pomocy komunikacyjnych.',
         ],
@@ -734,6 +742,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Projekt Tap for Words ma ograniczać zbędne wymagania poznawcze, ruchowe i techniczne.',
           'Chodzi o to, aby wsparcie było dostępne wtedy, gdy jest potrzebne, w jak najmniejszej liczbie kroków.',
+          'Kafelki i tematy można wybierać i układać indywidualnie. Ich położenie nie zmienia się, dopóki dana osoba sama ich nie ułoży na nowo.',
           'Aplikacja kieruje się tymi zasadami:',
         ],
         list: [
@@ -808,7 +817,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Tap for Words günlük durumlarda iletişimi destekler.',
           'Afazili kişiler ihtiyaçlarını, tercihlerini ve düşüncelerini resimlerle, sesli okunan cümlelerle, yazarak ve çizerek ifade edebilir.',
-          'Kutucuklar kişinin kendi kelimeleri, fotoğrafları ve ses kayıtlarıyla kişiselleştirilebilir. Afazi kartı, karşıdaki kişiye neyin yardımcı olduğunu anlatır.',
+          'Konular ve kutucuklar kişinin kendi kelimeleri, fotoğrafları ve ses kayıtlarıyla kişiselleştirilebilir. Afazi kartı, karşıdaki kişiye neyin yardımcı olduğunu anlatır.',
           'Uygulama, var olan iletişim yollarıyla birlikte kullanılmak içindir: jestler, konuşma, yazı, kâğıt üzerindeki iletişim araçları ve karşıdaki kişinin desteği.',
           'Bir dil çalışma programı değildir. Dil ve konuşma terapisinin ya da kişiye özel seçilmiş iletişim yardımcılarının yerini tutmaz.',
         ],
@@ -818,6 +827,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Tap for Words’ün tasarımı, gereksiz bilişsel, motor ve teknik yükleri azaltmayı amaçlar.',
           'Amaç, desteğin gerektiği anda ve olabildiğince az adımla hazır olmasıdır.',
+          'Kutucuklar ve konular kişiye göre seçilip sıralanabilir. Kişi kendisi yeniden sıralayana kadar yerleri değişmez.',
           'Uygulama şu ilkeleri izler:',
         ],
         list: [
@@ -892,7 +902,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Tap for Words підтримує спілкування у щоденних ситуаціях.',
           'Люди з афазією можуть висловлювати потреби, уподобання й думки за допомогою малюнків, озвучених фраз, письма й малювання.',
-          'Плитки можна доповнити власними словами, фото й записами голосу. Картка афазії пояснює співрозмовникові, що допомагає.',
+          'Теми й плитки можна доповнити власними словами, фото й записами голосу. Картка афазії пояснює співрозмовникові, що допомагає.',
           'Застосунок призначено для використання разом з наявними способами спілкування: жестами, мовленням, письмом, паперовими засобами спілкування та підтримкою співрозмовника.',
           'Це не програма для тренування мовлення. Застосунок не замінює логопедичну терапію чи індивідуально підібрані засоби спілкування.',
         ],
@@ -902,6 +912,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Дизайн Tap for Words має зменшувати зайві когнітивні, моторні й технічні вимоги.',
           'Мета в тому, щоб підтримка була доступна тоді, коли вона потрібна, за якомога меншу кількість кроків.',
+          'Плитки й теми можна вибирати й упорядковувати індивідуально. Їхнє розташування не змінюється, доки людина сама його не змінить.',
           'Застосунок дотримується таких принципів:',
         ],
         list: [
@@ -976,7 +987,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Tap for Words поддерживает общение в повседневных ситуациях.',
           'Люди с афазией могут выражать потребности, предпочтения и мысли с помощью картинок, озвученных фраз, письма и рисования.',
-          'Плитки можно дополнить своими словами, фото и записями голоса. Карточка афазии объясняет собеседнику, что помогает.',
+          'Темы и плитки можно дополнить своими словами, фото и записями голоса. Карточка афазии объясняет собеседнику, что помогает.',
           'Приложение предназначено для использования вместе с имеющимися способами общения: жестами, речью, письмом, бумажными средствами общения и поддержкой собеседника.',
           'Это не программа для тренировки речи. Приложение не заменяет занятия с логопедом и индивидуально подобранные средства общения.',
         ],
@@ -986,6 +997,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Дизайн Tap for Words призван уменьшить лишние когнитивные, двигательные и технические требования.',
           'Цель в том, чтобы поддержка была доступна тогда, когда она нужна, за как можно меньшее число шагов.',
+          'Плитки и темы можно выбирать и упорядочивать индивидуально. Их расположение не меняется, пока человек сам его не изменит.',
           'Приложение следует таким принципам:',
         ],
         list: [
@@ -1056,14 +1068,14 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Tap for Words 支持日常情境中的沟通。',
           '失语症人士可以用图片、朗读的句子、写字和画画，表达需要、喜好和想法。',
-          '图卡可以加入自己的词语、照片和录音。失语症卡片告诉对方怎样做会有帮助。',
+          '主题和图卡可以加入自己的词语、照片和录音。失语症卡片告诉对方怎样做会有帮助。',
           '这款应用应与现有的沟通方式一起使用，包括手势、说话、写字、纸质沟通工具和沟通伙伴的支持。',
           '它不是语言训练程序，不能代替言语治疗，也不能代替为个人选配的沟通工具。',
         ],
       },
       principles: {
         title: '设计原则',
-        text: ['Tap for Words 的设计着重减少不必要的认知、动作和技术负担。', '目标是在需要的时候，用尽可能少的步骤提供沟通支持。', '应用遵循以下原则：'],
+        text: ['Tap for Words 的设计着重减少不必要的认知、动作和技术负担。', '目标是在需要的时候，用尽可能少的步骤提供沟通支持。', '图卡和主题可以按个人需要选择和排列。在本人重新排列之前，它们的位置保持不变。', '应用遵循以下原则：'],
         list: ['导航清楚、可以预料', '触摸区域大，间距足够', '图片配有文字和朗读的句子', '操作方式熟悉，页面布局一致', '可按个人沟通需要调整', '尊重成年使用者和他们的自主权', '不需要账户'],
       },
       research: {

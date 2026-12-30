@@ -211,13 +211,13 @@ People with aphasia and professionals use the same app with separate information
 | Get in touch | `contact` | Topics of interest and the contact form. The notice on patient data stands above the form, so that it is read before typing |
 
 - **In the app no studies, figures, seals or effects**; clinical effectiveness is only named to say that it has not been shown. The scientific documentation is the research page of the website (`/<language>/background/`): all sources, what suits the app and what does not, open questions. Its bibliography keeps apart research on aphasia and communication, on single design principles and on digital tools and communication aids (`studiesByKind` in `about.ts`); an evaluation of the app itself would be the fourth group and does not exist. It is stored for offline use; the store apps open it in the browser.
-- **Former pages** (`science`, `scope`, `origin`) keep their addresses and show the page that took over their content: Design and evidence, For professionals, the story. No redirect, because it would work neither offline nor in the store apps. The anchors `#uh-first-use`, `#uh-word-finding` and `#uh-aphasia-card` remain.
+- **Former pages** (`science`, `scope`, `origin`, and since 30.12.2026 `guide-arrange`, which shows “My Home”) keep their addresses and show the page that took over their content: Design and evidence, For professionals, the story. No redirect, because it would work neither offline nor in the store apps. The anchors `#uh-first-use`, `#uh-word-finding` and `#uh-aphasia-card` remain.
 - Text pages share `ArticlePage.astro` (section 31). Labels of the rows live in `AboutAppTexts.nav`.
 - **The website is not a mirror of the app** (Marc, 27.12.2026; replaces the word-for-word rule of 26.12.2026, which had turned the website into documentation). Both share facts, terminology, positioning and evidence, but the website says them in fewer words. Its short copy is in `public-texts.ts`; English is Marc's wording, the other languages say the same in their own words. The full texts keep their sources and stand in closed sections (`SiteDisclosure.astro`). Binding rules: `AGENTS.md`, “Public website editorial quality”.
 
 | Page | Visible, in this order | Closed sections | Visible words, English |
 | --- | --- | --- | --- |
-| `/`, column beside the phone | Headline, what it is and for whom, what to do (points at the app), writing, drawing and own content, access, QR code with link, three rows (boards, drawing, aphasia card with one sentence), one link for professionals | None | 120 at most |
+| `/`, column beside the phone | Headline, what it is and for whom, what to do (points at the app), writing and drawing, adapting tiles and topics, access, QR code with link, three rows (topics, drawing, aphasia card), one link for professionals | None | 120 at most |
 | `/about/` | Purpose as the largest heading, whom it helps, examples, three things one can do (speak, express yourself, make it yours), access, button to the app, personal beginning with a link to the maker, the closed sections | All features; technology and privacy; families and associations; story and purpose | 200 at most |
 | `/background/` | What it is, with the AAC term of the country, and what it complements, intended use beside limitations, button to the app and link to the scientific documentation, five design decisions in concrete words, resources as links, state of the evidence, collaboration | Design decisions and evidence; picture studies; guidelines; use, evaluation and open questions; sources | 300 at most |
 
@@ -380,9 +380,9 @@ Replaces the settings list and the placement of installation and word-finding he
 
 - **Settings:** four groups without visible headings: My tiles, Print communication board | Voice, Language, Appearance | My data | Help, About Tap for Words. ~~Printing stands next to the tiles because the paper board is a way to communicate, not a backup (Marc, 23.12.2026).~~ Groups replaced on 27.12.2026, section 37. A current value that does not fit beside its title goes below it as a whole.
 - **Print page:** two sentences say what the paper board is for (screen only), then one button and the preview. Preview and paper share one set of rules: three columns, the same order and positions at every screen width. The preview is a picture of the sheet, so its text follows the width and not the text size; pinch zoom enlarges it. 18 tiles take two A4 pages on purpose: one page would shrink the pictures from about 26 to 18 mm and break with longer sentences or wider margins.
-- **Help** (`help/guide/`): Speak with tiles, Create your own tiles, Adjust tiles, Write text, Find a word, My aphasia card | No sound?, Install the app | For family and friends. One plain page per topic; no accordions, search or illustrations.
+- **Help** (`help/guide/`; entries since 30.12.2026): Speak with tiles, Write, Draw, Find a word, My aphasia card | My Home, My topics, Install the app | No sound?, For family and friends. One plain page per topic; no accordions, search or illustrations.
 - **About the app:** Our story and purpose, For professionals, Give feedback | Technology and privacy, Privacy policy, Legal notice | version and app update.
-- **Texts:** all topic texts for the nine languages are in `src/lib/help-texts.ts`; button names are filled in from the app’s own labels, so they cannot drift.
+- **Texts:** all topic texts for the 13 languages are in `src/lib/help-texts.ts`; button names are filled in from the app’s own labels, so they cannot drift.
 - **No sound?** is one page reached from Voice and from Help; “Back” returns to where the person came from.
 - **Install:** the Help entry is hidden once the web app is installed and does not exist in the native apps.
 - **Focus:** after returning by touch or mouse, focus is restored without a visible ring; the ring comes back with the first key press.
@@ -733,7 +733,7 @@ Ordered by Marc. Binding for every view in which a person puts something in orde
 - **The six dots mean: this can change places.** They stand on the left, before picture and name, and nowhere else in the app, also not as decoration.
 - **Two change places, all others stay.** Tapping two grips one after the other and dragging one onto the other do the same. Nothing moves up, so learned positions stay learned. It works across pages.
 - **No mode, no “Sort” button.** The grips are there while editing and never while communicating.
-- **The chosen one** has a filled grip and a blue frame; a line above the list, which stays visible, says what to tap next. Tapping it again clears the choice. “Undo” takes back the last swap.
+- **The chosen one** has a filled grip and a blue frame; a line above the list, which stays visible, says what to tap next. Its wording and the one in the help are the same and stand in `sort-texts.ts`. Tapping it again clears the choice. “Undo” takes back the last swap.
 - **Picture and name edit, the switch switches.** Neither ever starts sorting. In “My Home” there is nothing else to do with a tile, so there the whole tile is the target.
 - **Finger:** hold for 200 ms, then drag; a swipe that starts on a grip scrolls. Many people with aphasia use only the left hand, whose thumb scrolls right where the grips are. With a mouse dragging starts at once. No result needs dragging.
 - **Keyboard and screen reader:** the grip is a button named “{name}: Change position” with a pressed state; the swap is announced, and the focus stays with the element that was chosen first.
@@ -795,7 +795,7 @@ Marc's decision before the first store release. The glossary and its rules are i
 - **Not a destination:** “Large keys” in Write and “Choose symbol” in the tile editor also show four squares. They are actions inside a page and were left alone.
 - **Screen readers** read the visible name of the way to the topics; the longer hidden name is gone.
 - **English topic “At home”:** the short title of “Home and family” would otherwise have been the same word as the home page.
-- **Unchanged:** addresses, storage keys, identifiers in the code, positions, the public boards and their texts, and the approved texts of the website.
+- **Unchanged:** addresses, storage keys, identifiers in the code, positions, the public boards and their texts. The texts of the website followed on the same day (section 44).
 - `terms.test.ts` protects names and symbols in all languages.
 
 ## Text size and zoom in the native apps
@@ -816,7 +816,7 @@ Binding (Marc, 30.12.2026). People with aphasia read a word as a shape; “Krank
 
 **The pattern for rows with several parts.** The text gets `flex: 1 1 min-content; min-width: 0; overflow-wrap: break-word`, the row `flex-wrap: wrap`. The longest word then decides whether the neighbour still fits. Not `overflow-wrap: anywhere` here: it tells the browser that a single letter is enough, so the row never wraps and the word breaks instead. That was the cause of the broken topic names. Examples: `.app-topic-row`, `.app-arrange-word`.
 
-**Check.** `layoutFaults()` in `e2e/layout-audit.ts` reports “word broken” on every page, in every dialog and on every tile size, also in Inter, the font that Android and Linux show and that is wider than the fonts of Apple.
+**Check.** `layoutFaults()` in `e2e/layout-audit.ts` reports “word broken” on every page, in every dialog and on every tile size, also in Inter, the font that Android and Linux show and that is wider than the fonts of Apple. The view with 150 % text always uses Inter, otherwise a Mac misses what CI finds. Side margins that grow with the text are capped at 4 to 20 px where a word needs the room (tiles, “My Home”, website).
 
 ## Automated layout check
 
@@ -829,3 +829,16 @@ Binding (Marc, 30.12.2026). People with aphasia read a word as a shape; “Krank
 Open finding (22.12.2026): with text at 200 % on a screen 320 px wide, long words still break into three or more pieces in rows that put an icon or a button beside the text: tile sheet, picture choice, voice choice, card editor. Everything can be read and reached, but broken words are hard on readers with aphasia. Up to 150 % the check rejects every broken word of up to 15 letters (section 43).
 
 **Version line (26.12.2026, replaced on 27.12.2026).** See section 36: the long press on the version is gone.
+
+## 44. One product, said the same way everywhere (30.12.2026)
+
+Ordered by Marc before the first store release, because help and website had fallen behind the app. Rules: `AGENTS.md`, “Product communication”.
+
+- **Help follows the settings.** “My Home” (`guide-own-tiles`) takes in “Create your own tiles” and “Arrange tiles”; “My topics” (`guide-topics`) is new. The number of entries stays the same. Both carry the name and symbol of their settings entry. `guide-arrange` stays reachable and shows “My Home”, without a redirect, because one would work neither offline nor in the store apps.
+- **Names of buttons** in the help are filled in from the labels of the app, so they cannot drift.
+- **One sorting explanation:** the first sentence stands on the screen, both stand in the help. Only the noun differs: tiles, topics, statements.
+- **A template** is described as a prepared selection for “My topics” and nowhere as something of its own.
+- **Links are called after the page they open.** “Topics” leads to `/boards/`, which shows the topics of the person; the printable communication boards have their own page and name.
+- **The stable order is a design principle.** The professional page says that positions stay until the person changes them, and does not claim an effect.
+- **“All features”** on *About* is the complete inventory in nine entries; the visible page has no list of features.
+- `editorial.test.ts` compares screen, help, website and professional page in all languages.

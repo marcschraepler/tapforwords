@@ -9,6 +9,7 @@ import { STORAGE_KEYS } from '../constants';
 import { DEFAULT_START_IDS } from '../library';
 import { loadOrder, BOARD } from '../order';
 import { LANGUAGES, appContent } from '../app';
+import { SORT_TEXTS } from '../sort-texts';
 
 vi.mock('../client/turnstile', () => ({ botProtection: () => async () => {} }));
 
@@ -74,7 +75,7 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
   it('starts via the anchor with title, hint and all tiles by page', async () => {
     await startImMode();
     expect(q('.app-title').textContent).toBe(TERMS.de.myHome);
-    expect(q('[data-app-arrange-text]').textContent).toBe(w.arrangeNotice);
+    expect(q('[data-app-arrange-text]').textContent).toBe(SORT_TEXTS.de.tiles[0]);
     expect(q('[data-app-arrange]').hidden).toBe(false);
     expect(q('[data-app-overview]').hidden).toBe(false);
     expect([...root.querySelectorAll('.app-overview h2')].map((h) => h.textContent)).toEqual(['Startseite', 'Seite 2', 'Seite 3']);
@@ -128,7 +129,7 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
     expect(q('[data-app-arrange-text]').textContent).toBe(w.chooseSecond);
     tap('hilfe');
     expect(tile('hilfe').getAttribute('aria-pressed')).toBe('false');
-    expect(q('[data-app-arrange-text]').textContent).toBe(w.arrangeNotice);
+    expect(q('[data-app-arrange-text]').textContent).toBe(SORT_TEXTS.de.tiles[0]);
   });
 
   it('on the second tap swaps only the two places, stays in the mode and saves only with „Fertig“', async () => {

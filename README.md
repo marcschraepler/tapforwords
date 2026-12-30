@@ -2,7 +2,7 @@
 
 [tapforwords.app](https://tapforwords.app)
 
-A simple, free communication aid without ads for adults with aphasia. Tapping a picture shows a sentence in large type and speaks it aloud. You can also write a message, draw with a finger and make your own tiles with phrases, photos and voice recordings. No sign-up; your personal content is stored on your device. Available in 13 languages (German, English, French, Spanish, Italian, Dutch, Polish, Portuguese, Swedish, Turkish, Ukrainian, Russian, Simplified Chinese).
+A simple, free communication aid without ads for adults with aphasia. Tapping a picture shows a sentence in large type and speaks it aloud. You can also write a message, draw with a finger and make your own tiles with phrases, photos and voice recordings, and choose and arrange topics. No sign-up; your personal content is stored on your device. Available in 13 languages (German, English, French, Spanish, Italian, Dutch, Polish, Portuguese, Swedish, Turkish, Ukrainian, Russian, Simplified Chinese).
 
 <p align="center">
   <img src="docs/screenshots/start.png" alt="Home: aphasia card and Topics at the top, picture tiles, below them the answers Yes, No and Don't know, Write, Settings and Draw" width="200">

@@ -4,6 +4,7 @@ import { aboutAppTexts, backgroundTexts } from '../about';
 import { siteTexts } from '../site-shell';
 import { WEB_TEXTS } from '../web-texts';
 import { PUBLIC_TEXTS } from '../public-texts';
+import { TERMS } from '../terms';
 import { PROFESSIONAL_TEXTS, notEvaluated } from '../professional-texts';
 import { voicesOf } from '../voice-data';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -754,13 +755,13 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const column = page(f.pfade.tafel).match(/<aside class="app-column"[\s\S]*?<\/aside>/)![0];
     const { tryIt: t, home } = PUBLIC_TEXTS[language];
     const features = [...column.match(/<ul class="app-column-features"[\s\S]*?<\/ul>/)![0].matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map((m) => m[1]);
-    expect(features).toEqual([...home.access, f.desktop.languages]);
-    for (const text of [f.desktop.titel, ...home.description, home.instruction, ...home.capabilities, home.card, home.qr, home.scan]) expect(column.replace(/<\/?span[^>]*>/g, '').split(text), text).toHaveLength(2);
+    expect(features).toEqual([...t.benefits, f.desktop.languages]);
+    for (const text of [f.desktop.titel, t.subline, home.instruction, ...home.capabilities, home.qr, home.scan]) expect(column.replace(/<\/?span[^>]*>/g, '').split(text), text).toHaveLength(2);
     // Explanations belong on the pages of the website, not beside the working app.
     const { overview } = PROFESSIONAL_TEXTS[language];
     for (const text of [aboutAppTexts(language).paragraph1, overview.research.text[0]!, notEvaluated(language)]) expect(column).not.toContain(text);
     const rows = column.match(/<ul class="app-column-rows"[\s\S]*?<\/ul>/)![0];
-    expect([...rows.matchAll(/<a href="([^"]*)"[\s\S]*?<span[^>]*>([^<]*)<\/span>/g)].map((m) => [m[1], m[2]])).toEqual([[boardsPath(language), t.boards], [f.pfade.zeichnen, t.draw], [f.pfade.karte, t.card]]);
+    expect([...rows.matchAll(/<a href="([^"]*)"[\s\S]*?<span[^>]*>([^<]*)<\/span>/g)].map((m) => [m[1], m[2]])).toEqual([[boardsPath(language), TERMS[language].topics], [f.pfade.zeichnen, t.draw], [f.pfade.karte, t.card]]);
     expect(column).toMatch(new RegExp(`href="${backgroundTexts(language).path}"[^>]*>${t.professionals}</a>`));
     expect(column).not.toContain(`href="${f.pfade.wortFinden}"`);
     // On the card the column says so itself.
@@ -789,7 +790,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     expect(infoRoutes.slice(0, 4)).toEqual([f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.rueckmeldung, f.pfade.technik]);
     for (const path of infoRoutes.slice(0, 4)) expect(page(path), path).toContain(`href="${f.pfade.info}" class="app-back"`);
     const helpRoutes = [...page(f.pfade.anleitung).matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
-    expect(helpRoutes).toEqual([f.pfade.hilfeKacheln, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.wortFinden, f.pfade.hilfeKarte, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.install, f.pfade.tonhilfe, f.pfade.angehoerige]);
+    expect(helpRoutes).toEqual([f.pfade.hilfeKacheln, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.wortFinden, f.pfade.hilfeKarte, f.pfade.hilfeEigene, f.pfade.hilfeThemen, f.pfade.install, f.pfade.tonhilfe, f.pfade.angehoerige]);
     for (const path of helpRoutes.filter((w) => w !== f.pfade.tonhilfe)) expect(page(path), path).toContain(`href="${f.pfade.anleitung}" class="app-back"`);
     // “Kein Ton?” has three origins: without history to the sound page, otherwise back to where one came from.
     const soundBack = page(f.pfade.tonhilfe).match(/<a href="([^"]+)" class="app-back"[^>]*data-app-back-too="([^"]*)"/)!;

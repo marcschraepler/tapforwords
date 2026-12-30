@@ -21,7 +21,7 @@ export const tr: AppTexts = {
     ogDescription: 'Afazili yetişkinler için ücretsiz iletişim yardımcısı. Resimler, sesli okuma, yazma, çizme ve kişisel kutucuklar. Kayıt ve reklam yok.',
     alt: 'Telefonda iletişim yardımcısı, büyük yazıyla: “{satz}”',
   },
-  slugs: { schreiben: 'write', hilfe: 'help', sprache: 'language', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', karteSpeichern: 'save', karteVerwalten: 'my-card', themen: 'my-topics', ton: 'sound', install: 'install', sicherung: 'backup', wortFinden: 'find-word', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
+  slugs: { schreiben: 'write', hilfe: 'help', sprache: 'language', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', karteSpeichern: 'save', karteVerwalten: 'my-card', themen: 'my-topics', ton: 'sound', install: 'install', sicherung: 'backup', wortFinden: 'find-word', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeThemen: 'guide-topics', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ',
   tabs: { hilfe: 'Ayarlar' },
   antworten: [
@@ -328,7 +328,6 @@ export const tr: AppTexts = {
     sizeLarge: 'Büyük',
     sizeVeryLarge: 'Çok büyük',
     perPage: 'Sayfa başına kutucuk',
-    arrangeNotice: 'Yerlerini değiştirmek için iki kutucuğa art arda dokunun.',
     seite: 'Sayfa {n}',
     chooseSecond: 'Şimdi ikinci kutucuğa dokunun.',
   },

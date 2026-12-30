@@ -380,7 +380,7 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
     purpose: 'Jeder Mensch soll sich mitteilen können.',
     paragraph1: 'Tap for Words ist eine einfache Kommunikationshilfe für Erwachsene mit Aphasie. Die App unterstützt Sie dabei, sich im Alltag mit Bildern, Sprachausgabe, Schreiben und Zeichnen auszudrücken.',
     approach: 'Für mehr Selbstständigkeit entwickelt. An wissenschaftlichen Erkenntnissen orientiert.',
-    paragraph2: 'Kostenlos. Ohne Werbung. Ohne Anmeldung.',
+    paragraph2: 'Kostenlos. Werbefrei. Ohne Anmeldung.',
     feedback: [
       'Ihre Erfahrung zählt.',
       'Tap for Words wird laufend verbessert. Rückmeldungen von Menschen mit Aphasie, Angehörigen und Fachpersonen zeigen, was gut funktioniert und was besser werden kann.',

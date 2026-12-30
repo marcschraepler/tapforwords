@@ -78,6 +78,9 @@ const PAGES: Partial<Record<PageKey, typeof BoardPage>> = {
   entstehung: StoryPage,
 };
 
+/** “Arrange tiles” became a part of “My Home” in the help on 30.12.2026; its address shows that page, for the same reason. */
+const FORMER_TOPICS: Partial<Record<PageKey, Topic>> = { hilfeAnordnen: 'hilfeEigene' };
+
 export function getStaticPaths() {
   return LANGUAGES.flatMap((language) =>
     PAGE_KEYS.filter((k) => k !== 'wortFinden' || WORD_FIND_ACTIVE).map((page) => ({
@@ -88,7 +91,7 @@ export function getStaticPaths() {
 }
 
 const { language, seite: page } = Astro.props as { language: Language; seite: PageKey };
-const topic = (TOPICS as readonly string[]).includes(page) ? (page as Topic) : null;
+const topic = (TOPICS as readonly string[]).includes(page) ? (page as Topic) : FORMER_TOPICS[page];
 const Page = PAGES[page]!;
 ---
 

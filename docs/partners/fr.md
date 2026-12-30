@@ -13,7 +13,7 @@ Tap for Words est une aide à la communication gratuite et multilingue pour les 
 | Nom | Tap for Words |
 | Pour qui | Adultes avec aphasie qui reconnaissent des images ou des mots courts et peuvent les toucher ; proches et interlocuteurs |
 | But | Soutenir la communication au quotidien, en complément de la parole, des gestes, de l’écriture et du dessin |
-| Fonctions | 111 phrases avec images ; cases personnelles avec photos et enregistrements ; écriture et dessin ; carte d’aphasie ; six tableaux pour des situations comme l’hôpital ou le médecin ; tous les tableaux aussi en PDF à imprimer ; transmission de cases choisies à un autre appareil |
+| Fonctions | 111 phrases avec images ; cases personnelles avec photos et enregistrements ; écriture et dessin ; carte d’aphasie ; thèmes pour des situations et des centres d’intérêt, à choisir, à disposer et à créer soi-même ; six tableaux de communication, aussi en PDF à imprimer ; transmission de cases choisies à un autre appareil |
 | Langues | 13 : allemand, anglais, chinois simplifié, espagnol, français, italien, néerlandais, polonais, portugais, russe, suédois, turc et ukrainien |
 | Appareils | Téléphone, tablette ou ordinateur avec un navigateur récent ; peut être ajoutée à l’écran d’accueil. Des versions pour l’App Store et Google Play sont préparées, mais pas publiées. |
 | Coût | Gratuit, sans publicité, sans inscription |
@@ -36,7 +36,7 @@ Vous pouvez utiliser ce texte sur votre site, dans une lettre d’information ou
 
 > **Tap for Words : une aide à la communication gratuite pour les adultes avec aphasie**
 >
-> Touchez une image : le téléphone affiche la phrase en grand et la lit. Avec Tap for Words, on peut aussi écrire, dessiner, montrer une carte d’aphasie et créer des cases avec ses mots et ses photos. L’application existe en 13 langues, gratuitement, sans inscription ni publicité. Les contenus personnels restent sur l’appareil. Des tableaux pour l’hôpital, le médecin et d’autres situations peuvent être imprimés. Tap for Words soutient la conversation. Elle ne remplace pas une thérapie.
+> Touchez une image : le téléphone affiche la phrase en grand et la lit. Avec Tap for Words, on peut aussi écrire, dessiner, montrer une carte d’aphasie et adapter les cases et les thèmes à son quotidien. L’application existe en 13 langues, gratuitement, sans inscription ni publicité. Les contenus personnels restent sur l’appareil. Des tableaux pour l’hôpital, le médecin et d’autres situations peuvent être imprimés. Tap for Words soutient la conversation. Elle ne remplace pas une thérapie.
 >
 > tapforwords.app/fr
 
@@ -69,9 +69,9 @@ Il s’agit d’un essai d’utilisation au quotidien, pas d’une étude cliniq
 5. Utiliser une case personnelle.
 6. Créer ensemble une case personnelle : « Réglages », « Mon accueil ».
 7. Préparer des cases sur un appareil : « Réglages », « Mes données », « Transmettre des cases ». Envoyer le fichier, par exemple par e-mail. Sur l’autre appareil : « Réglages », « Mes données », « Ajouter des cases ».
-8. Utiliser un tableau pour une situation, par exemple chez le médecin.
+8. Sous « Thèmes », utiliser un thème pour une situation, par exemple chez le médecin.
 9. Utiliser l’application sans Internet : l’ouvrir une fois avec Internet, puis activer le mode avion.
-10. Utiliser un tableau imprimé dans le même but : « Réglages », « Imprimer ».
+10. Utiliser un tableau imprimé dans le même but : « Réglages », « Imprimer des tableaux ».
 
 **À noter pour chaque tâche**
 

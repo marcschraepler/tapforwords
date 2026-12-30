@@ -23,7 +23,7 @@ export const fr: AppTexts = {
     ogDescription: 'Aide à la communication gratuite pour les adultes avec aphasie. Images, lecture à voix haute, écriture, dessin et cases personnelles. Sans inscription ni publicité.',
     alt: 'Téléphone avec l’aide à la communication, en grand : « {satz} »',
   },
-  slugs: { schreiben: 'ecrire', hilfe: 'aide', sprache: 'langue', ausweis: 'carte', karte: 'ma-carte', karteBearbeiten: 'modifier', karteDrucken: 'imprimer', karteSpeichern: 'save', karteVerwalten: 'my-card', themen: 'my-topics', ton: 'son', install: 'installer', sicherung: 'sauvegarde', wortFinden: 'trouver-mot', info: 'a-propos', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'avis', stimme: 'choisir-la-voix', stimmenNeu: 'ajouter-des-voix', tonhilfe: 'aide-son', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
+  slugs: { schreiben: 'ecrire', hilfe: 'aide', sprache: 'langue', ausweis: 'carte', karte: 'ma-carte', karteBearbeiten: 'modifier', karteDrucken: 'imprimer', karteSpeichern: 'save', karteVerwalten: 'my-card', themen: 'my-topics', ton: 'son', install: 'installer', sicherung: 'sauvegarde', wortFinden: 'trouver-mot', info: 'a-propos', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'avis', stimme: 'choisir-la-voix', stimmenNeu: 'ajouter-des-voix', tonhilfe: 'aide-son', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeThemen: 'guide-topics', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉÈÀÇ',
   tabs: { hilfe: 'Réglages' },
   antworten: [
@@ -353,7 +353,6 @@ export const fr: AppTexts = {
     sizeLarge: 'Grande',
     sizeVeryLarge: 'Très grande',
     perPage: 'Cases par page',
-    arrangeNotice: 'Touchez deux cases l’une après l’autre pour les échanger.',
     seite: 'Page {n}',
     chooseSecond: 'Touchez maintenant la deuxième case.',
   },

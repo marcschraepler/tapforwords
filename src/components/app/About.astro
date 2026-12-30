@@ -14,6 +14,7 @@ import { aboutAppTexts, aboutSiteTexts, technologyTexts } from '../../lib/about'
 import { siteTexts } from '../../lib/site-shell';
 import { WEB_TEXTS } from '../../lib/web-texts';
 import { boardsPrintPath } from '../../lib/board-templates';
+import { NAV_ICONS } from '../../lib/terms';
 import { BOARD_TEXTS } from '../../lib/board-texts';
 import { STORY_TEXTS, makerLink } from '../../lib/story-texts';
 import { fillProvider } from '../../lib/find-word';
@@ -35,9 +36,10 @@ const [, guidanceText, forFamily] = x.begleitung;
 const story = STORY_TEXTS[language];
 const t = PUBLIC_TEXTS[language].about;
 const BENEFIT_ICONS = ['ph:speaker-high-bold', 'ph:pencil-simple-bold', 'ph:image-bold'];
+const FEATURE_ICONS = ['ph:speaker-high-bold', 'ph:keyboard-bold', 'ph:pencil-simple-bold', NAV_ICONS.topics, 'ph:image-bold', NAV_ICONS.card, 'ph:printer-bold', 'ph:floppy-disk-bold', 'ph:chat-circle-bold'];
 const maker = makerLink(language);
 const entries = x.eintraege
-  .map(([title, text], i) => ({ titel: title, text: fillProvider(text), icon: ['ph:speaker-high-bold', 'ph:keyboard-bold', 'ph:pencil-simple-bold', 'ph:image-bold', 'ph:identification-card-bold', 'ph:chat-circle-bold'][i]! }))
+  .map(([title, text], i) => ({ titel: title, text: fillProvider(text), icon: FEATURE_ICONS[i]! }))
   .filter(({ titel }) => featureTitles(language).includes(titel));
 const jsonLd = productData('AboutPage', language, `${f.basis}about/`, u.title, u.description);
 ---

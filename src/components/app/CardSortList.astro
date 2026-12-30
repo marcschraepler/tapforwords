@@ -6,6 +6,7 @@
 import { Icon } from 'astro-icon/components';
 import AppIcon from '../AppIcon.astro';
 import { appContent, type Language } from '../../lib/app';
+import { SORT_TEXTS } from '../../lib/sort-texts';
 import { TOPIC_TEXTS } from '../../lib/topic-texts';
 
 interface Props {
@@ -17,11 +18,12 @@ interface Props {
 
 const { language, name, label, items } = Astro.props;
 const t = TOPIC_TEXTS[language];
+const [hint] = SORT_TEXTS[language].statements;
 const position = appContent(language).myPage.positionChange;
 ---
 
 <div class="skb-sort">
-  <p class="app-arrange-text" data-app-card-sort-hint data-hint={t.sortHint} data-second={t.sortSecond}><span>{t.sortHint}</span></p>
+  <p class="app-arrange-text" data-app-card-sort-hint data-hint={hint} data-second={t.sortSecond}><span>{hint}</span></p>
   <ul class="app-list-group skb-sort-list" role="list" aria-label={label} data-app-card-sort={name} data-swapped={t.swapped}>
     {items.map((item) => (
       <li class="skb-row" data-swap-item>

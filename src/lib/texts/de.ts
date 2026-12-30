@@ -32,7 +32,7 @@ export const de = {
     ogDescription: 'Kostenlose Kommunikationshilfe für Erwachsene mit Aphasie. Mit Bildern, Sprachausgabe, Schreiben, Zeichnen und persönlichen Kacheln. Ohne Anmeldung und Werbung.',
     alt: 'Handy mit der Sprechhilfe, groß angezeigt: „{satz}“',
   },
-  slugs: { schreiben: 'abc', hilfe: 'hilfe', sprache: 'sprache', ausweis: 'ausweis', karte: 'meine-karte', karteBearbeiten: 'bearbeiten', karteDrucken: 'drucken', karteSpeichern: 'save', karteVerwalten: 'my-card', themen: 'my-topics', ton: 'ton', install: 'app-installieren', sicherung: 'sicherung', wortFinden: 'wort-finden', info: 'ueber', forschung: 'research', kontakt: 'contact', lizenzen: 'lizenzen', rueckmeldung: 'rueckmeldung', stimme: 'stimme-waehlen', stimmenNeu: 'stimmen-hinzufuegen', tonhilfe: 'ton-hilfe', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
+  slugs: { schreiben: 'abc', hilfe: 'hilfe', sprache: 'sprache', ausweis: 'ausweis', karte: 'meine-karte', karteBearbeiten: 'bearbeiten', karteDrucken: 'drucken', karteSpeichern: 'save', karteVerwalten: 'my-card', themen: 'my-topics', ton: 'ton', install: 'app-installieren', sicherung: 'sicherung', wortFinden: 'wort-finden', info: 'ueber', forschung: 'research', kontakt: 'contact', lizenzen: 'lizenzen', rueckmeldung: 'rueckmeldung', stimme: 'stimme-waehlen', stimmenNeu: 'stimmen-hinzufuegen', tonhilfe: 'ton-hilfe', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeThemen: 'guide-topics', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ',
   tabs: { hilfe: 'Einstellungen' },
   antworten: [
@@ -363,7 +363,6 @@ export const de = {
     sizeLarge: 'Groß',
     sizeVeryLarge: 'Sehr groß',
     perPage: 'Kacheln pro Seite',
-    arrangeNotice: 'Tippen Sie nacheinander auf zwei Kacheln, um sie zu tauschen.',
     seite: 'Seite {n}',
     chooseSecond: 'Tippen Sie jetzt auf die zweite Kachel.',
   },

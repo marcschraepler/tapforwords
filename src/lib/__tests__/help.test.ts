@@ -6,6 +6,7 @@ import { appContent, LANGUAGES, type Language } from '../app';
 import { boardsPrintPath } from '../board-templates';
 import { helpTexts, TOPICS, type Topic } from '../help-texts';
 import { SETTINGS_TEXTS } from '../settings-texts';
+import { TERMS } from '../terms';
 import { manifest, offlinePages } from '../worker';
 import { WORD_PROVIDER } from '../word-provider';
 
@@ -36,7 +37,7 @@ describe('Sprechhilfe: help', () => {
     expect(dok.querySelectorAll('p:not(.einschub, .app-intro), details, input')).toHaveLength(0);
     expect([...dok.querySelectorAll('.app-paths')].map((u) => [...u.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent!.trim()]))).toEqual([
       [[f.pfade.hilfeKacheln, n.kacheln], [f.pfade.hilfeSchreiben, n.schreiben], [f.pfade.hilfeZeichnen, n.zeichnen], [f.pfade.wortFinden, n.wort], [f.pfade.hilfeKarte, n.karte]],
-      [[f.pfade.hilfeEigene, n.eigene], [f.pfade.hilfeAnordnen, n.anordnen], [f.pfade.install, n.install]],
+      [[f.pfade.hilfeEigene, TERMS[language].myHome], [f.pfade.hilfeThemen, TERMS[language].myTopics], [f.pfade.install, n.install]],
       [[f.pfade.tonhilfe, n.ton], [f.pfade.angehoerige, n.angehoerige]],
     ]);
     // Only “App installieren” disappears in the installed app.
@@ -48,7 +49,7 @@ describe('Sprechhilfe: help', () => {
   it.each(LANGUAGES)('shows every topic on its own page, without disclosures, external content or onward paths (%s)', (language) => {
     const f = appContent(language);
     const t = helpTexts(language);
-    const names: Record<Topic, string> = { hilfeKacheln: t.nav.kacheln, hilfeEigene: t.nav.eigene, hilfeAnordnen: t.nav.anordnen, hilfeSchreiben: t.nav.schreiben, hilfeZeichnen: t.nav.zeichnen, hilfeKarte: t.nav.karte, angehoerige: t.nav.angehoerige };
+    const names: Record<Topic, string> = { hilfeKacheln: t.nav.kacheln, hilfeEigene: TERMS[language].myHome, hilfeThemen: TERMS[language].myTopics, hilfeSchreiben: t.nav.schreiben, hilfeZeichnen: t.nav.zeichnen, hilfeKarte: t.nav.karte, angehoerige: t.nav.angehoerige };
     for (const topic of TOPICS) {
       const path = f.pfade[topic];
       const sections = t.topics[topic];
@@ -108,7 +109,7 @@ describe('Sprechhilfe: help', () => {
 
   it.each(LANGUAGES)('keeps all help pages available offline (%s)', (language) => {
     const p = appContent(language).pfade;
-    expect(offlinePages(language)).toEqual(expect.arrayContaining([p.anleitung, p.hilfeKacheln, p.hilfeEigene, p.hilfeAnordnen, p.hilfeSchreiben, p.hilfeZeichnen, p.hilfeKarte, p.angehoerige, p.wortFinden, p.tonhilfe, p.install]));
+    expect(offlinePages(language)).toEqual(expect.arrayContaining([p.anleitung, p.hilfeKacheln, p.hilfeEigene, p.hilfeThemen, p.hilfeAnordnen, p.hilfeSchreiben, p.hilfeZeichnen, p.hilfeKarte, p.angehoerige, p.wortFinden, p.tonhilfe, p.install]));
   });
 
   it('translates every text with the same structure, without open placeholders or dashes', () => {
@@ -121,7 +122,7 @@ describe('Sprechhilfe: help', () => {
       }
       if (language !== 'en') for (const sentence of sentencesOf(language)) expect(sentencesOf('en')).not.toContain(sentence);
     }
-    expect(Object.values(helpTexts('fr').nav)).toEqual(['Aide', 'Communiquer avec les cases', 'Créer ses propres cases', 'Disposer les cases', 'Écrire', 'Dessiner', 'Trouver un mot', 'Ma carte d’aphasie', 'Pas de son ?', 'Installer l’app', 'Pour les proches']);
-    expect(Object.values(helpTexts('de').nav)).toEqual(['Hilfe', 'Mit Kacheln sprechen', 'Eigene Kacheln erstellen', 'Kacheln anordnen', 'Schreiben', 'Zeichnen', 'Ein Wort finden', 'Mein Aphasie-Ausweis', 'Kein Ton?', 'App installieren', 'Für Angehörige']);
+    expect(Object.values(helpTexts('fr').nav)).toEqual(['Aide', 'Communiquer avec les cases', 'Écrire', 'Dessiner', 'Trouver un mot', 'Ma carte d’aphasie', 'Pas de son ?', 'Installer l’app', 'Pour les proches']);
+    expect(Object.values(helpTexts('de').nav)).toEqual(['Hilfe', 'Mit Kacheln sprechen', 'Schreiben', 'Zeichnen', 'Ein Wort finden', 'Mein Aphasie-Ausweis', 'Kein Ton?', 'App installieren', 'Für Angehörige']);
   });
 });

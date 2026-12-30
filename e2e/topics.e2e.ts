@@ -561,7 +561,7 @@ test.describe('One list of all topics', () => {
       expect(await order(page)).toEqual(after);
     };
     const hint = page.locator('[data-topics-hint] span');
-    await expect(hint).toHaveText('Tippen Sie auf die sechs Punkte zweier Zeilen, um sie zu tauschen.');
+    await expect(hint).toHaveText('Tippen Sie nacheinander auf die sechs Punkte zweier Themen, um ihre Plätze zu tauschen.');
     await grip(page, 't:garten').click();
     await expect(grip(page, 't:garten')).toHaveAttribute('aria-pressed', 'true');
     await expect(hint).toHaveText('Tippen Sie jetzt bei der zweiten Zeile auf die sechs Punkte.');

@@ -6,12 +6,12 @@ Capture the real app from a built, verified revision. Existing [README screensho
 
 | Scene | Example caption |
 | --- | --- |
-| Default communication board | Tap a picture to speak. |
+| Home | Tap a picture to speak. |
 | Large phrase display | Show what you want to say. |
 | Write a message | Use your own words. |
 | Drawing | Draw what you mean. |
 | Aphasia card | Help others understand what helps you communicate. |
-| Boards for situations | Choose a communication board for everyday situations. |
+| Topics | Choose topics for everyday situations. |
 
 Capture phone portrait first, then tablet and desktop where relevant. Include actual rendered screen at native resolution, without a frame, and optionally derive framed marketing compositions. Use a clean test profile, realistic fictional sample phrases and no personal data. Do not capture private names, contact details, real photos or personal recordings. Obtain permission before using identifiable third-party content.
 

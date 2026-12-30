@@ -14,8 +14,8 @@ Free. No ads. No sign-up.
 | --- | --- |
 | Purpose | Everyday communication, expressing needs and preferences, and supported conversations |
 | Who it is for | Adults with aphasia, their families and communication partners |
-| Communication options | Picture tiles with spoken phrases and large text; writing; drawing; personal tiles with words, photos and recordings |
-| Additional resources | Personal aphasia card and communication boards for everyday situations, including printable PDFs |
+| Communication options | Picture tiles with spoken phrases and large text; writing; drawing; personal tiles with words, photos and recordings; topics to choose, arrange and create |
+| Additional resources | Personal aphasia card; printable communication boards for everyday situations (PDF) |
 | Languages | 13: Chinese (Simplified), Dutch, English, French, German, Italian, Polish, Portuguese, Russian, Spanish, Swedish, Turkish and Ukrainian |
 | Access | In a current web browser on a phone, tablet or computer; no sign-up |
 | Cost | Currently free of charge and ad-free |

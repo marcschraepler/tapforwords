@@ -13,7 +13,7 @@ Tap for Words ist eine kostenlose, mehrsprachige Kommunikationshilfe für Erwach
 | Name | Tap for Words |
 | Für wen | Erwachsene mit Aphasie, die Bilder oder kurze Wörter erkennen und antippen können; Angehörige und Gesprächspartner |
 | Zweck | Unterstützung der Kommunikation im Alltag, ergänzend zu Sprechen, Gesten, Schreiben und Zeichnen |
-| Funktionen | 111 Sätze mit Bildern; eigene Kacheln mit Fotos und Aufnahmen; Schreiben und Zeichnen; Aphasie-Ausweis; sechs Tafeln für Situationen wie Krankenhaus oder Arzt; alle Tafeln auch als PDF zum Ausdrucken; ausgewählte Kacheln an ein anderes Gerät weitergeben |
+| Funktionen | 111 Sätze mit Bildern; eigene Kacheln mit Fotos und Aufnahmen; Schreiben und Zeichnen; Aphasie-Ausweis; Themen für Situationen und Interessen, die man auswählen, ordnen und selbst anlegen kann; sechs Kommunikationstafeln, auch als PDF zum Ausdrucken; ausgewählte Kacheln an ein anderes Gerät weitergeben |
 | Sprachen | 13: Chinesisch (vereinfacht), Deutsch, Englisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Russisch, Schwedisch, Spanisch, Türkisch und Ukrainisch |
 | Geräte | Handy, Tablet oder Computer mit aktuellem Browser; lässt sich zum Startbildschirm hinzufügen. Apps für App Store und Google Play sind vorbereitet, aber nicht veröffentlicht. |
 | Kosten | Kostenlos, ohne Werbung, ohne Anmeldung |
@@ -36,7 +36,7 @@ Sie können diesen Text für Ihre Website, einen Newsletter oder Mitgliederinfor
 
 > **Tap for Words: kostenlose Kommunikationshilfe für Erwachsene mit Aphasie**
 >
-> Ein Tipp auf ein Bild, und das Handy zeigt den Satz groß und liest ihn vor. Mit Tap for Words kann man auch schreiben, zeichnen, einen Aphasie-Ausweis zeigen und Kacheln mit eigenen Wörtern und Fotos anlegen. Die App gibt es in 13 Sprachen, kostenlos, ohne Anmeldung und ohne Werbung. Persönliche Inhalte bleiben auf dem Gerät. Tafeln für Krankenhaus, Arzt und andere Situationen lassen sich ausdrucken. Tap for Words unterstützt Gespräche. Eine Therapie ersetzt es nicht.
+> Ein Tipp auf ein Bild, und das Handy zeigt den Satz groß und liest ihn vor. Mit Tap for Words kann man auch schreiben, zeichnen, einen Aphasie-Ausweis zeigen und Kacheln und Themen an den eigenen Alltag anpassen. Die App gibt es in 13 Sprachen, kostenlos, ohne Anmeldung und ohne Werbung. Persönliche Inhalte bleiben auf dem Gerät. Tafeln für Krankenhaus, Arzt und andere Situationen lassen sich ausdrucken. Tap for Words unterstützt Gespräche. Eine Therapie ersetzt es nicht.
 >
 > tapforwords.app/de
 
@@ -69,9 +69,9 @@ Es geht um die Gebrauchstauglichkeit im Alltag, nicht um eine klinische Studie. 
 5. Eine persönliche Kachel verwenden.
 6. Gemeinsam eine persönliche Kachel erstellen: „Einstellungen“, „Meine Startseite“.
 7. Kacheln auf einem Gerät vorbereiten: „Einstellungen“, „Meine Daten“, „Kacheln weitergeben“. Die Datei verschicken, zum Beispiel per E-Mail. Auf dem anderen Gerät: „Einstellungen“, „Meine Daten“, „Kacheln hinzufügen“.
-8. Eine Tafel für eine Situation verwenden, zum Beispiel beim Arzt.
+8. Unter „Themen“ ein Thema für eine Situation verwenden, zum Beispiel „Beim Arzt“.
 9. Die App ohne Internet verwenden: einmal mit Internet öffnen, dann den Flugmodus einschalten.
-10. Für denselben Zweck eine gedruckte Tafel verwenden: „Einstellungen“, „Drucken“.
+10. Für denselben Zweck eine gedruckte Tafel verwenden: „Einstellungen“, „Tafeln drucken“.
 
 **Pro Aufgabe notieren**
 

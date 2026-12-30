@@ -3,7 +3,7 @@
  * Column beside the phone frame: recognize the product, try it out, open it on the phone or pass it on.
  * The working app is the main thing here. Explanations belong on the pages of the product navigation.
  */
-import { NAV_ICONS } from '../../lib/terms';
+import { NAV_ICONS, TERMS } from '../../lib/terms';
 import { Icon } from 'astro-icon/components';
 import QRCode from 'qrcode';
 import { appContent, type Language } from '../../lib/app';
@@ -28,7 +28,7 @@ const d = f.desktop;
 const t = PUBLIC_TEXTS[language].tryIt;
 /** Only the start page introduces the product; every other screen keeps the notice that fits it. */
 const home = notice === 'tafel' ? PUBLIC_TEXTS[language].home : undefined;
-const features = [...(home?.access ?? t.benefits), d.languages];
+const features = [...t.benefits, d.languages];
 /** The last sentence starts a new line. */
 const [, first, last] = t.description.match(/^(.*[.。]\s*)([^.。]+[.。])$/)!;
 const origin = new URL(f.url).origin;
@@ -36,10 +36,10 @@ const copyTarget = `${origin}${qrPath}`;
 const toBoards = qrPath.startsWith(boardsPath(language));
 const selection = !board && qrPath === boardsPath(language);
 /** On the boards and on the card the column has a notice of its own instead of the row. */
-const rows: { href: string; label: string; icon: string; note?: string }[] = [
-  ...(toBoards ? [] : [{ href: boardsPath(language), label: t.boards, icon: NAV_ICONS.topics }]),
+const rows: { href: string; label: string; icon: string }[] = [
+  ...(toBoards ? [] : [{ href: boardsPath(language), label: TERMS[language].topics, icon: NAV_ICONS.topics }]),
   { href: f.pfade.zeichnen, label: t.draw, icon: 'ph:pencil-simple-bold' },
-  ...(notice === 'karte' ? [] : [{ href: f.pfade.karte, label: t.card, icon: NAV_ICONS.card, note: home?.card }]),
+  ...(notice === 'karte' ? [] : [{ href: f.pfade.karte, label: t.card, icon: NAV_ICONS.card }]),
 ];
 const qrTarget = toBoards ? copyTarget : `${copyTarget}?von=desktop&utm_source=qr&utm_medium=praesentation&utm_campaign=tapforwords`;
 const boardTexts = BOARD_TEXTS[language];
@@ -66,7 +66,7 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
   ) : home ? (
     <>
       <h2 class="app-column-title">{d.titel}</h2>
-      <p class="app-column-description app-column-description-home">{home.description.map((text) => <span>{text}</span>)}</p>
+      <p class="app-column-description app-column-description-home">{t.subline}</p>
       <p class="app-column-try app-column-try-home" data-app-try>{noticeText}</p>
       <ul class="app-column-capabilities" role="list">
         {home.capabilities.map((text) => <li>{text}</li>)}
@@ -117,7 +117,7 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
           <li>
             <a href={row.href}>
               <Icon name={row.icon} aria-hidden="true" />
-              {row.note ? <span><span>{row.label}</span><span class="app-column-note">{row.note}</span></span> : <span>{row.label}</span>}
+              <span>{row.label}</span>
               <Icon name="ph:caret-right-bold" class="app-column-chevron" aria-hidden="true" />
             </a>
           </li>
@@ -242,8 +242,6 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
     .app-column-rows { margin: 1.5rem 0 0; padding: 0; border-top: 1px solid var(--tfw-divider); list-style: none; }
     .app-column-rows li { border-bottom: 1px solid var(--tfw-divider); }
     .app-column-rows a { display: flex; align-items: center; gap: 1.25rem; min-height: 3.25rem; color: var(--tfw-ink); font-size: 1.125rem; font-weight: 700; text-decoration: none; }
-    .app-column-rows .app-column-note { display: block; color: var(--tfw-muted); font-size: 1rem; font-weight: 400; line-height: 1.4; }
-    .app-column-rows a:has(.app-column-note) { padding-block: 0.375rem; line-height: 1.4; }
     .app-column-rows a:hover span { text-decoration: underline; text-underline-offset: 3px; }
     .app-column-rows a:focus-visible { outline: 3px solid var(--tfw-focus); outline-offset: 2px; border-radius: 4px; }
     .app-column-rows a > span { flex: 1; min-width: 0; }

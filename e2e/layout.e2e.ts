@@ -16,7 +16,7 @@ const VIEWS: View[] = [
   { width: 360, height: 740, inter: true },
   { width: 320, height: 568, text: 200, wide: true },
   { width: 390, height: 844, dark: true },
-  { width: 390, height: 844, text: 150 },
+  { width: 390, height: 844, text: 150, inter: true },
   { width: 430, height: 932, inter: true },
   { width: 667, height: 375 },
   { width: 768, height: 1024 },
@@ -183,7 +183,7 @@ for (const language of LANGUAGES)
         await page.goto(`${base(language)}${board}`);
         const next = page.locator('[data-app-page="1"]').first();
         for (let sheet = 1; ; sheet++) {
-          for (const view of [{ width: 320, height: 568, inter: true }, { width: 360, height: 740, inter: true }, { width: 390, height: 844, text: 150 }, { width: 1280, height: 800 }]) {
+          for (const view of [{ width: 320, height: 568, inter: true }, { width: 360, height: 740, inter: true }, { width: 390, height: 844, text: 150, inter: true }, { width: 1280, height: 800 }]) {
             await show(page, view);
             expect.soft((await layoutFaults(page)).filter((f) => f.startsWith('word')), `${board || 'home'} ${size} sheet ${sheet}, ${view.width} px`).toEqual([]);
           }

@@ -7,7 +7,7 @@ import { DEFAULT_CARD, DIFFICULT_IDS, HEAD_IDS, REQUEST_IDS, cardContent, cardSp
 import type { Language } from '../bases';
 import { CARD_TEXTS } from '../card-texts';
 import { STORAGE_KEYS } from '../constants';
-import { TOPIC_TEXTS } from '../topic-texts';
+import { SORT_TEXTS } from '../sort-texts';
 import { cardAudioDirectory } from '../voice-data';
 import { SOUND_ERROR_EVENT, speak, speaksCurrent, stop } from '../client/speak';
 
@@ -41,7 +41,7 @@ describe('Aphasia card: where the voice is chosen', () => {
     const question = main.querySelector('h2')!;
     expect([...main.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([CARD_TEXTS[language].editTitle]);
     expect(page.querySelectorAll('.app-intro')).toHaveLength(0);
-    expect([...main.querySelectorAll('p')].map((p) => p.textContent)).toEqual([TOPIC_TEXTS[language].sortHint]);
+    expect([...main.querySelectorAll('p')].map((p) => p.textContent)).toEqual([SORT_TEXTS[language].statements[0]]);
     const parts = [question, main.querySelector('[data-app-card-sort]'), main.querySelector('[data-app-card-open-more]'), page.querySelector('[data-app-card-done]')];
     parts.slice(1).forEach((part, i) => expect(parts[i]!.compareDocumentPosition(part!) & Node.DOCUMENT_POSITION_FOLLOWING, String(i)).toBeTruthy());
   });

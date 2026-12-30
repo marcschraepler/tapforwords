@@ -17,7 +17,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/index.html')))('Setting
     const pages: [string, string][] = [
       ...(Object.entries({
         settings: p.hilfe, voice: p.ton, language: p.sprache, appearance: p.darstellung, data: p.sicherung, help: p.anleitung,
-        speak: p.hilfeKacheln, write: p.hilfeSchreiben, draw: p.hilfeZeichnen, own: p.hilfeEigene, arrange: p.hilfeAnordnen, family: p.angehoerige,
+        speak: p.hilfeKacheln, write: p.hilfeSchreiben, draw: p.hilfeZeichnen, own: p.hilfeEigene, topics: p.hilfeThemen, family: p.angehoerige,
         sound: p.tonhilfe, otherVoices: p.stimme, licences: p.lizenzen,
         cardManage: p.karteVerwalten, cardSave: p.karteSpeichern, cardPrint: p.karteDrucken, lockScreen: p.ausweis,
       }) as [IntroPage, string][]).map(([key, path]): [string, string] => [path, t[key]]),

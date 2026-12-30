@@ -113,6 +113,20 @@ Stable navigation is particularly important for people with aphasia and cognitiv
 - These rules apply equally to the primary agent, delegated agents, subagents and review agents. Every delegated task affecting UI must explicitly include the relevant scope and navigation constraints.
 - Regression tests must protect approved product decisions, not merely reproduce the current DOM. If a test conflicts with an approved product decision, correct the implementation and update the test to enforce that decision.
 
+## Product communication
+
+Binding (Marc, 30.12.2026). Reasons and the pattern: `docs/ios-hig-audit-and-design-system.md`, section 44.
+
+- Product functionality, help, public website and marketing copy must remain synchronized. The current code decides what is true.
+- Every change to a user-facing feature, workflow or term requires an editorial consistency check across all affected surfaces and languages in the same work package.
+- One concept, one name, one symbol (“Product glossary”).
+- Help explains how the product works. Marketing explains its value. Professional documentation explains design decisions, evidence and limitations.
+- Prefer replacing or shortening existing copy over adding new paragraphs or sections.
+- Never sacrifice accessibility, scientific references, factual accuracy or necessary limitations for brevity.
+- Do not introduce features, navigation or terminology without Marc's approval.
+- Editorial changes require mobile and desktop visual verification.
+- How to change places is explained in one wording, for tiles, topics and statements: `src/lib/sort-texts.ts`.
+
 ## Public website editorial quality
 
 The public website is not a mirror of application documentation (approved by Marc, 27.12.2026).

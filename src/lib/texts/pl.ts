@@ -38,7 +38,7 @@ export const pl: AppTexts = {
     grundlagen: 'science',
     einsatz: 'scope',
     technik: 'technology',
-    entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
+    entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeThemen: 'guide-topics', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ',
   tabs: { hilfe: 'Ustawienia' },
   antworten: [
@@ -373,7 +373,6 @@ export const pl: AppTexts = {
     sizeLarge: 'Duży',
     sizeVeryLarge: 'Bardzo duży',
     perPage: 'Kafelki na stronie',
-    arrangeNotice: 'Dotknij kolejno dwóch kafelków, aby zamienić je miejscami.',
     seite: 'Strona {n}',
     chooseSecond: 'Teraz dotknij drugiego kafelka.',
   },

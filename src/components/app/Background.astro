@@ -21,6 +21,7 @@ import { SCOPE_TEXTS } from '../../lib/scope-texts';
 import { boardsPath, boardsPrintPath, cardPdfPath } from '../../lib/board-templates';
 import { CARD_TEXTS } from '../../lib/card-texts';
 import { BOARD_TEXTS } from '../../lib/board-texts';
+import { TERMS } from '../../lib/terms';
 import { STUDY_TEXTS } from '../../lib/study-texts';
 import { PUBLIC_TEXTS } from '../../lib/public-texts';
 import PictureStudies from './content/PictureStudies.astro';
@@ -91,8 +92,8 @@ const decisions = [
         <section class="uh-abschnitt" aria-labelledby="uh-material-h">
           <h2 class="app-site-h2" id="uh-material-h">{t.resources}</h2>
           <ul class="uh-material" role="list">
-            <li><a class="app-site-link" href={boardsPath(language)}>{PUBLIC_TEXTS[language].tryIt.boards}</a></li>
-            <li><a class="app-site-link" href={boardsPrintPath(language)}>{t.printable}</a></li>
+            <li><a class="app-site-link" href={boardsPath(language)}>{TERMS[language].topics}</a></li>
+            <li><a class="app-site-link" href={boardsPrintPath(language)}>{BOARD_TEXTS[language].printTitle}</a></li>
             <li><a class="app-site-link" href={f.pfade.karte}>{PUBLIC_TEXTS[language].tryIt.card}</a></li>
             <li><a class="app-site-link" href={cardPdfPath(language)}>{t.cardPdf}</a></li>
             <li><a class="app-site-link" href={f.pfade.angehoerige}>{t.families}</a></li>
