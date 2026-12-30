@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.24.0] - 2026-12-30
+
 - **Improved:** The Android app, not yet in Google Play, uses the same internal identifier as the iPhone app again. Nothing changes in how you use Tap for Words.
 - **New:** “My topics” in Settings. Choose which topics “Topics” at the top of Home shows, put them in the order you like, change their tiles and create topics of your own, with a symbol or your own photo. Until you change something, everything stays as it is.
 - **Improved:** Putting things in order now works the same everywhere: tap the six dots of two tiles or topics, or drag one onto the other, and the two change places. Everything else stays where it is. In “My Home” the dots are now on the left.
@@ -568,7 +570,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.23.3...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.24.0...HEAD
+[1.24.0]: https://github.com/marcschraepler/tapforwords/compare/v1.23.3...v1.24.0
 [1.23.3]: https://github.com/marcschraepler/tapforwords/compare/v1.23.2...v1.23.3
 [1.23.2]: https://github.com/marcschraepler/tapforwords/compare/v1.23.1...v1.23.2
 [1.23.1]: https://github.com/marcschraepler/tapforwords/compare/v1.23.0...v1.23.1
