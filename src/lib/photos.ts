@@ -6,6 +6,8 @@
 export const PHOTO_MAX_COUNT = 12;
 export const PHOTO_MAX_EDGE = 1200;
 export const PHOTO_TEXT_MAX_LENGTH = 200;
+/** A photo as text, in files and for the picture of a topic. */
+export const IMAGE_URL = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
 
 export function scale(width: number, height: number, maxEdge = PHOTO_MAX_EDGE): { breite: number; height: number } {
   const factor = Math.min(1, maxEdge / Math.max(width, height, 1));

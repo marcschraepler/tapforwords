@@ -4,19 +4,21 @@
  * are taken from the hidden board on this page, which the home page code keeps up to date.
  */
 import {
-  addTiles, allTopics, applySelection, deleteTopic, moveTile, newTopicId, OWN_TOPICS_MAX, OWN_TOPIC_SYMBOL, ownTopics, rebase, removeTile, resetTopic, sameTopics, setOwnTopic, setVisible, shownTiles, TEMPLATE_IDS, toggleTile, topicOf,
+  addTiles, allTopics, applySelection, deleteTopic, moveTile, newTopicId, OWN_TOPICS_MAX, OWN_TOPIC_SYMBOL, ownTopics, TOPIC_PHOTO_EDGE, rebase, removeTile, resetTopic, sameTopics, setOwnTopic, setVisible, shownTiles, TEMPLATE_IDS, toggleTile, topicOf,
   type TemplateId, type Topic, type TopicConfig,
 } from '../topics';
 import { buildPages, isCustomUid } from '../board';
 import { perPage } from '../tile-size';
-import { tileImage } from '../images';
 import type { TopicTexts } from '../topic-texts';
 import { announce } from './announcement';
+import { asDataUrl } from './files';
 import { haptics } from './haptics';
 import { historyGuard } from './history-guard';
 import { lockAfterOpen } from './lock';
+import { showTopicPicture } from './own-tiles';
+import { shrink } from './shrink-image';
 import { observeInventory, staysStored, STORAGE_KEYS } from './storage';
-import { fill } from './texts';
+import { fill, pageTexts } from './texts';
 import { readSize } from './tile-size';
 import { saveTopics, storedTopics } from './topic-store';
 
@@ -29,10 +31,11 @@ type Texts = Omit<TopicTexts, 'names' | 'presets'> & {
   back: string;
   done: string;
   page: string;
+  imageChange: string;
   symbolChoose: string;
   alarm: Record<'changes' | 'delete', [string, string, string, string]>;
 };
-type ViewName = 'list' | 'topic' | 'add' | 'group' | 'symbol' | 'sets' | 'preset';
+type ViewName = 'list' | 'topic' | 'add' | 'group' | 'image' | 'symbol' | 'sets' | 'preset';
 interface View {
   name: ViewName;
   title: string;
@@ -61,6 +64,8 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
   const intro = root.querySelector<HTMLElement>('.app-intro');
   const nameField = el<HTMLInputElement>('#app-topic-name');
   const search = el<HTMLInputElement>('#app-topic-search');
+  const cameraFile = el<HTMLInputElement>('[data-topic-camera-file]');
+  const galleryFile = el<HTMLInputElement>('[data-topic-gallery-file]');
   const backText = backLink.querySelector('span')!;
 
   /** What was stored when the draft began; another window may have stored something since. */
@@ -77,6 +82,9 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
   let group = '';
   let preset = '';
   let chosen: string[] = [];
+  /** Counts the chosen photos: one that is still being prepared must not appear after another choice. */
+  let photoNr = 0;
+  let photoLoading = false;
   let takeBack: (() => void) | null = null;
   let views: View[] = [{ name: 'list', title: t.title }];
   let pending: (() => void) | null = null;
@@ -101,9 +109,9 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     box.setAttribute('aria-hidden', 'true');
     return box;
   };
-  const symbolPicture = (symbol: string) => {
+  const symbolPicture = (symbol: string, photo?: string) => {
     const svg = el<HTMLTemplateElement & HTMLElement>('template[data-image]').content.firstElementChild!.cloneNode(true) as Element;
-    svg.querySelector('image')!.setAttribute('href', tileImage(symbol));
+    showTopicPicture(svg, symbol, photo);
     return svg;
   };
   const switchButton = (label: string, on: boolean) => {
@@ -128,13 +136,13 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
   const there = (uid: string) => tileOf(uid) !== null;
   const allTiles = () => ([...grid.children] as HTMLElement[]).sort((a, b) => Number(a.dataset.appNr) - Number(b.dataset.appNr)).map((li) => li.dataset.appId!);
   const nameOf = (topic: Topic) => (topic.own ? topic.name || t.unnamed : t.names[topic.id as TemplateId]);
-  const imageOf = (topic: Topic) => symbolPicture(topic.own ? (topic.symbol ?? OWN_TOPIC_SYMBOL) : t.symbols[topic.id as TemplateId]);
+  const imageOf = (topic: Topic) => symbolPicture(topic.own ? (topic.symbol ?? OWN_TOPIC_SYMBOL) : t.symbols[topic.id as TemplateId], topic.photo);
 
   const topicChanged = () => !sameTopics(draft, entered);
   const changed = () => !sameTopics(draft, base);
   /** Only what would be lost by leaving the view that is open. */
   const loses = () => {
-    if (view().name === 'topic') return topicChanged();
+    if (view().name === 'topic') return topicChanged() || photoLoading;
     if (view().name === 'add') return selected.length > 0;
     if (view().name === 'list') return changed();
     return false;
@@ -183,7 +191,8 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     const topic = topicOf(draft, open);
     if (!topic) return;
     el('[data-own-fields]').hidden = !topic.own;
-    if (topic.own) el('[data-symbol-image]').replaceChildren(imageOf(topic));
+    if (topic.own) el('[data-topic-image]').replaceChildren(imageOf(topic));
+    el('[data-photo-loading]').hidden = !photoLoading;
     el('[data-topic-visible]').setAttribute('aria-checked', String(topic.visible));
     const known = topic.tiles.filter(there);
     // The same distribution as on the board: hidden tiles take no place there, so they stay with the tile before them.
@@ -252,6 +261,24 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
       }),
     );
   };
+  const drawImage = () => {
+    const box = el('[data-image-sources]');
+    if (box.children.length) return;
+    // The same three ways as in the editor of the tiles, with the same words.
+    const list = root.querySelector<HTMLElement>('[data-app-mine] [data-app-imagesources] > ul')!.cloneNode(true) as HTMLElement;
+    const take = (from: string, to: string) => {
+      const node = list.querySelector<HTMLElement>(`[${from}]`)!;
+      node.removeAttribute(from);
+      node.setAttribute(to, '');
+      return node;
+    };
+    // On a computer without touch, the camera would only open the same file dialog.
+    take('data-app-camera-row', 'data-topic-camera-row').hidden = window.matchMedia?.('(pointer: coarse)').matches !== true;
+    take('data-app-photo-camera-button', 'data-topic-camera');
+    take('data-app-photo-new', 'data-topic-gallery');
+    take('data-app-symbol-choice', 'data-open-symbol');
+    box.append(list);
+  };
   const drawSymbols = () => {
     const box = el('[data-symbols]');
     if (!box.children.length) {
@@ -265,21 +292,22 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
       }
       box.append(bar);
     }
-    for (const button of box.querySelectorAll<HTMLElement>('[data-topic-symbol]')) button.setAttribute('aria-pressed', String(button.dataset.topicSymbol === topicOf(draft, open)?.symbol));
+    const topic = topicOf(draft, open);
+    for (const button of box.querySelectorAll<HTMLElement>('[data-topic-symbol]')) button.setAttribute('aria-pressed', String(!topic?.photo && button.dataset.topicSymbol === topic?.symbol));
   };
 
   const drawFooter = () => {
     const { name } = view();
     const adds = name === 'add' || name === 'group';
-    footer.hidden = name === 'symbol' || name === 'sets';
+    footer.hidden = name === 'image' || name === 'symbol' || name === 'sets';
     undo.hidden = name !== 'topic';
     undo.setAttribute('aria-disabled', String(steps.length === 0));
     main.textContent = adds ? `${t.addTiles} (${selected.length})` : name === 'preset' ? t.apply : t.done;
-    main.setAttribute('aria-disabled', String(adds && selected.length === 0));
+    main.setAttribute('aria-disabled', String((adds && selected.length === 0) || (name === 'topic' && photoLoading)));
   };
-  const drawers: Record<ViewName, () => void> = { list: drawList, topic: drawTopic, add: drawAdd, group: drawGroup, symbol: drawSymbols, sets: () => undefined, preset: drawPreset };
+  const drawers: Record<ViewName, () => void> = { list: drawList, topic: drawTopic, add: drawAdd, group: drawGroup, image: drawImage, symbol: drawSymbols, sets: () => undefined, preset: drawPreset };
   /** Rebuilding must not take the focus away from the control that was just used. */
-  const focusKeys = ['topic', 'topicSwitch', 'tile', 'tileSwitch', 'action', 'choose', 'chooseTopic', 'group', 'preset', 'openSets', 'openAdd', 'openSymbol', 'create'];
+  const focusKeys = ['topic', 'topicSwitch', 'tile', 'tileSwitch', 'action', 'choose', 'chooseTopic', 'group', 'preset', 'openSets', 'openAdd', 'openImage', 'openSymbol', 'create'];
   const markOf = (node: Element | null) => {
     const data = node instanceof HTMLElement ? node.dataset : {};
     const k = focusKeys.find((x) => data[x] !== undefined);
@@ -298,7 +326,7 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     if (intro) intro.hidden = now.name !== 'list';
     if (now.name !== 'list') note.hidden = true;
     title.textContent = now.title;
-    backText.textContent = views.length > 1 ? (['add', 'symbol'].includes(now.name) ? t.back : views.at(-2)!.title) : t.mineTiles;
+    backText.textContent = views.length > 1 ? (['add', 'image', 'symbol'].includes(now.name) ? t.back : views.at(-2)!.title) : t.mineTiles;
     show(error, '');
     draw('');
     const target = focus ? el(`[data-view="${now.name}"]`).querySelector<HTMLElement>(focus) : null;
@@ -363,6 +391,11 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     { signal },
   );
 
+  const discardPhoto = () => {
+    photoNr++;
+    photoLoading = false;
+  };
+
   /* Ways out. */
   const clickBack = () => {
     pending = null;
@@ -385,7 +418,10 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     const now = view();
     if (now.name === 'list') return changed() ? ask('changes', exit) : exit();
     const leave = () => {
-      if (now.name === 'topic') draft = entered;
+      if (now.name === 'topic') {
+        discardPhoto();
+        draft = entered;
+      }
       if (now.name === 'add') selected = [];
       pop();
     };
@@ -453,6 +489,7 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     if (fresh) draft = setOwnTopic(draft, id, { name: '', symbol: OWN_TOPIC_SYMBOL });
     if (fresh) entered = draft;
     show(el('[data-name-error]'), '');
+    show(el('[data-photo-error]'), '');
     const topic = topicOf(draft, id)!;
     nameField.value = topic.name ?? '';
     push('topic', fresh ? t.newTopic : nameOf(topic));
@@ -462,6 +499,23 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     steps.push(draft);
     draft = next;
     haptics('leicht');
+  };
+  const takePhoto = async (file: File) => {
+    discardPhoto();
+    const nr = photoNr;
+    photoLoading = true;
+    show(el('[data-photo-error]'), '');
+    // Back to the topic at once: there one can see that something is happening.
+    pop('[data-open-image]');
+    try {
+      const photo = await asDataUrl(await shrink(file, TOPIC_PHOTO_EDGE));
+      if (nr === photoNr) step(setOwnTopic(draft, open, { photo }));
+    } catch {
+      if (nr === photoNr) show(el('[data-photo-error]'), pageTexts().t.photoBroken);
+    }
+    if (nr !== photoNr || signal.aborted) return;
+    photoLoading = false;
+    draw();
   };
   const addSelected = (more: string[] = []) => {
     const present = topicOf(draft, open)!.tiles;
@@ -581,17 +635,23 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
       }
       if (at('[data-topic-delete]'))
         return ask('delete', () => {
+          discardPhoto();
           if (!store(deleteTopic(draft, open))) return;
           const back = takeBack;
           views = views.slice(0, 1);
           showView('[data-create]');
           done(t.deleted, back);
         });
+      if (at('[data-open-image]')) return push('image', t.imageChange);
+      if (at('[data-topic-camera]')) return cameraFile.click();
+      if (at('[data-topic-gallery]')) return galleryFile.click();
       if (at('[data-open-symbol]')) return push('symbol', t.symbolChoose);
       const symbol = at('[data-topic-symbol]');
       if (symbol) {
-        step(setOwnTopic(draft, open, { symbol: symbol.dataset.topicSymbol! }));
-        return pop();
+        discardPhoto();
+        show(el('[data-photo-error]'), '');
+        step(setOwnTopic(draft, open, { symbol: symbol.dataset.topicSymbol!, photo: undefined }));
+        return pop('[data-open-image]', 2);
       }
       if (at('[data-open-add]')) {
         selected = [];
@@ -618,6 +678,17 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     },
     { signal },
   );
+  for (const field of [cameraFile, galleryFile])
+    field.addEventListener(
+      'change',
+      () => {
+        const file = field.files?.[0];
+        if (file && view().name === 'image') void takePhoto(file);
+        // The same photo can be chosen again.
+        field.value = '';
+      },
+      { signal },
+    );
   search.addEventListener('input', () => draw(''), { signal });
   nameField.addEventListener(
     'input',

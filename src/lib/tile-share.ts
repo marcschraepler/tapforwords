@@ -2,9 +2,9 @@
  * Passing on single own tiles as a file. Unlike the backup, it only carries what was picked and only ever adds:
  * no order, no settings, no changed default tiles and no aphasia card.
  */
-import { BACKUP_KIND, IMAGE_MAX_CHARS, IMAGE_URL } from './backup';
+import { BACKUP_KIND, IMAGE_MAX_CHARS } from './backup';
 import { CUSTOM_MAX_COUNT } from './limits';
-import { PHOTO_MAX_COUNT, cleanPhotoText } from './photos';
+import { IMAGE_URL, PHOTO_MAX_COUNT, cleanPhotoText } from './photos';
 import { isRecordingUrl } from './recording';
 import { cleanSentence, cleanWord } from './sentences';
 

@@ -1,8 +1,8 @@
 import { scale } from '../photos';
 
-export async function shrink(file: Blob): Promise<Blob> {
+export async function shrink(file: Blob, maxEdge?: number): Promise<Blob> {
   const image = await createImageBitmap(file);
-  const { breite: width, height } = scale(image.width, image.height);
+  const { breite: width, height } = scale(image.width, image.height, maxEdge);
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;

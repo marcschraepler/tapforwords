@@ -20,7 +20,7 @@ const listed = async (page: Page) => clean(await page.locator('[data-app-topics]
 const tileNames = async (page: Page) => clean(await page.locator('[data-tiles] .app-topic-label').allTextContents());
 const shown = (page: Page) => page.locator('[data-app-tiles] > li:not([data-app-off]):not([data-app-hidden])');
 const words = async (page: Page) => clean(await shown(page).locator('.app-word, .app-sentencetext, .app-phototext').allTextContents());
-const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null') as { topics: { id: string; on?: boolean; name?: string; tiles?: string[]; off?: string[] }[] } | null, KEY);
+const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null') as { topics: { id: string; on?: boolean; name?: string; photo?: string; tiles?: string[]; off?: string[] }[] } | null, KEY);
 /** Prepares what an earlier visit left behind; later page changes keep what the app has stored since. */
 async function given(page: Page, values: Record<string, unknown>, path: string): Promise<void> {
   await page.goto('/build.json');
@@ -220,8 +220,12 @@ test.describe('My topics', () => {
     await expect(page.locator('[data-name-error]')).toBeVisible();
     await expect(page.locator('#app-topic-name')).toBeFocused();
     await page.locator('#app-topic-name').fill('  Mein   Garten ');
+    await page.locator('[data-open-image]').click();
+    await pause(page);
     await page.locator('[data-open-symbol]').click();
+    await pause(page);
     await page.locator('[data-topic-symbol="freude"]').click();
+    await expect(page.locator('[data-open-image]')).toBeFocused();
     await main(page).click();
     // Without tiles it is kept, but it is no board yet.
     await expect(page.locator('[data-own-topics]')).toContainText('Noch keine Kacheln');
@@ -252,6 +256,69 @@ test.describe('My topics', () => {
     await page.locator('[data-note-undo]').click();
     await expect(page.locator('[data-own-topics] li')).toHaveCount(1);
     expect((await stored(page))!.topics.find((x) => x.name === 'Balkon')!.tiles).toEqual(['durst', 'hunger']);
+  });
+
+  test('an own topic takes a photo instead of a symbol, everywhere it is shown; undo and a symbol replace it', async ({ page }) => {
+    const photo = async () => (await stored(page))!.topics[0].photo;
+    const picture = page.locator('[data-topic-image] image');
+    const choose = async (file: Parameters<ReturnType<Page['locator']>['setInputFiles']>[0]) => {
+      await pause(page);
+      await page.locator('[data-open-image]').click();
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), pause(page).then(() => page.locator('[data-topic-gallery]').click())]);
+      await chooser.setFiles(file as string);
+    };
+    await given(page, { [KEY]: garden() }, MANAGE);
+    await page.locator('[data-topic="t:garten"]').click();
+    await choose({ name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('no picture') });
+    await expect(page.locator('[data-photo-error]')).toBeVisible();
+    await expect(picture).toHaveAttribute('href', /thema/);
+    await choose(PNG);
+    await expect(picture).toHaveAttribute('href', /^data:image\/jpeg/);
+    await expect(page.locator('[data-photo-error]')).toBeHidden();
+    await expect(page.locator('[data-photo-loading]')).toBeHidden();
+    await undo(page).click();
+    await expect(picture).toHaveAttribute('href', /thema/);
+    await choose(PNG);
+    await expect(picture).toHaveAttribute('href', /^data:/);
+    // Leaving without saving asks, and nothing is stored.
+    await back(page).click();
+    await expect(alarm(page)).toBeVisible();
+    await page.waitForTimeout(700);
+    await alarm(page).locator('[data-alarm-stay]').click();
+    expect(await photo()).toBeUndefined();
+    await main(page).click();
+    await expect(page.locator('[data-own-topics] image')).toHaveAttribute('href', /^data:/);
+    expect(await photo()).toMatch(/^data:image\/jpeg;base64,/);
+    await page.goto('/de/boards/');
+    await expect(page.locator('[data-app-topic="t:garten"] image')).toHaveAttribute('href', /^data:/);
+    await page.goto(MANAGE);
+    await page.locator('[data-topic="t:garten"]').click();
+    await pause(page);
+    await page.locator('[data-open-image]').click();
+    await pause(page);
+    await page.locator('[data-open-symbol]').click();
+    await expect(page.locator('[data-topic-symbol][aria-pressed="true"]')).toHaveCount(0);
+    await pause(page);
+    await page.locator('[data-topic-symbol="freude"]').click();
+    await main(page).click();
+    expect(await photo()).toBeUndefined();
+  });
+
+  test('the camera is offered on touch devices only', async ({ page, browser, baseURL }) => {
+    const open = async (p: Page) => {
+      await given(p, { [KEY]: garden() }, `${baseURL}${MANAGE}`);
+      await p.locator('[data-topic="t:garten"]').click();
+      await p.locator('[data-open-image]').click();
+      await expect(p.locator('[data-topic-gallery]')).toBeVisible();
+    };
+    await open(page);
+    const touch = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+    await expect(page.locator('[data-topic-camera]')).toBeVisible({ visible: touch });
+    const phone = await browser.newContext({ baseURL, hasTouch: !touch, isMobile: !touch });
+    const other = await phone.newPage();
+    await open(other);
+    await expect(other.locator('[data-topic-camera]')).toBeVisible({ visible: !touch });
+    await phone.close();
   });
 
   test('unsaved changes: Back, browser back and Escape ask first', async ({ page }) => {
@@ -517,6 +584,9 @@ for (const language of LANGUAGES)
     await page.locator('[data-create]').click();
     await main(page).click();
     await look('new topic');
+    await page.locator('[data-open-image]').click();
+    await look('image');
+    await pause(page);
     await page.locator('[data-open-symbol]').click();
     await look('symbol');
     await page.goto(`${base(language)}boards/`);

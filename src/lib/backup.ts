@@ -3,7 +3,7 @@
  * after seven days without a visit, and a new phone starts out empty. The file
  * is created and stays on the device; the server never sees it.
  */
-import { PHOTO_MAX_COUNT, cleanPhotoText } from './photos';
+import { IMAGE_URL, PHOTO_MAX_COUNT, cleanPhotoText } from './photos';
 import { cleanSentence, cleanWord, checkSentenceImages, type SentenceImages } from './sentences';
 import { CUSTOM_MAX_COUNT } from './limits';
 import { isRecordingUrl } from './recording';
@@ -70,7 +70,6 @@ export function checkSpeechChoice(raw: { tempo?: unknown; geschlecht?: unknown; 
 
 /** A downscaled photo (1200 px, JPEG) is around 300 KB; ten times that catches foreign files. */
 export const IMAGE_MAX_CHARS = 4_000_000;
-export const IMAGE_URL = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
 
 function checkTiles(raw: unknown): Record<string, DefaultChange> | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
@@ -181,7 +180,10 @@ export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto
   const { recordings, damaged } = checkRecordings(s.aufnahmen);
   // Anything but a list of topics is damaged and must not count as “no topics changed”.
   const topics = Array.isArray((s.themen as { topics?: unknown } | null | undefined)?.topics) ? checkTopics(s.themen) : undefined;
-  const missing = photos.length < Math.min(rawPhotos.length, PHOTO_MAX_COUNT);
+  const rawTopics = (topics ? (s.themen as { topics: unknown[] }).topics : []) as ({ photo?: unknown } | null)[];
+  // A topic whose photo is damaged falls back to its symbol; the report must say so.
+  const topicPhotoLost = rawTopics.filter((x) => x?.photo !== undefined).length > (topics?.topics.filter((x) => x.photo).length ?? 0);
+  const missing = topicPhotoLost || photos.length < Math.min(rawPhotos.length, PHOTO_MAX_COUNT);
   return { saetze: sentences, fotos: photos, ordnung: migrated.ordnung, ...(Object.keys(sentenceImages).length > 0 && { satzbilder: sentenceImages }), ...(card && { karte: card }), ...(cleanedTiles && { kacheln: cleanedTiles }), ...(size !== 'standard' && { groesse: size }), ...(appearance !== 'system' && { darstellung: appearance }), ...(Object.keys(speech).length > 0 && { sprechen: speech }), ...(Object.keys(recordings).length > 0 && { aufnahmen: recordings }), ...(damaged && { aufnahmenFehlen: true as const }), ...(missing && { fotosFehlen: true as const }), ...(topics && { themen: topics }) };
 }
 

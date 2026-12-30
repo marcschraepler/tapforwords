@@ -42,6 +42,9 @@ for (const platform of ['android', 'ios'] as const)
       await page.goto('/de/help/my-topics/');
       await page.locator('[data-create]').click();
       await page.locator('#app-topic-name').fill('Mein Garten');
+      await page.locator('[data-open-image]').click();
+      await page.locator('[data-topic-gallery-file]').setInputFiles(PNG);
+      await expect(page.locator('[data-topic-image] image')).toHaveAttribute('href', /^data:/);
       await page.locator('[data-open-add]').click();
       await page.waitForTimeout(1100);
       await page.locator('[data-group="own"]').click();
@@ -60,6 +63,7 @@ for (const platform of ['android', 'ios'] as const)
       await page.goto('/de/');
       await expect(photos(page)).toHaveCount(1);
       await page.goto('/de/boards/');
+      await expect(page.locator('[data-app-topic^="t:"] image')).toHaveAttribute('href', /^data:/);
       await page.getByRole('link', { name: 'Mein Garten' }).click();
       await expect(page.locator('[data-app-tiles] > li img')).toBeVisible();
     });

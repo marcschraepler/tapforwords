@@ -26,10 +26,11 @@ A topic is a list of tile ids and nothing else. Word, sentence, picture and reco
 
 ## Stored data
 
-`navigator-sprechhilfe-themen`: `{ v: 1, topics: [{ id, on?, name?, symbol?, tiles?, off? }] }`
+`navigator-sprechhilfe-themen`: `{ v: 1, topics: [{ id, on?, name?, symbol?, photo?, tiles?, off? }] }`
 
 - Only differences from the standard are stored. No entry means: six topics shown, four hidden, contents as delivered. Nothing is migrated and nothing is written until somebody taps “Fertig”.
 - Ready-made topics keep their ids (`hospital` … `travel`, `conversation`, `food`, `leisure`, `feelings`). Own topics have `t:` plus random characters. Names of ready-made topics come from the texts; own names are never translated.
+- `photo` (own topics only) is a picture of the person, taken or chosen in the same three ways as for a tile. It is scaled to 320 px and stored as a data: URL in the topic itself, not with the photos of the tiles: it is only shown small in lists, does not use up one of the 12 photo tiles, and draft, undo, backup, recovery copy and reset include it without further code. Even 20 topics with detailed photos stay below 1 MB. The symbol stays stored as the fallback for a damaged photo; choosing a symbol removes the photo.
 - `tiles` is the full order of a changed topic, `off` the hidden ones among them. Hidden tiles keep their place.
 - A topic whose tiles were changed no longer receives later additions to its template. “Reset topic” goes back to the current template.
 - Unknown ids stay in storage and are not shown: they may come from a newer version, or a photo may still be loading.

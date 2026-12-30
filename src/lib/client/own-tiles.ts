@@ -60,5 +60,13 @@ export function showChange(li: HTMLElement, original: { wort: string; satz?: str
   if (image) svg.querySelector('image')?.setAttribute('href', tileImage(image));
 }
 
+/** Picture of a topic: its photo fills the square, a symbol is drawn into it. */
+export function showTopicPicture(svg: Element, symbol: string, photo?: string): void {
+  svg.toggleAttribute('data-photo', Boolean(photo));
+  const image = svg.querySelector('image');
+  image?.setAttribute('href', photo ?? tileImage(symbol));
+  image?.setAttribute('preserveAspectRatio', photo ? 'xMidYMid slice' : 'xMidYMid');
+}
+
 /** Name of the picture in an address: `/…/freude.webp` → `freude`. */
 export const imageNameFromHref = (href: string) => href.match(/\/([^/]+)\.\w+(?:\?|$)/)?.[1] ?? '';

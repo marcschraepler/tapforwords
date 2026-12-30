@@ -36,6 +36,17 @@ describe('Topics in the backup', () => {
     expect(partly.themen!.topics).toEqual([TOPICS.topics[0]]);
   });
 
+  it('keep the photo of an own topic; a damaged one falls back to the symbol and is reported', () => {
+    const photo = 'data:image/jpeg;base64,/9j/4AAQ';
+    const withPhoto = (value: unknown) => readBackup(JSON.stringify({ ...withTopics(), themen: { v: 1, topics: [{ ...TOPICS.topics[2], photo: value }] } }))!;
+    expect(withPhoto(photo).themen!.topics).toEqual([{ ...TOPICS.topics[2], photo }]);
+    expect(withPhoto(photo)).not.toHaveProperty('fotosFehlen');
+    for (const broken of ['https://example.org/x.jpg', 'data:text/html;base64,AAAA', `data:image/png;base64,${'A'.repeat(300_000)}`, 7]) {
+      expect(withPhoto(broken).themen!.topics).toEqual([TOPICS.topics[2]]);
+      expect(withPhoto(broken).fotosFehlen).toBe(true);
+    }
+  });
+
   it('of a newer version keep tiles and topics that are unknown here', () => {
     const newer: TopicConfig = { v: 1, topics: [{ id: 'neues-thema', on: true }, { id: 'home', tiles: ['traurig', 'neu-in-version-9'] }] };
     expect(readBackup(JSON.stringify(withTopics(newer)))!.themen).toEqual(newer);

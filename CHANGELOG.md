@@ -5,10 +5,10 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 ## [Unreleased]
 
 - **Improved:** The Android app, not yet in Google Play, uses the same internal identifier as the iPhone app again. Nothing changes in how you use Tap for Words.
-- **New:** Under “My tiles” there is now “My topics”. Choose which topics “More words” shows, change their tiles and create topics of your own. Until you change something, everything stays as it is.
+- **New:** Under “My tiles” there is now “My topics”. Choose which topics “More words” shows, change their tiles and create topics of your own, with a symbol or your own photo. Until you change something, everything stays as it is.
 - **New:** Four more topics to switch on: conversation and wishes, food and drink, leisure and interests, feelings and well-being.
 - **New:** Four ready-made communication sets help you choose topics. You can adapt a set before you apply it, and undo it.
-- **Data:** Your topics are stored on your device and are included in your backup. Older backups still work and leave your topics as they are. “Delete my data” also deletes your own topics.
+- **Data:** Your topics and their photos are stored on your device and are included in your backup. Older backups still work and leave your topics as they are. “Delete my data” also deletes your own topics.
 
 ## [1.23.3] - 2026-12-28
 

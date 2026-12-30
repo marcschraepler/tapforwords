@@ -7,6 +7,7 @@
  * be changed. Rules and reasons: docs/topics.md.
  */
 import { BOARD_IDS, BOARD_TILES, type BoardId } from './board-ids';
+import { IMAGE_URL } from './photos';
 
 /** Ready-made topics that exist only in the app: no public page, no PDF, no QR code. Hidden until somebody chooses them. */
 export const MORE_TOPIC_IDS = ['conversation', 'food', 'leisure', 'feelings'] as const;
@@ -50,6 +51,12 @@ export const PRESETS: Readonly<Record<PresetId, readonly TemplateId[]>> = {
 export const TOPIC_NAME_MAX = 40;
 export const OWN_TOPICS_MAX = 20;
 export const TOPIC_TILES_MAX = 160;
+/**
+ * The photo of an own topic is only ever shown as a small picture in a list. So small, all of them together stay far below
+ * what the browser stores for a page, and they can live in the topic itself: draft, undo, backup and reset include them.
+ */
+export const TOPIC_PHOTO_EDGE = 320;
+const TOPIC_PHOTO_MAX_CHARS = 200_000;
 /** Well above everything the app can create, so that topics of a newer version are kept. */
 const STORED_MAX = 100;
 
@@ -61,6 +68,8 @@ export interface StoredTopic {
   name?: string;
   /** Own topics only. */
   symbol?: string;
+  /** Own topics only: a small photo (data: URL) shown instead of the symbol. */
+  photo?: string;
   /** All tiles in their order, hidden ones too. Missing: the ready-made list applies. */
   tiles?: string[];
   /** Part of `tiles` that is not shown. */
@@ -80,6 +89,7 @@ export interface Topic {
   edited: boolean;
   name?: string;
   symbol?: string;
+  photo?: string;
   tiles: string[];
   off: string[];
 }
@@ -110,6 +120,7 @@ function compact(t: StoredTopic): StoredTopic | null {
     ...(t.on !== undefined && (t.on !== shownByDefault(t.id) || (!own && !isTemplateId(t.id))) && { on: t.on }),
     ...(own && t.name && { name: t.name }),
     ...(own && t.symbol && { symbol: t.symbol }),
+    ...(own && t.photo && { photo: t.photo }),
     ...((tiles || own) && { tiles: tiles ?? [] }),
     ...(off.length > 0 && { off }),
   };
@@ -123,7 +134,7 @@ export function checkTopics(data: unknown): TopicConfig {
   for (const x of raw) {
     if (topics.length >= STORED_MAX) break;
     if (!x || typeof x !== 'object') continue;
-    const { id, on, name, symbol, tiles, off } = x as Record<string, unknown>;
+    const { id, on, name, symbol, photo, tiles, off } = x as Record<string, unknown>;
     if (typeof id !== 'string' || !/^[a-z][a-z0-9:-]{0,39}$/.test(id) || topics.some((t) => t.id === id)) continue;
     const list = checkIds(tiles);
     const topic = compact({
@@ -131,6 +142,7 @@ export function checkTopics(data: unknown): TopicConfig {
       ...(typeof on === 'boolean' && { on }),
       ...(typeof name === 'string' && cleanTopicName(name) && { name: cleanTopicName(name) }),
       ...(typeof symbol === 'string' && /^[a-z0-9-]{1,40}$/.test(symbol) && { symbol }),
+      ...(typeof photo === 'string' && photo.length <= TOPIC_PHOTO_MAX_CHARS && IMAGE_URL.test(photo) && { photo }),
       ...(list && { tiles: list, off: checkIds(off) ?? [] }),
     });
     if (topic) topics.push(topic);
@@ -156,7 +168,7 @@ function build(id: string, t: StoredTopic | undefined): Topic {
     own,
     visible: t?.on ?? shownByDefault(id),
     edited: Boolean(t?.tiles),
-    ...(own && { name: t?.name ?? '', symbol: t?.symbol ?? OWN_TOPIC_SYMBOL }),
+    ...(own && { name: t?.name ?? '', symbol: t?.symbol ?? OWN_TOPIC_SYMBOL, ...(t?.photo && { photo: t.photo }) }),
     tiles: [...(t?.tiles ?? (isTemplateId(id) ? TEMPLATE_TILES[id] : []))],
     off: [...(t?.off ?? [])],
   };
@@ -208,7 +220,7 @@ export const resetTopic = (c: TopicConfig, id: string): TopicConfig => (isTempla
 
 export const newTopicId = (): string => `t:${[...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 export const ownTopics = (c: TopicConfig): Topic[] => allTopics(c).filter((t) => t.own);
-export const setOwnTopic = (c: TopicConfig, id: string, patch: { name?: string; symbol?: string }): TopicConfig =>
+export const setOwnTopic = (c: TopicConfig, id: string, patch: { name?: string; symbol?: string; photo?: string }): TopicConfig =>
   isOwnTopicId(id) ? change(c, id, { ...patch, ...(patch.name !== undefined && { name: cleanTopicName(patch.name) }) }) : c;
 /** Removes the topic and its references; the tiles themselves belong to the person and stay. */
 export const deleteTopic = (c: TopicConfig, id: string): TopicConfig => (isOwnTopicId(id) ? { ...c, topics: c.topics.filter((t) => t.id !== id) } : c);
@@ -250,7 +262,7 @@ export function mergeTopics(local: TopicConfig, file: TopicConfig): TopicConfig 
   return { v: 1, topics: [...file.topics, ...local.topics.filter((t) => isOwnTopicId(t.id) && !inFile.has(t.id))] };
 }
 
-const key = (t: StoredTopic | undefined) => (t ? JSON.stringify([t.on, t.name, t.symbol, t.tiles, t.off]) : '');
+const key = (t: StoredTopic | undefined) => (t ? JSON.stringify([t.on, t.name, t.symbol, t.photo, t.tiles, t.off]) : '');
 export const sameTopics = (a: TopicConfig, b: TopicConfig): boolean =>
   same(a.topics.filter((t) => isOwnTopicId(t.id)).map((t) => t.id), b.topics.filter((t) => isOwnTopicId(t.id)).map((t) => t.id)) &&
   unique([...a.topics, ...b.topics].map((t) => t.id)).every((id) => key(stored(a, id)) === key(stored(b, id)));

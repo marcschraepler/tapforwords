@@ -7,9 +7,8 @@ import { allTopics, isBoardId, isOwnTopicId, isTemplateId, shownTiles, topicOf, 
 import { imageFrom, loadCustom, loadSentenceImages } from '../sentences';
 import { photoUid, sentenceUid } from '../order';
 import { perPage } from '../tile-size';
-import { tileImage } from '../images';
 import { loadDefaultChanges } from './inventory';
-import { imageNameFromHref, photoTile, sentenceTile, showChange } from './own-tiles';
+import { imageNameFromHref, photoTile, sentenceTile, showChange, showTopicPicture } from './own-tiles';
 import { allPhotos, type Photo } from './photos';
 import { loadRecordings } from './recordings';
 import { observeInventory, read, STORAGE_KEYS } from './storage';
@@ -67,7 +66,7 @@ export function topicList(root: ParentNode): void {
     link.setAttribute('href', isBoardId(t.id) && !t.edited ? link.dataset.public : `${list.dataset.mine}#${t.id}`);
     if (t.own) {
       link.querySelector('.app-entry-inner > span')!.textContent = t.name || list.dataset.unnamed!;
-      link.querySelector('image')?.setAttribute('href', tileImage(t.symbol!));
+      showTopicPicture(link.querySelector('.app-image')!, t.symbol!, t.photo);
     }
     return [li];
   };

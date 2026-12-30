@@ -64,6 +64,7 @@ const topics = TOPIC_TEXTS[language];
   .app-boards :global(.app-entry-inner .app-image) { flex: none; width: 4.5rem; height: 4.5rem; padding: 0; background: none; mix-blend-mode: multiply; }
   /* The pictures are drawn for a white ground, like on the tiles. */
   :global(html.dark) .app-boards :global(.app-entry-inner .app-image) { border-radius: var(--app-radius-small); background: #fff; mix-blend-mode: normal; }
+  .app-boards :global(.app-entry-inner .app-image[data-photo]) { overflow: hidden; border-radius: var(--app-radius-small); mix-blend-mode: normal; }
   @media (max-width: 22rem), (max-height: 700px) {
     .app-boards { gap: 0.5rem; }
     .app-boards :global(.app-path-link) { min-height: 4.25rem; font-size: 1.0625rem; }
