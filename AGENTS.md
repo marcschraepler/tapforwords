@@ -92,6 +92,15 @@ Binding (Marc, 30.12.2026). Pattern, reasons and the audit of all views: `docs/i
 - Learned positions never change by themselves.
 - No additional interface elements without a concrete benefit.
 
+### Word breaks
+
+Binding (Marc, 30.12.2026). Reasons, pattern and check: `docs/ios-hig-audit-and-design-system.md`, section 43.
+
+- Words stay whole. Lines break between words; a word of up to 15 letters is never broken, from 320 px to the desktop frame and up to 150 % text size.
+- If a word does not fit, the layout gives way: less empty space first, then the neighbour moves to another line. Do not shrink text or tap targets for it.
+- Text beside a symbol, switch or button uses `flex: 1 1 min-content` and `overflow-wrap: break-word` in a row that may wrap, not `overflow-wrap: anywhere`.
+- Hyphenation limits stand only in `src/styles/global.css`. No fixes for single words.
+
 ### Navigation stability and scope control
 
 Stable navigation is particularly important for people with aphasia and cognitive accessibility needs. Familiarity and predictability take precedence over opportunistic reorganization. These rules apply to all navigation, not only the settings:

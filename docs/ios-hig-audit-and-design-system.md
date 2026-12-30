@@ -802,6 +802,22 @@ Marc's decision before the first store release. The glossary and its rules are i
 
 Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 %): on iOS read from the system body style, on Android from the font scale, with the WebView's text zoom off. From 150 % `<html>` carries `app-large-font`: the bottom bar labels stay at 17 px, as iOS tab bars do not grow with Dynamic Type, the board's page buttons are no longer sticky, and below 600 px the board has one column.
 
+## 43. Word breaks: words stay whole (30.12.2026)
+
+Binding (Marc, 30.12.2026). People with aphasia read a word as a shape; “Krankenha / us” is not a word to them.
+
+**The rule**
+
+1. Lines break between words. A word of up to 15 letters is never broken, up to 150 % text size, from 320 px to the desktop frame, in all 13 languages.
+2. If a word does not fit, the layout gives way, in this order: less empty space, a slightly smaller picture, then a neighbour (symbol, switch, button) moves to another line. The text size stays; only words on tiles and in “My Home” are capped at the width of the tile.
+3. Longer words may be hyphenated, with at least six letters on both sides. The limits stand once, in `src/styles/global.css` (`hyphenate-limit-chars`, and the two `-webkit-` lengths for older versions of Safari; checked in Safari on iOS 27.3). Components do not set limits of their own. The one exception is the picture choice in the tile editor, only at 200 % text.
+4. Breaking anywhere is the last resort for what fits nowhere: addresses, very long own words, text at 200 %.
+5. No fixes for single words and no soft hyphens for new texts. The marked place in the Ukrainian “Налаштування” in the bottom bar stays the exception.
+
+**The pattern for rows with several parts.** The text gets `flex: 1 1 min-content; min-width: 0; overflow-wrap: break-word`, the row `flex-wrap: wrap`. The longest word then decides whether the neighbour still fits. Not `overflow-wrap: anywhere` here: it tells the browser that a single letter is enough, so the row never wraps and the word breaks instead. That was the cause of the broken topic names. Examples: `.app-topic-row`, `.app-arrange-word`.
+
+**Check.** `layoutFaults()` in `e2e/layout-audit.ts` reports “word broken” on every page, in every dialog and on every tile size, also in Inter, the font that Android and Linux show and that is wider than the fonts of Apple.
+
 ## Automated layout check
 
 `e2e/layout.e2e.ts` opens every built page and every state of the board in all languages, from 320 px to desktop, in portrait and landscape, light and dark, with text up to 200 %. `e2e/layout-audit.ts` measures instead of comparing screenshots: text cut off, words torn apart, page too wide, controls smaller than 44 px, overlapping or unreachable controls, tiles that jump while loading. There are no reference images to maintain. One test feeds it deliberately broken pages, so that the check itself cannot silently stop working.
@@ -810,6 +826,6 @@ Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 
 - A fault that is intended is an exception in the check, with the reason beside it.
 - It cannot judge whether something looks good, and it runs in Chromium only. Safari and real devices stay on the list in `device-test-checklist.md`.
 
-Open finding (22.12.2026): with text at 200 % on a screen 320 px wide, long words still break into three or more pieces in rows that put an icon or a button beside the text: tile sheet, picture choice, voice choice, card editor. Everything can be read and reached, but broken words are hard on readers with aphasia. Up to 150 % the check rejects such words everywhere.
+Open finding (22.12.2026): with text at 200 % on a screen 320 px wide, long words still break into three or more pieces in rows that put an icon or a button beside the text: tile sheet, picture choice, voice choice, card editor. Everything can be read and reached, but broken words are hard on readers with aphasia. Up to 150 % the check rejects every broken word of up to 15 letters (section 43).
 
 **Version line (26.12.2026, replaced on 27.12.2026).** See section 36: the long press on the version is gone.

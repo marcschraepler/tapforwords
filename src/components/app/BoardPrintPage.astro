@@ -62,18 +62,18 @@ const responseSymbols = ['ph:check-bold', 'ph:x-bold', 'ph:question-mark-bold'];
      millimetre on paper and a scaled-down one on the screen. Only the text is relatively larger in the preview, to stay readable. */
   .std-blatt {
     --mm: calc(100cqi / 196);
-    --wort: 4.2cqi;
+    --wort: 4.1cqi;
     --satz: 3.6cqi;
     padding: calc(4 * var(--mm)); border: 1px solid var(--app-line); border-radius: var(--app-radius-small); background: #fff; color: #0f1419;
   }
   .std-antworten, .std-kacheln :global(.std-reihe) { display: flex; gap: calc(3 * var(--mm)); break-inside: avoid; page-break-inside: avoid; }
   .std-antworten { margin-bottom: calc(4 * var(--mm)); }
   .std-kacheln :global(.std-reihe) { margin-bottom: calc(3 * var(--mm)); }
-  .std-antworten > div, .std-kacheln :global(.std-feld) { flex: 0 0 calc((100% - 6 * var(--mm)) / 3); box-sizing: border-box; min-width: 0; border: max(1px, calc(0.5 * var(--mm))) solid #0f1419; border-radius: calc(3 * var(--mm)); text-align: center; overflow-wrap: anywhere; }
-  .std-antworten > div { display: flex; align-items: center; justify-content: center; gap: calc(2 * var(--mm)); min-height: calc(18 * var(--mm)); padding: calc(1 * var(--mm)); font-size: var(--antwort, var(--wort)); font-weight: 700; line-height: 1.15; }
+  .std-antworten > div, .std-kacheln :global(.std-feld) { flex: 0 0 calc((100% - 6 * var(--mm)) / 3); box-sizing: border-box; min-width: 0; border: max(1px, calc(0.5 * var(--mm))) solid #0f1419; border-radius: calc(3 * var(--mm)); text-align: center; overflow-wrap: break-word; }
+  .std-antworten > div { display: flex; align-items: center; justify-content: center; gap: calc(1 * var(--mm)); min-height: calc(18 * var(--mm)); padding: calc(1 * var(--mm)) calc(0.5 * var(--mm)); font-size: var(--antwort, var(--wort)); font-weight: 700; line-height: 1.15; }
   .std-antworten span { min-width: 0; }
   .std-antworten svg { flex: none; width: calc(8 * var(--mm)); height: calc(8 * var(--mm)); }
-  .std-kacheln :global(.std-feld) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(1 * var(--mm)); min-height: calc(52 * var(--mm)); padding: calc(2 * var(--mm)); }
+  .std-kacheln :global(.std-feld) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(1 * var(--mm)); min-height: calc(52 * var(--mm)); padding: calc(2 * var(--mm)) calc(0.5 * var(--mm)); }
   .std-kacheln :global(.std-feld img) { width: 100%; height: calc(26 * var(--mm)); object-fit: contain; }
   .std-kacheln :global(.std-feld strong) { max-width: 100%; font-size: var(--wort); line-height: 1.2; }
   .std-kacheln :global(.std-feld > span) { max-width: 100%; font-size: var(--satz); line-height: 1.3; }

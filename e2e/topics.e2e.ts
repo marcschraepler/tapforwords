@@ -988,6 +988,10 @@ test.describe('Backup and reset', () => {
 
 const VIEWS: View[] = [
   { width: 320, height: 568 },
+  { width: 360, height: 740, inter: true },
+  { width: 390, height: 844, inter: true },
+  { width: 430, height: 932 },
+  { width: 390, height: 844, text: 150 },
   { width: 320, height: 568, text: 200, wide: true },
   { width: 390, height: 844, dark: true },
   { width: 667, height: 375 },
@@ -1005,7 +1009,7 @@ for (const language of LANGUAGES)
       }
       await show(page, { width: 390, height: 844 });
     };
-    await given(page, { [KEY]: { v: 1, topics: [{ id: 't:leer', on: true, name: 'Rehabilitationsklinik', symbol: 'thema', tiles: [] }] } }, `${base(language)}help/my-topics/`);
+    await given(page, { [KEY]: { v: 1, topics: [{ id: 't:leer', on: true, name: 'Rehabilitationsklinik', symbol: 'thema', tiles: [] }, { id: 't:lang', on: true, name: 'Meine Lieblingsfilme und Fernsehserien am Wochenende', symbol: 'thema', tiles: ['durst'] }] } }, `${base(language)}help/my-topics/`);
     await look('list');
     await grip(page, 't:leer').click();
     await look('list, first topic chosen');

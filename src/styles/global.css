@@ -207,8 +207,14 @@
   main {
     -webkit-hyphens: auto;
     hyphens: auto;
-    hyphenate-limit-chars: 16 4 4;
     overflow-wrap: break-word;
+  }
+  /* Binding rule for word breaks: docs/ios-hig-audit-and-design-system.md, section 43. The limit counts attached punctuation.
+     Older versions of Safari only know the two lengths before and after the hyphen. */
+  :is(main, dialog) {
+    hyphenate-limit-chars: 18 6 6;
+    -webkit-hyphenate-limit-before: 8;
+    -webkit-hyphenate-limit-after: 6;
   }
   main h1,
   main h2 {
@@ -217,9 +223,10 @@
   /* Very large text: a hyphen reads better than a word cut anywhere. */
   @media (max-width: 17em) {
     main h1,
-    main h2 { hyphenate-limit-chars: 11 4 3; }
+    main h2 { hyphenate-limit-chars: 15 5 4; }
+    main h1.app-site-h1 { hyphenate-limit-chars: 12 5 4; }
   }
-  html.app-large-font main :is(h1, h2) { hyphenate-limit-chars: 11 4 3; }
+  html.app-large-font main :is(h1, h2) { hyphenate-limit-chars: 15 5 4; }
 
   html {
     --kleb-oben: calc(var(--kopf-hoehe, 4.5rem) + 1rem);

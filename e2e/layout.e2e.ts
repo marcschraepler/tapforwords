@@ -13,16 +13,18 @@ const base = (language: string) => (language === 'en' ? '/' : `/${language}/`);
 
 const VIEWS: View[] = [
   { width: 320, height: 568 },
+  { width: 360, height: 740, inter: true },
   { width: 320, height: 568, text: 200, wide: true },
   { width: 390, height: 844, dark: true },
   { width: 390, height: 844, text: 150 },
+  { width: 430, height: 932, inter: true },
   { width: 667, height: 375 },
   { width: 768, height: 1024 },
   { width: 1280, height: 800 },
 ];
 
 /** For the other languages: the sizes at which a longer word runs out of space first. */
-const BRIEF = [VIEWS[0]!, VIEWS[1]!, VIEWS[4]!];
+const BRIEF = [0, 1, 2, 3, 6, 8].map((i) => VIEWS[i]!);
 
 /** Long words and a long sentence, as people write them; nothing about them can be shortened by the app. */
 const LONG = 'Donaudampfschifffahrtsgesellschaft: Ich möchte heute Nachmittag mit meiner Tochter in die Stadt fahren und dort in Ruhe einen Kaffee trinken.';
@@ -171,6 +173,26 @@ for (const language of LANGUAGES) {
   });
 }
 
+for (const language of LANGUAGES)
+  test(`${language}: words on the tiles stay whole in every tile size, on every sheet`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.goto(base(language));
+    for (const size of ['standard', 'gross', 'sehr-gross'])
+      for (const board of ['', 'boards/home/', 'boards/doctor/', 'boards/travel/', 'boards/office/']) {
+        await page.evaluate((s) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', s), size);
+        await page.goto(`${base(language)}${board}`);
+        const next = page.locator('[data-app-page="1"]').first();
+        for (let sheet = 1; ; sheet++) {
+          for (const view of [{ width: 320, height: 568, inter: true }, { width: 360, height: 740, inter: true }, { width: 390, height: 844, text: 150 }, { width: 1280, height: 800 }]) {
+            await show(page, view);
+            expect.soft((await layoutFaults(page)).filter((f) => f.startsWith('word')), `${board || 'home'} ${size} sheet ${sheet}, ${view.width} px`).toEqual([]);
+          }
+          if (!(await next.isVisible()) || !(await next.isEnabled())) break;
+          await next.evaluate((b: HTMLElement) => b.click());
+        }
+      }
+  });
+
 for (const [width, height] of [[320, 568], [412, 800], [820, 1180]] as const) {
   test(`${width} px: way back, title, text and cards of the settings share one left edge`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -228,6 +250,8 @@ test('the check itself notices every kind of fault', async ({ page }) => {
   expect(await faults('<p style="width:60px;overflow:hidden;white-space:nowrap">Aphasiekarte zeigen</p>')).toContain('text cut at the side');
   expect(await faults('<p style="width:90px;height:20px;overflow:hidden">Aphasiekarte zeigen und lesen</p>')).toContain('text cut in height');
   expect(await faults('<p style="width:20px;overflow-wrap:anywhere">Tippen</p>')).toContain('word torn apart');
+  expect(await faults('<p style="width:90px;font:700 17px sans-serif;overflow-wrap:anywhere">Krankenhaus und Pflege</p>')).toContain('word broken: “Krankenhaus”');
+  expect(await faults('<p style="width:140px;font:700 17px sans-serif;overflow-wrap:anywhere">Krankenhaus und Pflege</p>')).not.toContain('word broken');
   expect(await faults(button('width:80px;height:30px'))).toContain('control only 80 × 30 px');
   expect(await faults(button('width:80px;height:48px') + button('width:80px;height:48px;margin-left:-20px', 'Zurück'))).toContain('controls overlap');
   expect(await faults(`${button('width:80px;height:48px')}<div style="position:fixed;inset:0;background:#fff">Hinweis</div>`)).toContain('cannot be reached');

@@ -71,12 +71,16 @@ const z = DRAW_TEXTS[language];
   .app-draw-message[hidden] { display: none; }
   .app-draw-photo { grid-column: 1 / -1; }
   .app-sign-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--app-gap); }
-  .app-sign-buttons button { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 0; min-height: 3.25rem; padding: 0.375rem 0.5rem; hyphens: auto; overflow-wrap: anywhere; text-align: center; }
+  .app-sign-buttons button { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 0; min-height: 3.25rem; padding: 0.375rem 0.5rem; overflow-wrap: break-word; text-align: center; }
+  .app-sign-buttons span { min-width: 0; }
   .app-sign-buttons svg { flex: none; width: 1.5rem; height: 1.5rem; }
   .app-sign-buttons button[aria-disabled='true'] { opacity: 0.42; box-shadow: none; cursor: default; }
-  /* At large text, symbol and word are stacked instead of splitting the word. */
+  /* On narrow phones and at large text, symbol and word are stacked instead of splitting the word. */
   .app-sign-buttons { container-type: inline-size; }
-  @container (max-width: 18rem) {
+  @container (max-width: 22rem) {
+    .app-sign-buttons button { gap: 0.375rem; padding-inline: 0.25rem; }
+  }
+  @container (max-width: 20rem) {
     .app-sign-buttons button { flex-direction: column; gap: 0.125rem; }
   }
   /* Even stacked, long words do not fit into half a row at the largest sizes. One below the other they stay whole. */
@@ -87,6 +91,9 @@ const z = DRAW_TEXTS[language];
   @media screen and (orientation: landscape) and (max-height: 500px) and (min-width: 35em) {
     .app-sign-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .app-draw-photo { grid-column: auto; }
+    /* Stacked they still need no more than the minimum height, and long words stay whole. */
+    .app-sign-buttons button { flex-direction: column; gap: 0; padding: 0.125rem 0.25rem; line-height: 1.2; }
+    .app-sign-buttons svg { width: 1.25rem; height: 1.25rem; }
   }
   html.app-large-font .app .app-sign-buttons button { font-size: 18px; min-height: 52px; }
   @media print {

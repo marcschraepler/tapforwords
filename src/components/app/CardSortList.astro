@@ -99,6 +99,15 @@ const position = appContent(language).myPage.positionChange;
     outline-offset: -4px;
     border-radius: var(--app-radius-small);
   }
+  @container (max-width: 23rem) {
+    .skb-row .app-swap-grip {
+      width: 2.75rem;
+    }
+    .skb-row label {
+      gap: 0.5rem;
+      padding-inline: 0 0.375rem;
+    }
+  }
   /* Large text or a very narrow phone: the words move below picture and switch and keep the whole width. */
   @container (max-width: 19rem) {
     .skb-row .app-swap-grip {
