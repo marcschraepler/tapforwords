@@ -511,7 +511,10 @@ test.describe('One list of all topics', () => {
   test('ready-made and own topics stand in one list, “New topic” above it; name and switch do different things', async ({ page }) => {
     await given(page, { [KEY]: { v: 1, topics: garden().topics, order: ['t:garten', 'food'] } }, MANAGE);
     await expect(page.locator('[data-view="list"] .app-topic-list')).toHaveCount(1);
-    await expect(page.locator('[data-view="list"] h2')).toHaveText(['Anzeigen']);
+    await expect(page.locator('[data-view="list"] h2')).toHaveText(['Themen']);
+    const [heading, button] = [(await page.locator('[data-view="list"] h2').boundingBox())!, (await page.locator('[data-open-sort]').boundingBox())!];
+    expect(heading.y + heading.height / 2).toBeCloseTo(button.y + button.height / 2, -1);
+    expect(button.height).toBeGreaterThanOrEqual(48);
     expect(await order(page)).toEqual(['Mein Garten', 'Essen und Trinken', ...START.filter((n) => n !== 'Essen und Trinken')]);
     await expect(page.locator('[data-create]')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('[data-topics] [role="switch"]').first()).toHaveText('');
@@ -647,6 +650,26 @@ test.describe('One list of all topics', () => {
     await expect(alarm(page)).toBeVisible();
     await expect(alarm(page)).toContainText('Ihre Änderungen an den Themen werden nicht gespeichert. Ihre Kacheln bleiben erhalten.');
   });
+
+  for (const [width, height] of [[320, 568], [390, 844]])
+    test(`${width} px with enlarged text: the buttons at the bottom leave room for the topics`, async ({ page }) => {
+      for (const path of [MANAGE, '/help/my-topics/', '/ru/help/my-topics/', '/fr/help/my-topics/'])
+        for (const text of [125, 150, 200]) {
+          await page.goto(path);
+          await show(page, { width, height, text });
+          for (const view of ['list', 'sort']) {
+            if (view === 'sort') await page.locator('[data-open-sort]').click();
+            const covered = () => page.locator('[data-topics-footer]').evaluate((el) => (getComputedStyle(el).position === 'static' ? 0 : (el as HTMLElement).offsetHeight / innerHeight));
+            await expect.poll(covered, `${path} ${text} % ${view}`).toBeLessThan(0.25);
+            for (const button of await page.locator('[data-topics-footer] button').all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+            await page.locator(`[data-view="${view}"] [data-topic], [data-view="${view}"] [data-sort-topic]`).last().focus();
+            await expect(page.locator(':focus')).toBeInViewport({ ratio: 0.9 });
+            await main(page).focus();
+            // Enlarged text gives fractions of a pixel.
+            await expect(main(page)).toBeInViewport({ ratio: 0.99 });
+          }
+        }
+    });
 
   test('one draft: views are taken over, only “Done” stores; leaving a view drops only that view', async ({ page }) => {
     await page.goto('/de/help/');

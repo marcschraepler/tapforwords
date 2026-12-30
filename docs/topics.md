@@ -33,7 +33,7 @@ A topic is a list of tile ids and nothing else. Word, sentence, picture and reco
 - Only differences from the standard are stored. No entry means: six topics shown, four hidden, contents as delivered. Nothing is migrated and nothing is written until somebody taps “Fertig” in the list of topics.
 - Ready-made topics keep their ids (`hospital` … `travel`, `conversation`, `food`, `leisure`, `feelings`). Own topics have `t:` plus random characters. Names of ready-made topics come from the texts; own names are never translated.
 - `photo` (own topics only) is a picture of the person, taken or chosen in the same three ways as for a tile. It is scaled to 320 px and stored as a data: URL in the topic itself, not with the photos of the tiles: it is only shown small in lists, does not use up one of the 12 photo tiles, and draft, undo, backup, recovery copy and reset include it without further code. Even 20 topics with detailed photos stay below 1 MB. The symbol stays stored as the fallback for a damaged photo; choosing a symbol removes the photo.
-- `order` holds the ids of all topics, ready-made and own ones mixed. Without it the ready-made ones come first in the order of the code, then the own ones as they stand in `topics`: exactly the order from before topics could be sorted. It is written when somebody sorts or creates a topic. Ids missing in it go to the end, double and deleted ones are dropped, ids of a newer version keep their place. `orderOf` is the only place that decides about the order; “My topics”, the preview of a template and “More words” all use it.
+- `order` holds the ids of all topics, ready-made and own ones mixed. Without it the first ten ready-made ones come first (`FIRST_TEMPLATE_IDS`, a list that never changes), then the own ones as they stand in `topics`: exactly the order from before topics could be sorted. Ready-made ones added later follow behind the own ones, so an update never moves anything. It is written when somebody sorts or creates a topic. Ids missing in it go to the end, double and deleted ones are dropped, ids of a newer version keep their place. `orderOf` is the only place that decides about the order; “My topics”, the preview of a template and “More words” all use it.
 - `tiles` is the full order of a changed topic, `off` the hidden ones among them. Hidden tiles keep their place.
 - A topic whose tiles were changed no longer receives later additions to its template. “Reset topic” goes back to the current template.
 - Unknown ids stay in storage and are not shown: they may come from a newer version, or a photo may still be loading.
@@ -75,7 +75,7 @@ The sets are editorial suggestions. They are not clinically validated, are not a
 ## Backup, recovery copy, reset
 
 - **Backup:** field `themen`, only if topics were ever changed. Older app versions ignore it. A file without it leaves the topics of the device alone. A file with it decides about every topic it could know; own topics that exist only on the device stay.
-- **Order in the backup:** a new backup always names the order, even if nobody has sorted anything (`withOrder`), so restoring it brings exactly this order back; own topics that exist only on the device follow at the end. A file without `order` is older and says nothing about it: the order of the device stays.
+- **Order in the backup:** a new backup always names the order, even if nobody has sorted anything (`withOrder`), so restoring it brings exactly this order back; own topics that exist only on the device follow at the end. A file without `order` is older and says nothing about it: the order of the device stays, even if it was never sorted, and the new topics of the file follow at the end.
 - **Recovery copy in the apps:** part of the stored entries, and one of the entries that mark web storage as present (`OWN` in `native/web/copy.ts`).
 - **Delete my data:** removes own topics and own tiles from the others; which ready-made topics are shown is a setting and stays.
 - **Reset the whole app:** everything. **Reset start page:** topics are not touched.
@@ -85,7 +85,7 @@ The sets are editorial suggestions. They are not clinically validated, are not a
 1. Id in `MORE_TOPIC_IDS`, tiles in `TEMPLATE_TILES`, picture in `MORE_TOPIC_SYMBOLS`.
 2. Name and short name in all 13 languages in `src/lib/topic-texts.ts`.
 3. It starts hidden. A topic that appears by itself would change what a person has learnt.
-4. Never rename or reuse an id.
+4. Never rename or reuse an id, and leave `FIRST_TEMPLATE_IDS` as it is: the new topic then stands at the end for everybody who already uses the app.
 
 A public board is something else and needs its own decision; see [boards.md](boards.md).
 

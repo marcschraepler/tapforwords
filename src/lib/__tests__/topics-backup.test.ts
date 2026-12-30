@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildBackup, readBackup } from '../backup';
-import { allTopics, mergeTopics, moveTopic, NO_TOPICS, orderOf, setOwnTopic, setVisible, withOrder, type TopicConfig } from '../topics';
+import { allTopics, loadTopics, mergeTopics, moveTopic, NO_TOPICS, orderOf, setOwnTopic, setVisible, withOrder, type TopicConfig } from '../topics';
 
 const TOPICS: TopicConfig = {
   v: 1,
@@ -74,6 +74,21 @@ describe('Topics in the backup', () => {
     expect(orderOf(mergeTopics(device, older))).toEqual([...orderOf(device), 't:garten']);
     expect(orderOf(mergeTopics(device, throughFile(TOPICS)))).toEqual([...orderOf(TOPICS), 't:enkel']);
     expect(orderOf(mergeTopics(device, throughFile(setVisible(NO_TOPICS, 'food', true))))).toEqual([...orderOf(NO_TOPICS), 't:enkel']);
+  });
+
+  it('from before topics could be sorted keep the order of own topics on a device that was never sorted either', () => {
+    const own = (...ids: string[]): TopicConfig => ({ v: 1, topics: ids.map((id) => ({ id: `t:${id}`, name: id, symbol: 'thema', tiles: ['durst'] })) });
+    const older = (c: TopicConfig) => readBackup(JSON.stringify({ ...withTopics(), themen: c }))!.themen!;
+    const device = own('a', 'b', 'c');
+    const merged = mergeTopics(device, older(own('x', 'c', 'a', 'y')));
+    expect(orderOf(merged)).toEqual([...orderOf(device), 't:x', 't:y']);
+    expect(loadTopics(JSON.stringify(merged))).toEqual(merged);
+    // Loading it again changes nothing.
+    expect(mergeTopics(merged, older(own('x', 'c', 'a', 'y')))).toEqual({ ...merged, topics: expect.arrayContaining(merged.topics) });
+    // A new device takes the order of the file.
+    expect(orderOf(mergeTopics(NO_TOPICS, older(own('x', 'a'))))).toEqual([...orderOf(NO_TOPICS), 't:x', 't:a']);
+    // Only settings of ready-made topics: nothing is pinned without need.
+    expect(mergeTopics(NO_TOPICS, older(setVisible(NO_TOPICS, 'food', true)))).not.toHaveProperty('order');
   });
 
   it('with a damaged order keep everything else', () => {

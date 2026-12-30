@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
 import { appContent, LANGUAGES } from '../app';
 import { BOARD_IDS, BOARD_TILES } from '../board-ids';
@@ -151,6 +151,29 @@ describe('topics: the order', () => {
     expect(swapTopics(swapped, 'hospital', garden).order).toEqual([...start, garden]);
     for (const c of [moveTopic(mixed, garden, garden), moveTopic(mixed, 'nope', garden), swapTopics(mixed, garden, 'nope')]) expect(c).toBe(mixed);
     expect(orderOf(again(mixed))).toEqual(orderOf(mixed));
+  });
+
+  it('a ready-made topic added in a later version goes behind the own ones, sorted or not', async () => {
+    // Fixed on purpose: this list must never change, whatever is added to BOARD_IDS or MORE_TOPIC_IDS.
+    const first = ['hospital', 'doctor', 'pharmacy', 'office', 'home', 'travel', 'conversation', 'food', 'leisure', 'feelings'];
+    expect(TEMPLATE_IDS.slice()).toEqual(expect.arrayContaining(first));
+    vi.resetModules();
+    vi.doMock('../board-ids', () => ({ BOARD_IDS: ['garage', ...BOARD_IDS], BOARD_TILES: { garage: ['hilfe'], ...BOARD_TILES } }));
+    try {
+      const later = await import('../topics');
+      expect(later.TEMPLATE_IDS[0]).toBe('garage');
+      const old = later.checkTopics({ topics: [{ id: 't:b', name: 'B' }, { id: 'doctor', on: false }, { id: 't:a', name: 'A' }] });
+      expect(later.orderOf(later.NO_TOPICS)).toEqual([...first, 'garage']);
+      expect(later.orderOf(old)).toEqual([...first, 't:b', 't:a', 'garage']);
+      expect(later.orderOf(later.checkTopics(mixed))).toEqual([...orderOf(mixed), 'garage']);
+      expect(later.orderOf(later.mergeTopics(later.NO_TOPICS, old))).toEqual([...first, 't:b', 't:a', 'garage']);
+      const added = later.setOwnTopic(old, 't:c', { name: 'C' });
+      expect(later.orderOf(added)).toEqual([...first, 't:b', 't:a', 'garage', 't:c']);
+      expect(later.rebase(old, later.setVisible(old, 'food', true), old).conflict).toBe(false);
+    } finally {
+      vi.doUnmock('../board-ids');
+      vi.resetModules();
+    }
   });
 
   it('is not touched by hiding, showing, renaming, a photo, other tiles, a reset or a set', () => {

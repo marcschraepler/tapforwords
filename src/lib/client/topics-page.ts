@@ -182,8 +182,9 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     );
     sortHint.firstElementChild!.textContent = picked ? t.sortSecond : t.sortHint;
   };
-  /** The hint stays below the header, as in “My tiles”, unless that would leave too little room for the topics. */
-  const pinHint = () => {
+  /** Nothing fixed may leave too little room for the topics: buttons that need two lines then stand below the content, and the hint scrolls along. */
+  const fitBars = () => {
+    footer.toggleAttribute('data-app-tall', main.parentElement!.offsetHeight > window.innerHeight / 5);
     if (view().name !== 'sort') return;
     sortHint.toggleAttribute('data-app-fixed', getComputedStyle(header).position === 'sticky' && header.offsetHeight + sortHint.offsetHeight <= window.innerHeight / 3);
     sortHint.style.setProperty('--app-arrange-top', `${header.offsetHeight}px`);
@@ -352,7 +353,7 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     backText.textContent = views.length > 1 ? (['sort', 'add', 'image', 'symbol'].includes(now.name) ? t.back : views.at(-2)!.title) : t.mineTiles;
     show(error, '');
     draw('');
-    pinHint();
+    fitBars();
     const target = focus ? el(`[data-view="${now.name}"]`).querySelector<HTMLElement>(focus) : null;
     if (!target) {
       root.scrollTop = 0;
@@ -819,8 +820,8 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     [STORAGE_KEYS.TOPICS],
   );
   window.addEventListener('pageshow', (e) => e.persisted && inventory.check(), { signal });
-  const heights = new ResizeObserver(pinHint);
-  for (const box of [root, header, sortHint]) heights.observe(box);
+  const heights = new ResizeObserver(fitBars);
+  for (const box of [root, header, sortHint, main]) heights.observe(box);
   signal.addEventListener('abort', () => heights.disconnect());
 
   // Left with a view open and come back with “forward”: the page starts with the list, and the extra entry is still there.

@@ -9,7 +9,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **New:** Four more topics to switch on: conversation and wishes, food and drink, leisure and interests, feelings and well-being.
 - **New:** Four templates help you choose topics. You can adapt a template before you apply it, and undo it.
 - **Improved:** If you have changed the text or picture of a tile, “More words” now shows it your way in every topic. The public boards stay as they are.
-- **Data:** Your topics, their order and their photos are stored on your device and are included in your backup. Older backups still work and leave your topics as they are. “Delete my data” also deletes your own topics.
+- **Data:** Your topics, their order and their photos are stored on your device and are included in your backup. Older backups still work and leave the order of your topics as it is; new topics from them go to the end. “Delete my data” also deletes your own topics.
 
 ## [1.23.3] - 2026-12-28
 

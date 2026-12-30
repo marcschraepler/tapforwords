@@ -16,6 +16,12 @@ export type TemplateId = BoardId | (typeof MORE_TOPIC_IDS)[number];
 /** Their order applies until somebody sorts the topics; new ones go to the end. */
 export const TEMPLATE_IDS: readonly TemplateId[] = [...BOARD_IDS, ...MORE_TOPIC_IDS];
 
+/**
+ * The topics that existed when topics could not be sorted yet. Settings without an order show them first, then the own topics.
+ * Never change this list: a topic added later belongs behind the own ones, or it would move what people have learned.
+ */
+const FIRST_TEMPLATE_IDS: readonly string[] = ['hospital', 'doctor', 'pharmacy', 'office', 'home', 'travel', 'conversation', 'food', 'leisure', 'feelings'];
+
 /** Changing the order of a list would move tiles people have learned: only add at the end. */
 export const TEMPLATE_TILES: Readonly<Record<TemplateId, readonly string[]>> = {
   ...BOARD_TILES,
@@ -80,7 +86,7 @@ export interface TopicConfig {
   topics: StoredTopic[];
   /**
    * IDs of all topics, ready-made and own ones mixed, in the order the person has chosen. Missing: nobody has sorted them
-   * yet; the ready-made ones come first, then the own ones as they stand in `topics`.
+   * yet; the first ready-made ones come first, then the own ones as they stand in `topics`, then ready-made ones added later.
    */
   order?: string[];
 }
@@ -190,7 +196,7 @@ function build(id: string, t: StoredTopic | undefined): Topic {
 /** Every place in the order, also those of topics only a newer version knows. Topics without a place go to the end, deleted ones have none. */
 const sequence = (c: TopicConfig): string[] => {
   const own = c.topics.map((t) => t.id).filter(isOwnTopicId);
-  return unique([...(c.order ?? []), ...TEMPLATE_IDS, ...own]).filter((id) => !isOwnTopicId(id) || own.includes(id));
+  return unique([...(c.order ?? []), ...FIRST_TEMPLATE_IDS, ...own, ...TEMPLATE_IDS]).filter((id) => !isOwnTopicId(id) || own.includes(id));
 };
 /** The one order of all topics, for “My topics” and “More words” alike. */
 export const orderOf = (c: TopicConfig): string[] => sequence(c).filter((id) => isTemplateId(id) || isOwnTopicId(id));
@@ -295,13 +301,13 @@ export function withoutOwn(c: TopicConfig, isOwnTile: (uid: string) => boolean):
 /**
  * A backup is loaded: its topics apply as they were saved, including ready-made ones it left unchanged. Own topics that only
  * exist on this device are kept behind them; nothing is deleted without a word. A file from before topics could be sorted says
- * nothing about their order, so the one of this device stays.
+ * nothing about their order, so the one of this device stays, sorted or not, and its new topics go to the end.
  */
 export function mergeTopics(local: TopicConfig, file: TopicConfig): TopicConfig {
   const inFile = new Set(file.topics.map((t) => t.id));
   const topics = [...file.topics, ...local.topics.filter((t) => isOwnTopicId(t.id) && !inFile.has(t.id))];
-  const order = file.order ?? local.order;
-  return { v: 1, topics, ...(order && { order }) };
+  const order = file.order ?? (local.order || local.topics.some((t) => isOwnTopicId(t.id)) ? sequence(local) : undefined);
+  return order ? withOrder({ v: 1, topics, order }) : { v: 1, topics };
 }
 
 const key = (t: StoredTopic | undefined) => (t ? JSON.stringify([t.on, t.name, t.symbol, t.photo, t.tiles, t.off]) : '');

@@ -12,6 +12,8 @@ export interface TopicTexts {
   title: string;
   description: string;
   chooseSet: string;
+  /** Heading of the list of all topics. */
+  topics: string;
   /** Mode of the list in which topics change places. */
   sort: string;
   sortHint: string;
@@ -76,6 +78,7 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     title: 'Meine Themen',
     description: 'Themen für „Mehr Wörter“ auswählen, anpassen und selbst erstellen.',
     chooseSet: 'Vorlage auswählen',
+    topics: 'Themen',
     sort: 'Sortieren',
     sortHint: 'Tippen Sie nacheinander auf zwei Themen, um sie zu tauschen.',
     sortSecond: 'Tippen Sie jetzt auf das zweite Thema.',
@@ -137,6 +140,7 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     title: 'My topics',
     description: 'Choose and adapt the topics in “More words” or create your own.',
     chooseSet: 'Choose a template',
+    topics: 'Topics',
     sort: 'Reorder',
     sortHint: 'Tap two topics, one after the other, to swap them.',
     sortSecond: 'Now tap the second topic.',
@@ -198,6 +202,7 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     title: 'Mes thèmes',
     description: 'Choisir et adapter les thèmes de « Plus de mots » ou créer les vôtres.',
     chooseSet: 'Choisir un modèle',
+    topics: 'Thèmes',
     sort: 'Réorganiser',
     sortHint: 'Touchez deux thèmes l’un après l’autre pour les échanger.',
     sortSecond: 'Touchez maintenant le deuxième thème.',
@@ -259,6 +264,7 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     title: 'I miei temi',
     description: 'Scegliere e adattare i temi di «Altre parole» o crearne di propri.',
     chooseSet: 'Scegli un modello',
+    topics: 'Temi',
     sort: 'Riordina',
     sortHint: 'Tocchi due temi, uno dopo l’altro, per scambiarli.',
     sortSecond: 'Ora tocchi il secondo tema.',
@@ -320,6 +326,7 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     title: 'Mina ämnen',
     description: 'Välj och anpassa ämnen under ”Fler ord” eller skapa egna.',
     chooseSet: 'Välj en mall',
+    topics: 'Ämnen',
     sort: 'Ändra ordning',
     sortHint: 'Tryck på två ämnen, ett i taget, så byter de plats.',
     sortSecond: 'Tryck nu på det andra ämnet.',
@@ -381,6 +388,7 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     title: 'Mis temas',
     description: 'Elegir y adaptar los temas de «Más palabras» o crear temas propios.',
     chooseSet: 'Elegir una plantilla',
+    topics: 'Temas',
     sort: 'Reordenar',
     sortHint: 'Toque dos temas, uno después de otro, para intercambiarlos.',
     sortSecond: 'Ahora toque el segundo tema.',
@@ -442,6 +450,7 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     title: 'Meus temas',
     description: 'Escolher e adaptar os temas de “Mais palavras” ou criar temas próprios.',
     chooseSet: 'Escolher um modelo',
+    topics: 'Temas',
     sort: 'Reordenar',
     sortHint: 'Toque em dois temas, um depois do outro, para trocá-los de lugar.',
     sortSecond: 'Agora toque no segundo tema.',
@@ -503,6 +512,7 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     title: 'Mijn onderwerpen',
     description: 'Onderwerpen onder “Meer woorden” kiezen, aanpassen of zelf maken.',
     chooseSet: 'Sjabloon kiezen',
+    topics: 'Onderwerpen',
     sort: 'Sorteren',
     sortHint: 'Tik na elkaar op twee onderwerpen om ze te wisselen.',
     sortSecond: 'Tik nu op het tweede onderwerp.',
@@ -564,6 +574,7 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     title: 'Moje tematy',
     description: 'Wybierz i dopasuj tematy w „Więcej słów” albo utwórz własne.',
     chooseSet: 'Wybierz szablon',
+    topics: 'Tematy',
     sort: 'Zmień kolejność',
     sortHint: 'Dotknij kolejno dwóch tematów, aby zamienić je miejscami.',
     sortSecond: 'Teraz dotknij drugiego tematu.',
@@ -625,6 +636,7 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     title: 'Konularım',
     description: '“Daha fazla kelime” konularını seçin, uyarlayın veya kendi konunuzu oluşturun.',
     chooseSet: 'Şablon seç',
+    topics: 'Konular',
     sort: 'Sırala',
     sortHint: 'Yerlerini değiştirmek için iki konuya art arda dokunun.',
     sortSecond: 'Şimdi ikinci konuya dokunun.',
@@ -686,6 +698,7 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     title: 'Мої теми',
     description: 'Виберіть і змініть теми в «Більше слів» або створіть власні.',
     chooseSet: 'Вибрати шаблон',
+    topics: 'Теми',
     sort: 'Змінити порядок',
     sortHint: 'Торкніться двох тем по черзі, щоб поміняти їх місцями.',
     sortSecond: 'Тепер торкніться другої теми.',
@@ -747,6 +760,7 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     title: 'Мои темы',
     description: 'Выберите и измените темы в «Больше слов» или создайте свои.',
     chooseSet: 'Выбрать шаблон',
+    topics: 'Темы',
     sort: 'Изменить порядок',
     sortHint: 'Коснитесь двух тем по очереди, чтобы поменять их местами.',
     sortSecond: 'Теперь коснитесь второй темы.',
@@ -808,6 +822,7 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     title: '我的主题',
     description: '选择和调整“更多词语”中的主题，或创建自己的主题。',
     chooseSet: '选择模板',
+    topics: '主题',
     sort: '调整顺序',
     sortHint: '先后点两个主题，就能交换它们的位置。',
     sortSecond: '现在请点第二个主题。',

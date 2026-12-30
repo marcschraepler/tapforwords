@@ -79,15 +79,15 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
       </ul>
       <p class="app-error" data-create-error role="alert" hidden></p>
       <div class="app-topic-head">
-        <h2 class="app-fieldtitle">{t.show}</h2>
-        <button type="button" data-open-sort><Icon name="ph:arrows-down-up-bold" aria-hidden="true" /><span>{t.sort}</span></button>
+        <h2 class="app-fieldtitle">{t.topics}</h2>
+        <button type="button" class="app-button" data-open-sort><Icon name="ph:arrows-down-up-bold" aria-hidden="true" /><span>{t.sort}</span></button>
       </div>
-      <ul class="app-list-group app-topic-list" role="list" data-topics aria-label={BOARD_TEXTS[language].boards}></ul>
+      <ul class="app-list-group app-topic-list" role="list" data-topics aria-label={t.topics}></ul>
     </section>
 
     <section data-view="sort" hidden>
       <p class="app-arrange-text" data-sort-hint data-hint={t.sortHint}><span></span></p>
-      <ul class="app-list-group app-topic-list" role="list" data-sort-list aria-label={BOARD_TEXTS[language].boards}></ul>
+      <ul class="app-list-group app-topic-list" role="list" data-sort-list aria-label={t.topics}></ul>
     </section>
 
     <section data-view="topic" hidden>
@@ -214,6 +214,9 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
   .app-topics-page section[hidden], .app-topics-page [hidden] { display: none; }
   .app-topics-footer button[hidden] { display: none; }
   .app-topics-footer .app-error { margin: 0; }
+  /* Side by side as long as both words fit: one above the other, enlarged buttons would cover up to a third of the screen. */
+  .app-topics-footer .app-arrange-buttons { flex: 0 0 auto; display: flex; flex-wrap: wrap; min-width: min(100%, 18rem); }
+  .app-topics-footer .app-arrange-buttons button { flex: 1 1 40%; padding-inline: 0.5rem; }
   .app-topics-page .app-fieldtitle:first-child { margin-top: 0; }
   .app-topic-wide { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3.25rem; margin-top: 0.75rem; color: var(--app-blue-deep); }
   .app-topic-wide + .app-text { margin-top: 0.5rem; }
@@ -221,9 +224,9 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
   .app-topic-below { display: block; color: var(--app-quiet); font-size: 1rem; font-weight: 500; }
   .app-topic-list:empty { display: none; }
   .app-topic-list { margin-top: 0.75rem; }
-  .app-topic-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0 0.75rem; margin-top: 0.75rem; }
-  .app .app-topic-head .app-fieldtitle { margin: 0; padding-block: 0.75rem; }
-  .app-topic-head button { display: flex; align-items: center; gap: 0.375rem; min-width: 3rem; min-height: 3rem; margin-inline-end: -0.5rem; padding: 0.5rem; border: 0; background: none; color: var(--app-blue-deep); font: inherit; font-size: 1.0625rem; font-weight: 600; text-align: start; cursor: pointer; }
+  .app-topic-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 0.75rem; margin-top: 1rem; }
+  .app .app-topic-head .app-fieldtitle { margin: 0 0 0.5rem; }
+  .app-topic-head .app-button { display: flex; align-items: center; justify-content: center; gap: 0.375rem; min-height: 3rem; margin-block-end: 0.5rem; padding: 0.25rem 0.875rem; }
   .app-topic-head svg { flex: none; width: 1.25rem; height: 1.25rem; }
   .app-topic-head + .app-topic-list { margin-top: 0; }
   .app-topics-page button.app-path-link { width: 100%; }
@@ -241,7 +244,7 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
   .app-topic-switch { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; min-width: 5.25rem; padding: 0.375rem 0.75rem; border: 0; border-inline-start: 1px solid var(--app-divider); background: transparent; color: var(--app-ink); font: inherit; font-size: 1rem; line-height: 1.2; cursor: pointer; }
   .app-topic-switch .app-switch-track { flex: none; }
   .app :is(.app-topic-open, .app-topic-switch):focus-visible { outline-offset: -4px; box-shadow: none; }
-  /* Under the common heading the switches of the topics need no words; a short line keeps the two targets apart. */
+  /* Under the common heading the switches need no words; a short line keeps the two targets apart. */
   [data-topics] .app-topic-switch { position: relative; min-width: 4.75rem; border: 0; }
   [data-topics] .app-topic-switch::before { content: ''; position: absolute; inset-block: 1.125rem; inset-inline-start: 0; width: 1px; background: var(--app-divider); }
 
@@ -319,5 +322,6 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
   }
   /* Very large text on a small screen: the bar would cover the fields, so it stands below the content. */
   @media (max-height: 20em), (max-width: 15em) { .app .app-topics-footer { position: static; } }
+  .app .app-topics-footer[data-app-tall] { position: static; }
   [data-topics-main][aria-disabled='true'] { opacity: 0.45; box-shadow: none; cursor: default; }
 </style>
