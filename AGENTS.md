@@ -51,6 +51,18 @@ Binding decisions from Marc's work order (29.12.2026). Details: `docs/topics.md`
 - Communication sets are editorial suggestions: no clinical claims, no severity levels, no recommendation from health data. Applying one changes only which ready-made topics are shown.
 - New phrases in the standard vocabulary need editorial approval and a check in all 13 languages.
 
+### Arranging and sorting
+
+Binding (Marc, 30.12.2026). Pattern, reasons and the audit of all views: `docs/ios-hig-audit-and-design-system.md`, section 41.
+
+- One symbol has the same meaning everywhere, and similar actions work alike everywhere. The six dots mean “this can change places” and are never decoration.
+- Freely arranged content uses the common pattern: grip on the left, tapping two grips or dragging one onto the other swaps exactly these two, no separate mode.
+- New views use `swapping()` in `src/lib/client/drag.ts`; no own implementation of sorting.
+- Lists to choose from are not lists to sort. The order of the aphasia card, of the library, of languages and of navigation is fixed; Yes, No and Don't know keep their places.
+- Output (print, PDF, boards, card) takes the order of its source and has none of its own.
+- Learned positions never change by themselves.
+- No additional interface elements without a concrete benefit.
+
 ### Navigation stability and scope control
 
 Stable navigation is particularly important for people with aphasia and cognitive accessibility needs. Familiarity and predictability take precedence over opportunistic reorganization. These rules apply to all navigation, not only the settings:

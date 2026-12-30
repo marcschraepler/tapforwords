@@ -101,6 +101,15 @@ The browser tests cover Chromium only.
 4. Add the same file again: marked as already there.
 5. VoiceOver and TalkBack read the tile, its tick and the reason why one cannot be ticked.
 
+### Arranging with the six dots (open, 30.12.2026)
+
+1. “My tiles”, “My topics” and the tiles of a topic, iPhone and Android: tap the dots of two entries, then hold the dots and drag. Each time exactly two change places. “Undo” restores them.
+2. Scroll all three with the left thumb, starting on the dots: the list scrolls, nothing is chosen or moved.
+3. Tap name, picture and switch: nothing is moved.
+4. Largest text size: dots, name and switch can be hit without touching a neighbour.
+5. VoiceOver and TalkBack read “{name}: Change position” and the swap, and stay with the element.
+6. Without help, ask a person with aphasia or a relative: “Bring ‘At the doctor’ to the first place.”
+
 ## 6. Accessibility
 
 1. VoiceOver (A, B) and TalkBack (C): swipe through the board (including „Bearbeiten“ in the large view and the sheets), „Text schreiben“ and „Einstellungen“. Every control has a meaningful name, the order is logical, open sheets keep the focus.

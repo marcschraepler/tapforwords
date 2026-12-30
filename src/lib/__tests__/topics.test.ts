@@ -4,8 +4,8 @@ import { appContent, LANGUAGES } from '../app';
 import { BOARD_IDS, BOARD_TILES } from '../board-ids';
 import { isCustomUid } from '../board';
 import {
-  addTiles, allTopics, applySelection, checkTopics, deleteTopic, forgetTile, isOwnTopicId, loadTopics, isPersonal, mergeTopics, MORE_TOPIC_IDS, MORE_TOPIC_SYMBOLS, moveTile, moveTopic, newTopicId, NO_TOPICS, orderOf, OWN_TOPIC_SYMBOL, ownTopics,
-  placesOf, PRESET_IDS, PRESETS, putBack, rebase, removeTile, replaceTile, resetTopic, sameTopics, setOwnTopic, setTiles, setVisible, shownTiles, swapTopics, TEMPLATE_IDS, TEMPLATE_TILES, toggleTile, TOPIC_NAME_MAX, topicOf, withoutOwn, type TopicConfig,
+  addTiles, allTopics, applySelection, checkTopics, deleteTopic, forgetTile, isOwnTopicId, loadTopics, isPersonal, mergeTopics, MORE_TOPIC_IDS, MORE_TOPIC_SYMBOLS, newTopicId, NO_TOPICS, orderOf, OWN_TOPIC_SYMBOL, ownTopics,
+  placesOf, PRESET_IDS, PRESETS, putBack, rebase, removeTile, replaceTile, resetTopic, sameTopics, setOwnTopic, setTiles, setVisible, shownTiles, swapTiles, swapTopics, TEMPLATE_IDS, TEMPLATE_TILES, toggleTile, TOPIC_NAME_MAX, topicOf, withoutOwn, type TopicConfig,
 } from '../topics';
 import { TOPIC_TEXTS } from '../topic-texts';
 
@@ -56,7 +56,7 @@ describe('topics: what is there without any choice', () => {
 
 describe('topics: changes', () => {
   it('hides and shows a topic without touching its tiles, its place or the others, and leaves no trace', () => {
-    const edited = moveTile(NO_TOPICS, 'home', 'angst', -1);
+    const edited = swapTiles(NO_TOPICS, 'home', 'angst', 'freude');
     const hidden = setVisible(edited, 'home', false);
     expect(visible(hidden)).toEqual(['hospital', 'doctor', 'pharmacy', 'office', 'travel']);
     const back = setVisible(hidden, 'home', true);
@@ -94,12 +94,13 @@ describe('topics: changes', () => {
     expect(toggleTile(again(off), 'home', 'angst')).toEqual(NO_TOPICS);
   });
 
-  it('moves one place and steps over tiles that are missing right now', () => {
-    const c = setTiles(NO_TOPICS, garden, ['freude', 'f:laedt-noch', 'angst'], []);
-    const there = (k: string) => k !== 'f:laedt-noch';
-    expect(topicOf(moveTile(c, garden, 'angst', -1, there), garden)!.tiles).toEqual(['angst', 'f:laedt-noch', 'freude']);
-    expect(moveTile(c, garden, 'freude', -1, there)).toBe(c);
-    expect(moveTile(c, garden, 'angst', 1, there)).toBe(c);
+  it('swaps exactly two tiles over any distance; hidden and missing ones keep their place', () => {
+    const c = setTiles(NO_TOPICS, garden, ['freude', 'f:laedt-noch', 'hunger', 'angst', 's:neu-in-version-9'], ['hunger', 'angst']);
+    const swapped = swapTiles(c, garden, 'angst', 'freude');
+    expect(topicOf(swapped, garden)).toMatchObject({ tiles: ['angst', 'f:laedt-noch', 'hunger', 'freude', 's:neu-in-version-9'], off: ['angst', 'hunger'] });
+    expect(sameTopics(swapTiles(swapped, garden, 'freude', 'angst'), c)).toBe(true);
+    for (const same of [swapTiles(c, garden, 'freude', 'freude'), swapTiles(c, garden, 'freude', 'weg'), swapTiles(c, 't:weg', 'freude', 'angst')]) expect(same).toBe(c);
+    expect(swapTiles(swapTiles(NO_TOPICS, 'home', 'angst', 'freude'), 'home', 'angst', 'freude')).toEqual(NO_TOPICS);
   });
 
   it('resets the tiles of a ready-made topic but not whether it is shown', () => {
@@ -133,7 +134,7 @@ describe('topics: changes', () => {
 
 describe('topics: the order', () => {
   const start = [...BOARD_IDS, ...MORE_TOPIC_IDS];
-  const mixed = moveTopic(moveTopic(withGarden(), garden, 'hospital'), 'food', 'doctor');
+  const mixed = swapTopics(swapTopics(withGarden(), garden, 'hospital'), 'food', 'doctor');
 
   it('of settings from before topics could be sorted stays exactly as it was', () => {
     const before = checkTopics({ topics: [{ id: 't:b', name: 'B' }, { id: 'travel', on: false }, { id: 't:a', name: 'A' }] });
@@ -142,14 +143,12 @@ describe('topics: the order', () => {
     expect(orderOf(setVisible(before, 'food', true))).toEqual(orderOf(before));
   });
 
-  it('mixes ready-made and own topics freely: move over any distance, up and down, and swap', () => {
-    expect(orderOf(mixed).slice(0, 4)).toEqual([garden, 'hospital', 'food', 'doctor']);
-    expect(orderOf(moveTopic(NO_TOPICS, 'hospital', 'feelings'))).toEqual([...start.slice(1), 'hospital']);
-    expect(orderOf(moveTopic(NO_TOPICS, 'doctor', 'pharmacy')).slice(0, 3)).toEqual(['hospital', 'pharmacy', 'doctor']);
+  it('mixes ready-made and own topics freely: two of them swap over any distance, all others stay', () => {
+    expect(orderOf(mixed)).toEqual([garden, 'food', 'pharmacy', 'office', 'home', 'travel', 'conversation', 'doctor', 'leisure', 'feelings', 'hospital']);
     const swapped = swapTopics(withGarden(), garden, 'hospital');
     expect([orderOf(swapped)[0], orderOf(swapped).at(-1)]).toEqual([garden, 'hospital']);
     expect(swapTopics(swapped, 'hospital', garden).order).toEqual([...start, garden]);
-    for (const c of [moveTopic(mixed, garden, garden), moveTopic(mixed, 'nope', garden), swapTopics(mixed, garden, 'nope')]) expect(c).toBe(mixed);
+    for (const c of [swapTopics(mixed, garden, garden), swapTopics(mixed, 'nope', garden), swapTopics(mixed, garden, 'nope')]) expect(c).toBe(mixed);
     expect(orderOf(again(mixed))).toEqual(orderOf(mixed));
   });
 
@@ -198,25 +197,25 @@ describe('topics: the order', () => {
     expect(orderOf(gone)).toEqual(orderOf(mixed).filter((id) => id !== garden));
     const c = checkTopics({ topics: [{ id: 'music', on: true }], order: ['food', 'music', 'food', 't:weg', 7, '<b>', 'home'] });
     expect(orderOf(c)).toEqual(['food', 'home', ...start.filter((id) => id !== 'food' && id !== 'home')]);
-    expect(moveTopic(c, 'home', 'food').order!.slice(0, 3)).toEqual(['home', 'food', 'music']);
+    expect(swapTopics(c, 'home', 'food').order!.slice(0, 3)).toEqual(['home', 'music', 'food']);
     for (const order of [7, 'x', {}, [], [null]]) expect(checkTopics({ topics: [], order })).toEqual(NO_TOPICS);
   });
 
   it('counts as a change, but sorting back does not', () => {
-    const moved = moveTopic(NO_TOPICS, 'food', 'hospital');
+    const moved = swapTopics(NO_TOPICS, 'food', 'hospital');
     expect(sameTopics(moved, NO_TOPICS)).toBe(false);
-    expect(sameTopics(moveTopic(moved, 'food', 'leisure'), NO_TOPICS)).toBe(false);
-    expect(sameTopics(moveTopic(moved, 'food', 'conversation'), NO_TOPICS)).toBe(true);
+    expect(sameTopics(swapTopics(moved, 'food', 'leisure'), NO_TOPICS)).toBe(false);
+    expect(sameTopics(swapTopics(moved, 'food', 'hospital'), NO_TOPICS)).toBe(true);
   });
 
   it('two windows: independent changes are combined, two different orders are a conflict', () => {
     const base = withGarden();
-    const sorted = moveTopic(base, garden, 'hospital');
+    const sorted = swapTopics(base, garden, 'hospital');
     const other = setVisible(setOwnTopic(deleteTopic(setOwnTopic(base, 't:x', { name: 'X' }), 't:x'), 't:neu', { name: 'Neu' }), 'doctor', false);
     for (const [draft, latest] of [[sorted, other], [other, sorted]]) {
       const { config, conflict } = rebase(base, draft, latest);
       expect(conflict).toBe(false);
-      expect(orderOf(config)).toEqual([garden, ...start, 't:neu']);
+      expect(orderOf(config)).toEqual([garden, ...start.slice(1), 'hospital', 't:neu']);
       expect(topicOf(config, 'doctor')!.visible).toBe(false);
     }
     const both = rebase(base, sorted, swapTopics(base, 'home', 'travel'));
@@ -224,8 +223,8 @@ describe('topics: the order', () => {
     expect(orderOf(both.config)).toEqual(orderOf(sorted));
     expect(rebase(base, sorted, sorted).conflict).toBe(false);
     expect(rebase(base, deleteTopic(base, garden), sorted).conflict).toBe(false);
-    // A new topic that was moved up at once keeps that place.
-    const first = moveTopic(setOwnTopic(base, 't:neu', { name: 'Neu' }), 't:neu', 'hospital');
+    // A new topic that was swapped at once keeps that place.
+    const first = swapTopics(setOwnTopic(base, 't:neu', { name: 'Neu' }), 't:neu', 'hospital');
     expect(orderOf(rebase(base, first, setVisible(base, 'food', true)).config)[0]).toBe('t:neu');
   });
 
@@ -235,7 +234,7 @@ describe('topics: the order', () => {
   });
 
   it('a draft that was undone completely changes nothing another window has stored', () => {
-    const latest = moveTopic(setVisible(mixed, 'doctor', false), 'leisure', 'hospital');
+    const latest = swapTopics(setVisible(mixed, 'doctor', false), 'leisure', 'hospital');
     const { config, conflict } = rebase(mixed, mixed, latest);
     expect(conflict).toBe(false);
     expect(sameTopics(config, latest)).toBe(true);
@@ -248,7 +247,7 @@ describe('topics: personal tiles', () => {
     expect(personal(NO_TOPICS, [])).toEqual([]);
     expect(personal(NO_TOPICS, ['traurig'])).toEqual(BOARD_IDS.filter((id) => BOARD_TILES[id].includes('traurig')));
     expect(personal(NO_TOPICS, ['traurig'])).toContain('home');
-    expect(personal(moveTile(NO_TOPICS, 'travel', BOARD_TILES.travel[1], -1), [])).toEqual(['travel']);
+    expect(personal(swapTiles(NO_TOPICS, 'travel', BOARD_TILES.travel[1], BOARD_TILES.travel[0]), [])).toEqual(['travel']);
   });
 });
 
@@ -267,7 +266,7 @@ describe('communication sets', () => {
   });
 
   it('change nothing but the visibility of ready-made topics', () => {
-    const before = setVisible(moveTile(setVisible(setOwnTopic(withGarden(), 't:still', { name: 'Ruhe' }), 't:still', false), 'home', 'angst', -1), 'travel', true);
+    const before = setVisible(swapTiles(setVisible(setOwnTopic(withGarden(), 't:still', { name: 'Ruhe' }), 't:still', false), 'home', 'angst', 'freude'), 'travel', true);
     for (const id of PRESET_IDS) {
       const after = applySelection(before, PRESETS[id]);
       expect(visible(after).filter((t) => !isOwnTopicId(t)).sort(), id).toEqual([...PRESETS[id]].sort());

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { drag } from '../client/drag';
+import { drag, swapping } from '../client/drag';
 
 describe('Drag gesture', () => {
   let container: HTMLElement;
@@ -10,6 +10,7 @@ describe('Drag gesture', () => {
   const click = vi.fn();
   const a = document.createElement('button');
   const b = document.createElement('button');
+  for (const [button, id] of [[a, 'a'], [b, 'b']] as const) [button.dataset.swap, button.dataset.swapItem] = [id, ''];
 
   const pointer = (kind: string, target: EventTarget, x: number, y: number, pointerType = 'touch', pointerId = 1) => {
     const e = new MouseEvent(kind, { bubbles: true, cancelable: true, clientX: x, clientY: y });
@@ -31,7 +32,7 @@ describe('Drag gesture', () => {
     a.getBoundingClientRect = () => new DOMRect(0, 100, 100, 60);
     b.getBoundingClientRect = () => new DOMRect(0, 200, 100, 60);
     container.addEventListener('click', click);
-    drag({ signal: from.signal, container, selection: 'button', strip: () => ({ top: 0, bottom: 600 }), atStore, atTip });
+    drag({ signal: from.signal, container, strip: () => ({ top: 0, bottom: 600 }), atStore, atTip });
   });
   afterEach(() => {
     from.abort();
@@ -105,5 +106,74 @@ describe('Drag gesture', () => {
     pointer('pointerup', a, 50, 230);
     expect(atStore).not.toHaveBeenCalled();
     expect(shadow()).toBeNull();
+  });
+});
+
+describe('Swapping: rows with a grip', () => {
+  let from: AbortController;
+  let ids: string[];
+  let list: HTMLElement;
+  let notice: HTMLElement;
+  let order: ReturnType<typeof swapping>;
+  const swap = vi.fn((a: string, b: string) => {
+    ids = ids.map((k) => (k === a ? b : k === b ? a : k));
+    draw();
+  });
+  const draw = () => {
+    list.innerHTML = ids.map((id) => `<li><div data-swap-item><button data-swap="${id}"></button><button data-open="${id}">${id}</button><button role="switch"></button></div></li>`).join('');
+    order?.mark();
+  };
+  const grip = (id: string) => list.querySelector<HTMLElement>(`[data-swap="${id}"]`)!;
+  const pressed = () => [...list.querySelectorAll<HTMLElement>('[aria-pressed="true"]')].map((g) => g.dataset.swap);
+
+  beforeEach(() => {
+    from = new AbortController();
+    ids = ['a', 't:b', 'c', 'd'];
+    document.body.innerHTML = '<p data-hint="first" data-second="second"><span></span></p><ul></ul>';
+    [notice, list] = [document.querySelector('p')!, document.querySelector('ul')!];
+    order = swapping({ signal: from.signal, container: list, notice, strip: () => ({ top: 0, bottom: 600 }), swap, nameOf: (id) => id, swapped: '{a} {b}' });
+    draw();
+  });
+  afterEach(() => {
+    from.abort();
+    document.body.innerHTML = '';
+    vi.clearAllMocks();
+  });
+
+  it('two grips swap exactly two; the focus follows the first, the hint names the next step', () => {
+    expect(notice.textContent).toBe('first');
+    grip('a').click();
+    expect([pressed(), notice.textContent, grip('a').parentElement!.hasAttribute('data-app-chosen')]).toEqual([['a'], 'second', true]);
+    grip('c').click();
+    expect([ids, pressed(), notice.textContent]).toEqual([['c', 't:b', 'a', 'd'], [], 'first']);
+    expect(document.activeElement).toBe(grip('a'));
+  });
+
+  it('the same grip again clears the choice; name and switch never swap', () => {
+    grip('t:b').click();
+    grip('t:b').click();
+    expect(pressed()).toEqual([]);
+    grip('t:b').click();
+    for (const other of list.querySelectorAll<HTMLElement>('[data-open], [role="switch"]')) other.click();
+    expect(swap).not.toHaveBeenCalled();
+    expect(pressed()).toEqual(['t:b']);
+  });
+
+  it('only the grip can be dragged, and the whole row takes the drop', () => {
+    const rows = [...list.querySelectorAll<HTMLElement>('[data-swap-item]')];
+    rows.forEach((row, i) => (row.getBoundingClientRect = () => new DOMRect(0, i * 60, 300, 60)));
+    const pointer = (kind: string, target: EventTarget, y: number) => target.dispatchEvent(Object.assign(new MouseEvent(kind, { bubbles: true, clientX: 200, clientY: y }), { pointerType: 'mouse', pointerId: 1 }));
+    const drop = (target: HTMLElement) => (pointer('pointerdown', target, 30), pointer('pointermove', target, 150), pointer('pointermove', target, 210), pointer('pointerup', target, 210));
+    drop(rows[0]!.querySelector('[data-open]')!);
+    drop(rows[0]!.querySelector('[role="switch"]')!);
+    expect(swap).not.toHaveBeenCalled();
+    drop(grip('a'));
+    expect(ids).toEqual(['d', 't:b', 'c', 'a']);
+  });
+
+  it('a single row has nothing to swap with and asks for nothing', () => {
+    ids = ['a'];
+    draw();
+    expect(notice.textContent).toBe('');
   });
 });

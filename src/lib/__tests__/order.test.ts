@@ -8,7 +8,7 @@ import { buildBackup } from '../backup';
 import { STORAGE_KEYS } from '../constants';
 import { appContent, LANGUAGES } from '../app';
 import { OLD_START_IDS } from '../board';
-import { mergeStart, initialPhrases, PHRASES, DEFAULT_PHRASE_IDS, uidFrom, loadOrder, migrateStartOrder, mergeOrder, order, orderStart, sentenceUid, switchOff, move, BACK_OWN, BACK_SETTINGS } from '../order';
+import { mergeStart, initialPhrases, PHRASES, DEFAULT_PHRASE_IDS, uidFrom, loadOrder, migrateStartOrder, mergeOrder, order, orderStart, sentenceUid, switchOff, BACK_OWN, BACK_SETTINGS } from '../order';
 
 describe('Sprechhilfe: order of the bundled sentences', () => {
   it('survives broken saved states', () => {
@@ -28,12 +28,6 @@ describe('Sprechhilfe: order of the bundled sentences', () => {
     expect(order(['neu', 'a', 'b'], { r: ['b', 'a'], aus: [] }).sequence).toEqual(['b', 'a', 'neu']);
     expect(order(['a', 'b', 'c'], { r: [], aus: ['b'] }).sequence).toEqual(['a', 'b', 'c']);
     expect(order(['a', 'b']).sequence).toEqual(['a', 'b']);
-  });
-
-  it('moves by one position and not at all at the edges', () => {
-    expect(move(['a', 'b', 'c'], 'b', -1)).toEqual(['b', 'a', 'c']);
-    expect(move(['a', 'b', 'c'], 'a', -1)).toEqual(['a', 'b', 'c']);
-    expect(move(['a', 'b', 'c'], 'c', 1)).toEqual(['a', 'b', 'c']);
   });
 
   it('on Start places new fixed tiles after the predecessor and new custom ones at the end', () => {

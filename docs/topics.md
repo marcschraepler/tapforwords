@@ -48,13 +48,13 @@ A topic is a list of tile ids and nothing else. Word, sentence, picture and reco
 
 ## Order never changes by itself
 
-Only the person changes the order of the topics, with “Reorder” in “My topics”. New tiles and new topics go to the end, also ready-made ones that a later version brings. Hiding, showing, renaming, a new picture, or applying a template moves nothing: a hidden topic keeps its place.
+Only the person changes the order, of the topics as well as of the tiles in a topic. New tiles and new topics go to the end, also ready-made ones that a later version brings. Hiding, showing, renaming, a new picture, or applying a template moves nothing: a hidden topic keeps its place.
 
-Reordering is a mode of the list, not a page: switches and arrows disappear, handles appear. Two topics change places when they are tapped one after the other, with the keyboard as well; a dragged one takes the place of the other and those in between move up. Dragging is `drag.ts`, as in “My tiles”; at the handle a finger drags at once, elsewhere a swipe scrolls. Removing or hiding a tile moves the following ones up, as on the home page; the editor shows the pages as they will be, before “Übernehmen”, and has “Undo”.
+Both lists use the common pattern of the app (`swapping` in `drag.ts`, design document section 41): a grip on the left of every row; tapping two grips or dragging one onto another row swaps the two, across pages as well, and nothing else moves (`swapTopics`, `swapTiles`). Removing or hiding a tile moves the following ones up, as on the home page; the editor shows the pages as they will be, before “Übernehmen”, and has “Undo”.
 
 ## One draft
 
-- “Übernehmen” in a topic, in a template or while reordering takes the changes over into the draft of the list. Only “Fertig” in the list stores it, all at once.
+- “Übernehmen” in a topic or in a template takes the changes over into the draft of the list. Only “Fertig” in the list stores it, all at once.
 - Each view has its own “Undo”. What a view took over is one step in the list; the list also undoes switches, deleted topics and templates.
 - Leaving a view drops only what was changed in it, leaving the list drops the draft. Both ask first if something would be lost.
 - An own tile created on the way is stored at once by the usual editor and stays; only its place in the topic is dropped. The question says that the tiles are kept.
@@ -93,7 +93,7 @@ A public board is something else and needs its own decision; see [boards.md](boa
 
 ## Deviations from the work order (29.12.2026)
 
-- Moving a tile: a tap on it opens “Up”, “Down” and “Remove from topic”. There is no dragging in this list, so nothing depends on a gesture.
+- Moving a tile: since 30.12.2026 with the grip, as everywhere. “Up” and “Down” are gone; a tap on the tile offers “Remove from topic”.
 - The button reads “Add tiles (2)” instead of “Add 2 tiles”: the languages need up to three plural forms.
 - The categories have the names they already have in the app.
 - A new own tile also stands at the end of the home page, as every own tile does. The page says so.
@@ -102,8 +102,7 @@ A public board is something else and needs its own decision; see [boards.md](boa
 
 Marc’s decisions: one list for all topics; the order is set by the person and never changes by itself; “Fertig” in the list is the only place that saves; the visibility of a topic is switched only in the list; changed tiles look the same in every topic; public boards stay as they are.
 
-- While reordering, “Back” reads “Back” instead of “My tiles”: it leads to the list, not out of the page.
-- While reordering, the hint stays visible below the header, as in “My tiles”, unless the text is so large that too little would be left for the topics.
+- The hint above both lists stays visible below the header, as in “My tiles”, unless the text is so large that too little would be left for the topics.
 - Creating a topic without a tile is allowed. It waits in the list with the note “No tiles yet” and appears in “More words” once it has one.
 
 ## Reasons and their limits
@@ -135,4 +134,4 @@ Better as own tiles: coffee, tea, water, breakfast, music, reading, garden, spor
 - Are the names of the four new topics and the sets understood? “Leisure and interests” and “Feelings and well-being” are abstract.
 - Who sets this up: the person alone, together, or somebody else for them? Does the person agree with the choice?
 - Is a set used as a starting point, or left as it is?
-- Is “Reorder” found, and is swapping by two taps understood without help?
+- Are the grips noticed, and is swapping by two taps understood without help?

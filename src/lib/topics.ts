@@ -217,14 +217,7 @@ function change(c: TopicConfig, id: string, patch: Partial<StoredTopic>): TopicC
   return { ...c, topics: c.topics.flatMap((t) => (t.id !== id ? [t] : after ? [after] : [])) };
 }
 
-/** Puts a topic in the place of another one; those in between move up or down by one. */
-export function moveTopic(c: TopicConfig, id: string, target: string): TopicConfig {
-  const order = sequence(c);
-  const to = order.indexOf(target);
-  if (id === target || to < 0 || !order.includes(id)) return c;
-  const rest = order.filter((k) => k !== id);
-  return { ...c, order: [...rest.slice(0, to), id, ...rest.slice(to)] };
-}
+/** Two topics change places; everything else stays where it is. */
 export function swapTopics(c: TopicConfig, a: string, b: string): TopicConfig {
   const order = sequence(c);
   if (a === b || !order.includes(a) || !order.includes(b)) return c;
@@ -250,14 +243,11 @@ export function toggleTile(c: TopicConfig, id: string, uid: string): TopicConfig
   const t = topicOf(c, id);
   return t ? setTiles(c, id, t.tiles, t.off.includes(uid) ? t.off.filter((k) => k !== uid) : [...t.off, uid]) : c;
 }
-/** One place up or down among the tiles that exist here; ones that are missing right now stay where they are. */
-export function moveTile(c: TopicConfig, id: string, uid: string, step: -1 | 1, there: (uid: string) => boolean = () => true): TopicConfig {
+/** Two tiles change places; all others stay where they are, also hidden ones and ones that are missing right now. */
+export function swapTiles(c: TopicConfig, id: string, a: string, b: string): TopicConfig {
   const t = topicOf(c, id);
-  if (!t) return c;
-  const known = t.tiles.filter(there);
-  const other = known[known.indexOf(uid) + step];
-  if (!known.includes(uid) || other === undefined) return c;
-  return setTiles(c, id, t.tiles.map((k) => (k === uid ? other : k === other ? uid : k)), t.off);
+  if (!t || a === b || !t.tiles.includes(a) || !t.tiles.includes(b)) return c;
+  return setTiles(c, id, t.tiles.map((k) => (k === a ? b : k === b ? a : k)), t.off);
 }
 /** Back to the ready-made tiles. Whether the topic is shown is another decision and stays. */
 export const resetTopic = (c: TopicConfig, id: string): TopicConfig => (isTemplateId(id) ? change(c, id, { tiles: undefined, off: undefined }) : c);

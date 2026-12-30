@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildBackup, readBackup } from '../backup';
-import { allTopics, loadTopics, mergeTopics, moveTopic, NO_TOPICS, orderOf, setOwnTopic, setVisible, withOrder, type TopicConfig } from '../topics';
+import { allTopics, loadTopics, mergeTopics, NO_TOPICS, orderOf, setOwnTopic, setVisible, swapTopics, withOrder, type TopicConfig } from '../topics';
 
 const TOPICS: TopicConfig = {
   v: 1,
@@ -58,17 +58,17 @@ describe('Topics in the backup', () => {
     expect(mergeTopics(mergeTopics(local, TOPICS), TOPICS)).toEqual(mergeTopics(local, TOPICS));
   });
 
-  const enkel = moveTopic(setOwnTopic(NO_TOPICS, 't:enkel', { name: 'Enkel' }), 't:enkel', 'hospital');
+  const enkel = swapTopics(setOwnTopic(NO_TOPICS, 't:enkel', { name: 'Enkel' }), 't:enkel', 'hospital');
   const throughFile = (c: TopicConfig) => readBackup(JSON.stringify(withTopics(c)))!.themen!;
 
   it('bring the order back, on a new device as well as on one that was sorted differently', () => {
-    const saved = moveTopic(moveTopic(TOPICS, 't:garten', 'hospital'), 'travel', 'doctor');
-    for (const device of [NO_TOPICS, moveTopic(NO_TOPICS, 'food', 'hospital')]) expect(orderOf(mergeTopics(device, throughFile(saved)))).toEqual(orderOf(saved));
+    const saved = swapTopics(swapTopics(TOPICS, 't:garten', 'hospital'), 'travel', 'doctor');
+    for (const device of [NO_TOPICS, swapTopics(NO_TOPICS, 'food', 'hospital')]) expect(orderOf(mergeTopics(device, throughFile(saved)))).toEqual(orderOf(saved));
     expect(orderOf(mergeTopics(enkel, throughFile(saved)))).toEqual([...orderOf(saved), 't:enkel']);
   });
 
   it('from before topics could be sorted leave the order of the device alone; new ones with the standard order bring it back', () => {
-    const device = moveTopic(enkel, 'food', 'hospital');
+    const device = swapTopics(enkel, 'food', 'hospital');
     const older = readBackup(JSON.stringify({ ...withTopics(), themen: TOPICS }))!.themen!;
     expect(older).not.toHaveProperty('order');
     expect(orderOf(mergeTopics(device, older))).toEqual([...orderOf(device), 't:garten']);

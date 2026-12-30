@@ -1,5 +1,5 @@
 import { writeFileSync } from 'node:fs';
-import { test, expect } from './helpers';
+import { test, expect, done, tileManager } from './helpers';
 
 /** With TFW_PDF_DIR the PDFs land in this folder for visual inspection. */
 const FOLDER = process.env.TFW_PDF_DIR;
@@ -63,6 +63,25 @@ test('board printing: preview and paper put every tile in the same place, on eve
     await page.setViewportSize({ width, height: 844 });
     expect(await places(), `${width} px`).toEqual(paper);
   }
+});
+
+test('board printing: preview and paper follow the order saved in “My tiles”; there is nothing to arrange here', async ({ page }) => {
+  const names = () => page.locator('.std-feld strong').allTextContents();
+  await page.goto('/de/help/print-board/');
+  await expect(page.locator('.std-feld')).toHaveCount(18);
+  const before = await names();
+  await page.goto('/de/');
+  await tileManager(page);
+  const tiles = page.locator('.app-arrange-tile');
+  await tiles.nth(0).click();
+  await tiles.nth(13).click();
+  await done(page);
+  await page.goto('/de/help/print-board/');
+  const after = before.map((name, i) => (i === 0 ? before[13] : i === 13 ? before[0] : name));
+  await expect.poll(names).toEqual(after);
+  await page.emulateMedia({ media: 'print' });
+  expect(await names()).toEqual(after);
+  await expect(page.locator('[data-swap]')).toHaveCount(0);
 });
 
 test('board printing: the purpose is explained on the screen only, with one button', async ({ page }) => {

@@ -1,4 +1,6 @@
+import { announce } from './announcement';
 import { haptics } from './haptics';
+import { fill } from './texts';
 
 const HOLD_MS = 200;
 /** This far a finger may tremble while holding; more counts as scrolling. */
@@ -8,10 +10,14 @@ const MOUSE_PATH = 6;
 const CATCH = 24;
 const EDGE = 56;
 
+/** What changes places: a row or a tile. */
+const ITEM = '[data-swap-item]';
+/** Where it is taken: the grip of a row, or the whole tile in “My tiles”. The value is the ID. */
+const GRIP = '[data-swap]';
+
 interface Effect {
   signal: AbortSignal;
   container: HTMLElement;
-  selection: string;
   /** Visible strip between the fixed bars; at its edges the view scrolls along. */
   strip: () => { top: number; bottom: number };
   atStore: (from: HTMLElement, on: HTMLElement, rect: DOMRect) => void;
@@ -25,7 +31,10 @@ function scroller(el: HTMLElement): Element {
   return document.scrollingElement ?? document.documentElement;
 }
 
-/** Dragging with finger, pen or mouse. Knows only elements, no tiles. */
+/**
+ * Dragging with finger, pen or mouse. Knows only elements, no tiles. A finger has to hold first, at the grip as well: swiping
+ * over the grips must scroll, because many people with aphasia use only one hand and scroll right there.
+ */
 export function drag(w: Effect): { abbrechen: () => boolean } {
   const { signal, container } = w;
   let from: HTMLElement | null = null;
@@ -46,7 +55,7 @@ export function drag(w: Effect): { abbrechen: () => boolean } {
     if (now.y < top || now.y > bottom) return null;
     let near: HTMLElement | null = null;
     let width = CATCH;
-    for (const el of container.querySelectorAll<HTMLElement>(w.selection)) {
+    for (const el of container.querySelectorAll<HTMLElement>(ITEM)) {
       const r = el.getBoundingClientRect();
       const d = Math.hypot(Math.max(r.left - now.x, 0, now.x - r.right), Math.max(r.top - now.y, 0, now.y - r.bottom));
       if (d === 0) return el === from ? null : el;
@@ -87,7 +96,7 @@ export function drag(w: Effect): { abbrechen: () => boolean } {
     shadow = from.cloneNode(true) as HTMLElement;
     shadow.classList.add('app-arrange-shadow');
     shadow.setAttribute('aria-hidden', 'true');
-    shadow.tabIndex = -1;
+    shadow.inert = true;
     shadow.style.width = `${r.width}px`;
     shadow.style.height = `${r.height}px`;
     from.setAttribute('data-app-dragged', '');
@@ -118,12 +127,11 @@ export function drag(w: Effect): { abbrechen: () => boolean } {
     (e) => {
       if (pointer !== -1) return void cancel();
       swallowClick = false;
-      const el = (e.target as HTMLElement).closest<HTMLElement>(w.selection);
+      const el = (e.target as HTMLElement).closest(GRIP)?.closest<HTMLElement>(ITEM);
       if (!el || e.button !== 0) return;
       from = el;
       pointer = e.pointerId;
-      // At a handle nobody wants to scroll: like the mouse, the finger drags without holding first.
-      mouse = e.pointerType === 'mouse' || (e.target as Element).closest('[data-grip]') !== null;
+      mouse = e.pointerType === 'mouse';
       start = now = { x: e.clientX, y: e.clientY };
       if (!mouse) clock = setTimeout(raise, HOLD_MS);
     },
@@ -175,4 +183,97 @@ export function drag(w: Effect): { abbrechen: () => boolean } {
   );
   signal.addEventListener('abort', cleanUp);
   return { abbrechen: cancel };
+}
+
+interface Swap extends Pick<Effect, 'signal' | 'container' | 'strip'> {
+  /** Line that says what to tap: `data-hint` for the first one, `data-second` once one is chosen. */
+  notice: HTMLElement;
+  /** Changes the draft and draws it, with `mark` at the end. */
+  swap: (a: string, b: string) => void;
+  nameOf: (id: string) => string;
+  /** {a} {b} */
+  swapped: string;
+}
+
+interface Swapping {
+  /** After every drawing: shows which one is chosen and what comes next. */
+  mark: () => void;
+  choose: (id: string | undefined) => void;
+  /** Ends a drag that is under way; `false` if there was none. */
+  cancel: () => boolean;
+  /** Runs a change that puts these two into each other's place and shows it; also for “Undo”. */
+  show: (a: string, b: string, change: () => void, from?: DOMRect) => void;
+}
+
+/**
+ * The one way to arrange something in the app (docs/ios-hig-audit-and-design-system.md, section 41): tap two grips one after
+ * the other or drag one onto the other, and these two change places. Everything else stays where it is.
+ */
+export function swapping(w: Swap): Swapping {
+  const { container, notice, signal } = w;
+  let chosen: string | undefined;
+  const grips = () => [...container.querySelectorAll<HTMLElement>(GRIP)];
+  const gripOf = (id: string) => container.querySelector<HTMLElement>(`[data-swap="${CSS.escape(id)}"]`);
+  const placeOf = (id: string) => gripOf(id)?.closest(ITEM)?.getBoundingClientRect();
+  const idOf = (item: HTMLElement) => (item.matches(GRIP) ? item : item.querySelector<HTMLElement>(GRIP)!).dataset.swap!;
+
+  const mark = () => {
+    if (chosen !== undefined && !gripOf(chosen)) chosen = undefined;
+    const all = grips();
+    for (const grip of all) {
+      const on = grip.dataset.swap === chosen;
+      grip.setAttribute('aria-pressed', String(on));
+      grip.closest(ITEM)!.toggleAttribute('data-app-chosen', on);
+    }
+    notice.querySelector('span')!.textContent = (all.length < 2 ? '' : chosen !== undefined ? notice.dataset.second : notice.dataset.hint) ?? '';
+  };
+  const choose = (id: string | undefined) => {
+    chosen = id;
+    mark();
+  };
+
+  const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const glide = (id: string, from?: DOMRect) => {
+    const item = gripOf(id)?.closest<HTMLElement>(ITEM);
+    if (!item || !from || calm()) return;
+    const r = item.getBoundingClientRect();
+    item.animate?.([{ transform: `translate(${from.left - r.left}px, ${from.top - r.top}px)`, zIndex: 1 }, { transform: 'none', zIndex: 1 }], { duration: 220, easing: 'ease-out' });
+  };
+  const show = (a: string, b: string, change: () => void, from = placeOf(a)) => {
+    const other = placeOf(b);
+    chosen = undefined;
+    change();
+    glide(a, from);
+    glide(b, other);
+    haptics('erfolg');
+    announce(fill(w.swapped, { a: w.nameOf(a), b: w.nameOf(b) }));
+  };
+  /** `from`: where the released one is hovering. */
+  const swap = (a: string, b: string, from?: DOMRect) => {
+    show(a, b, () => w.swap(a, b), from);
+    gripOf(a)?.focus({ preventScroll: true });
+  };
+  const tap = (id: string) => {
+    if (chosen !== undefined && chosen !== id) return swap(chosen, id);
+    choose(chosen === id ? undefined : id);
+    haptics('leicht');
+    announce(notice.textContent ?? '');
+  };
+
+  const { abbrechen: cancel } = drag({
+    signal,
+    container,
+    strip: w.strip,
+    atStore: (from, on, rect) => swap(idOf(from), idOf(on), rect),
+    atTip: (item) => tap(idOf(item)),
+  });
+  container.addEventListener(
+    'click',
+    (e) => {
+      const grip = (e.target as HTMLElement).closest<HTMLElement>(GRIP);
+      if (grip) tap(grip.dataset.swap!);
+    },
+    { signal },
+  );
+  return { mark, choose, cancel, show };
 }

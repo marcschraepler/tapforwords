@@ -121,7 +121,9 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
     await startImMode();
     tap('hilfe');
     expect(tile('hilfe').getAttribute('aria-pressed')).toBe('true');
-    expect(tile('hilfe').querySelectorAll('.app-arrange-check')).toHaveLength(1);
+    expect(root.querySelectorAll('[data-app-chosen]')).toHaveLength(1);
+    expect(tile('hilfe').hasAttribute('data-app-chosen')).toBe(true);
+    expect(tile('hilfe').firstElementChild!.className).toBe('app-arrange-handle');
     expect(tile('hilfe').closest('[data-sentence]')).toBeNull();
     expect(q('[data-app-arrange-text]').textContent).toBe(w.chooseSecond);
     tap('hilfe');

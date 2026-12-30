@@ -2,7 +2,7 @@ import { perPage, checkSize, type TileSize } from '../tile-size';
 import { haptics } from './haptics';
 import { announce, clearAnnouncement } from './announcement';
 import { fill } from './texts';
-import { drag } from './drag';
+import { swapping } from './drag';
 import type { HistoryGuard } from './history-guard';
 
 export const ARRANGE = '#kacheln-anordnen';
@@ -67,7 +67,6 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
   const choice = root.querySelector<HTMLElement>('[data-app-customize-size]')!;
   const levels = [...choice.querySelectorAll<HTMLElement>('[data-app-size-choice]')];
   const back = field.querySelector<HTMLElement>('[data-app-arrange-back]')!;
-  const hook = field.querySelector<HTMLTemplateElement>('[data-app-arrange-check]')!.content.firstElementChild!;
   const handle = field.querySelector<HTMLTemplateElement>('[data-app-arrange-handle]')!.content.firstElementChild!;
   const mainTitle = title.textContent ?? '';
   const path = location.pathname;
@@ -81,7 +80,6 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
   let leaving = false;
   let passing = false;
   let fromSheet: string | undefined;
-  let chosen: string | undefined;
   let steps: Step[] = [];
   let drawn = '';
 
@@ -89,10 +87,12 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
 
   const buildTile = ({ uid, wort: word, li }: Visible) => {
     const el = Object.assign(document.createElement('button'), { type: 'button', className: TILE.slice(1) });
-    el.dataset.uid = uid;
+    el.dataset.uid = el.dataset.swap = uid;
+    el.dataset.swapItem = '';
     const image = [...li.querySelectorAll<HTMLElement | SVGElement>('.app-image, .app-scale-field, img')].find((b) => b.style.display !== 'none');
+    el.append(handle.cloneNode(true));
     if (image) el.append(image.cloneNode(true));
-    el.append(Object.assign(document.createElement('span'), { className: 'app-arrange-word', textContent: word }), handle.cloneNode(true));
+    el.append(Object.assign(document.createElement('span'), { className: 'app-arrange-word', textContent: word }));
     const point = document.createElement('li');
     point.append(el);
     return point;
@@ -120,7 +120,6 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
 
   const draw = (updated = false) => {
     const pages = draft();
-    const count = pages.flat().length;
     const hiddenCount = d.ausgeblendet();
     if (!active) return;
     hidden.hidden = hiddenCount === 0;
@@ -129,7 +128,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     const state = JSON.stringify(pages.map((s) => s.map((k) => [k.uid, k.wort])));
     if (updated || state !== drawn) {
       drawn = state;
-      gesture.abbrechen();
+      order.cancel();
       const focus = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(TILE)?.dataset.uid;
       overview.replaceChildren(
         ...pages.map((s, i) => {
@@ -144,16 +143,8 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
       );
       if (focus) tileFrom(focus)?.focus({ preventScroll: true });
     }
-    if (chosen && !tileFrom(chosen)) chosen = undefined;
-    for (const el of overview.querySelectorAll<HTMLElement>(TILE)) {
-      const an = el.dataset.uid === chosen;
-      el.setAttribute('aria-pressed', String(an));
-      const alt = el.querySelector('.app-arrange-check');
-      if (an && !alt) el.append(hook.cloneNode(true));
-      if (!an) alt?.remove();
-    }
+    order.mark();
     for (const el of levels) el.setAttribute('aria-checked', String(el.dataset.appSizeChoice === size()));
-    text.textContent = (count < 2 ? '' : chosen ? notice.dataset.second : notice.dataset.hint) ?? '';
     back.setAttribute('aria-disabled', String(steps.length === 0));
     if (changed()) d.guard.arm();
   };
@@ -175,30 +166,6 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     overview.style.setProperty('--app-columns', String(size() === 'standard' ? columns : Math.min(2, columns)));
   };
 
-  const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  const glide = (k: string, from?: DOMRect) => {
-    const el = tileFrom(k);
-    if (!el || !from || calm()) return;
-    const r = el.getBoundingClientRect();
-    el.animate?.([{ transform: `translate(${from.left - r.left}px, ${from.top - r.top}px)`, zIndex: 1 }, { transform: 'none', zIndex: 1 }], { duration: 220, easing: 'ease-out' });
-  };
-
-  /** `von`: where the released tile is currently hovering. */
-  const setSwap = (updated: Step[], [a, b]: [string, string], from = tileFrom(a)?.getBoundingClientRect()) => {
-    const other = tileFrom(b)?.getBoundingClientRect();
-    chosen = undefined;
-    steps = updated;
-    draw();
-    glide(a, from);
-    glide(b, other);
-    haptics('erfolg');
-    const word = (k: string) => tileFrom(k)?.querySelector('.app-arrange-word')?.textContent ?? '';
-    announce(fill(d.swapped, { a: word(a), b: word(b) }));
-  };
-  const swapNew = (a: string, b: string, from?: DOMRect) => {
-    setSwap([...steps, { paar: [a, b] }], [a, b], from);
-    tileFrom(a)?.focus({ preventScroll: true });
-  };
   const setSize = (updated: Step[]) => {
     steps = updated;
     setUpColumns();
@@ -210,26 +177,21 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     window.scrollTo(0, 0);
   };
 
-  const tap = (el: HTMLElement) => {
-    const k = el.dataset.uid!;
-    if (chosen && chosen !== k) return swapNew(chosen, k);
-    chosen = chosen === k ? undefined : k;
-    haptics('leicht');
-    draw();
-    announce(text.textContent ?? '');
-  };
-
-  const gesture = drag({
+  const order = swapping({
     signal,
     container: overview,
-    selection: TILE,
+    notice,
+    swapped: d.swapped,
+    nameOf: (k) => tileFrom(k)?.querySelector('.app-arrange-word')?.textContent ?? '',
     strip: () => {
       const head = title.closest('header')?.getBoundingClientRect();
       const frame = root.getBoundingClientRect();
       return { top: Math.max(0, frame.top, head?.bottom ?? 0, notice.getBoundingClientRect().bottom), bottom: Math.min(window.innerHeight, frame.bottom, field.getBoundingClientRect().top) };
     },
-    atStore: (from, on, rect) => swapNew(from.dataset.uid!, on.dataset.uid!, rect),
-    atTip: tap,
+    swap: (a, b) => {
+      steps = [...steps, { paar: [a, b] }];
+      draw();
+    },
   });
 
   const withoutAnchor = () => history.replaceState(history.state, '', `${location.pathname}${location.search}`);
@@ -248,7 +210,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     starts = false;
     if (signal.aborted || active || location.pathname !== path || location.hash !== ARRANGE) return;
     active = true;
-    chosen = fromSheet = fallbackValue;
+    const preselected = (fromSheet = fallbackValue);
     fallbackValue = undefined;
     steps = [];
     drawn = '';
@@ -265,18 +227,20 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     d.closeBar();
     setUpColumns();
     draw();
+    order.choose(preselected);
     moveUp();
     title.focus({ preventScroll: true });
-    if (chosen) tileFrom(chosen)?.scrollIntoView?.({ block: 'center' });
+    if (preselected) tileFrom(preselected)?.scrollIntoView?.({ block: 'center' });
     announce(text.textContent ?? '');
     root.dispatchEvent(new Event('app-mode'));
   };
 
   const end = () => {
-    gesture.abbrechen();
+    order.cancel();
     const target = fromSheet;
     active = fromBoard = leaving = false;
-    chosen = fromSheet = undefined;
+    order.choose(undefined);
+    fromSheet = undefined;
     steps = [];
     delete root.dataset.appMode;
     field.hidden = notice.hidden = leaveLink.hidden = choice.hidden = overview.hidden = hidden.hidden = true;
@@ -315,7 +279,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
   const exit = () => {
     leaving = true;
     setTimeout(() => (leaving = false), 2000);
-    chosen = undefined;
+    order.choose(undefined);
     steps = [];
     draw();
     if (parentOf()) return history.go(-1 - d.guard.steps());
@@ -329,14 +293,6 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     else exit();
   };
 
-  overview.addEventListener(
-    'click',
-    (e) => {
-      const el = (e.target as HTMLElement).closest<HTMLElement>(TILE);
-      if (el) tap(el);
-    },
-    { signal },
-  );
   back.addEventListener(
     'click',
     () => {
@@ -344,7 +300,10 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
       if (!last) return;
       const rest = steps.slice(0, -1);
       if ('paar' in last) {
-        setSwap(rest, last.paar);
+        order.show(...last.paar, () => {
+          steps = rest;
+          draw();
+        });
         tileFrom(last.paar[0])?.scrollIntoView?.({ block: 'nearest' });
         return;
       }
@@ -405,7 +364,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
   window.addEventListener(
     'keydown',
     (e) => {
-      if (e.key !== 'Escape' || !active || root.querySelector('dialog[open]') || gesture.abbrechen()) return;
+      if (e.key !== 'Escape' || !active || root.querySelector('dialog[open]') || order.cancel()) return;
       // Otherwise the same key press would close the question again.
       e.preventDefault();
       leave();

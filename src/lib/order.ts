@@ -115,15 +115,6 @@ export function order(fallbackValue: readonly string[], entry?: OrderEntry): { s
   return { sequence, aus: new Set((entry?.aus ?? []).filter((k) => fallbackValue.includes(k))) };
 }
 
-export function move(sequence: readonly string[], uid: string, step: -1 | 1): string[] {
-  const copy = [...sequence];
-  const from = copy.indexOf(uid);
-  const after = from + step;
-  if (from < 0 || after < 0 || after >= copy.length) return copy;
-  [copy[from], copy[after]] = [copy[after], copy[from]];
-  return copy;
-}
-
 export function switchOff(entry: OrderEntry, uid: string): OrderEntry {
   const off = entry.aus.includes(uid) ? entry.aus.filter((k) => k !== uid) : [...entry.aus, uid];
   return { ...entry, r: [...entry.r], aus: off };

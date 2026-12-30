@@ -50,11 +50,19 @@ const save = async (page: Page) => {
 };
 const own = (page: Page) => page.locator('[data-topics] [data-topic^="t:"]');
 const order = async (page: Page) => clean(await page.locator('[data-topics] .app-topic-open .app-topic-label').allTextContents());
-const sorting = async (page: Page) => clean(await page.locator('[data-sort-list] .app-topic-label').allTextContents());
-const row = (page: Page, id: string) => page.locator(`[data-sort-topic="${id}"]`);
-const middle = async (page: Page, id: string, at = 0.5) => {
-  const r = (await row(page, id).boundingBox())!;
-  return { x: r.x + r.width * at, y: r.y + r.height / 2 };
+/** The grip of a topic or of a tile in the view that is open. */
+const grip = (page: Page, id: string) => page.locator(`section:not([hidden]) > :is([data-topics], [data-tiles]) [data-swap="${id}"]`);
+const itemOf = (page: Page, id: string) => grip(page, id).locator('xpath=ancestor-or-self::*[@data-swap-item]');
+const middle = async (page: Page, id: string, part = grip(page, id)) => {
+  const r = (await part.boundingBox())!;
+  return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+};
+const swapped = (all: string[], a: string, b: string) => all.map((k) => (k === a ? b : k === b ? a : k));
+const drag = async (page: Page, from: { x: number; y: number }, to: { x: number; y: number }) => {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 8 });
+  await page.mouse.up();
 };
 
 test.describe('More words', () => {
@@ -195,21 +203,23 @@ test.describe('My topics', () => {
     await expect(title(page)).toHaveText('Meine Themen');
   });
 
-  test('hide, move, remove and undo; the order on the board is the one shown', async ({ page }) => {
+  test('hide, swap, remove and undo; the order on the board is the one shown', async ({ page }) => {
     await page.goto(MANAGE);
     await page.locator('[data-topic="home"]').click();
     const before = await tileNames(page);
     await page.locator('[data-tile-switch="traurig"]').click();
+    await grip(page, 'freude').click();
+    await grip(page, 'angst').click();
+    await expect(grip(page, 'freude')).toBeFocused();
+    expect((await tileNames(page)).slice(0, 3)).toEqual(['Angst', 'Traurig', 'Freude']);
+    expect(await tileNames(page)).toEqual(swapped(before, 'Freude', 'Angst'));
+    await pause(page);
     await page.locator('[data-tile="freude"]').click();
-    await expect(page.locator('[data-action="up"]')).toHaveAttribute('aria-disabled', 'true');
-    await page.locator('[data-action="down"]').click();
-    await page.locator('[data-action="down"]').click();
-    await expect(page.locator('[data-action="down"]')).toBeFocused();
-    expect((await tileNames(page)).slice(0, 3)).toEqual(['Traurig', 'Angst', 'Freude']);
-    await page.locator('[data-action="remove"]').click();
+    await expect(page.locator('.app-topic-actions button')).toHaveText(['Aus dem Thema entfernen']);
+    await page.locator('[data-remove]').click();
     expect(await tileNames(page)).not.toContain('Freude');
     await undo(page).click();
-    expect((await tileNames(page)).slice(0, 3)).toEqual(['Traurig', 'Angst', 'Freude']);
+    expect(await tileNames(page)).toEqual(swapped(before, 'Freude', 'Angst'));
     await apply(page);
     expect(await stored(page)).toBeNull();
     await save(page);
@@ -217,6 +227,7 @@ test.describe('My topics', () => {
     expect((await words(page)).slice(0, 2)).toEqual(['Angst', 'Freude']);
     await page.goto(MANAGE);
     await page.locator('[data-topic="home"]').click();
+    await pause(page);
     await page.locator('[data-topic-reset]').click();
     expect(await tileNames(page)).toEqual(before);
     await apply(page);
@@ -406,8 +417,10 @@ test.describe('My topics', () => {
     await page.locator('[data-topic="t:garten"]').click();
     await add(page, 'own', ['gießen']);
     // In the middle, so that a changed place would be noticed.
-    await page.locator('[data-tiles] [data-tile^="s:"]').click();
-    await page.locator('[data-action="up"]').click();
+    await pause(page);
+    await page.locator('[data-tiles] [data-swap^="s:"]').click();
+    await pause(page);
+    await grip(page, 'freude').click();
     await apply(page);
     await save(page);
     const place = async () => (await stored(page))!.topics.find((x) => x.id === 't:garten')!.tiles!;
@@ -437,6 +450,7 @@ test.describe('My topics', () => {
     await expect(page.locator('[data-app-tiles] > li[data-app-own="foto"]')).toHaveCount(1);
     await page.goto(MANAGE);
     await page.locator('[data-topic="home"]').click();
+    await pause(page);
     await add(page, 'own', ['Mein Hund']);
     await pause(page);
     await apply(page);
@@ -492,6 +506,9 @@ test.describe('My topics', () => {
     await page.locator('[data-topic="home"]').focus();
     await page.keyboard.press('Enter');
     await expect(title(page)).toBeFocused();
+    // Grip, tile, switch: the order in which they stand.
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Freude: Position ändern' })).toBeFocused();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
     await expect(page.locator('[data-tile="freude"]')).toHaveAttribute('aria-expanded', 'true');
@@ -512,9 +529,8 @@ test.describe('One list of all topics', () => {
     await given(page, { [KEY]: { v: 1, topics: garden().topics, order: ['t:garten', 'food'] } }, MANAGE);
     await expect(page.locator('[data-view="list"] .app-topic-list')).toHaveCount(1);
     await expect(page.locator('[data-view="list"] h2')).toHaveText(['Themen']);
-    const [heading, button] = [(await page.locator('[data-view="list"] h2').boundingBox())!, (await page.locator('[data-open-sort]').boundingBox())!];
-    expect(heading.y + heading.height / 2).toBeCloseTo(button.y + button.height / 2, -1);
-    expect(button.height).toBeGreaterThanOrEqual(48);
+    await expect(page.locator('[data-view="list"] .app-button')).toHaveCount(0);
+    await expect(page.locator('[data-topics] [data-swap]')).toHaveCount(START.length + 1);
     expect(await order(page)).toEqual(['Mein Garten', 'Essen und Trinken', ...START.filter((n) => n !== 'Essen und Trinken')]);
     await expect(page.locator('[data-create]')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('[data-topics] [role="switch"]').first()).toHaveText('');
@@ -526,125 +542,158 @@ test.describe('One list of all topics', () => {
     await expect(page.locator('[data-view="topic"]').getByRole('switch', { name: /Mehr Wörter/ })).toHaveCount(0);
   });
 
-  test('sorting by tapping two topics: undo, leaving and taking over; “More words” shows the same order', async ({ page }) => {
+  test('two grips one after the other swap two topics: undo, leaving and saving; “More words” shows the same order', async ({ page }) => {
     await given(page, { [KEY]: garden() }, MANAGE);
     const home = await page.evaluate(() => localStorage.getItem('navigator-sprechhilfe-ordnung'));
-    const open = async () => {
-      await page.locator('[data-open-sort]').click();
+    const before = [...START, 'Mein Garten'];
+    const after = swapped(before, 'Mein Garten', START[0]);
+    const swap = async () => {
       await pause(page);
+      await grip(page, 't:garten').click();
+      await pause(page);
+      await grip(page, 'hospital').click();
+      expect(await order(page)).toEqual(after);
     };
-    await open();
-    expect(await sorting(page)).toEqual([...START, 'Mein Garten']);
-    await expect(page.locator('[data-view="sort"] [role="switch"], [data-view="sort"] [data-topic]')).toHaveCount(0);
-    await row(page, 't:garten').click();
-    await expect(row(page, 't:garten')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-sort-hint] span')).toHaveText('Tippen Sie jetzt auf das zweite Thema.');
-    await row(page, 'hospital').click();
-    const swapped = ['Mein Garten', ...START.slice(1), 'Krankenhaus und Pflege'];
-    expect(await sorting(page)).toEqual(swapped);
+    const hint = page.locator('[data-topics-hint] span');
+    await expect(hint).toHaveText('Tippen Sie bei zwei Zeilen auf die sechs Punkte, um sie zu tauschen.');
+    await grip(page, 't:garten').click();
+    await expect(grip(page, 't:garten')).toHaveAttribute('aria-pressed', 'true');
+    await expect(hint).toHaveText('Tippen Sie jetzt bei der zweiten Zeile auf die sechs Punkte.');
+    // The switch keeps its job, and the choice stays.
+    await page.locator('[data-topic-switch="doctor"]').click();
+    expect(await order(page)).toEqual(before);
+    await grip(page, 't:garten').click();
+    await expect(page.locator('[data-topics] [aria-pressed="true"]')).toHaveCount(0);
+    await swap();
     await expect(title(page)).toHaveText('Meine Themen');
     await undo(page).click();
-    expect(await sorting(page)).toEqual([...START, 'Mein Garten']);
-    await row(page, 't:garten').click();
-    await pause(page);
-    await row(page, 'hospital').click();
-    // Left without taking over: only the sorting is gone, a switch from before stays.
-    await back(page).click();
-    await page.waitForTimeout(700);
-    await alarm(page).locator('[data-alarm-yes]').click();
-    expect(await order(page)).toEqual([...START, 'Mein Garten']);
-    await page.locator('[data-topic-switch="doctor"]').click();
-    await open();
-    await row(page, 't:garten').click();
-    await pause(page);
-    await row(page, 'hospital').click();
-    await apply(page);
-    await expect(page.locator('[data-open-sort]')).toBeFocused();
-    expect(await order(page)).toEqual(swapped);
-    // One step in the list, and nothing is stored yet.
-    await undo(page).click();
-    expect(await order(page)).toEqual([...START, 'Mein Garten']);
+    expect(await order(page)).toEqual(before);
     await expect(page.locator('[data-topic-switch="doctor"]')).toHaveAttribute('aria-checked', 'false');
-    await open();
-    await row(page, 't:garten').click();
+    await swap();
+    // Another view and back: nothing is lost, and nothing is stored yet.
     await pause(page);
-    await row(page, 'hospital').click();
-    await apply(page);
+    await page.locator('[data-topic="hospital"]').click();
+    await back(page).click();
+    expect(await order(page)).toEqual(after);
     expect(await stored(page)).toEqual(garden());
     await save(page);
     await page.goto('/de/boards/');
     expect(await listed(page)).toEqual(['Mein Garten', 'Apotheke und Einkauf', 'Amt und Krankenkasse', 'Zuhause und Familie', 'Unterwegs', 'Krankenhaus und Pflege']);
-    await expect(page.locator('.app :is([data-grip], [role="switch"])')).toHaveCount(0);
+    await expect(page.locator('.app :is([data-swap], [role="switch"])')).toHaveCount(0);
     expect(await page.evaluate(() => localStorage.getItem('navigator-sprechhilfe-ordnung'))).toBe(home);
     // Shown again, a topic stands in its own place.
     await page.goto(MANAGE);
-    expect(await order(page)).toEqual(swapped);
+    expect(await order(page)).toEqual(after);
     await page.locator('[data-topic-switch="doctor"]').click();
     await save(page);
     await page.goto('/de/boards/');
     expect((await listed(page)).slice(0, 2)).toEqual(['Mein Garten', 'Beim Arzt']);
+    // Leaving without “Done” drops a swap.
+    await page.goto(MANAGE);
+    await grip(page, 'doctor').click();
+    await pause(page);
+    await grip(page, 'food').click();
+    expect(await order(page)).not.toEqual(after);
+    await back(page).click();
+    await page.waitForTimeout(700);
+    await alarm(page).locator('[data-alarm-yes]').click();
+    await expect(page).not.toHaveURL(/my-topics/);
+    await page.goto(MANAGE);
+    expect(await order(page)).toEqual(after);
   });
 
-  test('sorting with the mouse: a dragged topic takes the place of the other, the rest moves up', async ({ page }) => {
+  test('mouse: a grip dragged onto another row swaps the two; name and switch cannot be dragged', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 960 });
     await page.goto(MANAGE);
-    await page.locator('[data-open-sort]').click();
     const [from, to] = [await middle(page, 'hospital'), await middle(page, 'office')];
     await page.mouse.move(from.x, from.y);
     await page.mouse.down();
-    await page.mouse.move(to.x, to.y, { steps: 8 });
-    await expect(row(page, 'office')).toHaveAttribute('data-app-target', '');
-    // Escape ends dragging, not the sorting.
+    // Anywhere on the other row is enough.
+    await page.mouse.move(to.x + 120, to.y, { steps: 8 });
+    await expect(itemOf(page, 'office')).toHaveAttribute('data-app-target', '');
+    // Escape ends dragging and leaves the page alone.
     await page.keyboard.press('Escape');
     await page.mouse.up();
-    expect(await sorting(page)).toEqual(START);
-    await page.mouse.move(from.x, from.y);
-    await page.mouse.down();
-    await page.mouse.move(to.x, to.y, { steps: 8 });
-    await page.mouse.up();
-    expect((await sorting(page)).slice(0, 5)).toEqual([SIX[1], SIX[2], SIX[3], SIX[0], SIX[4]]);
-    await expect(row(page, 'hospital')).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.locator('.app-arrange-shadow')).toHaveCount(0);
+    expect(await order(page)).toEqual(START);
+    for (const part of ['[data-topic="hospital"]', '[data-topic-switch="hospital"]']) {
+      const at = await middle(page, 'hospital', page.locator(part));
+      await drag(page, at, { x: at.x, y: to.y });
+      expect(await order(page)).toEqual(START);
+    }
+    await drag(page, from, to);
+    expect(await order(page)).toEqual(swapped(START, SIX[0], SIX[3]));
+    await expect(page.locator('.app-arrange-shadow, [data-app-chosen], [data-app-target]')).toHaveCount(0);
     await expect(title(page)).toHaveText('Meine Themen');
   });
 
-  test('sorting with the finger: at the handle at once, elsewhere a swipe scrolls', async ({ browser, baseURL }) => {
-    const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true });
-    const page = await context.newPage();
-    await page.goto(MANAGE);
-    await page.locator('[data-open-sort]').click();
-    await pause(page);
-    const cdp = await context.newCDPSession(page);
-    const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', p?: { x: number; y: number }) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [p] : [] });
-    const swipe = async (from: { x: number; y: number }, to: { x: number; y: number }) => {
+  for (const [view, ids, names] of [['list', ['pharmacy', 'office'], order], ['topic', ['kalt', 'warm'], tileNames]] as const)
+    test(`finger, ${view}: hold a grip and drag to swap; a swipe across the grips scrolls and swaps nothing`, async ({ browser, baseURL }) => {
+      const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true });
+      const page = await context.newPage();
+      await page.goto(MANAGE);
+      if (view === 'topic') await page.locator('[data-topic="hospital"]').click();
+      await pause(page);
+      const before = await names(page);
+      const cdp = await context.newCDPSession(page);
+      const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', p?: { x: number; y: number }) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [p] : [] });
+      const move = async (from: { x: number; y: number }, to: { x: number; y: number }) => {
+        for (let i = 1; i <= 10; i++) await send('touchMove', { x: from.x, y: from.y + ((to.y - from.y) * i) / 10 });
+        await send('touchEnd');
+      };
+      const y = () => page.evaluate(() => Math.max(scrollY, document.querySelector('[data-app-root]')!.scrollTop));
+      const [a, b] = ids;
+      const start = await middle(page, a);
+      await send('touchStart', start);
+      await move(start, { x: start.x, y: start.y - 150 });
+      await expect.poll(y).toBeGreaterThan(50);
+      expect(await names(page)).toEqual(before);
+      await expect(page.locator('[data-app-chosen]')).toHaveCount(0);
+      await pause(page);
+      await grip(page, a).evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const [from, to] = [await middle(page, a), await middle(page, b)];
       await send('touchStart', from);
-      for (let i = 1; i <= 10; i++) await send('touchMove', { x: from.x, y: from.y + ((to.y - from.y) * i) / 10 });
-      await send('touchEnd');
-    };
-    await swipe(await middle(page, 'office', 0.95), await middle(page, 'hospital', 0.95));
-    await expect.poll(async () => (await sorting(page)).slice(0, 4)).toEqual([SIX[3], SIX[0], SIX[1], SIX[2]]);
-    const y = () => page.evaluate(() => Math.max(scrollY, document.querySelector('[data-app-root]')!.scrollTop));
-    const before = await y();
-    await swipe(await middle(page, 'pharmacy'), await middle(page, 'office'));
-    await expect.poll(y).toBeGreaterThan(before);
-    expect((await sorting(page)).slice(0, 4)).toEqual([SIX[3], SIX[0], SIX[1], SIX[2]]);
-    await context.close();
-  });
+      await expect(page.locator('.app-arrange-shadow')).toBeVisible();
+      await move(from, to);
+      await expect.poll(() => names(page)).toEqual(swapped(before, before[2], before[3]));
+      await context.close();
+    });
 
-  test('sorting with the keyboard alone', async ({ page }) => {
+  for (const [size, per] of [['standard', 6], ['gross', 4], ['sehr-gross', 2]] as const)
+    test(`tiles of a topic, ${per} on a page: swapped across pages, hidden and unknown ones keep their place, also after saving`, async ({ page }) => {
+      const tiles = ['durst', 'neu-in-version-9', 'freude', 'hunger', 'muede', 'angst', 'traurig', 'hilfe', 'schmerzen'];
+      await given(page, { [KEY]: { v: 1, topics: [{ id: 't:garten', name: 'Mein Garten', symbol: 'thema', tiles, off: ['hunger'] }] }, 'navigator-sprechhilfe-kachelgroesse': size }, MANAGE);
+      await page.locator('[data-topic="t:garten"]').click();
+      await expect(page.locator('[data-tiles] h3')).toHaveCount(Math.ceil(7 / per));
+      await pause(page);
+      await grip(page, 'schmerzen').click();
+      await pause(page);
+      await grip(page, 'durst').click();
+      await expect(page.locator('[data-tiles] [data-swap]').first()).toHaveAttribute('data-swap', 'schmerzen');
+      await apply(page);
+      await save(page);
+      const after = swapped(tiles, 'schmerzen', 'durst');
+      expect((await stored(page))!.topics[0]).toMatchObject({ tiles: after, off: ['hunger'] });
+      await page.goto('/de/boards/mine/#t:garten');
+      expect((await words(page))[0]).toBe('Schmerzen');
+      await expect(page.locator('[data-swap]')).toHaveCount(0);
+      await page.goto(MANAGE);
+      await page.locator('[data-topic="t:garten"]').click();
+      expect(await page.locator('[data-tiles] [data-swap]').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.swap))).toEqual(after.filter((k) => k !== 'neu-in-version-9'));
+      await expect(page.locator('[data-tile-switch="hunger"]')).toHaveAttribute('aria-checked', 'false');
+    });
+
+  test('swapping with the keyboard alone', async ({ page }) => {
     await page.goto(MANAGE);
-    await page.locator('[data-open-sort]').focus();
-    await page.keyboard.press('Enter');
-    await expect(title(page)).toBeFocused();
+    await page.locator('[data-open-sets]').focus();
     await page.keyboard.press('Tab');
-    await expect(row(page, 'hospital')).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Krankenhaus und Pflege: Position ändern' })).toBeFocused();
     await page.keyboard.press('Space');
-    await expect(row(page, 'hospital')).toHaveAttribute('aria-pressed', 'true');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
+    await expect(grip(page, 'hospital')).toHaveAttribute('aria-pressed', 'true');
+    for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+    await expect(grip(page, 'pharmacy')).toBeFocused();
     await page.keyboard.press('Enter');
-    expect((await sorting(page)).slice(0, 3)).toEqual([SIX[2], SIX[1], SIX[0]]);
-    await expect(row(page, 'hospital')).toBeFocused();
+    expect(await order(page)).toEqual(swapped(START, SIX[0], SIX[2]));
+    await expect(grip(page, 'hospital')).toBeFocused();
     await expect(page.locator('[data-app-sr-status], [role="status"]').filter({ hasText: 'Getauscht: „Krankenhaus und Pflege“ und „Apotheke und Einkauf“' })).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(alarm(page)).toBeVisible();
@@ -657,12 +706,12 @@ test.describe('One list of all topics', () => {
         for (const text of [125, 150, 200]) {
           await page.goto(path);
           await show(page, { width, height, text });
-          for (const view of ['list', 'sort']) {
-            if (view === 'sort') await page.locator('[data-open-sort]').click();
+          for (const view of ['list', 'topic']) {
+            if (view === 'topic') await page.locator('[data-topic="hospital"]').click();
             const covered = () => page.locator('[data-topics-footer]').evaluate((el) => (getComputedStyle(el).position === 'static' ? 0 : (el as HTMLElement).offsetHeight / innerHeight));
             await expect.poll(covered, `${path} ${text} % ${view}`).toBeLessThan(0.25);
             for (const button of await page.locator('[data-topics-footer] button').all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(48);
-            await page.locator(`[data-view="${view}"] [data-topic], [data-view="${view}"] [data-sort-topic]`).last().focus();
+            await page.locator(`[data-view="${view}"] [data-swap]`).last().focus();
             await expect(page.locator(':focus')).toBeInViewport({ ratio: 0.9 });
             await main(page).focus();
             // Enlarged text gives fractions of a pixel.
@@ -855,13 +904,10 @@ for (const language of LANGUAGES)
     };
     await given(page, { [KEY]: { v: 1, topics: [{ id: 't:leer', on: true, name: 'Rehabilitationsklinik', symbol: 'thema', tiles: [] }] } }, `${base(language)}help/my-topics/`);
     await look('list');
-    await page.locator('[data-open-sort]').click();
-    await look('sort');
-    await page.locator('[data-sort-topic="t:leer"]').click();
-    await look('sort, first topic chosen');
-    await pause(page);
-    await back(page).click();
+    await grip(page, 't:leer').click();
+    await look('list, first topic chosen');
     await page.locator('[data-topic="hospital"]').click();
+    await grip(page, 'kalt').click();
     await page.locator('[data-tile]').first().click();
     await look('topic');
     await page.locator('[data-open-add]').click();

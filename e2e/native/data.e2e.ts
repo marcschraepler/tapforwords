@@ -57,12 +57,10 @@ for (const platform of ['android', 'ios'] as const)
       await page.waitForTimeout(1100);
       await main.click();
       await expect(main).toHaveText('Fertig');
-      await page.locator('[data-open-sort]').click();
-      await page.locator('[data-sort-topic^="t:"]').click();
       await page.waitForTimeout(1100);
-      await page.locator('[data-sort-topic="hospital"]').click();
-      await main.click();
-      await expect(main).toHaveText('Fertig');
+      await page.locator('[data-topics] [data-swap^="t:"]').click();
+      await page.waitForTimeout(1100);
+      await page.locator('[data-topics] [data-swap="hospital"]').click();
       await page.waitForTimeout(1100);
       await main.click();
       await expect.poll(() => Object.values(files).join('')).toContain('Mein Garten');
