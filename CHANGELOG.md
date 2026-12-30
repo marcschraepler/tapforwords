@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.24.1] - 2026-12-30
+
 - **Improved:** The help page “Write” now mentions “Find a word”, the button below the text field for when you cannot think of a word.
 - **Fixed:** On “Write”, the phone’s keyboard covered “Find a word” and “Clear”. The text field now makes room, so both stay visible above the keyboard.
 - **Fixed:** “Speak more slowly” under “Voice” made almost no difference. Tiles and sentences are now clearly slower when it is on. Your own recordings keep their natural speed.
@@ -574,7 +576,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.24.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.24.1...HEAD
+[1.24.1]: https://github.com/marcschraepler/tapforwords/compare/v1.24.0...v1.24.1
 [1.24.0]: https://github.com/marcschraepler/tapforwords/compare/v1.23.3...v1.24.0
 [1.23.3]: https://github.com/marcschraepler/tapforwords/compare/v1.23.2...v1.23.3
 [1.23.2]: https://github.com/marcschraepler/tapforwords/compare/v1.23.1...v1.23.2
