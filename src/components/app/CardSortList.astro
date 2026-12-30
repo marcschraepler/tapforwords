@@ -1,7 +1,7 @@
 ---
 /**
- * Statements of the aphasia card to tick and to arrange (docs/ios-hig-audit-and-design-system.md, section 41). Grip and tick
- * stand side by side and are never inside each other: the grip only swaps, everything else in the row only ticks.
+ * Statements of the aphasia card to switch on and to arrange, in the same list as “My topics” (docs/ios-hig-audit-and-design-system.md,
+ * section 41). Grip and switch are never inside each other: the grip only swaps, everything else in the row only switches.
  */
 import { Icon } from 'astro-icon/components';
 import AppIcon from '../AppIcon.astro';
@@ -22,18 +22,21 @@ const position = appContent(language).myPage.positionChange;
 
 <div class="skb-sort">
   <p class="app-arrange-text" data-app-card-sort-hint data-hint={t.sortHint} data-second={t.sortSecond}><span>{t.sortHint}</span></p>
-  <div class="skb-sort-list" role="group" aria-label={label} data-app-card-sort={name} data-swapped={t.swapped}>
+  <ul class="app-list-group skb-sort-list" role="list" aria-label={label} data-app-card-sort={name} data-swapped={t.swapped}>
     {items.map((item) => (
-      <div class="skb-row" data-swap-item>
+      <li class="skb-row" data-swap-item>
         <button type="button" class="app-swap-grip" data-swap={item.id} aria-pressed="false" aria-label={`${item.text}: ${position}`}><Icon name="ph:dots-six-vertical-bold" aria-hidden="true" /></button>
         <label>
-          <input type="checkbox" name={name} value={item.id} />
           {item.image && <AppIcon name={`bild:${item.image}`} />}
-          <span>{item.text}</span>
+          <span class="skb-words">{item.text}</span>
+          <span class="skb-switch">
+            <input type="checkbox" role="switch" name={name} value={item.id} />
+            <span class="app-switch-track" aria-hidden="true"><span class="app-switch-thumb"></span></span>
+          </span>
         </label>
-      </div>
+      </li>
     ))}
-  </div>
+  </ul>
 </div>
 
 <style>
@@ -42,61 +45,62 @@ const position = appContent(language).myPage.positionChange;
     margin-top: 0;
   }
   .skb-sort-list {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
-    padding-top: 0.25rem;
+    container-type: inline-size;
+    margin-top: 0.25rem;
   }
   .skb-row {
     display: flex;
     align-items: stretch;
     box-sizing: border-box;
-    border: 1.5px solid var(--app-line-button);
-    border-radius: var(--app-radius-small);
-    background: var(--app-surface);
     color: var(--app-ink);
   }
   .skb-row label {
     display: flex;
     flex: 1;
     align-items: center;
-    gap: min(0.75rem, 3vw);
+    gap: 0.625rem;
     min-width: 0;
-    min-height: 3.5rem;
-    padding: 0.625rem min(0.875rem, 4vw) 0.625rem 4px;
+    min-height: 4.25rem;
+    padding: 0.375rem 0.75rem 0.375rem 0.25rem;
     font-size: 1.0625rem;
     font-weight: 600;
     line-height: 1.3;
     cursor: pointer;
   }
-  .skb-row label span {
+  .skb-words {
+    flex: 1;
     min-width: 0;
-  }
-  .skb-row input {
-    flex: none;
-    width: min(1.375rem, 7vw);
-    height: min(1.375rem, 7vw);
-    accent-color: var(--tfw-primary);
   }
   .skb-row :global(.app-image) {
     flex: none;
-    width: min(2rem, 10vw);
-    height: min(2rem, 10vw);
+    width: 2.5rem;
+    height: 2.5rem;
     object-fit: contain;
     mix-blend-mode: multiply;
   }
-  .skb-row:has(:checked) {
-    border-color: var(--app-blue);
-    background: var(--app-blue-light);
+  .skb-switch {
+    position: relative;
+    display: flex;
+    flex: none;
   }
-  .skb-row .app-swap-grip {
-    border-radius: calc(var(--app-radius-small) - 1.5px) 0 0 calc(var(--app-radius-small) - 1.5px);
+  /* The real field lies invisibly over the switch: keyboard, screen reader and form keep a native one. */
+  .skb-switch input {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
   }
-  /* Large text or a narrow phone: the words move below tick and picture and keep the whole width. */
-  .skb-sort-list {
-    container-type: inline-size;
+  .skb-row label:has(:focus-visible) {
+    outline: 3px solid var(--app-blue);
+    outline-offset: -4px;
+    border-radius: var(--app-radius-small);
   }
-  @container (max-width: 16rem) {
+  /* Large text or a very narrow phone: the words move below picture and switch and keep the whole width. */
+  @container (max-width: 19rem) {
     .skb-row .app-swap-grip {
       width: 44px;
     }
@@ -106,12 +110,18 @@ const position = appContent(language).myPage.positionChange;
       row-gap: 0.25rem;
       padding-inline-end: 2px;
     }
-    .skb-row label span {
+    .skb-switch {
+      margin-inline: auto 0.5rem;
+    }
+    .skb-words {
       flex: 1 0 100%;
+      order: 1;
     }
   }
   .skb-row.app-arrange-shadow {
     overflow: hidden;
+    border-radius: var(--app-radius-small);
+    background: var(--app-surface);
     transform: scale(1.02);
   }
 </style>

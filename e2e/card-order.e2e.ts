@@ -83,12 +83,35 @@ test('ticking never moves anything, and a grip never ticks', async ({ page }) =>
     await pause(page);
   }
   expect((await stored(page))!.bitten).toEqual(['jaNein', 'langsam', 'zeit']);
-  // The words tick as well.
+  // The words switch as well, and so does the switch itself.
+  await expect(page.getByRole('switch', { name: 'Direkt mit mir sprechen' })).not.toBeChecked();
   await page.locator('[data-swap-item] label').filter({ hasText: 'Direkt mit mir' }).click();
   await expect(page.locator('input[value="direkt"]')).toBeChecked();
   await grip(page, 'direkt').click();
   await expect(page.locator('input[value="direkt"]')).toBeChecked();
   expect(await page.locator('label button, button input, button button, label label').count()).toBe(0);
+});
+
+test('the same list as “My topics”: no gaps, the same row height, switch on the right', async ({ page }) => {
+  const rows = async (selector: string) => {
+    const all = await page.locator(selector).evaluateAll((list) =>
+      list.slice(0, 5).map((row) => {
+        const [r, track] = [row, row.querySelector('.app-switch-track')!].map((el) => el.getBoundingClientRect());
+        return { top: r.top, bottom: r.bottom, right: r.right - track.right, height: r.height };
+      }),
+    );
+    all.slice(1).forEach((r, i) => expect(Math.abs(r.top - all[i].bottom)).toBeLessThan(1));
+    return all[0];
+  };
+  await given(page, EDIT);
+  const card = await rows('[data-app-card-sort="bitten"] [data-swap-item]:visible');
+  const colour = (value: string) => page.locator(`input[value="${value}"] + .app-switch-track`).evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await colour('zeit')).not.toBe(await colour('direkt'));
+  await page.goto('/de/help/my-topics/');
+  await expect(page.locator('[data-topics] .app-topic-row').first()).toBeVisible();
+  const topic = await rows('[data-topics] .app-topic-row');
+  expect(Math.abs(card.height - topic.height)).toBeLessThanOrEqual(1);
+  expect(Math.abs(card.right - topic.right)).toBeLessThanOrEqual(1);
 });
 
 test('further requests and difficulties are arranged within their group; a choice does not reach into another one', async ({ page }) => {
@@ -122,7 +145,7 @@ test('mouse: a grip dragged onto another row swaps; words cannot be dragged, Esc
     if (!drop) await page.keyboard.press('Escape');
     await page.mouse.up();
   };
-  await drag(await middle(page, '[data-swap-item]:has([data-swap="zeit"]) label span'));
+  await drag(await middle(page, '[data-swap-item]:has([data-swap="zeit"]) .skb-words'));
   expect(await order(page)).toEqual(MAIN);
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
@@ -167,7 +190,7 @@ test('keyboard and screen reader: named grips, announced swap, focus stays with 
   await first.focus();
   await page.keyboard.press('Enter');
   await expect(first).toHaveAttribute('aria-pressed', 'true');
-  // Grip, tick, next grip.
+  // Grip, switch, next grip.
   await page.keyboard.press('Tab');
   await expect(page.locator('input[value="zeit"]')).toBeFocused();
   await page.keyboard.press('Tab');
@@ -277,7 +300,7 @@ for (const [name, width, height, size] of VIEWS)
         const over = await page.locator('[data-swap-item]:visible').evaluateAll((rows) =>
           rows.filter((row) => {
             const [g, l] = [...row.children].map((el) => el.getBoundingClientRect());
-            const words = row.querySelector('label span')!;
+            const words = row.querySelector('.skb-words')!;
             return g.right > l.left + 1 || l.right > row.getBoundingClientRect().right + 1 || words.scrollWidth > words.clientWidth + 1;
           }).length,
         );

@@ -7,7 +7,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Improved:** The Android app, not yet in Google Play, uses the same internal identifier as the iPhone app again. Nothing changes in how you use Tap for Words.
 - **New:** Under “My tiles” there is now “My topics”. Choose which topics “More words” shows, put them in the order you like, change their tiles and create topics of your own, with a symbol or your own photo. Until you change something, everything stays as it is.
 - **Improved:** Putting things in order now works the same everywhere: tap the six dots of two tiles or topics, or drag one onto the other, and the two change places. Everything else stays where it is. In “My tiles” the dots are now on the left.
-- **New:** On your aphasia card you decide what comes first. Under “Edit my card”, tap the six dots of two requests, or drag one onto the other, and they change places. Card, reading aloud, lock screen, print and picture follow. What is ticked stays ticked.
+- **New:** On your aphasia card you decide what comes first. Under “Edit my card”, tap the six dots of two requests, or drag one onto the other, and they change places. Card, reading aloud, lock screen, print and picture follow. A switch in every row, as in “My topics”, decides what is on the card.
 - **New:** Four more topics to switch on: conversation and wishes, food and drink, leisure and interests, feelings and well-being.
 - **New:** Four templates help you choose topics. You can adapt a template before you apply it, and undo it.
 - **Improved:** If you have changed the text or picture of a tile, “More words” now shows it your way in every topic. The public boards stay as they are.

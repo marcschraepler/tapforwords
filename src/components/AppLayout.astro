@@ -605,8 +605,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 0 1px rgba(0, 0, 0, 0.12);
     transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
   }
-  [role='switch'][aria-checked='true'] .app-switch-track { background: var(--app-switch-on); }
-  [role='switch'][aria-checked='true'] .app-switch-track::before {
+  :is([role='switch'][aria-checked='true'] .app-switch-track, input[role='switch']:checked + .app-switch-track) { background: var(--app-switch-on); }
+  :is([role='switch'][aria-checked='true'] .app-switch-track, input[role='switch']:checked + .app-switch-track)::before {
     right: auto;
     left: 0.75rem;
     width: 2px;
@@ -615,7 +615,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
     border-radius: 1px;
     background: var(--tfw-switch-thumb);
   }
-  [role='switch'][aria-checked='true'] .app-switch-thumb { transform: translateX(calc(var(--tfw-switch-breite) - var(--tfw-switch-hoehe))); }
+  :is([role='switch'][aria-checked='true'], input[role='switch']:checked + .app-switch-track) .app-switch-thumb { transform: translateX(calc(var(--tfw-switch-breite) - var(--tfw-switch-hoehe))); }
 
   /* Running text of the settings: the sentence below the header and the explanation of a section look the same (section 32). */
   .app-intro, .app-text { margin: 0; font-size: 1.0625rem; line-height: 1.6; color: var(--app-ink); overflow-wrap: anywhere; hyphens: auto; }
@@ -744,8 +744,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
   @media (forced-colors: active) {
     .app-switch-track { border: 2px solid ButtonText; }
     .app-switch-thumb { background: ButtonText; }
-    [role='switch'][aria-checked='true'] .app-switch-track { forced-color-adjust: none; background: Highlight; }
-    [role='switch'][aria-checked='true'] .app-switch-thumb { background: HighlightText; }
+    :is([role='switch'][aria-checked='true'] .app-switch-track, input[role='switch']:checked + .app-switch-track) { forced-color-adjust: none; background: Highlight; }
+    :is([role='switch'][aria-checked='true'], input[role='switch']:checked + .app-switch-track) .app-switch-thumb { background: HighlightText; }
   }
 
   .app-between {
