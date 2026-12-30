@@ -64,14 +64,9 @@ Before the first store release: the privacy policy (German, English, French) say
 
 ## D4. Metadata to prepare
 
-13 languages in the app; check which of them each store offers for its listing. Apple: name 30 characters, subtitle 30, description 4000, keywords 100 bytes, support address `/contact/`, privacy address. Google: name 30, short text 80, full text 4000. Portuguese as Portuguese (Brazil), because the texts are Brazilian. No prices, no other platforms, no therapy claims. Basis: existing `appDescription` in `sprechhilfe-texte`.
+13 languages in the app; check which of them each store offers for its listing. Apple: name 30 characters, subtitle 30, description 4000, keywords 100 bytes, support address `/contact/`, privacy address. Google: name 30, short text 80, full text 4000. Portuguese as Portuguese (Brazil), because the texts are Brazilian. No prices, no other platforms, no therapy claims. Drafts in all 13 languages: `store-listing.md`.
 
 **Draft review note:** "Tap for Words is a communication aid (AAC) for adults with aphasia. All content is bundled and works offline. No account is needed. Try: tap a tile, write a sentence, add a photo tile, record your own voice for it (the only use of the microphone; recordings are not sent to us), open the aphasia card, print it, save a backup. 'Find a word' opens ChatGPT only after the user taps; the text to be sent is the user's own description."
-
-## D4a. Short texts for 1.2.0
-
-- en: “Arrange your tiles, choose larger tiles, share written messages, and print your Home tiles.”
-- de: „Kacheln anordnen, größere Kacheln wählen, Nachrichten teilen, und die Startseite drucken.“
 
 ## D5. Questions for outside
 
@@ -97,15 +92,29 @@ Before the first store release: the privacy policy (German, English, French) say
 10. Fill in all D1 and D2 answers, metadata and screenshots. Submit. Start with a staged rollout on Google and phased release on Apple.
 11. Afterwards: changelog announcement, store links on the website (separate task).
 
-## D7. Medical device boundary (read 2026-12-22, no classification)
+## D7. Medical device boundary (read 2026-12-22 and 2026-12-30, no legal classification)
 
 Settle this **before** choosing categories, health declarations or a disclaimer.
 
-- EU: [MDCG 2019-11 rev. 1](https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en?filename=mdcg_2019_11_en.pdf) (June 2025, not legally binding), Annex IV, names an app that helps people with a communication disorder such as aphasia to talk by turning selected symbols into speech as an example of class I medical device software. That is close to this app's stated purpose.
+- EU: [MDCG 2019-11 rev. 1](https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en?filename=mdcg_2019_11_en.pdf) (June 2025, not legally binding), Annex IV, page 36, last example: an app intended to help people with a communication disorder, aphasia among the conditions named, to talk by turning selected symbols into spoken language is medical device software of class I under Rule 11c. That is this app's core function and stated purpose.
 - UK: the MHRA lists [communication aids](https://www.gov.uk/government/publications/assistive-technology-definition-and-safe-use/assistive-technology-definition-and-safe-use) among examples of medical devices; the claims made decide.
 - USA: [21 CFR 890.3710](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-890/subpart-D/section-890.3710) covers powered communication systems for *physical* impairment; whether it covers software for aphasia is open.
 - Google's sentence "not a medical device" is for unregulated health apps. It must not be used if the app is one.
 - The question concerns the website too, not only the store apps.
+
+**Working assumption (2026-12-30, not legal advice):** class I medical device under the EU regulation (MDR 2017/745), for the website and the store apps alike. The purpose decides, not a disclaimer, so rewording the texts does not solve it.
+
+- Class I without sterile or measuring function: the manufacturer assesses conformity without a notified body (Article 52(7)), keeps technical documentation (Annexes II and III), signs the EU declaration of conformity (Article 19) and registers itself and the device in EUDAMED ([factsheet of the Commission](https://health.ec.europa.eu/system/files/2021-07/md_mdcg_2021_factsheet-cl1_en_0.pdf)). Known from search results only; read the articles before relying on it.
+- Germany: if the status stays unclear, first the state authority, then an informal application to BfArM under section 6(2) MPDG ([BfArM](https://www.bfarm.de/EN/Medical-devices/Tasks/Differentiation-and-classification/_node.html)).
+- Not checked: whether the regulation applies to an app that is given away free, transition rules, costs.
+
+**Questions for a specialist in medical device law**
+
+1. Is the app a medical device of class I with the purpose as stated on the website and in `store-listing.md`?
+2. Does that also hold for a free app by a private person, and for the website that is already public?
+3. Which documents, registrations and labels are needed, and by when?
+4. May the website stay public in the meantime?
+5. Which category, device status (Apple) and health declaration (Google) follow from the answer?
 
 ## D8. What is still missing (2026-12-29)
 
@@ -119,7 +128,7 @@ In this order within each group. Details in the sections named.
 
 **Legal questions, before category and declarations**
 
-- [ ] Medical-device classification (D7), for the website as well.
+- [ ] Medical-device classification (D7), for the website as well: get the working assumption (class I) confirmed; questions are in D7.
 - [ ] Health declaration and disclaimer (questions 5 and 7).
 - [ ] Device backup with the aphasia card and voices (questions 3 and 6).
 - [ ] CC BY-SA for the French male voice; rights in the AI-generated tile pictures; licence of the project (D3).
@@ -136,6 +145,6 @@ In this order within each group. Details in the sections named.
 
 **Texts**
 
-- [ ] Descriptions in seven more languages (German and English are drafted).
+- [x] Descriptions in all 13 languages (drafts, 2026-12-30).
 - [ ] Native-speaker check of names, short texts and descriptions.
 - [ ] Marc's approval of names and texts.
