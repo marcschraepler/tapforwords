@@ -34,6 +34,7 @@ The settings screen has a stable, intentional information architecture (approved
 
 - The first group is reserved exclusively for personalizing the user's communication tools, the second exclusively for persistent application preferences.
 - Auxiliary actions must not be inserted into either group merely because they relate to communication boards or other existing features.
+- There is one voice for tiles and aphasia card, and it is chosen in the settings only. No voice row in “My aphasia card” or its editor (Marc, 30.12.2026).
 
 Rationale and reference structure: `docs/ios-hig-audit-and-design-system.md`, section 37.
 
@@ -59,7 +60,7 @@ Binding (Marc, 30.12.2026). Pattern, reasons and the audit of all views: `docs/i
 - Freely arranged content uses the common pattern: grip on the left, tapping two grips or dragging one onto the other swaps exactly these two, no separate mode.
 - New views use `swapping()` in `src/lib/client/drag.ts`; no own implementation of sorting.
 - The statements of the aphasia card can be switched on and arranged in the same list as “My topics” (Marc, 30.12.2026): main requests, further requests and difficulties, each within its group. Order and choice are stored separately; neither ever changes the other. A new statement goes to the end of its group.
-- The order of the card editor is a product decision: title, voice, main requests, further details, “Done” (`docs/aphasia-card-product-strategy.md`).
+- The order of the card editor is a product decision: title, main requests, further details, “Done” (`docs/aphasia-card-product-strategy.md`).
 - Other lists to choose from are not lists to sort. The order of the library, of languages and of navigation is fixed; Yes, No and Don't know keep their places.
 - Output (print, PDF, boards, card) takes the order of its source and has none of its own.
 - Learned positions never change by themselves.

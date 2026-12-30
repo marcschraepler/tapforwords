@@ -25,14 +25,10 @@ const t = f.helpPage;
 >
   <p class="app-voice-status" data-app-voice-status role="status">{f.client.voiceChecks}</p>
   <div data-app-voices role="radiogroup" aria-label={t.voiceLabel} hidden>
-    <div data-app-custom-group>
-      <h2 class="app-fieldtitle">{t.groupCustom}</h2>
-      <ul class="app-voices" role="list" data-app-custom-list data-m={t.male} data-w={t.weiblich} data-listen={t.listen} data-listen-label={t.listenLabel}></ul>
-    </div>
     <div data-app-device-group hidden>
       <h2 class="app-fieldtitle">{t.groupDevice}</h2>
       <p class="app-device-hint">{t.deviceNotice}</p>
-      <ul class="app-voices" role="list" data-app-voices-list data-m={t.kindWord.m} data-w={t.kindWord.w} data-listen={t.listen}></ul>
+      <ul class="app-voices" role="list" data-app-voices-list data-m={t.kindWord.m} data-w={t.kindWord.w} data-listen={t.listen} data-listen-label={t.listenLabel}></ul>
       <p class="app-only-one" data-app-only-one hidden>{t.onlyOne}</p>
     </div>
     <button type="button" class="app-more" data-app-more data-template={t.otherVoices} hidden>{t.otherVoices}</button>

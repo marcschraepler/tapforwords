@@ -711,7 +711,7 @@ describe('Sprechhilfe: gender of the voice', () => {
 describe.skipIf(!existsSync(page))('Sprechhilfe: voice tiles in the build', () => {
   const load = (path: string) => new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8'), 'text/html');
 
-  // The desired gender can always be chosen, thanks to the bundled voices (Marc, 07.12.2026).
+  // In the build both are there; the browser hides the choice where the device can speak with one gender only (one-voice.test.ts).
   it.each(LANGUAGES)('%s: the gender tiles are always there', (language) => {
     const f = appContent(language);
     const dok = load(f.pfade.ton);
@@ -722,8 +722,8 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: voice tiles in the build', () =
     expect(dok.querySelector('[data-app-voice-test], [data-app-load]')).toBeNull();
     expect(dok.querySelector('[data-app-voices] [data-app-test-mute]')).not.toBeNull();
     // Choosing a voice comes before downloading one.
-    const parts = [...load(f.pfade.stimme).querySelectorAll('[data-app-custom-list], [data-app-voices-list], [data-app-load]')];
-    expect(parts.map((el) => el.hasAttribute('data-app-load'))).toEqual([false, false, true]);
+    const parts = [...load(f.pfade.stimme).querySelectorAll('[data-app-voices-list], [data-app-load]')];
+    expect(parts.map((el) => el.hasAttribute('data-app-load'))).toEqual([false, true]);
     expect(dok.querySelector('[data-app-slower][role="switch"]')).not.toBeNull();
     expect(load(f.pfade.stimme).querySelector('[data-app-speed]')).toBeNull();
   });

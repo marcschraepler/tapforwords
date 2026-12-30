@@ -8,7 +8,10 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **New:** Under “My tiles” there is now “My topics”. Choose which topics “More words” shows, put them in the order you like, change their tiles and create topics of your own, with a symbol or your own photo. Until you change something, everything stays as it is.
 - **Improved:** Putting things in order now works the same everywhere: tap the six dots of two tiles or topics, or drag one onto the other, and the two change places. Everything else stays where it is. In “My tiles” the dots are now on the left.
 - **New:** On your aphasia card you decide what comes first. Under “Edit my card”, tap the six dots of two requests, or drag one onto the other, and they change places. Card, reading aloud, lock screen, print and picture follow. A switch in every row, as in “My topics”, decides what is on the card.
-- **Improved:** “Edit my card” now starts with the voice, so you reach it without scrolling. Below it stands the question of what helps you communicate.
+- **Improved:** Tiles and aphasia card speak with the same voice, and you choose it in one place: “Voice” in Settings. The extra entries in “My aphasia card” and “Edit my card” are gone.
+- **Improved:** If your device has no voice of the kind you chose for sentences you wrote yourself, “Voice” now says so and shows how to add one. “More voices” lists only the voices of your device.
+- **Improved:** In the Android app, “Male” and “Female” now also work with the voices of your device in Italian, Spanish, Portuguese, Dutch, Polish, Swedish, Turkish, Russian and Chinese.
+- **Fixed:** In some languages, such as Turkish and Chinese, tapping “Male” or “Female” changed nothing. The choice now appears only where your device can speak with both.
 - **New:** Four more topics to switch on: conversation and wishes, food and drink, leisure and interests, feelings and well-being.
 - **New:** Four templates help you choose topics. You can adapt a template before you apply it, and undo it.
 - **Improved:** If you have changed the text or picture of a tile, “More words” now shows it your way in every topic. The public boards stay as they are.

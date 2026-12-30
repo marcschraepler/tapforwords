@@ -101,7 +101,6 @@ describe('Tap for Words: the chosen voice applies to the next sentence', () => {
       <script type="application/json" id="app-audio">${JSON.stringify({ sprache: 'es', w: {}, m: {}, laden: {} })}</script>
       <div id="root">
         <div data-app-voices>
-          <div data-app-custom-group><ul data-app-custom-list data-w="F" data-m="M"></ul></div>
           <div data-app-device-group><ul data-app-voices-list></ul></div>
         </div>
       </div>
@@ -113,8 +112,7 @@ describe('Tap for Words: the chosen voice applies to the next sentence', () => {
     const root = document.getElementById('root')!;
     const show = voicesChoice(root, from.signal);
     show();
-    expect(root.querySelector<HTMLElement>('[data-app-custom-group]')!.hidden).toBe(true);
-    expect(root.querySelectorAll('[data-app-custom-list] li')).toHaveLength(0);
+    expect(root.querySelector<HTMLElement>('[data-app-device-group]')!.hidden).toBe(true);
     from.abort();
   });
 
@@ -138,7 +136,6 @@ describe('Tap for Words: the chosen voice applies to the next sentence', () => {
       <script type="application/json" id="app-audio">${JSON.stringify({ sprache: 'de', w: { Hallo: 'abc' }, m: {}, laden: {} })}</script>
       <div id="root">
         <div data-app-voices>
-          <div data-app-custom-group><ul data-app-custom-list data-w="F" data-m="M"></ul></div>
           <div data-app-device-group><ul data-app-voices-list data-w="weiblich" data-m="männlich"></ul></div>
         </div>
       </div>

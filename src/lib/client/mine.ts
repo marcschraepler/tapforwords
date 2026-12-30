@@ -1,8 +1,7 @@
 import { trackUmami } from '../umami-track';
-import { hasBundledVoice } from './audio';
 import { voiceLoad } from './download-controls';
-import { TEMPO_DEFAULT, customUid, gender, partsVoices, tempoName } from '../voice';
-import { SPEAK_EVENT, activeVoice, activeGender, testWith, setGender, setVoice, speak, speaksCurrent, voicesState, stop, stopMeant, availableVoices } from './speak';
+import { TEMPO_DEFAULT, gender, partsVoices, tempoName } from '../voice';
+import { SPEAK_EVENT, activeVoice, activeGender, choosableGenders, otherVoiceForOwnSentences, testWith, setGender, setVoice, speak, speaksCurrent, voicesState, stop, stopMeant, availableVoices } from './speak';
 import { read, write, STORAGE_KEYS } from './storage';
 import { fill, pageTexts } from './texts';
 import { mark } from './choice';
@@ -78,8 +77,8 @@ export function tempoChoice(root: HTMLElement, signal: AbortSignal): void {
 }
 
 /**
- * Voice selection: on “Stimme” two rows for gender, on “Weitere Stimmen” the
- * bundled voices and those of the device to listen to and choose.
+ * Voice selection: on “Stimme” two rows for gender, on “Weitere Stimmen” the voices of the device to listen to and choose.
+ * The recordings are not listed there: “Weiblich” would then mean one voice here and another one there.
  */
 export function voicesChoice(root: HTMLElement, signal: AbortSignal): () => void {
   const block = root.querySelector<HTMLElement>('[data-app-voices]');
@@ -87,8 +86,7 @@ export function voicesChoice(root: HTMLElement, signal: AbortSignal): () => void
   const choice = block.querySelector<HTMLElement>('[data-app-gender-choice]');
   const current = root.querySelector<HTMLElement>('[data-app-active-voice]');
   const list = block.querySelector<HTMLElement>('[data-app-voices-list]');
-  const custom = block.querySelector<HTMLElement>('[data-app-custom-list]');
-  const customGroup = block.querySelector<HTMLElement>('[data-app-custom-group]');
+  const ownSentences = block.querySelector<HTMLElement>('[data-app-own-sentences]');
   const device = block.querySelector<HTMLElement>('[data-app-device-group]');
   const showLoad = voiceLoad(block, signal);
   const onlyOne = block.querySelector<HTMLElement>('[data-app-only-one]');
@@ -119,8 +117,8 @@ export function voicesChoice(root: HTMLElement, signal: AbortSignal): () => void
     const listen = document.createElement('button');
     listen.type = 'button';
     listen.dataset.appListen = uri;
-    listen.textContent = list?.dataset.listen ?? custom?.dataset.listen ?? '';
-    listen.setAttribute('aria-label', fill(custom?.dataset.listenLabel ?? '', { name: listenName }));
+    listen.textContent = list?.dataset.listen ?? '';
+    listen.setAttribute('aria-label', fill(list?.dataset.listenLabel ?? '', { name: listenName }));
     li.append(button, listen);
     return li;
   };
@@ -143,9 +141,9 @@ export function voicesChoice(root: HTMLElement, signal: AbortSignal): () => void
       current.textContent = name.replace(/\s*\((premium|enhanced|erweitert|améliorée?)\)/i, '');
     }
     showLoad();
-    const bundled = (['w', 'm'] as const).filter((a) => hasBundledVoice(a));
-    custom?.replaceChildren(...bundled.map((a) => line(customUid(a), custom.dataset[a] ?? '', '', custom.dataset[a] ?? '')));
-    if (customGroup) customGroup.hidden = bundled.length === 0;
+    // A choice that changes nothing would look broken, for example Turkish with the only voice of the iPhone.
+    if (choice) choice.hidden = choosableGenders().length < 2;
+    if (ownSentences) ownSentences.hidden = !otherVoiceForOwnSentences();
     const withRegion = new Set(voices.map((s) => s.lang)).size > 1;
     const { front, rest } = more && moreList ? partsVoices(voices, activeVoice()) : { front: voices, rest: [] };
     list?.replaceChildren(...front.map((s) => devicesLine(s, withRegion)));

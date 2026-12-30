@@ -285,10 +285,10 @@ test('opened from the settings, the editor leads back to “My aphasia card”; 
   await page.locator('.app-dock [data-app-settings-link]').click();
   await expect(page).toHaveURL(/\/de\/help\/$/);
   await settle(page);
-  // Exactly one row for the card, and behind it edit, voice and save.
+  // Exactly one row for the card, and behind it edit and save.
   await expect(page.locator('[data-app-settings] a').filter({ hasText: 'Ausweis' })).toHaveCount(1);
   await manageCard(page);
-  await expect(page.locator('main a.app-path-link')).toHaveText([/Ausweis bearbeiten/, /Stimme/, /Speichern & teilen/]);
+  await expect(page.locator('main a.app-path-link')).toHaveText([/Ausweis bearbeiten/, /Speichern & teilen/]);
   const edit = page.locator('main a[href$="/my-card/edit/"]');
   const ways = [() => page.locator('[data-app-card-done]').click(), () => page.locator('[data-app-back]').click(), () => page.goBack()];
   for (const way of ways) {
@@ -335,14 +335,14 @@ test('the card is read aloud with the recordings of the chosen voice', async ({ 
   expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual(['Bitte nicht unterbrechen.']);
 });
 
-test('the voice is chosen from “My aphasia card”, also applies to the card in another language, and “Back” returns', async ({ page }) => {
-  await withCard(page, '/de/help/my-card/');
+test('the voice chosen in the settings also applies to the card, in another language too', async ({ page }) => {
+  await withCard(page, '/de/help/');
   await settle(page);
   await page.locator('main a[href$="/help/sound/"]').click();
   await settle(page);
   await page.locator('[data-app-gender="m"]').click();
   await page.locator('[data-app-back]').click();
-  await expect(page).toHaveURL(/\/de\/help\/my-card\/$/);
+  await expect(page).toHaveURL(/\/de\/help\/$/);
   await expect(page.locator('[data-app-gender-value]')).toHaveText('Männlich');
   await page.goto('/de/my-card/');
   await recorded(page);
@@ -352,53 +352,24 @@ test('the voice is chosen from “My aphasia card”, also applies to the card i
   expect(await page.evaluate(() => (window as unknown as { played: string[] }).played.every((x) => x.includes('/en/m/')))).toBe(true);
 });
 
-test('the voice settings lead back to where they were opened: editor, “My aphasia card” or settings', async ({ page }) => {
-  test.slow();
-  const back = () => page.locator('[data-app-back]').click();
+test('the voice settings lead back to the settings, by way of every page behind them', async ({ page }) => {
   const at = async (path: string) => {
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await settle(page);
   };
-  const voice = page.locator('main a[href$="/help/sound/"]');
-  const direct = page.locator('[name="bitten"][value="direkt"]');
-  await withCard(page, '/de/help/my-card/');
+  await page.goto('/de/help/');
   await settle(page);
-  await page.locator('main a[href$="/my-card/edit/"]').click();
-  await at('/my-card/edit/');
-  await expect(voice).toHaveCount(1);
-  await direct.check();
-  await voice.click();
-  await at('/help/sound/');
-  await page.locator('[data-app-gender="m"]').click();
-  await back();
-  await at('/de/my-card/edit/');
-  await expect(page.locator('[data-app-gender-value]')).toHaveText('Männlich');
-  await expect(direct).toBeChecked();
-  // By way of “More voices” and “No sound?”, and with the back button of the browser.
   for (const next of ['/help/choose-voice/', '/help/sound-help/'])
-    for (const step of [back, () => page.goBack()]) {
-      await voice.click();
+    for (const step of [() => page.locator('[data-app-back]').click(), () => page.goBack()]) {
+      await page.locator('main a[href$="/help/sound/"]').click();
       await at('/help/sound/');
       await page.locator(`main a[href$="${next}"]`).click();
       await at(next);
       await step();
       await at('/help/sound/');
       await step();
-      await at('/de/my-card/edit/');
+      await at('/de/help/');
     }
-  // “Done” still knows where the editor was opened.
-  await page.locator('[data-app-card-done]').click();
-  await at('/de/help/my-card/');
-  await voice.click();
-  await at('/help/sound/');
-  await back();
-  await at('/de/help/my-card/');
-  await back();
-  await at('/de/help/');
-  await page.locator('main a[href$="/help/sound/"]').click();
-  await at('/help/sound/');
-  await back();
-  await at('/de/help/');
   // Opened by its address in a new tab there is nothing to go back to: the settings.
   const tab = await page.context().newPage();
   await tab.goto('/de/help/sound/');
@@ -1102,7 +1073,7 @@ test('a tap on the board before the scripts have loaded holds the card out too, 
 test('used by keyboard, “My aphasia card” leads to every task and back with a visible focus', async ({ page }) => {
   await page.goto('/de/help/my-card/');
   await settle(page);
-  for (const [i, target] of ['my-card/edit', 'help/sound', 'my-card/save'].entries()) {
+  for (const [i, target] of ['my-card/edit', 'my-card/save'].entries()) {
     const row = page.locator('main a.app-path-link').nth(i);
     await page.keyboard.press('Tab');
     await row.focus();

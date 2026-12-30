@@ -117,7 +117,8 @@ test('the same list as “My topics”: no gaps, the same row height, switch on 
   await given(page, EDIT);
   const card = await rows('[data-app-card-sort="bitten"] [data-swap-item]:visible');
   const colour = (value: string) => page.locator(`input[value="${value}"] + .app-switch-track`).evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(await colour('zeit')).not.toBe(await colour('direkt'));
+  // The switches fade into their colour after loading.
+  await expect.poll(async () => (await colour('zeit')) !== (await colour('direkt'))).toBe(true);
   await page.goto('/de/help/my-topics/');
   await expect(page.locator('[data-topics] .app-topic-row').first()).toBeVisible();
   const topic = await rows('[data-topics] .app-topic-row');

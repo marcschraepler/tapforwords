@@ -16,6 +16,15 @@ Listen to every new recording before a release. The tools cannot tell whether a 
 
 The card is put together from what a person ticked, so there is no recording of the whole text. Each fixed piece has one (`cardSpeech` in `src/lib/card.ts`), and `speak.ts` plays them one after the other with a short pause. Own words have no recording: a downloaded voice then reads the whole card, otherwise the device voice says just that sentence. The card page also lists the card recordings of the other languages (`cardAudioDirectory`), so a card shown in another language keeps the chosen female or male voice; choosing the language stores them for use without internet.
 
+## One voice for everything
+
+Tiles and card use the same choice and the same function (`speak()`); `one-voice.test.ts` checks this in all languages with the voices of a new iPhone.
+
+- Without a choice a voice of the device says everything, own words included. A chosen gender is taken from the device if it has such a voice, otherwise from the recordings.
+- Most new iPhones have only a female voice per language. With “Male” the recordings speak and own words stay with the device. The voice settings then say so and lead to “Add voices”; an installed male voice takes over everything.
+- “More voices” lists only the voices of the device. The recordings are not there, because “Female” would mean two different voices.
+- “Male” and “Female” are shown only where the device can speak with both (not on a new iPhone in Turkish and Chinese).
+
 ## When a sentence changes its wording
 
 Add the former wording to `EARLIER_TEXTS` in `src/lib/audio-texts.ts` before running the command. People may have saved that sentence as their own tile; without a device voice, only the kept recording makes it audible.

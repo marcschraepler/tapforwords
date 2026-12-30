@@ -1,9 +1,9 @@
 ---
 /**
- * Edit the personal card, in an order Marc has decided (30.12.2026): voice, the six most common requests, “More about my card”,
+ * Edit the personal card, in an order Marc has decided (30.12.2026): the six most common requests, “More about my card”,
  * “Done”. Everything else waits behind “More about my card” in five closed groups that say what is filled in. Both views are one
- * form, so that nothing is lost when switching or saving. The voice row is here too, because visitors of the public card have no
- * other way to it (Marc, 27.12.2026).
+ * form, so that nothing is lost when switching or saving. There is no voice row: card and tiles
+ * speak with the one voice from the settings (Marc, 30.12.2026).
  * Lock screen and print are deliberately not here (docs/aphasia-card-product-strategy.md).
  */
 import { NATIVE } from '../../lib/native';
@@ -11,7 +11,6 @@ import { STORAGE_ERROR_APP } from '../../lib/native-texts';
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import CardSortList from './CardSortList.astro';
-import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { CARD_TEXTS } from '../../lib/card-texts';
 import { REQUEST_IMAGE, MAIN_REQUESTS, MORE_REQUESTS, CARD_MAX, DIFFICULT_IDS } from '../../lib/card';
@@ -66,9 +65,6 @@ const person = [
   <p slot="kopf" class="skb-status" data-app-card-status data-text={t.gespeichert} role="status"></p>
   <form class="skb-form" data-app-card-form>
     <div class="skb-ansicht" data-app-card-main>
-      <ul class="app-paths app-list-group app-with-symbol" role="list">
-        <li><Route href={f.pfade.ton} label={f.helpPage.areas.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: f.helpPage.male, w: f.helpPage.weiblich }} /></li>
-      </ul>
       <h2 class="skb-question">{c.editTitle}</h2>
       <CardSortList language={language} name="bitten" label={c.editTitle} items={requests(MAIN_REQUESTS)} />
       <button type="button" class="skb-gruppe-knopf" data-app-card-open-more>

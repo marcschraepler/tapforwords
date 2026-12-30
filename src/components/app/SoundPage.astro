@@ -19,7 +19,6 @@ const t = f.helpPage;
   heading={t.areas.ton.titel}
   intro={INTRO_TEXTS[language].voice}
   backHref={f.pfade.hilfe}
-  zurueckAuch={[f.pfade.karteVerwalten, f.pfade.karteBearbeiten]}
   jaNein={false}
   gear={false}
 >
@@ -35,6 +34,10 @@ const t = f.helpPage;
         </li>
       ))}
     </ul>
+    <div class="app-own-sentences" data-app-own-sentences hidden>
+      <p>{t.ownNotice}</p>
+      <a href={f.pfade.stimmenNeu}>{t.voicesLoad}</a>
+    </div>
     <p class="app-test-mute" data-app-test-mute role="status"></p>
 
     <ul class="app-sound-group app-list-group" role="list">
@@ -60,6 +63,11 @@ const t = f.helpPage;
 <style>
   [data-app-voices] .app-sound-group ~ .app-sound-group,
   [data-app-voices] ~ .app-sound-group { margin-top: 1.25rem; }
+  .app-sound-group[hidden] { display: none; }
+  .app-own-sentences { margin-top: 0.75rem; font-size: 1.0625rem; line-height: 1.4; }
+  .app-own-sentences[hidden] { display: none; }
+  .app-own-sentences p { margin: 0; }
+  .app-own-sentences a { display: inline-flex; align-items: center; min-height: var(--tap-min); color: var(--color-brand-blue-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .app-speed-special { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.5rem 0 0; font-size: 1rem; }
   .app-speed-special[hidden] { display: none; }
   .app-speed-default { min-height: var(--tap-min); padding: 0 0.5rem; border: 0; background: none; color: var(--color-brand-blue-dark); font-size: 1rem; font-weight: 700; text-decoration: underline; cursor: pointer; }

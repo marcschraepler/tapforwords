@@ -1,7 +1,7 @@
 ---
 /**
  * “My aphasia card” in the settings: the one place to change the card and to take it along (Marc, 27.12.2026).
- * Edit, voice, save and nothing else. The voice is the one of the whole app; people look for it here (Marc, 27.12.2026); the card itself is shown from the board, and the public tool keeps its own buttons (MyCardPage.astro).
+ * Edit, save and nothing else. The voice is the one of the whole app and is chosen in the settings only (Marc, 30.12.2026); the card itself is shown from the board, and the public tool keeps its own buttons (MyCardPage.astro).
  */
 import AppLayout from '../AppLayout.astro';
 import Route from './Route.astro';
@@ -31,7 +31,6 @@ const intro = INTRO_TEXTS[language].cardManage;
 >
   <ul class="app-paths app-list-group app-with-symbol" role="list">
     <li><Route href={f.pfade.karteBearbeiten} label={f.cardPage.editTitle} symbol="ph:pencil-simple-bold" /></li>
-    <li><Route href={f.pfade.ton} label={f.helpPage.areas.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: f.helpPage.male, w: f.helpPage.weiblich }} /></li>
     <li><Route href={f.pfade.karteSpeichern} label={CARD_TEXTS[language].saveShare} symbol="ph:download-simple-bold" /></li>
   </ul>
 </AppLayout>

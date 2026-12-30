@@ -24,17 +24,16 @@ describe('Aphasia card: the chosen voice reads it aloud', () => {
 });
 
 describe('Aphasia card: where the voice is chosen', () => {
-  it.each(LANGUAGES)('“My aphasia card” and the editor show the voice and lead to its settings, and back (%s)', (language) => {
+  // Marc's decision of 30.12.2026: one voice for everything, chosen in the settings only.
+  it.each(LANGUAGES)('neither “My aphasia card” nor the editor offers a voice of its own (%s)', (language) => {
     const f = appContent(language);
     const page = (path: string) => new DOMParser().parseFromString(readFileSync(`dist${path}index.html`, 'utf8'), 'text/html');
-    const manage = [...page(f.pfade.karteVerwalten).querySelectorAll('main a.app-path-link')].map((a) => a.getAttribute('href'));
-    expect(manage).toEqual([f.pfade.karteBearbeiten, f.pfade.ton, f.pfade.karteSpeichern]);
-    expect(page(f.pfade.karteBearbeiten).querySelectorAll(`a[href="${f.pfade.ton}"] [data-app-gender-value]`)).toHaveLength(1);
-    expect(JSON.parse(page(f.pfade.ton).querySelector('[data-app-back]')!.getAttribute('data-app-back-too')!)).toEqual([f.pfade.karteVerwalten, f.pfade.karteBearbeiten]);
+    for (const path of [f.pfade.karteVerwalten, f.pfade.karteBearbeiten]) expect(page(path).querySelectorAll(`main a[href="${f.pfade.ton}"], main [data-app-gender-value]`), path).toHaveLength(0);
+    expect(page(f.pfade.hilfe).querySelectorAll(`main a[href="${f.pfade.ton}"]`)).toHaveLength(1);
   });
 
   // Marc's decision of 30.12.2026 (docs/aphasia-card-product-strategy.md), not to be rearranged in passing.
-  it.each(LANGUAGES)('the editor keeps its order: title, voice, question with the requests, more, done (%s)', (language) => {
+  it.each(LANGUAGES)('the editor keeps its order: title, question with the requests, more, done (%s)', (language) => {
     const f = appContent(language);
     const page = new DOMParser().parseFromString(readFileSync(`dist${f.pfade.karteBearbeiten}index.html`, 'utf8'), 'text/html');
     expect(page.querySelector('h1 [data-app-card-main]')!.textContent).toBe(f.cardPage.editTitle);
@@ -43,7 +42,7 @@ describe('Aphasia card: where the voice is chosen', () => {
     expect([...main.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([CARD_TEXTS[language].editTitle]);
     expect(page.querySelectorAll('.app-intro')).toHaveLength(0);
     expect([...main.querySelectorAll('p')].map((p) => p.textContent)).toEqual([TOPIC_TEXTS[language].sortHint]);
-    const parts = [main.querySelector(`a[href="${f.pfade.ton}"]`), question, main.querySelector('[data-app-card-sort]'), main.querySelector('[data-app-card-open-more]'), page.querySelector('[data-app-card-done]')];
+    const parts = [question, main.querySelector('[data-app-card-sort]'), main.querySelector('[data-app-card-open-more]'), page.querySelector('[data-app-card-done]')];
     parts.slice(1).forEach((part, i) => expect(parts[i]!.compareDocumentPosition(part!) & Node.DOCUMENT_POSITION_FOLLOWING, String(i)).toBeTruthy());
   });
 

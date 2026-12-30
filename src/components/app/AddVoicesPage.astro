@@ -14,7 +14,7 @@ const t = f.helpPage;
   description={t.areas.stimmenNeu.description}
   heading={t.areas.stimmenNeu.titel}
   backHref={f.pfade.stimme}
-  zurueckAuch={[f.pfade.tonhilfe]}
+  zurueckAuch={[f.pfade.ton, f.pfade.tonhilfe]}
 >
   <p>{t.voicesNewNotice}</p>
   {Object.entries(t.voicesRoutes).map(([device, route]) => (

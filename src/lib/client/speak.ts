@@ -228,6 +228,15 @@ export const activeGender = (): Gender | null => {
   return !e ? null : e.typ === 'geraet' ? gender(e.stimme) : e.art;
 };
 
+/** The genders this device can really speak with, by a voice of its own or by the recordings. */
+export const choosableGenders = (): Gender[] => (['m', 'w'] as const).filter((kind) => hasBundledVoice(kind) || availableVoices().some((s) => gender(s) === kind));
+
+/** The recordings speak, but what the person wrote needs the device, which has no voice of this gender. */
+export const otherVoiceForOwnSentences = (): boolean => {
+  const e = decision();
+  return e?.typ === 'sprechhilfe' && !onDevice.has(e.art) && replacementVoice() !== null;
+};
+
 function remember(key: string, value: string | null): void {
   try {
     if (value === null) localStorage.removeItem(key);
@@ -239,21 +248,19 @@ function remember(key: string, value: string | null): void {
 
 /** A voice chosen by name also determines the gender for the other languages. */
 export function setVoice(voiceURI: string): void {
-  const kind = (['w', 'm'] as const).find((a) => voiceURI === customUid(a));
-  const chosen = kind ? null : chooseVoice(availableVoices(), pageTexts().language, voiceURI);
+  const chosen = chooseVoice(availableVoices(), pageTexts().language, voiceURI);
   remember(voicesKey(), voiceURI);
-  remember(STORAGE_KEYS.GENDER, kind ?? (chosen ? gender(chosen) : null));
+  remember(STORAGE_KEYS.GENDER, chosen ? gender(chosen) : null);
   storeRecordings();
 }
 
 export function setGender(kind: Gender): void {
   remember(STORAGE_KEYS.GENDER, kind);
   const previous = read(voicesKey());
-  if (previous !== customUid(kind)) {
-    const matching = chooseVoice(availableVoices(), pageTexts().language, previous, kind);
-    if (matching && gender(matching) === kind) remember(voicesKey(), matching.voiceURI);
-    else if (previous?.startsWith('sprechhilfe:')) remember(voicesKey(), null);
-  }
+  const matching = chooseVoice(availableVoices(), pageTexts().language, previous, kind);
+  // A voice of the device comes first: it also says what the person wrote.
+  if (matching && gender(matching) === kind) remember(voicesKey(), matching.voiceURI);
+  else if (previous?.startsWith('sprechhilfe:')) remember(voicesKey(), null);
   storeRecordings();
 }
 
@@ -261,11 +268,6 @@ const tempo = (): number => TEMPO[tempoName(read(STORAGE_KEYS.TEMPO))];
 
 /** Sample with exactly this voice, without changing the choice. */
 export function testWith(voiceURI: string, text: string): boolean {
-  const kind = (['w', 'm'] as const).find((a) => voiceURI === customUid(a));
-  if (kind) {
-    const source = audioAddress(text, kind);
-    return source ? play(text, source, null) : false;
-  }
   const choice = availableVoices().find((s) => s.voiceURI === voiceURI);
   return choice ? announcement(text, choice) : false;
 }
