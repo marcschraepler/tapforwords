@@ -188,13 +188,18 @@ export function writePage(
 
   /*
    * iOS lays the on-screen keyboard over the page instead of shrinking it: the large field then shrinks far enough
-   * that “Zeigen und sprechen” stays visible above the keyboard. Android shrinks the page itself.
+   * that the buttons below it stay visible above the keyboard. So does Chrome on Android; the Android app shrinks the page itself.
+   * Where too little of the field would remain, “Zeigen und sprechen” comes first.
    */
+  const FIELD_MIN = 96;
+  const writeActions = area.querySelector<HTMLElement>('.app-write-actions');
   const fieldFrame = area.querySelector<HTMLElement>('[data-app-writefield-frame]');
   const fitFieldToKeyboard = () => {
     const v = window.visualViewport;
-    const openArea = v && document.activeElement === field && keysMode === 'system' && window.innerHeight - v.height > 120;
     if (!fieldFrame) return;
+    // A tap on a button takes the focus first: if the field grew right then, the button would move away under the finger.
+    const inUse = document.activeElement === field || fieldFrame.style.height !== '';
+    const openArea = v && inUse && keysMode === 'system' && window.innerHeight - v.height > 120;
     if (!v || !openArea || !showButton || writeBoard?.hidden) {
       fieldFrame.style.removeProperty('height');
       fieldFrame.style.removeProperty('flex');
@@ -202,8 +207,9 @@ export function writePage(
       return;
     }
     const box = fieldFrame.getBoundingClientRect();
-    const below = showButton.getBoundingClientRect().bottom - box.bottom;
-    const height = v.offsetTop + v.height - box.top - below - 12;
+    const heightAbove = (last: HTMLElement) => v.offsetTop + v.height - box.top - (last.getBoundingClientRect().bottom - box.bottom) - 12;
+    const withActions = writeActions ? heightAbove(writeActions) : 0;
+    const height = withActions >= FIELD_MIN ? withActions : heightAbove(showButton);
     fieldFrame.style.flex = 'none';
     fieldFrame.style.minHeight = '0';
     fieldFrame.style.height = `${Math.max(height, 72)}px`;

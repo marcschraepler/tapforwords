@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { close, offlineReady, spoken, test, expect } from './helpers';
 
 const SIZES = [[320, 568], [375, 667], [390, 844]] as const;
@@ -101,4 +102,43 @@ test('Write: a text no voice can speak stays large and asks to be shown; with a 
   await page.locator('[data-app-show]').click();
   await expect.poll(() => spoken(page)).toEqual(['Bitte einen Kaffee']);
   await expect(page.locator('[data-app-no-voice]')).toBeHidden();
+});
+
+/** Chrome on Android and Safari lay the keyboard over the page: only the visual viewport gets smaller. */
+const openKeyboard = (page: Page, visible: number) => page.evaluate((height) => {
+  Object.defineProperty(window.visualViewport!, 'height', { configurable: true, get: () => height });
+  window.visualViewport!.dispatchEvent(new Event('resize'));
+}, visible);
+
+for (const [name, width, height, visible] of [['large phone', 448, 975, 507], ['small phone', 375, 667, 407]] as const) {
+  test(`with the keyboard open, “Find a word” stays above it (${name})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/de/write/');
+    const field = page.locator('#app-writefield');
+    await field.click();
+    const before = (await field.boundingBox())!.height;
+    await openKeyboard(page, visible);
+    for (const button of [page.locator('[data-app-show]'), page.locator('[data-app-mode="wort-finden"]')]) {
+      const box = (await button.boundingBox())!;
+      expect(box.y + box.height).toBeLessThanOrEqual(visible);
+    }
+    expect((await field.boundingBox())!.height).toBeGreaterThanOrEqual(90);
+    await openKeyboard(page, height);
+    expect((await field.boundingBox())!.height).toBeCloseTo(before, 0);
+    await field.click();
+    await openKeyboard(page, visible);
+    await page.locator('[data-app-mode="wort-finden"]').click();
+    await expect(page.locator('#app-wordfield')).toBeVisible();
+  });
+}
+
+test('with little room above the keyboard, “Show and speak” comes first and the field stays usable', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/de/write/');
+  const field = page.locator('#app-writefield');
+  await field.click();
+  await openKeyboard(page, 290);
+  const box = (await page.locator('[data-app-show]').boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(290);
+  expect((await field.boundingBox())!.height).toBeGreaterThanOrEqual(70);
 });

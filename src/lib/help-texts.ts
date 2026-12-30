@@ -5,6 +5,7 @@
 import type { Language } from './bases';
 import { appContent } from './app';
 import { fillProvider } from './find-word';
+import { WORD_FIND_ACTIVE } from './word-provider';
 import { BOARD_TEXTS } from './board-texts';
 import { TERMS } from './terms';
 import { HOME_TEXTS } from './home-texts';
@@ -78,7 +79,7 @@ const RAW: Record<Language, HelpTexts> = {
         { steps: ['Tippen Sie auf „{chooseSet}“ und dann auf eine Vorlage. Sie kommen zurück zu Ihrer Liste.', 'Passen Sie die Auswahl an. Mit „{undo}“ nehmen Sie die Vorlage zurück.', 'Erst „{fertig}“ speichert die neue Auswahl.'], saetze: ['Ihre Reihenfolge, eigene Themen und eigene Kacheln bleiben erhalten.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Tippen Sie unten auf „{schreiben}“.', 'Schreiben Sie, was Sie sagen möchten.', 'Tippen Sie auf „{showSpeak}“. Die App zeigt den Text groß und liest ihn vor.'], saetze: ['„{largeKeys}“ zeigt große Buchstaben statt der normalen Tastatur.'] },
+        { steps: ['Tippen Sie unten auf „{schreiben}“.', 'Schreiben Sie, was Sie sagen möchten.', 'Tippen Sie auf „{showSpeak}“. Die App zeigt den Text groß und liest ihn vor.'], saetze: ['„{largeKeys}“ zeigt große Buchstaben statt der normalen Tastatur.', 'Fehlt Ihnen ein Wort? Tippen Sie auf „{wort}“.'] },
         { titel: 'Text ändern', saetze: ['„{leeren}“ macht das Feld leer. Haben Sie aus Versehen geleert, tippen Sie auf „{undo}“.'] },
         { titel: 'Text aus einem Foto', saetze: ['Steht der Text auf einem Schild oder Zettel? Viele Smartphones können Text aus einem Foto kopieren. Fügen Sie ihn dann in das Textfeld ein.'] },
       ],
@@ -144,7 +145,7 @@ const RAW: Record<Language, HelpTexts> = {
         { steps: ['Tap “{chooseSet}”, then tap a template. You return to your list.', 'Adapt the selection. “{undo}” takes the template back.', 'Only “{fertig}” saves the new selection.'], saetze: ['Your order, your own topics and your own tiles stay as they are.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Tap “{schreiben}” at the bottom.', 'Write what you want to say.', 'Tap “{showSpeak}”. The app shows the text large and reads it aloud.'], saetze: ['“{largeKeys}” shows large letters instead of the standard keyboard.'] },
+        { steps: ['Tap “{schreiben}” at the bottom.', 'Write what you want to say.', 'Tap “{showSpeak}”. The app shows the text large and reads it aloud.'], saetze: ['“{largeKeys}” shows large letters instead of the standard keyboard.', 'Can’t think of a word? Tap “{wort}”.'] },
         { titel: 'Changing the text', saetze: ['“{leeren}” empties the field. If you cleared it by mistake, tap “{undo}”.'] },
         { titel: 'Text from a photo', saetze: ['Is the text on a sign or a note? Many smartphones can copy text from a photo. Then paste it into the text field.'] },
       ],
@@ -210,7 +211,7 @@ const RAW: Record<Language, HelpTexts> = {
         { steps: ['Touchez « {chooseSet} », puis un modèle. Vous revenez à votre liste.', 'Adaptez la sélection. « {undo} » retire le modèle.', 'Seul « {fertig} » enregistre la nouvelle sélection.'], saetze: ['Votre ordre, vos propres thèmes et vos propres cases sont conservés.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Touchez « {schreiben} » en bas.', 'Écrivez ce que vous voulez dire.', 'Touchez « {showSpeak} ». L’application affiche le texte en grand et le lit.'], saetze: ['« {largeKeys} » affiche de grandes lettres à la place du clavier normal.'] },
+        { steps: ['Touchez « {schreiben} » en bas.', 'Écrivez ce que vous voulez dire.', 'Touchez « {showSpeak} ». L’application affiche le texte en grand et le lit.'], saetze: ['« {largeKeys} » affiche de grandes lettres à la place du clavier normal.', 'Un mot vous manque ? Touchez « {wort} ».'] },
         { titel: 'Modifier le texte', saetze: ['« {leeren} » vide le champ. Si vous l’avez vidé par erreur, touchez « {undo} ».'] },
         { titel: 'Texte d’une photo', saetze: ['Le texte est sur un panneau ou un papier ? Beaucoup de smartphones peuvent copier le texte d’une photo. Collez-le ensuite dans le champ de texte.'] },
       ],
@@ -276,7 +277,7 @@ const RAW: Record<Language, HelpTexts> = {
         { steps: ['Tocchi «{chooseSet}» e poi un modello. Torna al Suo elenco.', 'Adatti la scelta. Con «{undo}» toglie di nuovo il modello.', 'Solo «{fertig}» salva la nuova scelta.'], saetze: ['Il Suo ordine, i Suoi temi e le Sue caselle restano.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Tocchi «{schreiben}» in basso.', 'Scriva quello che vuole dire.', 'Tocchi «{showSpeak}». L’app mostra il testo in grande e lo legge.'], saetze: ['«{largeKeys}» mostra lettere grandi al posto della tastiera normale.'] },
+        { steps: ['Tocchi «{schreiben}» in basso.', 'Scriva quello che vuole dire.', 'Tocchi «{showSpeak}». L’app mostra il testo in grande e lo legge.'], saetze: ['«{largeKeys}» mostra lettere grandi al posto della tastiera normale.', 'Le manca una parola? Tocchi «{wort}».'] },
         { titel: 'Modificare il testo', saetze: ['«{leeren}» svuota il campo. Se l’ha svuotato per errore, tocchi «{undo}».'] },
         { titel: 'Testo da una foto', saetze: ['Il testo è su un cartello o su un foglio? Molti smartphone possono copiare il testo da una foto. Poi lo incolli nel campo di testo.'] },
       ],
@@ -342,7 +343,7 @@ const RAW: Record<Language, HelpTexts> = {
         { steps: ['Toque «{chooseSet}» y luego una plantilla. Volverá a su lista.', 'Adapte la selección. Con «{undo}» retira la plantilla.', 'Solo «{fertig}» guarda la nueva selección.'], saetze: ['Su orden, sus temas propios y sus casillas propias se conservan.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Toque «{schreiben}» abajo.', 'Escriba lo que quiere decir.', 'Toque «{showSpeak}». La app muestra el texto en grande y lo lee.'], saetze: ['«{largeKeys}» muestra letras grandes en lugar del teclado normal.'] },
+        { steps: ['Toque «{schreiben}» abajo.', 'Escriba lo que quiere decir.', 'Toque «{showSpeak}». La app muestra el texto en grande y lo lee.'], saetze: ['«{largeKeys}» muestra letras grandes en lugar del teclado normal.', '¿Le falta una palabra? Toque «{wort}».'] },
         { titel: 'Cambiar el texto', saetze: ['«{leeren}» vacía el campo. Si lo vació por error, toque «{undo}».'] },
         { titel: 'Texto de una foto', saetze: ['¿El texto está en un cartel o en un papel? Muchos teléfonos pueden copiar el texto de una foto. Después, péguelo en el campo de texto.'] },
       ],
@@ -408,7 +409,7 @@ const RAW: Record<Language, HelpTexts> = {
         { steps: ['Toque em «{chooseSet}» e depois em um modelo. Você volta para a sua lista.', 'Adapte a seleção. Com «{undo}», você retira o modelo.', 'Só «{fertig}» salva a nova seleção.'], saetze: ['A sua ordem, os seus temas próprios e os seus blocos próprios continuam.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Toque em «{schreiben}» embaixo.', 'Escreva o que você quer dizer.', 'Toque em «{showSpeak}». O app mostra o texto grande e lê em voz alta.'], saetze: ['«{largeKeys}» mostra letras grandes no lugar do teclado normal.'] },
+        { steps: ['Toque em «{schreiben}» embaixo.', 'Escreva o que você quer dizer.', 'Toque em «{showSpeak}». O app mostra o texto grande e lê em voz alta.'], saetze: ['«{largeKeys}» mostra letras grandes no lugar do teclado normal.', 'Falta uma palavra? Toque em «{wort}».'] },
         { titel: 'Mudar o texto', saetze: ['«{leeren}» limpa o campo. Se limpou por engano, toque em «{undo}».'] },
         { titel: 'Texto de uma foto', saetze: ['O texto está em uma placa ou em um papel? Muitos celulares podem copiar o texto de uma foto. Depois, cole no campo de texto.'] },
       ],
@@ -474,7 +475,7 @@ const RAW: Record<Language, HelpTexts> = {
         { steps: ['Tik op ‘{chooseSet}’ en dan op een sjabloon. U komt terug bij uw lijst.', 'Pas de keuze aan. Met ‘{undo}’ haalt u het sjabloon weer weg.', 'Pas ‘{fertig}’ slaat de nieuwe keuze op.'], saetze: ['Uw volgorde, eigen onderwerpen en eigen tegels blijven bewaard.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Tik onderaan op ‘{schreiben}’.', 'Schrijf wat u wilt zeggen.', 'Tik op ‘{showSpeak}’. De app toont de tekst groot en leest hem voor.'], saetze: ['‘{largeKeys}’ toont grote letters in plaats van het gewone toetsenbord.'] },
+        { steps: ['Tik onderaan op ‘{schreiben}’.', 'Schrijf wat u wilt zeggen.', 'Tik op ‘{showSpeak}’. De app toont de tekst groot en leest hem voor.'], saetze: ['‘{largeKeys}’ toont grote letters in plaats van het gewone toetsenbord.', 'Kunt u niet op een woord komen? Tik op ‘{wort}’.'] },
         { titel: 'De tekst wijzigen', saetze: ['‘{leeren}’ maakt het veld leeg. Per ongeluk leeggemaakt? Tik dan op ‘{undo}’.'] },
         { titel: 'Tekst van een foto', saetze: ['Staat de tekst op een bord of briefje? Veel smartphones kunnen tekst uit een foto kopiëren. Plak de tekst daarna in het tekstveld.'] },
       ],
@@ -540,7 +541,7 @@ const RAW: Record<Language, HelpTexts> = {
         { steps: ['Tryck på ”{chooseSet}” och sedan på en mall. Du kommer tillbaka till din lista.', 'Anpassa urvalet. Med ”{undo}” tar du tillbaka mallen.', 'Först ”{fertig}” sparar det nya urvalet.'], saetze: ['Din ordning, dina egna ämnen och dina egna rutor finns kvar.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Tryck på ”{schreiben}” längst ner.', 'Skriv det du vill säga.', 'Tryck på ”{showSpeak}”. Appen visar texten stort och läser upp den.'], saetze: ['”{largeKeys}” visar stora bokstäver i stället för det vanliga tangentbordet.'] },
+        { steps: ['Tryck på ”{schreiben}” längst ner.', 'Skriv det du vill säga.', 'Tryck på ”{showSpeak}”. Appen visar texten stort och läser upp den.'], saetze: ['”{largeKeys}” visar stora bokstäver i stället för det vanliga tangentbordet.', 'Saknar du ett ord? Tryck på ”{wort}”.'] },
         { titel: 'Ändra texten', saetze: ['”{leeren}” tömmer fältet. Har du tömt det av misstag, tryck på ”{undo}”.'] },
         { titel: 'Text från ett foto', saetze: ['Står texten på en skylt eller en lapp? Många telefoner kan kopiera text från ett foto. Klistra sedan in den i textfältet.'] },
       ],
@@ -606,7 +607,7 @@ const RAW: Record<Language, HelpTexts> = {
         { steps: ['Dotknij „{chooseSet}”, a potem szablonu. Wrócisz do swojej listy.', 'Dopasuj wybór. „{undo}” wycofuje szablon.', 'Dopiero „{fertig}” zapisuje nowy wybór.'], saetze: ['Twoja kolejność, własne tematy i własne kafelki zostają.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Dotknij „{schreiben}” na dole.', 'Napisz to, co chcesz powiedzieć.', 'Dotknij „{showSpeak}”. Aplikacja pokaże tekst w dużym rozmiarze i go odczyta.'], saetze: ['„{largeKeys}” pokazuje duże litery zamiast zwykłej klawiatury.'] },
+        { steps: ['Dotknij „{schreiben}” na dole.', 'Napisz to, co chcesz powiedzieć.', 'Dotknij „{showSpeak}”. Aplikacja pokaże tekst w dużym rozmiarze i go odczyta.'], saetze: ['„{largeKeys}” pokazuje duże litery zamiast zwykłej klawiatury.', 'Brakuje Ci słowa? Dotknij „{wort}”.'] },
         { titel: 'Zmiana tekstu', saetze: ['„{leeren}” czyści pole. Jeśli wyczyścisz je przez pomyłkę, dotknij „{undo}”.'] },
         { titel: 'Tekst ze zdjęcia', saetze: ['Tekst jest na tabliczce lub kartce? Wiele smartfonów potrafi skopiować tekst ze zdjęcia. Potem wklej go w pole tekstowe.'] },
       ],
@@ -672,7 +673,7 @@ const RAW: Record<Language, HelpTexts> = {
         { steps: ['“{chooseSet}” satırına, sonra bir şablona dokunun. Listenize geri dönersiniz.', 'Seçimi uyarlayın. “{undo}” şablonu geri alır.', 'Yeni seçimi yalnızca “{fertig}” kaydeder.'], saetze: ['Sıranız, kendi konularınız ve kendi kutucuklarınız kalır.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Aşağıdaki “{schreiben}” düğmesine dokunun.', 'Söylemek istediğinizi yazın.', '“{showSpeak}” düğmesine dokunun. Uygulama yazıyı büyük gösterir ve sesli okur.'], saetze: ['“{largeKeys}” standart klavye yerine büyük harfler gösterir.'] },
+        { steps: ['Aşağıdaki “{schreiben}” düğmesine dokunun.', 'Söylemek istediğinizi yazın.', '“{showSpeak}” düğmesine dokunun. Uygulama yazıyı büyük gösterir ve sesli okur.'], saetze: ['“{largeKeys}” standart klavye yerine büyük harfler gösterir.', 'Aklınıza bir kelime gelmiyor mu? “{wort}” düğmesine dokunun.'] },
         { titel: 'Metni değiştirme', saetze: ['“{leeren}” alanı boşaltır. Yanlışlıkla olduysa “{undo}” düğmesine dokunun.'] },
         { titel: 'Fotoğraftaki metin', saetze: ['Yazı bir tabelada ya da kâğıtta mı? Birçok akıllı telefon fotoğraftaki yazıyı kopyalayabilir. Sonra metin alanına yapıştırın.'] },
       ],
@@ -738,7 +739,7 @@ const RAW: Record<Language, HelpTexts> = {
         { steps: ['Торкніться «{chooseSet}», а потім шаблону. Ви повернетеся до свого списку.', 'Змініть вибір під себе. «{undo}» скасовує шаблон.', 'Лише «{fertig}» зберігає новий вибір.'], saetze: ['Ваш порядок, власні теми та власні плитки залишаються.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Торкніться «{schreiben}» унизу.', 'Напишіть, що хочете сказати.', 'Торкніться «{showSpeak}». Застосунок покаже текст великим і озвучить його.'], saetze: ['«{largeKeys}» показує великі літери замість звичайної клавіатури.'] },
+        { steps: ['Торкніться «{schreiben}» унизу.', 'Напишіть, що хочете сказати.', 'Торкніться «{showSpeak}». Застосунок покаже текст великим і озвучить його.'], saetze: ['«{largeKeys}» показує великі літери замість звичайної клавіатури.', 'Бракує слова? Торкніться «{wort}».'] },
         { titel: 'Змінити текст', saetze: ['«{leeren}» очищає поле. Якщо це сталося випадково, торкніться «{undo}».'] },
         { titel: 'Текст із фото', saetze: ['Текст на вивісці чи папірці? Багато смартфонів можуть скопіювати текст із фото. Потім вставте його в текстове поле.'] },
       ],
@@ -804,7 +805,7 @@ const RAW: Record<Language, HelpTexts> = {
         { steps: ['Коснитесь «{chooseSet}», а затем шаблона. Вы вернётесь к своему списку.', 'Измените выбор под себя. «{undo}» отменяет шаблон.', 'Только «{fertig}» сохраняет новый выбор.'], saetze: ['Ваш порядок, свои темы и свои плитки остаются.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Коснитесь «{schreiben}» внизу.', 'Напишите, что хотите сказать.', 'Коснитесь «{showSpeak}». Приложение покажет текст крупно и озвучит его.'], saetze: ['«{largeKeys}» показывает большие буквы вместо обычной клавиатуры.'] },
+        { steps: ['Коснитесь «{schreiben}» внизу.', 'Напишите, что хотите сказать.', 'Коснитесь «{showSpeak}». Приложение покажет текст крупно и озвучит его.'], saetze: ['«{largeKeys}» показывает большие буквы вместо обычной клавиатуры.', 'Не хватает слова? Коснитесь «{wort}».'] },
         { titel: 'Изменить текст', saetze: ['«{leeren}» очищает поле. Если это вышло случайно, коснитесь «{undo}».'] },
         { titel: 'Текст с фото', saetze: ['Текст на вывеске или листке? Многие смартфоны умеют копировать текст с фото. Затем вставьте его в текстовое поле.'] },
       ],
@@ -870,7 +871,7 @@ const RAW: Record<Language, HelpTexts> = {
         { steps: ['点“{chooseSet}”，再点一个模板。您会回到自己的列表。', '调整选择。点“{undo}”可以撤回模板。', '点“{fertig}”之后，新的选择才会保存。'], saetze: ['您的顺序、自己的主题和自己的图卡都会保留。'] },
       ],
       hilfeSchreiben: [
-        { steps: ['点下面的“{schreiben}”。', '写下您想说的话。', '点“{showSpeak}”。应用会把文字放大显示并读出来。'], saetze: ['用设备的键盘输入，拼音或手写都可以。'] },
+        { steps: ['点下面的“{schreiben}”。', '写下您想说的话。', '点“{showSpeak}”。应用会把文字放大显示并读出来。'], saetze: ['用设备的键盘输入，拼音或手写都可以。', '想不起某个词？点“{wort}”。'] },
         { titel: '修改文字', saetze: ['“{leeren}”会清空文字。如果点错了，请点“{undo}”。'] },
         { titel: '照片中的文字', saetze: ['文字在牌子或纸条上？很多手机可以从照片里复制文字，然后粘贴到输入框里。'] },
       ],
@@ -899,7 +900,7 @@ const RAW: Record<Language, HelpTexts> = {
 
 function fill<T>(value: T, values: Record<string, string>): T {
   if (typeof value === 'string') return fillProvider(value.replace(/\{(\w+)\}/g, (whole, name: string) => values[name] ?? whole)) as T;
-  if (Array.isArray(value)) return value.map((w) => fill(w, values)) as T;
+  if (Array.isArray(value)) return value.filter((w) => WORD_FIND_ACTIVE || typeof w !== 'string' || !w.includes('{wort}')).map((w) => fill(w, values)) as T;
   return Object.fromEntries(Object.entries(value as object).map(([k, w]) => [k, fill(w, values)])) as T;
 }
 

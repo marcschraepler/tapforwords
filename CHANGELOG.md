@@ -4,6 +4,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** The help page “Write” now mentions “Find a word”, the button below the text field for when you cannot think of a word.
+- **Fixed:** On “Write”, the phone’s keyboard covered “Find a word” and “Clear”. The text field now makes room, so both stay visible above the keyboard.
+
 ## [1.24.0] - 2026-12-30
 
 - **Improved:** The Android app, not yet in Google Play, uses the same internal identifier as the iPhone app again. Nothing changes in how you use Tap for Words.

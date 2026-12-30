@@ -63,6 +63,12 @@ describe('Sprechhilfe: help', () => {
     for (const path of [f.pfade.wortFinden, f.pfade.install]) expect(back(path), path).toBe(f.pfade.anleitung);
   });
 
+  it.each(LANGUAGES)('names the button “Wort finden” in the help on writing, as it is called there (%s)', (language) => {
+    const f = appContent(language);
+    const button = doc(f.pfade.schreiben).querySelector('[data-app-mode="wort-finden"]')!.textContent!.trim();
+    expect(sentences(f.pfade.hilfeSchreiben, '.app-article p').filter((s) => s.includes(button))).toHaveLength(1);
+  });
+
   it.each(LANGUAGES)('shows steps and notes under “Ein Wort finden” with only the provider link (%s)', (language) => {
     const f = appContent(language);
     const w = helpTexts(language).wort;
