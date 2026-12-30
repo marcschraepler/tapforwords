@@ -167,6 +167,10 @@ test('mouse: a grip dragged onto another row swaps; words cannot be dragged, Esc
   expect(await order(page)).toEqual(swapped(MAIN, 'zeit', 'aufschreiben'));
   await expect(page.locator('.app-arrange-shadow, [data-app-chosen], [data-app-target]')).toHaveCount(0);
   expect((await stored(page))!.bitten.sort()).toEqual([...CARD.bitten].sort());
+  // Going on with the keyboard: the very first press counts.
+  await expect(grip(page, 'zeit')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(grip(page, 'zeit')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('finger: hold and drag swaps; a swipe across the grips scrolls and swaps nothing', async ({ browser, baseURL }) => {

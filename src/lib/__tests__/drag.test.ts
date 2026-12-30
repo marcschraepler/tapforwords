@@ -94,6 +94,26 @@ describe('Drag gesture', () => {
     expect(atStore).toHaveBeenCalledWith(a, b, expect.anything());
   });
 
+  it.each(['Enter', ' '])('the first press of a key after a drag without a click counts: "%s"', (key) => {
+    pointer('pointerdown', a, 50, 130, 'mouse');
+    pointer('pointermove', a, 50, 230, 'mouse');
+    pointer('pointerup', a, 50, 230, 'mouse');
+    a.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    a.click();
+    expect(click).toHaveBeenCalledTimes(1);
+  });
+
+  it('Escape during a drag still swallows the click of the release', () => {
+    const { abbrechen } = drag({ signal: from.signal, container, strip: () => ({ top: 0, bottom: 600 }), atStore, atTip });
+    pointer('pointerdown', a, 50, 130, 'mouse');
+    pointer('pointermove', a, 50, 230, 'mouse');
+    a.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    abbrechen();
+    pointer('pointerup', a, 50, 230, 'mouse');
+    a.click();
+    expect(click).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['außerhalb losgelassen', () => (pointer('pointermove', a, 50, 400), pointer('pointerup', a, 50, 400))],
     ['vom System abgebrochen', () => pointer('pointercancel', a, 50, 230)],

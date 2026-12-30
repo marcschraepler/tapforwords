@@ -181,6 +181,8 @@ export function drag(w: Effect): { abbrechen: () => boolean } {
     },
     { capture: true, signal },
   );
+  // The browser often reports no click after a drag; without this, the next press of a key would be swallowed in its place.
+  container.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (swallowClick = false), { capture: true, signal });
   signal.addEventListener('abort', cleanUp);
   return { abbrechen: cancel };
 }
