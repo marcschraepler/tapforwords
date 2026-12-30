@@ -132,12 +132,16 @@ test('further requests and difficulties are arranged within their group; a choic
   await openMore(page, 0, 1);
   await expect(page.locator('[data-app-chosen]')).toHaveCount(0);
   await grip(page, 'tempo').click();
+  await pause(page);
   await grip(page, 'lesen').click();
   await expect(page.locator('[data-app-chosen]')).toHaveCount(1);
+  await pause(page);
   await grip(page, 'zahlen').click();
   expect(await order(page, 1)).toEqual(MORE);
   expect(await order(page, 2)).toEqual(swapped(DIFFICULT, 'zahlen', 'lesen'));
+  await pause(page);
   await grip(page, 'tempo').click();
+  await pause(page);
   await grip(page, 'kurzeSaetze').click();
   expect(await order(page, 1)).toEqual(swapped(MORE, 'tempo', 'kurzeSaetze'));
   expect(await order(page, 0)).toEqual(MAIN);

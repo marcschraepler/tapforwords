@@ -86,7 +86,7 @@ Binding (Marc, 30.12.2026). Pattern, reasons and the audit of all views: `docs/i
 - Freely arranged content uses the common pattern: grip on the left, tapping two grips or dragging one onto the other swaps exactly these two, no separate mode.
 - New views use `swapping()` in `src/lib/client/drag.ts`; no own implementation of sorting.
 - The statements of the aphasia card can be switched on and arranged in the same list as “My topics” (Marc, 30.12.2026): main requests, further requests and difficulties, each within its group. Order and choice are stored separately; neither ever changes the other. A new statement goes to the end of its group.
-- The order of the card editor is a product decision: title, main requests, further details, “Done” (`docs/aphasia-card-product-strategy.md`).
+- The order of the card editor is a product decision: title, main requests, further details, personal details, “Done” (`docs/aphasia-card-product-strategy.md`).
 - Other lists to choose from are not lists to sort. The order of the library, of languages and of navigation is fixed; Yes, No and Don't know keep their places.
 - Output (print, PDF, boards, card) takes the order of its source and has none of its own.
 - Learned positions never change by themselves.

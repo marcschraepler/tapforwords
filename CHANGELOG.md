@@ -10,6 +10,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Improved:** “My tiles” in Settings is now called “My Home”. You still create tiles there, put them in order and choose how many stand on a page.
 - **Improved:** Everything has one name now. “More words” is called “Topics”, with the same list symbol as “My topics” in Settings, and the start page is called “Home”. Every button stays in its place.
 - **New:** On your aphasia card you decide what comes first. Under “Edit my card”, tap the six dots of two requests, or drag one onto the other, and they change places. Card, reading aloud, lock screen, print and picture follow. A switch in every row, as in “My topics”, decides what is on the card.
+- **New:** Your name, a contact person and their phone number now have their own section under “Edit my card”, after the statements. All three are optional. On the card, your name stands below “I have aphasia” and the contact person at the end; what you leave empty does not appear. An international number typed in one go is spaced so that it is easier to read.
+- **Improved:** When you add name and contact to a picture, a PDF, a printout or the lock screen, the app says that others can then see them. As before, they are left out until you tick them.
 - **Improved:** Tiles and aphasia card speak with the same voice, and you choose it in one place: “Voice” in Settings. The extra entries in “My aphasia card” and “Edit my card” are gone.
 - **Improved:** If your device has no voice of the kind you chose for sentences you wrote yourself, “Voice” now says so and shows how to add one. “More voices” lists only the voices of your device.
 - **Improved:** In the Android app, “Male” and “Female” now also work with the voices of your device in Italian, Spanish, Portuguese, Dutch, Polish, Swedish, Turkish, Russian and Chinese.
@@ -24,6 +26,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Improved:** The hint for putting things in order says the same everywhere: for tiles, topics and the statements on your aphasia card.
 - **Improved:** The website says in fewer words what Tap for Words does and that you can arrange tiles and topics yourself. The link beside the app is now called “Topics”, like the page it opens.
 - **Improved:** On the website, “Try it” is now a button at the top right of every page. The large blue buttons in the middle of “About the app” and “For professionals” are gone, so the text reads without interruption.
+- **Data:** Name, contact person and phone number are stored only on your device, as before, and are included in your backup. Details you have already entered stay, and older backups still work.
 - **Data:** The order of your aphasia card is stored on your device with the card and is included in your backup. Existing cards look the same until you change the order.
 - **Data:** Your topics, their order and their photos are stored on your device and are included in your backup. Older backups still work and leave the order of your topics as it is; new topics from them go to the end. “Delete my data” also deletes your own topics.
 

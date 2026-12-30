@@ -76,7 +76,7 @@ const ways = [
       <p class="app-hint">{c.checkContent}</p>
       <label class="ss-contact" data-app-card-image-contact hidden>
         <input type="checkbox" autocomplete="off" />
-        <span>{c.withContact}</span>
+        <span>{c.withContact}<span class="ss-note">{c.contactVisible}</span></span>
       </label>
       <p class="app-hint ss-status" role="status" data-app-card-image-sheet-status data-text={c.preparing}></p>
       <img class="ss-preview" alt={c.preview} data-app-card-image-preview hidden />
@@ -139,6 +139,7 @@ const ways = [
   .sk-image :global(.sk-idcard-brand) { display: block; font-size: 16px; }
   .sk-image :global(.sk-idcard-brand svg) { display: none; }
   .sk-image :global(.sk-idcard-title) { margin: 2px 0 0; font-size: 31px; }
+  .sk-image :global(.sk-idcard-name) { margin: 2px 0 0; font-size: 22px; }
   .sk-image :global(.sk-idcard-short) { margin: 2px 0 0; font-size: 18px; color: #ffffff; }
   .sk-image :global(.sk-idcard-body) { gap: 18px; padding: 20px 24px; }
   .sk-image :global(.sk-idcard-requests) { gap: 12px; }
@@ -150,7 +151,8 @@ const ways = [
   .sk-image :global(.sk-idcard-pills) { display: grid; gap: 4px; }
   .sk-image :global(.sk-idcard-pills .sk-difficulty-pill) { display: block; padding: 0 0 0 18px; border: 0; background: transparent; color: #14283d; font-size: 19px; }
   .sk-image :global(.sk-idcard-thanks) { font-size: 18px; }
-  .sk-image :global(.sk-idcard-footer) { gap: 10px; padding-top: 16px; }
+  .sk-image :global(.sk-idcard-footer) { gap: 10px; }
+  .sk-image :global(.sk-idcard-body > :not([hidden]) ~ .sk-idcard-footer) { padding-top: 16px; }
   .sk-image :global(.sk-idcard-small) { font-size: 16px; }
   .sk-image :global(.sk-idcard-value), .sk-image :global(.sk-idcard-value-quiet) { margin: 2px 0 0; font-size: 19px; }
   .sk-image .sk-image-address { margin: 0; padding: 14px 24px 22px; font-size: 18px; font-weight: 700; line-height: 1.3; text-align: center; color: #07549a; }

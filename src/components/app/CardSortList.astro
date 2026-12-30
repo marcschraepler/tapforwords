@@ -45,6 +45,13 @@ const position = appContent(language).myPage.positionChange;
   /* A block of its own: inside a grid the hint could not stay below the header. */
   .skb-sort .app-arrange-text {
     margin-top: 0;
+    font-weight: 400;
+    color: var(--app-quiet);
+  }
+  /* The next step stands out; only the words change weight, so the rows below keep their place. */
+  .skb-sort:has([data-app-chosen]) .app-arrange-text > span {
+    font-weight: 600;
+    color: var(--app-ink);
   }
   .skb-sort-list {
     container-type: inline-size;

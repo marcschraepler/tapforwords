@@ -33,16 +33,19 @@ describe('Aphasia card: where the voice is chosen', () => {
   });
 
   // Marc's decision of 30.12.2026 (docs/aphasia-card-product-strategy.md), not to be rearranged in passing.
-  it.each(LANGUAGES)('the editor keeps its order: title, question with the requests, more, done (%s)', (language) => {
+  it.each(LANGUAGES)('the editor keeps its order: title, question with the requests, more, personal details, done (%s)', (language) => {
     const f = appContent(language);
     const page = new DOMParser().parseFromString(readFileSync(`dist${f.pfade.karteBearbeiten}index.html`, 'utf8'), 'text/html');
     expect(page.querySelector('h1 [data-app-card-main]')!.textContent).toBe(f.cardPage.editTitle);
     const main = page.querySelector('form [data-app-card-main]')!;
-    const question = main.querySelector('h2')!;
-    expect([...main.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([CARD_TEXTS[language].editTitle]);
+    const c = CARD_TEXTS[language];
+    const [question, person] = main.querySelectorAll('h2');
+    expect([...main.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([c.editTitle, c.personal]);
     expect(page.querySelectorAll('.app-intro')).toHaveLength(0);
-    expect([...main.querySelectorAll('p')].map((p) => p.textContent)).toEqual([SORT_TEXTS[language].statements[0]]);
-    const parts = [question, main.querySelector('[data-app-card-sort]'), main.querySelector('[data-app-card-open-more]'), page.querySelector('[data-app-card-done]')];
+    expect([...main.querySelectorAll('p')].map((p) => p.textContent)).toEqual([SORT_TEXTS[language].statements[0], c.personalOptional, c.personalLocal]);
+    expect([...main.querySelectorAll('.skb-person input')].map((x) => x.getAttribute('name'))).toEqual(['name', 'kontaktName', 'kontaktTelefon']);
+    expect(main.querySelectorAll('[required]')).toHaveLength(0);
+    const parts = [question, main.querySelector('[data-app-card-sort]'), main.querySelector('[data-app-card-open-more]'), person, main.querySelector('input[name="kontaktTelefon"]'), page.querySelector('[data-app-card-done]')];
     parts.slice(1).forEach((part, i) => expect(parts[i]!.compareDocumentPosition(part!) & Node.DOCUMENT_POSITION_FOLLOWING, String(i)).toBeTruthy());
   });
 

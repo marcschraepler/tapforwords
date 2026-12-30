@@ -90,7 +90,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Der Aphasie-Ausweis erklärt anderen Menschen, dass Sie Aphasie haben.'] },
         { steps: ['Tippen Sie auf der Startseite oben auf „{card}“.', 'Zeigen Sie den Bildschirm.'] },
-        { titel: 'Ausweis ändern, drucken oder speichern', steps: ['Tippen Sie unten auf das Zahnrad „{settings}“ und dann auf „{mineCard}“.', 'Zum Ändern tippen Sie auf „{editCard}“. Zum Speichern, Teilen oder Drucken tippen Sie auf „{saveShare}“.'], saetze: ['Tragen Sie nur Informationen ein, die Sie anderen Menschen zeigen möchten.'] },
+        { titel: 'Ausweis ändern, drucken oder speichern', steps: ['Tippen Sie unten auf das Zahnrad „{settings}“ und dann auf „{mineCard}“.', 'Zum Ändern tippen Sie auf „{editCard}“. Zum Speichern, Teilen oder Drucken tippen Sie auf „{saveShare}“.'], saetze: ['Name, Kontaktperson und Telefonnummer sind freiwillig. Im Bild und auf dem Ausdruck stehen sie nur, wenn Sie es auswählen.', 'Tragen Sie nur Informationen ein, die Sie anderen Menschen zeigen möchten.'] },
         { titel: 'Aussagen auswählen und anordnen', saetze: ['Unter „{editCard}“ schalten Sie Aussagen ein oder aus.', '{swapStatements} {dragStatements}', 'Jede Aussage bleibt in ihrer Gruppe. Auswahl und Reihenfolge sind sofort gespeichert.'] },
       ],
       angehoerige: [
@@ -156,7 +156,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['The aphasia card tells other people that you have aphasia.'] },
         { steps: ['On Home, tap “{card}” at the top.', 'Show the screen.'] },
-        { titel: 'Edit, print or save the card', steps: ['Tap the gear “{settings}” at the bottom, then tap “{mineCard}”.', 'To change it, tap “{editCard}”. To save, share or print it, tap “{saveShare}”.'], saetze: ['Only enter information that you want other people to see.'] },
+        { titel: 'Edit, print or save the card', steps: ['Tap the gear “{settings}” at the bottom, then tap “{mineCard}”.', 'To change it, tap “{editCard}”. To save, share or print it, tap “{saveShare}”.'], saetze: ['Name, contact person and phone number are optional. They are in the picture and on the printout only if you choose it.', 'Only enter information that you want other people to see.'] },
         { titel: 'Choose and arrange statements', saetze: ['Under “{editCard}”, you switch statements on or off.', '{swapStatements} {dragStatements}', 'Each statement stays in its group. Your choice and the order are saved straight away.'] },
       ],
       angehoerige: [
@@ -222,7 +222,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['La carte d’aphasie explique aux autres que vous êtes aphasique.'] },
         { steps: ['Sur l’accueil, touchez « {card} » en haut.', 'Montrez l’écran.'] },
-        { titel: 'Modifier, imprimer ou enregistrer la carte', steps: ['Touchez la roue dentée « {settings} » en bas, puis « {mineCard} ».', 'Pour la modifier, touchez « {editCard} ». Pour l’enregistrer, la partager ou l’imprimer, touchez « {saveShare} ».'], saetze: ['Indiquez seulement les informations que vous voulez montrer.'] },
+        { titel: 'Modifier, imprimer ou enregistrer la carte', steps: ['Touchez la roue dentée « {settings} » en bas, puis « {mineCard} ».', 'Pour la modifier, touchez « {editCard} ». Pour l’enregistrer, la partager ou l’imprimer, touchez « {saveShare} ».'], saetze: ['Le nom, la personne à contacter et le numéro de téléphone sont facultatifs. Ils figurent sur l’image et la feuille imprimée seulement si vous le choisissez.', 'Indiquez seulement les informations que vous voulez montrer.'] },
         { titel: 'Choisir et disposer les phrases', saetze: ['Sous « {editCard} », vous activez ou désactivez des phrases.', '{swapStatements} {dragStatements}', 'Chaque phrase reste dans son groupe. Votre choix et l’ordre sont enregistrés aussitôt.'] },
       ],
       angehoerige: [
@@ -288,7 +288,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['La scheda spiega agli altri che Lei ha l’afasia.'] },
         { steps: ['Nella pagina iniziale tocchi «{card}» in alto.', 'Mostri lo schermo.'] },
-        { titel: 'Modificare, stampare o salvare la scheda', steps: ['Tocchi in basso l’ingranaggio «{settings}» e poi «{mineCard}».', 'Per modificarla, tocchi «{editCard}». Per salvarla, condividerla o stamparla, tocchi «{saveShare}».'], saetze: ['Inserisca solo informazioni che vuole mostrare agli altri.'] },
+        { titel: 'Modificare, stampare o salvare la scheda', steps: ['Tocchi in basso l’ingranaggio «{settings}» e poi «{mineCard}».', 'Per modificarla, tocchi «{editCard}». Per salvarla, condividerla o stamparla, tocchi «{saveShare}».'], saetze: ['Nome, persona da contattare e numero di telefono sono facoltativi. Compaiono nell’immagine e sul foglio stampato solo se lo sceglie.', 'Inserisca solo informazioni che vuole mostrare agli altri.'] },
         { titel: 'Scegliere e ordinare le frasi', saetze: ['In «{editCard}» attiva o disattiva le frasi.', '{swapStatements} {dragStatements}', 'Ogni frase resta nel suo gruppo. La scelta e l’ordine sono salvati subito.'] },
       ],
       angehoerige: [
@@ -354,7 +354,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['La tarjeta explica a otras personas que usted tiene afasia.'] },
         { steps: ['En la página de inicio, toque «{card}» arriba.', 'Enseñe la pantalla.'] },
-        { titel: 'Editar, imprimir o guardar la tarjeta', steps: ['Toque abajo la rueda dentada «{settings}» y luego «{mineCard}».', 'Para cambiarla, toque «{editCard}». Para guardarla, compartirla o imprimirla, toque «{saveShare}».'], saetze: ['Escriba solo información que quiera mostrar a otras personas.'] },
+        { titel: 'Editar, imprimir o guardar la tarjeta', steps: ['Toque abajo la rueda dentada «{settings}» y luego «{mineCard}».', 'Para cambiarla, toque «{editCard}». Para guardarla, compartirla o imprimirla, toque «{saveShare}».'], saetze: ['El nombre, la persona de contacto y el teléfono son opcionales. Aparecen en la imagen y en la hoja impresa solo si usted lo elige.', 'Escriba solo información que quiera mostrar a otras personas.'] },
         { titel: 'Elegir y ordenar las frases', saetze: ['En «{editCard}» activa o desactiva las frases.', '{swapStatements} {dragStatements}', 'Cada frase permanece en su grupo. La selección y el orden se guardan enseguida.'] },
       ],
       angehoerige: [
@@ -420,7 +420,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['O cartão explica a outras pessoas que você tem afasia.'] },
         { steps: ['Na página inicial, toque em «{card}» no alto.', 'Mostre a tela.'] },
-        { titel: 'Editar, imprimir ou salvar o cartão', steps: ['Toque na engrenagem «{settings}» na parte de baixo e depois em «{mineCard}».', 'Para alterar, toque em «{editCard}». Para salvar, compartilhar ou imprimir, toque em «{saveShare}».'], saetze: ['Escreva só informações que você quer mostrar a outras pessoas.'] },
+        { titel: 'Editar, imprimir ou salvar o cartão', steps: ['Toque na engrenagem «{settings}» na parte de baixo e depois em «{mineCard}».', 'Para alterar, toque em «{editCard}». Para salvar, compartilhar ou imprimir, toque em «{saveShare}».'], saetze: ['Nome, pessoa de contato e telefone são opcionais. Eles aparecem na imagem e na folha impressa só se você escolher.', 'Escreva só informações que você quer mostrar a outras pessoas.'] },
         { titel: 'Escolher e organizar as frases', saetze: ['Em «{editCard}», você ativa ou desativa as frases.', '{swapStatements} {dragStatements}', 'Cada frase fica no seu grupo. A escolha e a ordem são salvas na hora.'] },
       ],
       angehoerige: [
@@ -486,7 +486,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['De afasiekaart legt anderen uit dat u afasie hebt.'] },
         { steps: ['Tik op de startpagina bovenaan op ‘{card}’.', 'Laat het scherm zien.'] },
-        { titel: 'De kaart wijzigen, printen of opslaan', steps: ['Tik onderaan op het tandwiel ‘{settings}’ en dan op ‘{mineCard}’.', 'Tik op ‘{editCard}’ om de kaart te wijzigen. Tik op ‘{saveShare}’ om de kaart op te slaan, te delen of te printen.'], saetze: ['Vul alleen gegevens in die anderen mogen zien.'] },
+        { titel: 'De kaart wijzigen, printen of opslaan', steps: ['Tik onderaan op het tandwiel ‘{settings}’ en dan op ‘{mineCard}’.', 'Tik op ‘{editCard}’ om de kaart te wijzigen. Tik op ‘{saveShare}’ om de kaart op te slaan, te delen of te printen.'], saetze: ['Naam, contactpersoon en telefoonnummer zijn vrijwillig. Ze staan alleen op de afbeelding en de afdruk als u dat kiest.', 'Vul alleen gegevens in die anderen mogen zien.'] },
         { titel: 'Zinnen kiezen en ordenen', saetze: ['Bij ‘{editCard}’ zet u zinnen aan of uit.', '{swapStatements} {dragStatements}', 'Elke zin blijft in zijn groep. Uw keuze en de volgorde zijn meteen opgeslagen.'] },
       ],
       angehoerige: [
@@ -552,7 +552,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Afasikortet förklarar för andra att du har afasi.'] },
         { steps: ['Tryck på ”{card}” högst upp på startsidan.', 'Visa skärmen.'] },
-        { titel: 'Ändra, skriva ut eller spara kortet', steps: ['Tryck på kugghjulet ”{settings}” längst ner och sedan på ”{mineCard}”.', 'Tryck på ”{editCard}” för att ändra kortet. Tryck på ”{saveShare}” för att spara, dela eller skriva ut det.'], saetze: ['Skriv bara uppgifter som du vill visa för andra.'] },
+        { titel: 'Ändra, skriva ut eller spara kortet', steps: ['Tryck på kugghjulet ”{settings}” längst ner och sedan på ”{mineCard}”.', 'Tryck på ”{editCard}” för att ändra kortet. Tryck på ”{saveShare}” för att spara, dela eller skriva ut det.'], saetze: ['Namn, kontaktperson och telefonnummer är frivilliga. De finns på bilden och utskriften bara om du väljer det.', 'Skriv bara uppgifter som du vill visa för andra.'] },
         { titel: 'Välja och ordna meningar', saetze: ['Under ”{editCard}” slår du på eller av meningar.', '{swapStatements} {dragStatements}', 'Varje mening stannar i sin grupp. Ditt val och ordningen sparas direkt.'] },
       ],
       angehoerige: [
@@ -618,7 +618,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Karta afazji wyjaśnia innym, że masz afazję.'] },
         { steps: ['Na stronie startowej dotknij u góry „{card}”.', 'Pokaż ekran.'] },
-        { titel: 'Jak zmienić, wydrukować lub zapisać kartę', steps: ['Dotknij na dole koła zębatego „{settings}”, a potem „{mineCard}”.', 'Aby zmienić kartę, dotknij „{editCard}”. Aby ją zapisać, udostępnić lub wydrukować, dotknij „{saveShare}”.'], saetze: ['Wpisuj tylko informacje, które chcesz pokazać innym.'] },
+        { titel: 'Jak zmienić, wydrukować lub zapisać kartę', steps: ['Dotknij na dole koła zębatego „{settings}”, a potem „{mineCard}”.', 'Aby zmienić kartę, dotknij „{editCard}”. Aby ją zapisać, udostępnić lub wydrukować, dotknij „{saveShare}”.'], saetze: ['Imię, osoba do kontaktu i numer telefonu są opcjonalne. Są na obrazie i wydruku tylko wtedy, gdy to wybierzesz.', 'Wpisuj tylko informacje, które chcesz pokazać innym.'] },
         { titel: 'Jak wybrać i ułożyć zdania', saetze: ['W „{editCard}” włączasz lub wyłączasz zdania.', '{swapStatements} {dragStatements}', 'Każde zdanie zostaje w swojej grupie. Wybór i kolejność są zapisywane od razu.'] },
       ],
       angehoerige: [
@@ -684,7 +684,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Afazi kartı, başkalarına afaziniz olduğunu anlatır.'] },
         { steps: ['Başlangıç sayfasının üstündeki “{card}” düğmesine dokunun.', 'Ekranı gösterin.'] },
-        { titel: 'Kartı değiştirme, yazdırma veya kaydetme', steps: ['Alttaki dişliye (“{settings}”), sonra “{mineCard}” satırına dokunun.', 'Değiştirmek için “{editCard}” satırına dokunun. Kaydetmek, paylaşmak veya yazdırmak için “{saveShare}” satırına dokunun.'], saetze: ['Yalnızca başkalarının görmesini istediğiniz bilgileri yazın.'] },
+        { titel: 'Kartı değiştirme, yazdırma veya kaydetme', steps: ['Alttaki dişliye (“{settings}”), sonra “{mineCard}” satırına dokunun.', 'Değiştirmek için “{editCard}” satırına dokunun. Kaydetmek, paylaşmak veya yazdırmak için “{saveShare}” satırına dokunun.'], saetze: ['Ad, aranacak kişi ve telefon numarası isteğe bağlıdır. Resimde ve çıktıda yalnızca siz seçerseniz yer alırlar.', 'Yalnızca başkalarının görmesini istediğiniz bilgileri yazın.'] },
         { titel: 'Cümleleri seçme ve sıralama', saetze: ['“{editCard}” altında cümleleri açar veya kapatırsınız.', '{swapStatements} {dragStatements}', 'Her cümle kendi grubunda kalır. Seçiminiz ve sıra hemen kaydedilir.'] },
       ],
       angehoerige: [
@@ -750,7 +750,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Картка афазії пояснює іншим, що у Вас афазія.'] },
         { steps: ['На початковій сторінці торкніться вгорі «{card}».', 'Покажіть екран.'] },
-        { titel: 'Змінити, надрукувати або зберегти картку', steps: ['Торкніться шестерні «{settings}» унизу, потім «{mineCard}».', 'Щоб змінити картку, торкніться «{editCard}». Щоб зберегти її, поділитися нею або надрукувати, торкніться «{saveShare}».'], saetze: ['Вказуйте лише те, що можуть бачити інші.'] },
+        { titel: 'Змінити, надрукувати або зберегти картку', steps: ['Торкніться шестерні «{settings}» унизу, потім «{mineCard}».', 'Щоб змінити картку, торкніться «{editCard}». Щоб зберегти її, поділитися нею або надрукувати, торкніться «{saveShare}».'], saetze: ['Ім’я, контактна особа і номер телефону необов’язкові. Вони є на картинці й роздруківці, лише якщо ви це виберете.', 'Вказуйте лише те, що можуть бачити інші.'] },
         { titel: 'Вибрати й упорядкувати фрази', saetze: ['У розділі «{editCard}» Ви вмикаєте або вимикаєте фрази.', '{swapStatements} {dragStatements}', 'Кожна фраза залишається у своїй групі. Вибір і порядок зберігаються одразу.'] },
       ],
       angehoerige: [
@@ -816,7 +816,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Карточка афазии объясняет другим, что у вас афазия.'] },
         { steps: ['На главной странице коснитесь вверху «{card}».', 'Покажите экран.'] },
-        { titel: 'Изменить, распечатать или сохранить карточку', steps: ['Коснитесь шестерёнки «{settings}» внизу, затем «{mineCard}».', 'Чтобы изменить карточку, коснитесь «{editCard}». Чтобы сохранить её, поделиться ею или распечатать, коснитесь «{saveShare}».'], saetze: ['Указывайте только то, что могут видеть другие.'] },
+        { titel: 'Изменить, распечатать или сохранить карточку', steps: ['Коснитесь шестерёнки «{settings}» внизу, затем «{mineCard}».', 'Чтобы изменить карточку, коснитесь «{editCard}». Чтобы сохранить её, поделиться ею или распечатать, коснитесь «{saveShare}».'], saetze: ['Имя, контактное лицо и номер телефона необязательны. Они есть на картинке и распечатке, только если вы это выберете.', 'Указывайте только то, что могут видеть другие.'] },
         { titel: 'Выбрать и упорядочить фразы', saetze: ['В разделе «{editCard}» вы включаете или выключаете фразы.', '{swapStatements} {dragStatements}', 'Каждая фраза остаётся в своей группе. Выбор и порядок сохраняются сразу.'] },
       ],
       angehoerige: [
@@ -882,7 +882,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['失语症卡片告诉别人您有失语症。'] },
         { steps: ['在首页上方点“{card}”。', '把屏幕给别人看。'] },
-        { titel: '修改、打印或保存卡片', steps: ['点下方的齿轮“{settings}”，然后点“{mineCard}”。', '要修改，请点“{editCard}”。要保存、分享或打印，请点“{saveShare}”。'], saetze: ['只写可以让别人看到的内容。'] },
+        { titel: '修改、打印或保存卡片', steps: ['点下方的齿轮“{settings}”，然后点“{mineCard}”。', '要修改，请点“{editCard}”。要保存、分享或打印，请点“{saveShare}”。'], saetze: ['姓名、联系人和电话号码都可以不填。只有您选择显示时，它们才会出现在图片和打印件上。', '只写可以让别人看到的内容。'] },
         { titel: '选择和排列句子', saetze: ['在“{editCard}”里打开或关闭句子。', '{swapStatements}{dragStatements}', '每句话都留在自己的组里。选择和顺序会立即保存。'] },
       ],
       angehoerige: [

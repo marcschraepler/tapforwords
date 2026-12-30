@@ -225,7 +225,7 @@ test('held out, the card fills the screen however little is on it, and longer co
   }
 });
 
-test('the six main requests come first; everything else waits in closed groups and is saved at once', async ({ page }) => {
+test('personal details and the six main requests come first; everything else waits in closed groups and is saved at once', async ({ page }) => {
   await withCard(page, '/de/my-card/edit/');
   await expect(page.locator('[name="bitten"]:visible')).toHaveCount(6);
   await expect(page.locator('[data-app-card-group]').first()).toBeHidden();
@@ -233,17 +233,17 @@ test('the six main requests come first; everything else waits in closed groups a
   await page.locator('[data-app-card-open-more]').click();
   await expect(page.locator('h1')).toHaveText(/Weitere Angaben zum Ausweis/);
   const groups = page.locator('[data-app-card-group]');
-  await expect(groups).toHaveCount(5);
+  await expect(groups).toHaveCount(4);
   await expect(page.locator('[name="name"]')).toBeHidden();
-  const person = groups.nth(3);
-  await expect(person.locator('[data-app-card-count]')).toBeVisible();
-  const button = person.locator('button').first();
+  const thanks = groups.nth(3);
+  await expect(thanks.locator('[data-app-card-count]')).toBeVisible();
+  const button = thanks.locator('button').first();
   await button.press('Enter');
   await expect(button).toHaveAttribute('aria-expanded', 'true');
   await expect(button).toBeFocused();
   await expect(page.locator('[data-app-card-status]')).toBeEmpty();
-  await page.locator('[name="name"]').fill('Erika Neu');
-  await expect.poll(async () => (await stored(page)).name).toBe('Erika Neu');
+  await page.locator('[name="dank"]').uncheck();
+  await expect.poll(async () => (await stored(page)).dank).toBe(false);
   await expect(page.locator('[data-app-card-status]')).not.toBeEmpty();
 });
 
@@ -912,8 +912,6 @@ test('a long explanation of one’s own still makes a lock screen picture with n
 
 test('retyping the name keeps the consent for the lock screen, emptying everything ends it', async ({ page }) => {
   await withCard(page, '/de/my-card/edit/', { ...FULL, kontaktName: '', kontaktTelefon: '', aufSperrbild: true });
-  await page.locator('[data-app-card-open-more]').click();
-  await page.locator('[data-app-card-group]').filter({ has: page.locator('[name="name"]') }).locator('button[aria-expanded]').click();
   await page.locator('[name="name"]').fill('');
   await expect.poll(async () => (await stored(page)).aufSperrbild).toBe(false);
   await page.locator('[name="name"]').fill('Erika');
@@ -996,8 +994,6 @@ test('going back with the keyboard, the focus never hides behind the header, als
 test('when a keyboard takes height from the page, the field being typed in stays above the bar', async ({ page }) => {
   await page.goto('/de/my-card/edit/');
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('[data-app-card-open-more]').click();
-  await page.locator('[data-app-card-group] h2 button').nth(3).click();
   const field = page.locator('[name="kontaktTelefon"]');
   await field.focus();
   await page.evaluate(() => {

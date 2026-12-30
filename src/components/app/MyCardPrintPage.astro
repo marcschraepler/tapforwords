@@ -48,7 +48,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     <p class="app-hint skd-hint" data-app-not-print data-app-print-close-full hidden>{t.printToFull.replace('{large}', c.large)}</p>
 
     <div class="skd-format" data-app-not-print data-app-print-contact hidden>
-      <label><input type="checkbox" name="kontakt" autocomplete="off" /><span>{c.withContact}</span></label>
+      <label><input type="checkbox" name="kontakt" autocomplete="off" /><span>{c.withContact}<span class="skd-visible">{c.contactVisible}</span></span></label>
     </div>
 
     <div class="skd-languages" data-app-not-print>
@@ -72,6 +72,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
           <header class="skd-header">
             <p class="skd-brand" data-sk="ausweis-titel">{k.aphasiaCardTitle}</p>
             <p class="skd-title" data-sk="titel">{k.titel}</p>
+            <p class="skd-name" data-sk="name" hidden></p>
             <p class="skd-short" data-sk="kurz">{k.kurz}</p>
           </header>
           <div class="skd-body">
@@ -90,13 +91,9 @@ const k = cardContent(f.karte, DEFAULT_CARD);
             </div>
             <p class="skd-thanks" data-sk="dank" hidden>{k.dank}</p>
             <div class="skd-footer" data-sk-footer-wrap hidden>
-              <div data-sk-name-wrap hidden>
-                <span class="skd-small"><span data-sk="name-label">{k.nameLabel}</span>: </span>
-                <strong data-sk="name"></strong>
-              </div>
               <div data-sk-contact-wrap hidden>
                 <span class="skd-small"><span data-sk="kontakt-label">{k.contactLabel}</span>: </span>
-                <span data-sk="kontakt-name"></span>{' '}
+                <strong data-sk="kontakt-name"></strong>{' '}
                 <span data-sk="kontakt-telefon"></span>
               </div>
             </div>
@@ -134,6 +131,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   }
   .skd-heading { margin: 0; font-size: 1.0625rem; font-weight: 700; }
   .skd-size { margin-inline-start: 0.5rem; font-weight: 500; color: var(--app-quiet); }
+  .skd-visible { display: block; font-size: 1rem; font-weight: 500; color: var(--app-quiet); }
   .skd-hint {
     margin: 0;
   }
@@ -199,10 +197,16 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     font-weight: 700;
     line-height: 1.15;
   }
+  .skd-header .skd-name {
+    margin-top: 0.4mm;
+    font-size: calc(var(--size) * 1.1);
+    font-weight: 600;
+  }
   .skd-header .skd-short {
     margin-top: 0.7mm;
     font-size: calc(var(--size) * 0.94);
   }
+  .skd-name[hidden],
   .skd-short[hidden] {
     display: none;
   }
@@ -244,6 +248,8 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   .skd-footer {
     display: grid;
     gap: 0.8mm;
+  }
+  .skd-body > :not([hidden]) ~ .skd-footer {
     padding-top: 1.2mm;
     border-top: 0.5pt solid #c5ccd4;
   }

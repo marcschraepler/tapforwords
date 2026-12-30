@@ -1,7 +1,7 @@
 ---
 /**
- * Edit the personal card, in an order Marc has decided (30.12.2026): the six most common requests, “More about my card”,
- * “Done”. Everything else waits behind “More about my card” in five closed groups that say what is filled in. Both views are one
+ * Edit the personal card, in an order Marc has decided (30.12.2026): the six most common requests, “More about my card”, personal
+ * details, “Done”. Communication comes first. Everything else waits behind “More about my card” in four closed groups that say what is filled in. Both views are one
  * form, so that nothing is lost when switching or saving. There is no voice row: card and tiles
  * speak with the one voice from the settings (Marc, 30.12.2026).
  * Lock screen and print are deliberately not here (docs/aphasia-card-product-strategy.md).
@@ -30,7 +30,6 @@ const groups = [
   { id: 'mehr', title: t.moreRequests, note: c.requestsNote, count: c.selected },
   { id: 'kommunikation', title: t.sectionCommunication, note: c.communicationNote, count: c.selected },
   { id: 'erklaerung', title: c.explanation, note: c.explanationNote, count: c.selected },
-  { id: 'person', title: c.personal, note: c.personNote, count: c.filledIn },
   { id: 'dank', title: c.thanks, note: c.thanksNote, count: c.selected },
 ];
 
@@ -75,6 +74,17 @@ const person = [
         </span>
         <Icon name="ph:caret-right-bold" aria-hidden="true" />
       </button>
+      <section class="skb-person" aria-labelledby="skb-person">
+        <h2 id="skb-person" class="skb-question">{c.personal}</h2>
+        <p class="app-hint skb-hinweis">{c.personalOptional}</p>
+        {person.map((p) => (
+          <label class="skb-feld">
+            <span>{p.label}</span>
+            <input type={p.typ} name={p.name} maxlength={CARD_MAX[p.name]} autocomplete={p.auto} />
+          </label>
+        ))}
+        <p class="app-hint skb-hinweis">{c.personalLocal}</p>
+      </section>
     </div>
 
     <div class="skb-ansicht" data-app-card-more hidden>
@@ -114,17 +124,6 @@ const person = [
               <p class="app-hint skb-hinweis">{t.difficultNotice}</p>
               <CardSortList language={language} name="schwer" label={t.sectionCommunication} items={DIFFICULT_IDS.map((id) => ({ id, text: f.karte.schwer[id] }))} />
             </>
-          )}
-
-          {g.id === 'person' && (
-              <div class="skb-liste">
-                {person.map((p) => (
-                  <label class="skb-feld">
-                    <span>{p.label}</span>
-                    <input type={p.typ} name={p.name} maxlength={CARD_MAX[p.name]} autocomplete={p.auto} />
-                  </label>
-                ))}
-              </div>
           )}
 
           {g.id === 'erklaerung' && (
@@ -324,6 +323,17 @@ const person = [
     font: inherit;
     font-weight: 400;
   }
+  .skb-person {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--app-divider);
+  }
+  .skb-person .skb-question + .skb-hinweis { margin-top: -0.5rem; }
+  .skb-person .skb-feld { padding: 0; border: 0; background: none; }
+  .skb-person .skb-feld input { background: var(--app-surface); }
   .skb-fertig {
     width: 100%;
     min-height: 3.5rem;

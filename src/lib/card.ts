@@ -174,19 +174,34 @@ export interface CardContent {
   bitten: { text: string; bild: string; own?: true }[];
   titleOwn: boolean;
   dank: string;
-  nameLabel: string;
   name: string;
   contactLabel: string;
   kontaktName: string;
   kontaktTelefon: string;
   anrufen: string;
   callLabel: string;
-  /** Dialable number of the trusted person for the call link of the full-screen card; empty without digits. */
+  /** Dialable number of the contact person for the call link of the full-screen card; empty without digits. */
   tel: string;
   /** What is read aloud for the full-screen card; without name and phone. */
   spoken: string;
   /** The same text in pieces. The fixed ones have a recording each (`cardSpeech`), what the person wrote has none. */
   parts: string[];
+}
+
+/** One and two digit country codes; all others have three (ITU-T E.164). */
+const COUNTRY = /^(?:[17]|2[07]|3[0-469]|4[013-9]|5[1-8]|6[0-6]|8[1246]|9[0-58])/;
+
+/**
+ * How the number is shown. What the person has grouped stays as typed. An international number typed in one go is only
+ * spaced: country code, then threes. National numbers stay whole, because their area codes differ in length.
+ */
+export function readablePhone(typed: string): string {
+  const [, prefix, rest] = /^(\+|00)(\d{7,})$/.exec(typed.trim()) ?? [];
+  if (!prefix || !rest) return typed;
+  const country = COUNTRY.exec(rest)?.[0] ?? rest.slice(0, 3);
+  // A single last digit joins the group before it.
+  const groups = rest.slice(country.length).match(/\d{3}(?=\d{2})|\d+/g) ?? [];
+  return [prefix + country, ...groups].join(' ');
 }
 
 /**
@@ -201,7 +216,7 @@ export function dialable(typed: string): string {
   return number.replace(/^(\s*(?:\+|00)[\d\s]*)\(0\)/, '$1').replace(/[^\d+]/g, '');
 }
 
-/** The card as it goes on paper without name and trusted person; the stored card stays as it is. */
+/** The card as it goes on paper without name and contact person; the stored card stays as it is. */
 export const withoutContact = (card: Card): Card => ({ ...card, name: '', kontaktName: '', kontaktTelefon: '' });
 export const hasContact = (card: Card): boolean => Boolean(card.name || card.kontaktName || card.kontaktTelefon);
 
@@ -231,7 +246,7 @@ export function cardContent(t: AppTexts['karte'], card: Card): CardContent {
     ...card.bitten.map((id) => ({ text: t.bitten[id], bild: REQUEST_IMAGE[id] })),
     ...(card.eigeneBitte ? [{ text: card.eigeneBitte, bild: CUSTOM_REQUEST_IMAGE, own: true as const }] : []),
   ];
-  const contactTelefon = card.kontaktTelefon.replace(/ /g, '\u00a0');
+  const contactTelefon = readablePhone(card.kontaktTelefon).replace(/ /g, '\u00a0');
   const call = [card.kontaktName, contactTelefon].filter(Boolean).join(', ');
   const difficultSentence = difficult.length ? `${t.difficultTitle} ${difficult.join(', ')}.` : '';
   const start = [title, short];
@@ -248,7 +263,6 @@ export function cardContent(t: AppTexts['karte'], card: Card): CardContent {
     bitte: t.bitte,
     bitten: requests,
     dank: card.dank ? t.dank : '',
-    nameLabel: t.nameLabel,
     name: card.name,
     contactLabel: t.contactLabel,
     kontaktName: card.kontaktName,

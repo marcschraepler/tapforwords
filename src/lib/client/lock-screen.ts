@@ -62,6 +62,7 @@ function set(ctx: CanvasRenderingContext2D, { content: k, withPerson }: LockScre
     return wrap(text, (z) => ctx.measureText(z).width <= INNER - indent).map((z) => ({ text: z, size, weight, x: indent }));
   };
   const lines: Line[] = block(k.titel, s(k.titleOwn && k.titel.length > 40 ? 72 : 118), 800);
+  if (withPerson && k.name) lines.push({ gap: g(20) }, ...block(k.name, s(70), 700));
   if (k.kurz) lines.push({ gap: g(24) }, ...block(k.kurz, s(58), 500));
   const rule = () => lines.push({ gap: g(88), rule: true });
   if (k.bitten.length) {
@@ -78,10 +79,11 @@ function set(ctx: CanvasRenderingContext2D, { content: k, withPerson }: LockScre
     lines.push(...block(k.difficultTitle, s(58), 700), ...block(k.schwer.join(' · '), s(58), 500));
   }
   if (k.dank) lines.push({ gap: g(44) }, ...block(k.dank, s(58), 600));
-  if (withPerson && (k.name || k.anrufen)) {
+  if (withPerson && k.anrufen) {
     rule();
-    if (k.name) lines.push(...block(`${k.nameLabel}: ${k.name}`, s(60), 700));
-    if (k.anrufen) lines.push(...block(k.anrufen, s(58), 600));
+    lines.push(...block(k.contactLabel, s(50), 500));
+    if (k.kontaktName) lines.push(...block(k.kontaktName, s(58), 700));
+    if (k.kontaktTelefon) lines.push(...block(k.kontaktTelefon, s(58), 600));
   }
   return { lines, height: heightOf(lines) };
 }

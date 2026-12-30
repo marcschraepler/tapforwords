@@ -59,8 +59,8 @@ export function cardSave(root: HTMLElement, signal: AbortSignal): void {
         finished = f;
         showPreview(f);
         if (sheetStatus.textContent === sheetStatus.dataset.text) sheetStatus.textContent = '';
-        // Name and phone number stand at the end, below the edge: whoever ticks them must see them.
-        if (reveal) preview.addEventListener('load', () => preview.scrollIntoView({ block: 'end' }), { once: true, signal });
+        // The contact stands at the end, below the edge, the name at the top: whoever ticks them must see them.
+        if (reveal) preview.addEventListener('load', () => preview.scrollIntoView({ block: stored.kontaktName || stored.kontaktTelefon ? 'end' : 'nearest' }), { once: true, signal });
       },
       () => undefined,
     );

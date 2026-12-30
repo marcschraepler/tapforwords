@@ -55,9 +55,7 @@ export function fillCard(box: ParentNode, k: CardContent, ownLanguage?: Language
   );
   set('bitte', k.bitten.length ? k.bitte : '');
   set('dank', k.dank);
-  set('name-label', k.name ? k.nameLabel : '');
   set('name', k.name);
-  box.querySelectorAll<HTMLElement>('[data-sk-name-wrap]').forEach((el) => (el.hidden = !k.name));
   const contact = Boolean(k.kontaktName || k.kontaktTelefon);
   set('kontakt-label', contact ? k.contactLabel : '');
   set('kontakt-name', k.kontaktName);
@@ -65,8 +63,8 @@ export function fillCard(box: ParentNode, k: CardContent, ownLanguage?: Language
   set('anrufen', k.anrufen);
   box.querySelectorAll<HTMLElement>('[data-sk-contact-wrap]').forEach((el) => (el.hidden = !contact));
   box.querySelectorAll<HTMLElement>('[data-sk="anrufen-wrap"]').forEach((el) => (el.hidden = !k.anrufen));
-  box.querySelectorAll<HTMLElement>('[data-sk-footer-wrap]').forEach((el) => (el.hidden = !k.name && !contact));
-  box.querySelectorAll<HTMLElement>('[data-sk-body]').forEach((el) => (el.hidden = !k.bitten.length && !k.schwer.length && !k.dank && !k.name && !contact));
+  box.querySelectorAll<HTMLElement>('[data-sk-footer-wrap]').forEach((el) => (el.hidden = !contact));
+  box.querySelectorAll<HTMLElement>('[data-sk-body]').forEach((el) => (el.hidden = !k.bitten.length && !k.schwer.length && !k.dank && !contact));
   const link = box.querySelector<HTMLAnchorElement>('[data-sk-call-link]');
   if (link) {
     link.hidden = !k.tel;
@@ -438,7 +436,9 @@ export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
         label.className = 'aw-choice';
         const field = Object.assign(document.createElement('input'), { type: 'checkbox', name: 'sperr', value: p.id });
         field.checked = p.id === 'person' ? card.aufSperrbild : choice.includes(p.id);
-        label.append(field, Object.assign(document.createElement('span'), { textContent: p.text }));
+        const words = Object.assign(document.createElement('span'), { textContent: p.text });
+        if (p.id === 'person') words.append(Object.assign(document.createElement('span'), { className: 'aw-below', textContent: box.dataset.personNote ?? '' }));
+        label.append(field, words);
         return label;
       }),
     );
@@ -477,7 +477,7 @@ export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
     showError(!blob);
     if (!blob) return;
     const { content, withPerson } = details(card, choice);
-    image.alt = [content.titel, content.kurz, ...content.bitten.map((b) => b.text), content.schwer.length ? `${content.difficultTitle} ${content.schwer.join(', ')}` : '', withPerson ? content.name : '', withPerson ? content.anrufen : ''].filter(Boolean).join('. ').replace(/([.!?。])\./g, '$1');
+    image.alt = [content.titel, withPerson ? content.name : '', content.kurz, ...content.bitten.map((b) => b.text), content.schwer.length ? `${content.difficultTitle} ${content.schwer.join(', ')}` : '', withPerson ? content.anrufen : ''].filter(Boolean).join('. ').replace(/([.!?。])\./g, '$1');
     image.lang = languageTag(cardLanguage());
     image.src = address;
     link.href = address;
@@ -689,7 +689,7 @@ export function cardPrint(root: HTMLElement, signal: AbortSignal): void {
       const content = cardContent(texts, card);
       fillCard(part, content, language === page.language ? undefined : page.language);
       [front, back].forEach((side) => side.setAttribute('aria-label', content.aphasiaCardTitle));
-      back.hidden = !(content.schwer.length || content.name || content.anrufen || content.dank);
+      back.hidden = !(content.schwer.length || content.anrufen || content.dank);
       sides += back.hidden ? 1 : 2;
     });
     box.dataset.sides = String(sides);

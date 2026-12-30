@@ -36,7 +36,7 @@ const sheets = [
   jaNein={false}
 >
   <CardLanguage slot="kopf" language={language} />
-  <div class="aw" data-app-card-output data-person={t.person} data-app-not-print>
+  <div class="aw" data-app-card-output data-person={t.person} data-person-note={c.contactVisible} data-app-not-print>
     <figure class="aw-preview" hidden>
       <img alt={t.lockAlt} width="1290" height="2796" decoding="async" data-app-lockscreen />
       <span class="aw-clock" aria-hidden="true">09:41</span>
@@ -126,7 +126,7 @@ const sheets = [
   .aw-dot-right { right: 10cqw; }
   .aw-middle { margin: 0; text-align: center; }
   .aw-list-group { margin: 0; }
-  .aw-below { display: block; font-size: 1rem; font-weight: 500; color: var(--app-quiet); }
+  .aw-below, .aw-choices :global(.aw-below) { display: block; font-size: 1rem; font-weight: 500; color: var(--app-quiet); }
   .aw-save { width: 100%; min-height: 3.5rem; text-decoration: none; }
   .aw-sheet [data-app-emergency-short] { margin-bottom: 0.75rem; }
   .aw-sheet { padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)); }

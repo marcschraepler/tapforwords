@@ -268,7 +268,7 @@ Already there before: language-independent card identifiers, full-screen card wi
 | Choice appears only if the card does not fit; preselected: explanation, own request, then the first requests (three in all); visible and changeable | Nothing is dropped unnoticed; no extra step for normal cards | Separate lock screen card |
 | Emergency note: heading and at most three request sentences (own request first), labelled as short version | Emergency fields are read at a glance; neither Apple nor Google publishes a length limit; no names or numbers leave the app unasked | All requests; silent truncation |
 | Wallet format too full: large format preselected with a note | Never shrink or cut | Smaller type |
-| „Trusted person“; fr „Proche à contacter“, nl „Contactpersoon“, sv „Närstående“ | The literal translations mean a legal or workplace role | Literal translation |
+| „Kontaktperson“, “Contact person”; fr „Personne à contacter“, sv „Kontaktperson“, ru „Контактное лицо“ (Marc, 30.12.2026) | Says who to call, nothing more | „Vertrauensperson“, “Trusted person”: a legal or workplace role in some languages |
 
 Limits: the app cannot set the wallpaper or write into emergency information; iPhone widgets and Android notifications may cover parts of the picture; many Android phones have no free text field. A card language without a device voice cannot be read aloud (the app says so). Free text is read with the card language's voice. Wallet: see `docs/wallet-evaluation.md`.
 
@@ -628,7 +628,7 @@ Replaces the full view above the board (section 18), the public version with “
 - **Controls:** main buttons 56 px, others at least 48 px, 12 to 16 px apart.
 - **Card language: a pill in the header** (`CardLanguage.astro`), a native `select`, the same place on card, save, lock screen and print page. A second language is added on the print page only.
 - **Held out from the board or in the installed app, only “Read aloud” is there** (Marc, 27.12.2026); the public page keeps all three.
-- **“More about my card” (until 27.12.2026 “More options”) is a second view, not an accordion:** the first view has only requests. Browser “back” leads to the first view.
+- **“More about my card” (until 27.12.2026 “More options”) is a second view, not an accordion:** the first view has the main requests and, below the way to the second view, the personal details (Marc, 30.12.2026). Browser “back” leads to the first view.
 - **“Save & share” names results, not techniques:** save as a picture, share, lock screen, PDF and print. The first two act at once, without a further page.
 - **Computer:** the card stands in the phone frame like every other screen of the app; the column beside it names the card and its QR code leads to the card. Code and link always open the public card; the column says that personal details are not included, because a personal card may be standing beside it. The mock-up shows the card without a frame; one frame for all screens was preferred.
 

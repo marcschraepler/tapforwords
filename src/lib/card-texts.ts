@@ -41,11 +41,13 @@ export interface CardTexts {
   moreText: string;
   explanation: string;
   personal: string;
+  /** Below the heading of the personal details in the editor, and below the three fields. */
+  personalOptional: string;
+  personalLocal: string;
   thanks: string;
   requestsNote: string;
   communicationNote: string;
   explanationNote: string;
-  personNote: string;
   thanksNote: string;
   autoSaved: string;
   longHint: string;
@@ -70,6 +72,8 @@ export interface CardTexts {
   preview: string;
   addLanguage: string;
   withContact: string;
+  /** Below the tick: what it means for everyone who gets the picture, the PDF or the printout. */
+  contactVisible: string;
 }
 
 export const CARD_TEXTS: Record<Language, CardTexts> = {
@@ -102,11 +106,12 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     moreText: 'Ergänzen Sie Ihren Ausweis nur, wenn Sie möchten.',
     explanation: 'Meine Erklärung',
     personal: 'Persönliche Angaben',
+    personalOptional: 'Alle Angaben sind freiwillig.',
+    personalLocal: 'Diese Angaben werden nur auf Ihrem Gerät gespeichert.',
     thanks: 'Danke sagen',
     requestsNote: 'Weitere Bitten und eine eigene Bitte',
     communicationNote: 'Was mir persönlich schwerfällt',
     explanationNote: 'Satz auswählen oder selbst schreiben',
-    personNote: 'Name und Vertrauensperson',
     thanksNote: 'Dank an Ihr Gegenüber',
     autoSaved: 'Änderungen werden gespeichert.',
     longHint: 'Ein kurzer Ausweis ist leichter zu lesen.',
@@ -131,6 +136,7 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     preview: 'Vorschau',
     addLanguage: 'Weitere Sprache hinzufügen',
     withContact: 'Name und Kontakt zeigen',
+    contactVisible: 'Diese Angaben sind dann im Bild oder auf dem Ausdruck zu sehen.',
   },
   en: {
     entryTitle: 'Free aphasia card',
@@ -161,11 +167,12 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     moreText: 'Add to your card only if you want to.',
     explanation: 'My explanation',
     personal: 'Personal details',
+    personalOptional: 'All details are optional.',
+    personalLocal: 'These details are stored only on your device.',
     thanks: 'Say thank you',
     requestsNote: 'Extra requests and your own request',
     communicationNote: 'What is difficult for me',
     explanationNote: 'Choose a sentence or write your own',
-    personNote: 'Name and trusted person',
     thanksNote: 'Thank the other person',
     autoSaved: 'Changes are saved.',
     longHint: 'A short card is easier to read.',
@@ -190,6 +197,7 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     preview: 'Preview',
     addLanguage: 'Add another language',
     withContact: 'Show name and contact',
+    contactVisible: 'These details can then be seen in the picture or on the printout.',
   },
   fr: {
     entryTitle: 'Carte d’aphasie gratuite',
@@ -220,11 +228,12 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     moreText: 'Complétez votre carte seulement si vous le souhaitez.',
     explanation: 'Mon explication',
     personal: 'Informations personnelles',
+    personalOptional: 'Toutes ces informations sont facultatives.',
+    personalLocal: 'Ces informations sont enregistrées uniquement sur votre appareil.',
     thanks: 'Dire merci',
     requestsNote: 'Autres demandes et demande personnelle',
     communicationNote: 'Ce qui est difficile pour moi',
     explanationNote: 'Choisir une phrase ou l’écrire soi-même',
-    personNote: 'Nom et proche à contacter',
     thanksNote: 'Un merci à l’autre personne',
     autoSaved: 'Les modifications sont enregistrées.',
     longHint: 'Une carte courte est plus facile à lire.',
@@ -249,6 +258,7 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     preview: 'Aperçu',
     addLanguage: 'Ajouter une autre langue',
     withContact: 'Afficher le nom et le contact',
+    contactVisible: 'Ces informations seront visibles sur l’image ou sur la feuille imprimée.',
   },
   es: {
     entryTitle: 'Tarjeta de afasia gratuita',
@@ -279,11 +289,12 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     moreText: 'Añada algo a su tarjeta solo si lo desea.',
     explanation: 'Mi explicación',
     personal: 'Datos personales',
+    personalOptional: 'Todos los datos son opcionales.',
+    personalLocal: 'Estos datos se guardan solo en su dispositivo.',
     thanks: 'Dar las gracias',
     requestsNote: 'Otras peticiones y una petición propia',
     communicationNote: 'Lo que me resulta difícil',
     explanationNote: 'Elegir una frase o escribirla',
-    personNote: 'Nombre y persona de confianza',
     thanksNote: 'Un agradecimiento a la otra persona',
     autoSaved: 'Los cambios se guardan.',
     longHint: 'Una tarjeta corta es más fácil de leer.',
@@ -308,6 +319,7 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     preview: 'Vista previa',
     addLanguage: 'Añadir otro idioma',
     withContact: 'Mostrar nombre y contacto',
+    contactVisible: 'Estos datos se verán en la imagen o en la hoja impresa.',
   },
   it: {
     entryTitle: 'Scheda afasia gratuita',
@@ -338,11 +350,12 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     moreText: 'Aggiunga qualcosa solo se lo desidera.',
     explanation: 'La mia spiegazione',
     personal: 'Dati personali',
+    personalOptional: 'Tutti i dati sono facoltativi.',
+    personalLocal: 'Questi dati vengono salvati solo sul Suo dispositivo.',
     thanks: 'Dire grazie',
     requestsNote: 'Altre richieste e una richiesta propria',
     communicationNote: 'Che cosa è difficile per me',
     explanationNote: 'Scegliere una frase o scriverla',
-    personNote: 'Nome e persona di fiducia',
     thanksNote: 'Un grazie all’altra persona',
     autoSaved: 'Le modifiche vengono salvate.',
     longHint: 'Una scheda breve è più facile da leggere.',
@@ -367,6 +380,7 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     preview: 'Anteprima',
     addLanguage: 'Aggiungi un’altra lingua',
     withContact: 'Mostra nome e contatto',
+    contactVisible: 'Questi dati saranno visibili nell’immagine o sul foglio stampato.',
   },
   nl: {
     entryTitle: 'Gratis afasiekaart',
@@ -397,11 +411,12 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     moreText: 'Vul uw kaart alleen aan als u dat wilt.',
     explanation: 'Mijn uitleg',
     personal: 'Persoonlijke gegevens',
+    personalOptional: 'Alle gegevens zijn vrijwillig.',
+    personalLocal: 'Deze gegevens worden alleen op uw apparaat opgeslagen.',
     thanks: 'Dank u zeggen',
     requestsNote: 'Extra verzoeken en een eigen verzoek',
     communicationNote: 'Wat voor mij moeilijk is',
     explanationNote: 'Een zin kiezen of zelf schrijven',
-    personNote: 'Naam en contactpersoon',
     thanksNote: 'Dank aan de ander',
     autoSaved: 'Wijzigingen worden opgeslagen.',
     longHint: 'Een korte kaart is makkelijker te lezen.',
@@ -426,6 +441,7 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     preview: 'Voorbeeld',
     addLanguage: 'Nog een taal toevoegen',
     withContact: 'Naam en contact tonen',
+    contactVisible: 'Deze gegevens zijn dan te zien op de afbeelding of de afdruk.',
   },
   pl: {
     entryTitle: 'Bezpłatna karta afazji',
@@ -456,11 +472,12 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     moreText: 'Uzupełnij kartę tylko, jeśli chcesz.',
     explanation: 'Moje wyjaśnienie',
     personal: 'Dane osobiste',
+    personalOptional: 'Wszystkie dane są opcjonalne.',
+    personalLocal: 'Te dane są zapisywane tylko na Twoim urządzeniu.',
     thanks: 'Podziękowanie',
     requestsNote: 'Dodatkowe prośby i własna prośba',
     communicationNote: 'Co jest dla mnie trudne',
     explanationNote: 'Wybierz zdanie lub napisz własne',
-    personNote: 'Imię i osoba zaufana',
     thanksNote: 'Podziękowanie dla drugiej osoby',
     autoSaved: 'Zmiany są zapisywane.',
     longHint: 'Krótką kartę łatwiej przeczytać.',
@@ -485,6 +502,7 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     preview: 'Podgląd',
     addLanguage: 'Dodaj kolejny język',
     withContact: 'Pokaż imię i kontakt',
+    contactVisible: 'Te dane będą widoczne na obrazie lub wydruku.',
   },
   pt: {
     entryTitle: 'Cartão de afasia gratuito',
@@ -515,11 +533,12 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     moreText: 'Acrescente algo ao cartão só se quiser.',
     explanation: 'Minha explicação',
     personal: 'Dados pessoais',
+    personalOptional: 'Todos os dados são opcionais.',
+    personalLocal: 'Estes dados ficam salvos só no seu aparelho.',
     thanks: 'Agradecer',
     requestsNote: 'Outros pedidos e um pedido próprio',
     communicationNote: 'O que é difícil para mim',
     explanationNote: 'Escolher uma frase ou escrever',
-    personNote: 'Nome e pessoa de confiança',
     thanksNote: 'Um obrigado à outra pessoa',
     autoSaved: 'As alterações são salvas.',
     longHint: 'Um cartão curto é mais fácil de ler.',
@@ -544,6 +563,7 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     preview: 'Prévia',
     addLanguage: 'Adicionar outro idioma',
     withContact: 'Mostrar nome e contato',
+    contactVisible: 'Estes dados vão aparecer na imagem ou na folha impressa.',
   },
   sv: {
     entryTitle: 'Gratis afasikort',
@@ -574,11 +594,12 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     moreText: 'Lägg till något på kortet bara om du vill.',
     explanation: 'Min förklaring',
     personal: 'Personliga uppgifter',
+    personalOptional: 'Alla uppgifter är frivilliga.',
+    personalLocal: 'Uppgifterna sparas bara på din enhet.',
     thanks: 'Säga tack',
     requestsNote: 'Fler önskemål och ett eget önskemål',
     communicationNote: 'Det som är svårt för mig',
     explanationNote: 'Välj en mening eller skriv en egen',
-    personNote: 'Namn och närstående',
     thanksNote: 'Tack till den andra personen',
     autoSaved: 'Ändringar sparas.',
     longHint: 'Ett kort med lite text är lättare att läsa.',
@@ -603,6 +624,7 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     preview: 'Förhandsvisning',
     addLanguage: 'Lägg till ett språk till',
     withContact: 'Visa namn och kontakt',
+    contactVisible: 'Uppgifterna syns då på bilden eller utskriften.',
   },
   tr: {
     entryTitle: 'Ücretsiz afazi kartı',
@@ -633,11 +655,12 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     moreText: 'Kartınıza yalnızca isterseniz ekleme yapın.',
     explanation: 'Açıklamam',
     personal: 'Kişisel bilgiler',
+    personalOptional: 'Tüm bilgiler isteğe bağlıdır.',
+    personalLocal: 'Bu bilgiler yalnızca cihazınızda saklanır.',
     thanks: 'Teşekkür et',
     requestsNote: 'Ek ricalar ve kendi ricanız',
     communicationNote: 'Benim için zor olanlar',
     explanationNote: 'Bir cümle seçin veya kendiniz yazın',
-    personNote: 'Ad ve güvendiğim kişi',
     thanksNote: 'Karşınızdaki kişiye teşekkür',
     autoSaved: 'Değişiklikler kaydedilir.',
     longHint: 'Kısa bir kart daha kolay okunur.',
@@ -661,7 +684,8 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     large: 'Büyük kart',
     preview: 'Önizleme',
     addLanguage: 'Başka bir dil ekle',
-    withContact: 'Adı ve güvendiğim kişiyi göster',
+    withContact: 'Adı ve aranacak kişiyi göster',
+    contactVisible: 'Bu bilgiler resimde veya çıktıda görünür.',
   },
   uk: {
     entryTitle: 'Безкоштовна картка афазії',
@@ -692,11 +716,12 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     moreText: 'Доповнюйте картку, лише якщо хочете.',
     explanation: 'Моє пояснення',
     personal: 'Особисті дані',
+    personalOptional: 'Усі дані необов’язкові.',
+    personalLocal: 'Ці дані зберігаються лише на вашому пристрої.',
     thanks: 'Подякувати',
     requestsNote: 'Інші прохання і своє прохання',
     communicationNote: 'Що мені важко',
     explanationNote: 'Вибрати речення або написати своє',
-    personNote: 'Ім’я і довірена особа',
     thanksNote: 'Подяка співрозмовнику',
     autoSaved: 'Зміни зберігаються.',
     longHint: 'Коротку картку легше читати.',
@@ -721,6 +746,7 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     preview: 'Перегляд',
     addLanguage: 'Додати ще одну мову',
     withContact: 'Показати ім’я і контакт',
+    contactVisible: 'Ці дані буде видно на картинці або роздруківці.',
   },
   ru: {
     entryTitle: 'Бесплатная карточка афазии',
@@ -751,11 +777,12 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     moreText: 'Дополняйте карточку, только если хотите.',
     explanation: 'Моё объяснение',
     personal: 'Личные данные',
+    personalOptional: 'Все данные необязательны.',
+    personalLocal: 'Эти данные хранятся только на вашем устройстве.',
     thanks: 'Поблагодарить',
     requestsNote: 'Другие просьбы и своя просьба',
     communicationNote: 'Что мне трудно',
     explanationNote: 'Выбрать предложение или написать своё',
-    personNote: 'Имя и контактное лицо',
     thanksNote: 'Благодарность собеседнику',
     autoSaved: 'Изменения сохраняются.',
     longHint: 'Короткую карточку легче читать.',
@@ -780,6 +807,7 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     preview: 'Просмотр',
     addLanguage: 'Добавить ещё один язык',
     withContact: 'Показать имя и контакт',
+    contactVisible: 'Эти данные будут видны на картинке или распечатке.',
   },
   zh: {
     entryTitle: '免费失语症卡片',
@@ -810,11 +838,12 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     moreText: '只在您愿意时补充卡片。',
     explanation: '我的说明',
     personal: '个人信息',
+    personalOptional: '所有信息都可以不填。',
+    personalLocal: '这些信息只保存在您的设备上。',
     thanks: '表示感谢',
     requestsNote: '更多请求和自己的请求',
     communicationNote: '对我来说困难的事',
     explanationNote: '选择一句话或自己写',
-    personNote: '姓名和联系人',
     thanksNote: '感谢对方',
     autoSaved: '修改会自动保存。',
     longHint: '内容少的卡片更容易读。',
@@ -839,5 +868,6 @@ export const CARD_TEXTS: Record<Language, CardTexts> = {
     preview: '预览',
     addLanguage: '添加另一种语言',
     withContact: '显示姓名和联系人',
+    contactVisible: '这些信息会显示在图片或打印件上。',
   },
 };

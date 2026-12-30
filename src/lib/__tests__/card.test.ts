@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   REQUEST_IDS, CARD_MAX, DIFFICULT_IDS, DEFAULT_CARD, REQUEST_IMAGE, CUSTOM_REQUEST_IMAGE,
-  fromOldCard, cleanCard, isDefault, cardContent, loadCard,
+  fromOldCard, cleanCard, isDefault, cardContent, readablePhone, loadCard,
 } from '../card';
 import { buildBackup, readBackup } from '../backup';
 import { tileImage } from '../images';
@@ -67,7 +67,35 @@ describe('Aphasia card', () => {
     expect(readBackup(JSON.stringify(buildBackup([], [])))).not.toHaveProperty('karte');
   });
 
-  it('turns the trusted person’s phone number into a dialable number, otherwise none', () => {
+  it('spaces an international number typed in one go, changes no digit and leaves everything else as typed', () => {
+    for (const [typed, shown] of [
+      ['+436601234567', '+43 660 123 4567'],
+      ['+4917012345678', '+49 170 123 456 78'],
+      ['+14155550123', '+1 415 555 0123'],
+      ['+351912345678', '+351 912 345 678'],
+      ['00436601234567', '0043 660 123 4567'],
+      ['+43 660 1234567', '+43 660 1234567'],
+      ['0171/123456', '0171/123456'],
+      ['01711234567', '01711234567'],
+      ['+49', '+49'],
+      ['', ''],
+    ]) {
+      expect(readablePhone(typed)).toBe(shown);
+      expect(readablePhone(typed).replace(/\D/g, '')).toBe(typed.replace(/\D/g, ''));
+    }
+    const card = cardContent(appContent('de').karte, { ...DEFAULT_CARD, kontaktTelefon: '+436601234567' });
+    expect([card.kontaktTelefon, card.tel]).toEqual(['+43\u00a0660\u00a0123\u00a04567', '+436601234567']);
+  });
+
+  it('reads neither name nor contact aloud, in any language', () => {
+    for (const language of LANGUAGES) {
+      const with_ = cardContent(appContent(language).karte, { ...DEFAULT_CARD, name: 'Erika', kontaktName: 'Hans', kontaktTelefon: '+436601234567' });
+      const without = cardContent(appContent(language).karte, DEFAULT_CARD);
+      expect([with_.spoken, with_.parts], language).toEqual([without.spoken, without.parts]);
+    }
+  });
+
+  it('turns the contact person’s phone number into a dialable number, otherwise none', () => {
     const t = appContent('de').karte;
     const tel = (contactTelefon: string) => cardContent(t, { ...DEFAULT_CARD, kontaktName: 'Hans', kontaktTelefon: contactTelefon }).tel;
     expect(tel('+49 (170) 123-45 67')).toBe('+491701234567');
