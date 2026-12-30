@@ -1768,7 +1768,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
   .app-arrange-word { display: -webkit-box; flex: 1 1 min-content; min-width: 0; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
   /* Next to the picture, narrow devices would leave no room for „Schmerzen“ in one piece. */
   @media screen and (max-width: 359px) {
-    .app-arrange-tile { padding-inline: 1.125rem 0.0625rem; flex-flow: column nowrap; justify-content: center; gap: 0.125rem; text-align: center; }
+    .app-arrange-tile { padding-inline: 0.875rem 0.0625rem; flex-flow: column nowrap; justify-content: center; gap: 0.125rem; text-align: center; }
     .app-arrange-word { flex: none; max-width: 100%; }
   }
   /* Arranging looks the same everywhere: the chosen one and the one to swap with are framed, and the chosen grip is filled. */
@@ -1818,6 +1818,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
   }
   .app-arrange-handle { position: absolute; inset: 0 auto 0 0; display: grid; place-items: center; width: 1.125rem; border-radius: calc(var(--app-radius-small) - 1.5px) 0 0 calc(var(--app-radius-small) - 1.5px); color: var(--app-quiet); pointer-events: none; }
   .app-arrange-handle svg { width: 1.125rem; height: 1.125rem; }
+  /* Narrow tiles: the words need the room. */
+  @media screen and (max-width: 359px) { .app-arrange-handle { width: 0.875rem; place-content: center; } }
   /* Like the tabs, the bar does not grow: „Fertig“ must be reachable without scrolling past all tiles. */
   html.app-large-font .app .app-arrange { gap: 8px; min-height: 0; padding-block: 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
   html.app-large-font .app :is(.app-arrange-text, .app-arrange button, .app-size h2) { font-size: 18px; }
