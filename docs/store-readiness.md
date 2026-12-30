@@ -105,16 +105,11 @@ Settle this **before** choosing categories, health declarations or a disclaimer.
 **Working assumption (2026-12-30, not legal advice):** class I medical device under the EU regulation (MDR 2017/745), for the website and the store apps alike. The purpose decides, not a disclaimer, so rewording the texts does not solve it.
 
 - Class I without sterile or measuring function: the manufacturer assesses conformity without a notified body (Article 52(7)), keeps technical documentation (Annexes II and III), signs the EU declaration of conformity (Article 19) and registers itself and the device in EUDAMED ([factsheet of the Commission](https://health.ec.europa.eu/system/files/2021-07/md_mdcg_2021_factsheet-cl1_en_0.pdf)). Known from search results only; read the articles before relying on it.
-- Germany: if the status stays unclear, first the state authority, then an informal application to BfArM under section 6(2) MPDG ([BfArM](https://www.bfarm.de/EN/Medical-devices/Tasks/Differentiation-and-classification/_node.html)).
+- Austria is responsible, because the provider is based there. BASG decides on status and class under section 10 MPG 2021, on a paid application (form F_I235) by a manufacturer based in Austria ([BASG](https://www.basg.gv.at/fuer-unternehmen/medizinprodukte/hersteller)). A tariff of 2023 names 3,244 euros each for status and class; the current amount was not checked.
+- EUDAMED: registration of manufacturer and product before placing on the market, mandatory since 2026-05-28 ([BASG](https://www.basg.gv.at/fuer-unternehmen/medizinprodukte/registrierung-als-aktor-in-eudamed)).
 - Not checked: whether the regulation applies to an app that is given away free, transition rules, costs.
 
-**Questions for a specialist in medical device law**
-
-1. Is the app a medical device of class I with the purpose as stated on the website and in `store-listing.md`?
-2. Does that also hold for a free app by a private person, and for the website that is already public?
-3. Which documents, registrations and labels are needed, and by when?
-4. May the website stay public in the meantime?
-5. Which category, device status (Apple) and health declaration (Google) follow from the answer?
+**Questions for a specialist in medical device law:** drafted as a letter in `medical-device-inquiry.md`, not sent. The answer also decides category, device status (Apple) and health declaration (Google).
 
 ## D8. What is still missing (2026-12-29)
 
@@ -128,7 +123,7 @@ In this order within each group. Details in the sections named.
 
 **Legal questions, before category and declarations**
 
-- [ ] Medical-device classification (D7), for the website as well: get the working assumption (class I) confirmed; questions are in D7.
+- [ ] Medical-device classification (D7), for the website as well: get the working assumption (class I) confirmed; the letter is in `medical-device-inquiry.md`.
 - [ ] Health declaration and disclaimer (questions 5 and 7).
 - [ ] Device backup with the aphasia card and voices (questions 3 and 6).
 - [ ] CC BY-SA for the French male voice; rights in the AI-generated tile pictures; licence of the project (D3).
