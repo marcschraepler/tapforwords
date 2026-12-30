@@ -58,7 +58,8 @@ Binding (Marc, 30.12.2026). Pattern, reasons and the audit of all views: `docs/i
 - One symbol has the same meaning everywhere, and similar actions work alike everywhere. The six dots mean “this can change places” and are never decoration.
 - Freely arranged content uses the common pattern: grip on the left, tapping two grips or dragging one onto the other swaps exactly these two, no separate mode.
 - New views use `swapping()` in `src/lib/client/drag.ts`; no own implementation of sorting.
-- Lists to choose from are not lists to sort. The order of the aphasia card, of the library, of languages and of navigation is fixed; Yes, No and Don't know keep their places.
+- The statements of the aphasia card can be ticked and arranged (Marc, 30.12.2026): main requests, further requests and difficulties, each within its group. Order and ticks are stored separately; neither ever changes the other. A new statement goes to the end of its group.
+- Other lists to choose from are not lists to sort. The order of the library, of languages and of navigation is fixed; Yes, No and Don't know keep their places.
 - Output (print, PDF, boards, card) takes the order of its source and has none of its own.
 - Learned positions never change by themselves.
 - No additional interface elements without a concrete benefit.

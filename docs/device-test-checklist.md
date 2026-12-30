@@ -135,6 +135,7 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 10. Update from the previous version with a saved card: the card and backups are unchanged.
 11. „Als Bild speichern“ on iPhone (Safari, home screen, app) and Android (Chrome, app): the picture is found again in Photos or Files, sharp, in the chosen language; name and phone number only if ticked.
 12. „Ausweis teilen“ to WhatsApp and e-mail: one picture arrives, no address with it. Close the share menu: no error message. Android app: the same with the share menu; „Als Bild speichern“ opens the dialog for saving. On a slow phone tap at once after opening the page: „Das Bild wird vorbereitet …“ appears, then the menu or the request to tap again.
+13. Order: under „Ausweis bearbeiten“ tap the dots of two requests, then hold a grip and drag it onto another row; do the same under „Weitere Bitten“ and „Meine Kommunikation“. Scroll with the left thumb over the grips: nothing moves. Ticks stay. Card, „Vorlesen“, picture, PDF, print, lock screen and emergency text show the new order, also after a restart and after restoring a backup. VoiceOver/TalkBack: the grip is read as „… : Position ändern“, the swap is announced once.
 
 ## 7a. Board in three zones (1.8.1)
 

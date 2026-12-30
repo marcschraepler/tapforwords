@@ -11,7 +11,7 @@ import { buildPages, isCustomUid } from '../board';
 import { perPage } from '../tile-size';
 import type { TopicTexts } from '../topic-texts';
 import { announce } from './announcement';
-import { swapping } from './drag';
+import { keepInView, swapping } from './drag';
 import { asDataUrl } from './files';
 import { haptics } from './haptics';
 import { historyGuard } from './history-guard';
@@ -180,9 +180,7 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
   const fitBars = () => {
     footer.toggleAttribute('data-app-tall', main.parentElement!.offsetHeight > window.innerHeight / 5);
     const hint = hints[view().name as keyof typeof hints];
-    if (!hint) return;
-    hint.toggleAttribute('data-app-fixed', getComputedStyle(header).position === 'sticky' && header.offsetHeight + hint.offsetHeight <= window.innerHeight / 3);
-    hint.style.setProperty('--app-arrange-top', `${header.offsetHeight}px`);
+    if (hint) keepInView(header, hint);
   };
 
   const tileRow = (topic: Topic, uid: string) => {

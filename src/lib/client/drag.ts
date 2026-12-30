@@ -185,6 +185,12 @@ export function drag(w: Effect): { abbrechen: () => boolean } {
   return { abbrechen: cancel };
 }
 
+/** The line that says what to tap next stays below the header, unless both together would take too much of the screen. */
+export function keepInView(header: HTMLElement, notice: HTMLElement): void {
+  notice.toggleAttribute('data-app-fixed', getComputedStyle(header).position === 'sticky' && header.offsetHeight + notice.offsetHeight <= window.innerHeight / 3);
+  notice.style.setProperty('--app-arrange-top', `${header.offsetHeight}px`);
+}
+
 interface Swap extends Pick<Effect, 'signal' | 'container' | 'strip'> {
   /** Line that says what to tap: `data-hint` for the first one, `data-second` once one is chosen. */
   notice: HTMLElement;

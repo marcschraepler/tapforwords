@@ -2,7 +2,7 @@ import { perPage, checkSize, type TileSize } from '../tile-size';
 import { haptics } from './haptics';
 import { announce, clearAnnouncement } from './announcement';
 import { fill } from './texts';
-import { swapping } from './drag';
+import { keepInView, swapping } from './drag';
 import type { HistoryGuard } from './history-guard';
 
 export const ARRANGE = '#kacheln-anordnen';
@@ -154,9 +154,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     // With strongly enlarged text, a fixed header would leave almost no room for the tiles.
     const tall = header.offsetHeight > window.innerHeight / 3;
     header.toggleAttribute('data-app-tall', tall);
-    const fixed = getComputedStyle(header).position === 'sticky' && header.offsetHeight + notice.offsetHeight <= window.innerHeight / 3;
-    notice.toggleAttribute('data-app-fixed', fixed);
-    notice.style.setProperty('--app-arrange-top', `${header.offsetHeight}px`);
+    keepInView(header, notice);
     overview.style.setProperty('--app-arrange-cover', `${header.offsetHeight + notice.offsetHeight}px`);
     // The default size is always measured: otherwise the width of the tiles here would change with the level too.
     const shown = d.grid.dataset.appSize;

@@ -1774,6 +1774,10 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
   /* Arranging looks the same everywhere: the chosen one and the one to swap with are framed, and the chosen grip is filled. */
   [data-swap-item]:is([data-app-chosen], [data-app-target]) { outline: 4px solid var(--app-blue); outline-offset: -3px; background: var(--app-blue-light); }
   [data-swap][aria-pressed='true'] .app-arrange-handle, .app-swap-grip[aria-pressed='true'] { background: var(--app-blue); color: var(--app-surface); }
+  /* The grip of a row: at least 44 px wide and as high as the row. */
+  .app-swap-grip { flex: none; display: grid; place-items: center; width: 3rem; min-height: 3rem; padding: 0; border: 0; background: transparent; color: var(--app-quiet); cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .app-swap-grip svg { width: 1.5rem; height: 1.5rem; }
+  .app .app-swap-grip:focus-visible { outline-offset: -4px; box-shadow: none; }
   [data-swap-item][data-app-dragged] { opacity: 0.35; }
   .app-arrange-tile[aria-pressed='true']:focus-visible { box-shadow: 0 0 0 3px var(--app-surface), 0 0 0 6px var(--app-ink); }
   .app-arrange-shadow { position: fixed; z-index: 60; margin: 0; cursor: grabbing; pointer-events: none; transform: scale(1.06); border-color: var(--app-blue); box-shadow: 0 0.75rem 1.5rem rgba(15, 20, 25, 0.3); }

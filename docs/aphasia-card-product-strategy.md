@@ -38,6 +38,7 @@ The card button on the board opens `my-card/`. No address was renamed.
 
 - **One card view.** The large card above the board is gone; the page is the card.
 - **Six requests, then “More about my card”.** Further requests, difficulties, own explanation, personal details and thanks are one step away. Everything that could be set before can still be set.
+- **The person decides what comes first (Marc, 30.12.2026).** Main requests, further requests and difficulties are arranged with the six dots, each within its group; explanation, own request, personal details and thanks keep their places. Ticking and arranging never change each other. The card itself shows no grips. How it is stored and what follows it: `docs/ios-hig-audit-and-design-system.md`, section 41.
 - **Removed from the editor:** lock screen and print; they are ways to save.
 - **Voice (Marc, 27.12.2026):** a row with the current voice stands in “My aphasia card” between editing and saving, and in the editor for visitors who have no settings. Both lead to the voice settings of the app: one voice for everything, no separate one for the card. Do not remove the rows again without asking.
 - **The standard sentence stays** until Marc decides. “Speaking and understanding can be difficult for me.” is a new choice under “My explanation”. That a shorter sentence works better is an assumption, not a finding. The same holds for requests as direct sentences (“Give me time.”); they are not built.

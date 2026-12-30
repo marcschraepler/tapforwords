@@ -736,6 +736,8 @@ Ordered by Marc. Binding for every view in which a person puts something in orde
 - **Finger:** hold for 200 ms, then drag; a swipe that starts on a grip scrolls. Many people with aphasia use only the left hand, whose thumb scrolls right where the grips are. With a mouse dragging starts at once. No result needs dragging.
 - **Keyboard and screen reader:** the grip is a button named “{name}: Change position” with a pressed state; the swap is announced, and the focus stays with the element that was chosen first.
 - **Size:** the grip of a row is at least 44 px wide and as high as the row. With very large text the switch moves below; nothing shrinks.
+- **Rows with a tick** (aphasia card): grip, tick, picture, words. The grip only swaps, everything else in the row only ticks. With large text or on narrow phones the words move below tick and picture.
+- **Without “Undo”** where every change is saved at once (aphasia card): the same swap again takes it back.
 - **Code:** `swapping()` in `src/lib/client/drag.ts` does all of this. A view marks its elements with `data-swap-item` and `data-swap`, and says how two ids are exchanged. No view has its own way of sorting.
 
 ### What can be arranged and what cannot
@@ -751,20 +753,28 @@ A: personal content the person arranges. B: choices in a fixed order. C: views a
 | Templates and their preview | B: switch | shows the order of the person, changes only visibility | no | none | `topics.ts` |
 | Picture and symbol choice | B: tap | fixed order, best matches for the typed word first | no, a search result | none | `home.ts` |
 | Hidden tiles | B: tick | order of the library | no | none | `arrange.ts` |
-| Edit the aphasia card: requests, difficulties, own request, personal details | B: tick, text fields | always written in the order of `REQUEST_IDS` and `DIFFICULT_IDS`, whatever was ticked first | no | none | `card.ts`, `card-view.ts` |
-| Lock screen contents | B: tick | order of `LOCK_IDS` | no | none | `card.ts` |
+| Edit the aphasia card: main requests, further requests, difficulties | B: tick | always in the order of `REQUEST_IDS` and `DIFFICULT_IDS` | yes, since the second order of 30.12.2026 | now A: grip in every row, swaps within the group | `card.ts`, `client/card.ts`, `CardSortList.astro` |
+| Edit the aphasia card: explanation, own request, personal details, thanks | B: choose one, tick, text fields | fixed places | no | none | `MyCardEditPage.astro` |
+| Lock screen contents | B: tick | order of the card | in the card editor | follows the order of the person | `card.ts` |
 | Language, voice, appearance, tile size | B: choose one | languages by name, voices by quality | no | none | `voice.ts` |
 | Passing on and receiving tiles | B: tick | received ones go to the end | no | none | `tile-share` |
 | Home page | C | order from “My tiles” | in “My tiles” | none | `order.ts` |
 | More words, personal topic | C | order from “My topics” | in “My topics” | none | `topic-board.ts` |
 | Print my board, PDF, native print | C | the same stored order as the home page | in “My tiles” | none, now tested | `board-print.ts` |
-| Aphasia card, public card, picture, PDF, print, emergency text | C | fixed order; the emergency text puts the own request first on purpose | no | none | `card.ts`, `card-pdf.ts` |
+| Aphasia card, public card, picture, PDF, print, emergency text | C | order of the card; the emergency text puts the own request first on purpose | in the card editor | follow the order of the person | `card.ts`, `card-pdf.ts` |
 | Backup | C | carries both orders | – | none | `backup.ts` |
 | Public boards, their PDFs and QR codes | C | editorial order | no | none | `board-ids.ts` |
 | Settings, bottom bar, headers, website | D | fixed | no | none | – |
 | Yes, No, Don't know | D | fixed | no | none | – |
 
-Proposal, not built: letting a person put the requests on the aphasia card in order of importance. In favour: helpers read the first line first. Against: the order is editorial, a list to tick would become a list to sort, and the first request can already be chosen by ticking fewer. Decide after feedback from people who use the card.
+### Order of the aphasia card (30.12.2026)
+
+Ordered by Marc: helpers read the first line first, so the person decides what stands there.
+
+- **Stored** as `order` in the card, with the ids of all statements, ticked or not: `order.bitten` for the requests, `order.schwer` for the difficulties. A list is only stored if it differs from the standard order, so an unchanged card stays an unchanged card and older cards and backups need no migration.
+- **Read** through `cardOrder()`: unknown and double ids drop out, missing ones go to the end of their group, no statement gets into another group. `cleanCard()` puts the ticked ones into this order, and every output takes them from there: card, reading aloud, picture, PDF, print, lock screen, emergency text, backup.
+- **Lock screen:** a selection the person has made stays the same selection, in the new order. Without one, the first three requests of the card are suggested, as before; whoever moves another request to the top gets that one suggested. If space runs out, the last request goes first. Names and phone numbers keep their own consent.
+- **Public card:** a visitor without an own card sees the standard card.
 
 ## Text size and zoom in the native apps
 

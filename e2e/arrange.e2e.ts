@@ -666,7 +666,7 @@ test('The way named in “My tiles” leads to editing: “Fertig”, start scre
 });
 
 test('Grips stand only where something is arranged: not while communicating, on the card, in choices or on public boards', async ({ page }) => {
-  for (const path of ['', 'boards/', 'boards/hospital/', 'my-card/', 'my-card/edit/', 'my-card/save/', 'my-card/print/', 'help/print-board/', 'help/']) {
+  for (const path of ['', 'boards/', 'boards/hospital/', 'my-card/', 'aphasia-card/', 'my-card/save/', 'my-card/print/', 'help/print-board/', 'help/']) {
     await page.goto(`/de/${path}`);
     await expect(page.locator('main').first()).toBeVisible();
     await expect(page.locator('[data-swap], .app-arrange-handle, [draggable="true"]'), path).toHaveCount(0);

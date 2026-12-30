@@ -5,7 +5,7 @@ import { trackUmami } from '../umami-track';
 import { tileImage } from '../images';
 import { loadCustom } from '../sentences';
 import { saveNewSentence } from './custom-save';
-import { DEFAULT_CARD, LOCK_IDS, fromOldCard, cleanCard, isDefault, cardContent, loadCard, emergencyText, hasContact, lockAfterEdit, lockChoice, lockContent, lockItem, lockWithoutLast, withoutContact, type Card, type CardContent, type LockId } from '../card';
+import { DEFAULT_CARD, cardOrder, fromOldCard, cleanCard, isDefault, cardContent, loadCard, emergencyText, hasContact, lockAfterEdit, lockChoice, lockContent, lockItem, lockSorted, lockWithoutLast, swapOnCard, withoutContact, type Card, type CardOrder, type CardContent, type LockId } from '../card';
 import { remove, read, write, staysStored, STORAGE_KEYS } from './storage';
 import { inApp, inTime, iphone, partsOrLoad } from './files';
 import { makeSheetClosable, alignSheet } from './sheet';
@@ -13,6 +13,7 @@ import { lockScreenMeasure, drawLockScreen, type LockScreenDetails } from './loc
 import { languageTag, type Language } from '../bases';
 import type { AppTexts } from '../texts/de';
 import { pageTexts } from './texts';
+import { keepInView, swapping } from './drag';
 
 export const customCard = (): Card => loadCard(read(STORAGE_KEYS.APP_CARD));
 
@@ -178,8 +179,11 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
   const moreCount = form.querySelector<HTMLElement>('[data-app-card-more-count]')!;
   const long = form.querySelector<HTMLElement>('[data-app-card-long]')!;
   const auto = form.querySelector<HTMLElement>('[data-app-card-auto]')!;
+  const bar = form.querySelector<HTMLElement>('.skb-ende')!;
+  const header = root.querySelector<HTMLElement>('header.app-bar')!;
   let reported = false;
   let unsaved = false;
+  let order: CardOrder | undefined;
 
   // “More about my card” is a second view of the same form: “Back” on the page, in the browser and by gesture leads to the first one.
   const opens = form.querySelector<HTMLButtonElement>('[data-app-card-open-more]')!;
@@ -194,6 +198,7 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
   };
   const closeMore = () => {
     place(false);
+    clearChosen();
     window.scrollTo(0, before);
     opens.focus({ preventScroll: true });
   };
@@ -202,6 +207,7 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
     'click',
     () => {
       before = window.scrollY;
+      clearChosen();
       place(true);
       guard.arm();
       window.scrollTo(0, 0);
@@ -218,10 +224,43 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
         const open = button.getAttribute('aria-expanded') !== 'true';
         button.setAttribute('aria-expanded', String(open));
         group.querySelector<HTMLElement>('[data-app-card-group-content]')!.hidden = !open;
+        clearChosen();
+        fit();
       },
       { signal },
     );
   });
+
+  const sorts = [...form.querySelectorAll<HTMLElement>('[data-app-card-sort]')].map((container) => {
+    const list = container.dataset.appCardSort as keyof CardOrder;
+    const rowOf = (id: string) => container.querySelector<HTMLElement>(`[data-swap="${CSS.escape(id)}"]`)?.closest<HTMLElement>('[data-swap-item]');
+    const notice = container.parentElement!.querySelector<HTMLElement>('[data-app-card-sort-hint]')!;
+    const place = () => {
+      const rows = cardOrder({ order })[list].map(rowOf).filter((row) => row != null);
+      // Moved only if needed: a row that is put back in loses the focus.
+      if (rows.some((row, i) => container.children[i] !== row)) container.append(...rows);
+    };
+    const swap = swapping({
+      signal,
+      container,
+      notice,
+      swapped: container.dataset.swapped ?? '',
+      nameOf: (id) => rowOf(id)?.querySelector('label')?.textContent?.trim() ?? '',
+      strip: () => ({ top: Math.max(0, header.getBoundingClientRect().bottom, notice.getBoundingClientRect().bottom), bottom: Math.min(innerHeight, bar.getBoundingClientRect().top) }),
+      swap: (a, b) => {
+        order = swapOnCard({ order }, list, a, b);
+        place();
+        swap.mark();
+        adopt();
+      },
+    });
+    swap.mark();
+    // Two lists can be open at once: the first tap in one of them ends what was begun in the other.
+    container.addEventListener('pointerdown', () => clearChosen(container), { signal });
+    container.addEventListener('click', () => clearChosen(container), { signal });
+    return { container, notice, place, swap };
+  });
+  const clearChosen = (but?: HTMLElement) => sorts.forEach((s) => s.container !== but && s.swap.choose(undefined));
 
   /** A closed group must still say that something in it is on the card. */
   const countGroups = () => {
@@ -251,6 +290,8 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
   let agreed = false;
   const load = () => {
     const k = customCard();
+    order = k.order;
+    sorts.forEach((s) => s.place());
     // Versions before 1.16.0 could store the consent without any details: it must not cover a name typed later.
     agreed = k.aufSperrbild && hasContact(k);
     boxes('kopf').forEach((x) => (x.checked = x.value === k.kopf));
@@ -268,6 +309,7 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
       bitten: boxes('bitten').filter((x) => x.checked).map((x) => x.value),
       ...Object.fromEntries(TEXT_FIELDS.map((n) => [n, field(n).value])),
       dank: field('dank').checked,
+      order,
       // As it was when the form was filled: retyping a name must not take the consent away. Decided on the page of the lock screen; without a name or phone number there is nothing to agree to any more.
       aufSperrbild: agreed && TEXT_FIELDS.slice(2).some((n) => field(n).value.trim() !== ''),
     });
@@ -293,8 +335,8 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
   };
 
   // A bar that takes a quarter of the screen hides more than it helps; what has the focus must stay clear of it.
-  const bar = form.querySelector<HTMLElement>('.skb-ende')!;
   const fit = () => {
+    sorts.forEach((s) => keepInView(header, s.notice));
     const low = bar.offsetHeight > innerHeight * 0.25;
     bar.toggleAttribute('data-static', low);
     form.style.setProperty('--skb-bar', low ? '1rem' : `${bar.offsetHeight + 32}px`);
@@ -313,7 +355,7 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
     },
     { signal },
   );
-  [document.documentElement, bar].forEach((el) => measure.observe(el));
+  [document.documentElement, header, bar].forEach((el) => measure.observe(el));
   signal.addEventListener('abort', () => measure.disconnect());
 
   form.addEventListener('input', adopt, { signal });
@@ -451,7 +493,7 @@ export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
       // The consent to name and phone comes from the card unless this very line was tapped: the list may be older.
       const ids: string[] = lockChoice(card).filter((id) => id !== field.value && choiceList.querySelector<HTMLInputElement>(`input[value="${id}"]`)?.checked !== false);
       if (field.checked && field.value !== 'person') ids.push(field.value);
-      const updated: Card = { ...card, aufSperrbild: field.value === 'person' ? field.checked : card.aufSperrbild, sperrWahl: LOCK_IDS.filter((id) => ids.includes(id)) };
+      const updated: Card = { ...card, aufSperrbild: field.value === 'person' ? field.checked : card.aufSperrbild, sperrWahl: lockSorted(card, ids) };
       const fits = await lockScreenMeasure().catch(() => null);
       if (fits && !fits(details(updated, updated.sperrWahl!))) {
         field.checked = false;

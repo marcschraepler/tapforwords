@@ -8,18 +8,10 @@ import type { AppTexts } from './texts/de';
 
 export const HEAD_IDS = ['aphasie', 'schwerfallen', 'worte', 'person', 'schlaganfall', 'eigen'] as const;
 export const DIFFICULT_IDS = ['verstehenSchnell', 'zahlen', 'woerter', 'aussprechen', 'schreiben', 'lesen'] as const;
-export const REQUEST_IDS = [
-  'zeit',
-  'langsam',
-  'jaNein',
-  'aufschreiben',
-  'zeigen',
-  'direkt',
-  'kurzeSaetze',
-  'verstehenPruefen',
-  'hilfeNutzen',
-  'tempo',
-] as const;
+/** Each group is arranged by itself. A new request goes to the end of its group: that keeps every learned place. */
+export const MAIN_REQUESTS = ['zeit', 'langsam', 'jaNein', 'aufschreiben', 'zeigen', 'direkt'] as const;
+export const MORE_REQUESTS = ['kurzeSaetze', 'verstehenPruefen', 'hilfeNutzen', 'tempo'] as const;
+export const REQUEST_IDS = [...MAIN_REQUESTS, ...MORE_REQUESTS] as const;
 export type HeadId = (typeof HEAD_IDS)[number];
 export type DifficultId = (typeof DIFFICULT_IDS)[number];
 export type RequestId = (typeof REQUEST_IDS)[number];
@@ -39,8 +31,13 @@ export const REQUEST_IMAGE: Record<RequestId, string> = {
 export const CUSTOM_REQUEST_IMAGE = 'mit-mir-reden';
 export const CARD_MAX = { eigen: 160, eigeneBitte: 160, name: 60, kontaktName: 60, kontaktTelefon: 30 } as const;
 
-export const LOCK_IDS = ['kurz', ...REQUEST_IDS, 'eigen', 'schwer', 'dank'] as const;
-export type LockId = (typeof LOCK_IDS)[number];
+export type LockId = 'kurz' | RequestId | 'eigen' | 'schwer' | 'dank';
+
+/** The order a person has given the statements, ticked or not. A list is only there if it differs from the standard one. */
+export interface CardOrder {
+  bitten?: RequestId[];
+  schwer?: DifficultId[];
+}
 
 export interface Card {
   kopf: HeadId;
@@ -55,6 +52,7 @@ export interface Card {
   aufSperrbild: boolean;
   /** Only set if not everything fits legibly on the lock screen: what should be on it. */
   sperrWahl?: string[];
+  order?: CardOrder;
 }
 
 export const DEFAULT_CARD: Readonly<Card> = {
@@ -73,22 +71,52 @@ export const DEFAULT_CARD: Readonly<Card> = {
 const text = (value: unknown, max: number): string => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 const selection = <T extends string>(value: unknown, allowed: readonly T[]): T[] => (Array.isArray(value) ? allowed.filter((id) => value.includes(id)) : []);
 
+/** Every ID exactly once: as stored within its group, then whatever the stored order does not know. */
+const arranged = <T extends string>(value: unknown, groups: readonly (readonly T[])[]): T[] => {
+  const stored = Array.isArray(value) ? [...new Set<unknown>(value)] : [];
+  return groups.flatMap((group) => [...stored.filter((id): id is T => (group as readonly unknown[]).includes(id)), ...group.filter((id) => !stored.includes(id))]);
+};
+
+/** All statements in the order of the person: for the editor, and what every output follows. */
+export function cardOrder(card: { order?: unknown }): Required<CardOrder> {
+  const order = (card.order && typeof card.order === 'object' ? card.order : {}) as Partial<Record<keyof CardOrder, unknown>>;
+  return { bitten: arranged<RequestId>(order.bitten, [MAIN_REQUESTS, MORE_REQUESTS]), schwer: arranged<DifficultId>(order.schwer, [DIFFICULT_IDS]) };
+}
+
+/** These two change places; ticks and all others stay. */
+export function swapOnCard(card: { order?: CardOrder }, list: keyof CardOrder, a: string, b: string): CardOrder {
+  const order = cardOrder(card);
+  return { ...order, [list]: (order[list] as string[]).map((id) => (id === a ? b : id === b ? a : id)) };
+}
+
+const changedOrder = (order: Required<CardOrder>): { order?: CardOrder } => {
+  const same = (a: readonly string[], b: readonly string[]) => a.join() === b.join();
+  const changed = { ...(!same(order.bitten, REQUEST_IDS) && { bitten: order.bitten }), ...(!same(order.schwer, DIFFICULT_IDS) && { schwer: order.schwer }) };
+  return Object.keys(changed).length ? { order: changed } : {};
+};
+
+const lockOrder = (order: Required<CardOrder>): LockId[] => ['kurz', ...order.bitten, 'eigen', 'schwer', 'dank'];
+/** A choice for the lock screen in the order of the card: what comes last there is the first to go when space runs out. */
+export const lockSorted = (card: Card, chosen: readonly string[]): LockId[] => lockOrder(cardOrder(card)).filter((id) => chosen.includes(id));
+
 export function cleanCard(raw: unknown): Card | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const r = raw as Partial<Record<keyof Card, unknown>>;
+  const order = cardOrder(r);
   const customRequest = text(r.eigeneBitte, CARD_MAX.eigeneBitte);
   return {
     kopf: HEAD_IDS.find((id) => id === r.kopf) ?? DEFAULT_CARD.kopf,
     eigen: text(r.eigen, CARD_MAX.eigen),
-    schwer: selection(r.schwer, DIFFICULT_IDS),
-    bitten: Array.isArray(r.bitten) ? selection(r.bitten, REQUEST_IDS) : [...DEFAULT_CARD.bitten],
+    schwer: selection(r.schwer, order.schwer),
+    bitten: Array.isArray(r.bitten) ? selection(r.bitten, order.bitten) : selection(DEFAULT_CARD.bitten, order.bitten),
     eigeneBitte: customRequest,
     dank: r.dank === true,
     name: text(r.name, CARD_MAX.name),
     kontaktName: text(r.kontaktName, CARD_MAX.kontaktName),
     kontaktTelefon: text(r.kontaktTelefon, CARD_MAX.kontaktTelefon),
     aufSperrbild: r.aufSperrbild === true,
-    ...(Array.isArray(r.sperrWahl) ? { sperrWahl: selection(r.sperrWahl, LOCK_IDS) } : {}),
+    ...(Array.isArray(r.sperrWahl) ? { sperrWahl: selection(r.sperrWahl, lockOrder(order)) } : {}),
+    ...changedOrder(order),
   };
 }
 
@@ -268,7 +296,7 @@ export function lockAfterEdit(before: Card, after: Card): string[] | undefined {
   const added = now.filter((id) => !requestsOf(before).includes(id));
   const room = Math.max(0, 3 - kept.filter(isRequest).length);
   const chosen = [...kept, ...added.slice(0, room)];
-  return LOCK_IDS.filter((id) => chosen.includes(id));
+  return lockSorted(after, chosen);
 }
 
 export function lockContent(k: CardContent, card: Card, choice: readonly string[]): CardContent {

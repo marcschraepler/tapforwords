@@ -10,11 +10,11 @@ import { STORAGE_ERROR_APP } from '../../lib/native-texts';
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import { INTRO_TEXTS } from '../../lib/intro-texts';
-import AppIcon from '../AppIcon.astro';
+import CardSortList from './CardSortList.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { CARD_TEXTS } from '../../lib/card-texts';
-import { REQUEST_IMAGE, REQUEST_IDS, CARD_MAX, DIFFICULT_IDS } from '../../lib/card';
+import { REQUEST_IMAGE, MAIN_REQUESTS, MORE_REQUESTS, CARD_MAX, DIFFICULT_IDS } from '../../lib/card';
 
 interface Props {
   language: Language;
@@ -24,8 +24,7 @@ const { language } = Astro.props;
 const f = appContent(language);
 const t = f.cardPage;
 
-const mainRequests = REQUEST_IDS.slice(0, 6);
-const moreRequests = REQUEST_IDS.slice(6);
+const requests = (ids: readonly (keyof typeof REQUEST_IMAGE)[]) => ids.map((id) => ({ id, text: f.karte.bitten[id], image: REQUEST_IMAGE[id] }));
 
 const c = CARD_TEXTS[language];
 const groups = [
@@ -68,15 +67,7 @@ const person = [
   <p slot="kopf" class="skb-status" data-app-card-status data-text={t.gespeichert} role="status"></p>
   <form class="skb-form" data-app-card-form>
     <div class="skb-ansicht" data-app-card-main>
-      <div class="skb-liste" role="group" aria-label={c.editTitle}>
-        {mainRequests.map((id) => (
-          <label class="skb-wahl skb-wahl-mit-bild">
-            <input type="checkbox" name="bitten" value={id} />
-            <AppIcon name={`bild:${REQUEST_IMAGE[id]}`} />
-            <span>{f.karte.bitten[id]}</span>
-          </label>
-        ))}
-      </div>
+      <CardSortList language={language} name="bitten" label={c.editTitle} items={requests(MAIN_REQUESTS)} />
       <button type="button" class="skb-gruppe-knopf" data-app-card-open-more>
         <Icon name="ph:plus-circle-bold" class="skb-plus" aria-hidden="true" />
         <span class="skb-gruppe-text">
@@ -107,13 +98,7 @@ const person = [
         <div class="skb-gruppe-inhalt" id={`skb-${g.id}`} data-app-card-group-content hidden>
           {g.id === 'mehr' && (
             <div class="skb-liste">
-              {moreRequests.map((id) => (
-                <label class="skb-wahl skb-wahl-mit-bild">
-                  <input type="checkbox" name="bitten" value={id} />
-                  <AppIcon name={`bild:${REQUEST_IMAGE[id]}`} />
-                  <span>{f.karte.bitten[id]}</span>
-                </label>
-              ))}
+              <CardSortList language={language} name="bitten" label={t.moreRequests} items={requests(MORE_REQUESTS)} />
               <label class="skb-feld">
                 <span>{t.eigeneBitte}</span>
                 <input type="text" name="eigeneBitte" maxlength={CARD_MAX.eigeneBitte} autocomplete="off" />
@@ -131,14 +116,7 @@ const person = [
           {g.id === 'kommunikation' && (
             <>
               <p class="app-hint skb-hinweis">{t.difficultNotice}</p>
-              <div class="skb-liste">
-                {DIFFICULT_IDS.map((id) => (
-                  <label class="skb-wahl">
-                    <input type="checkbox" name="schwer" value={id} />
-                    <span>{f.karte.schwer[id]}</span>
-                  </label>
-                ))}
-              </div>
+              <CardSortList language={language} name="schwer" label={t.sectionCommunication} items={DIFFICULT_IDS.map((id) => ({ id, text: f.karte.schwer[id] }))} />
             </>
           )}
 
@@ -243,13 +221,6 @@ const person = [
     width: min(1.375rem, 7vw);
     height: min(1.375rem, 7vw);
     accent-color: var(--tfw-primary);
-  }
-  .skb-wahl-mit-bild :global(.app-image) {
-    flex: none;
-    width: min(2rem, 10vw);
-    height: min(2rem, 10vw);
-    object-fit: contain;
-    mix-blend-mode: multiply;
   }
   .skb-wahl:has(:checked) {
     border-color: var(--app-blue);
