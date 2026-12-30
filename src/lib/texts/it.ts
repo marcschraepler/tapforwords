@@ -303,7 +303,6 @@ export const it: AppTexts = {
     tryOut: '← Provi subito.',
     tryOutWrite: '← Scriva un messaggio da mostrare o far leggere.',
     tryOutDraw: '← Disegni quello che vuole dire.',
-    tryOutCard: '← Mostri agli altri come aiutarla a comunicare.',
     qr: 'Usare o consigliare',
     copy: 'Copia link',
     copied: 'Link copiato',

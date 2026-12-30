@@ -303,7 +303,6 @@ export const en: AppTexts = {
     tryOut: '← Try it now.',
     tryOutWrite: '← Write a message to show or speak.',
     tryOutDraw: '← Draw what you mean.',
-    tryOutCard: '← Show others how they can help you communicate.',
     qr: 'Use it or share it',
     copy: 'Copy link',
     copied: 'Link copied',

@@ -352,6 +352,83 @@ test('the voice is chosen from “My aphasia card”, also applies to the card i
   expect(await page.evaluate(() => (window as unknown as { played: string[] }).played.every((x) => x.includes('/en/m/')))).toBe(true);
 });
 
+test('the voice settings lead back to where they were opened: editor, “My aphasia card” or settings', async ({ page }) => {
+  test.slow();
+  const back = () => page.locator('[data-app-back]').click();
+  const at = async (path: string) => {
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await settle(page);
+  };
+  const voice = page.locator('main a[href$="/help/sound/"]');
+  const direct = page.locator('[name="bitten"][value="direkt"]');
+  await withCard(page, '/de/help/my-card/');
+  await settle(page);
+  await page.locator('main a[href$="/my-card/edit/"]').click();
+  await at('/my-card/edit/');
+  await expect(voice).toHaveCount(1);
+  await direct.check();
+  await voice.click();
+  await at('/help/sound/');
+  await page.locator('[data-app-gender="m"]').click();
+  await back();
+  await at('/de/my-card/edit/');
+  await expect(page.locator('[data-app-gender-value]')).toHaveText('Männlich');
+  await expect(direct).toBeChecked();
+  // By way of “More voices” and “No sound?”, and with the back button of the browser.
+  for (const next of ['/help/choose-voice/', '/help/sound-help/'])
+    for (const step of [back, () => page.goBack()]) {
+      await voice.click();
+      await at('/help/sound/');
+      await page.locator(`main a[href$="${next}"]`).click();
+      await at(next);
+      await step();
+      await at('/help/sound/');
+      await step();
+      await at('/de/my-card/edit/');
+    }
+  // “Done” still knows where the editor was opened.
+  await page.locator('[data-app-card-done]').click();
+  await at('/de/help/my-card/');
+  await voice.click();
+  await at('/help/sound/');
+  await back();
+  await at('/de/help/my-card/');
+  await back();
+  await at('/de/help/');
+  await page.locator('main a[href$="/help/sound/"]').click();
+  await at('/help/sound/');
+  await back();
+  await at('/de/help/');
+  // Opened by its address in a new tab there is nothing to go back to: the settings.
+  const tab = await page.context().newPage();
+  await tab.goto('/de/help/sound/');
+  await settle(tab);
+  await tab.locator('[data-app-back]').click();
+  await expect(tab).toHaveURL(/\/de\/help\/$/);
+});
+
+for (const [width, height, size] of [[320, 568, '100%'], [320, 480, '200%'], [375, 667, '100%'], [390, 844, '200%'], [430, 932, '100%'], [844, 390, '100%']] as const)
+  test(`editor at ${width} × ${height}, ${size}: every row can be scrolled clear of the bar, nothing sticks out`, async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width, height });
+    for (const language of ['', 'de/', 'fr/', 'it/', 'sv/', 'es/', 'pt/', 'nl/', 'pl/', 'tr/', 'uk/', 'ru/', 'zh/']) {
+      await page.goto(`/${language}my-card/edit/`);
+      await page.evaluate((s) => (document.documentElement.style.fontSize = s), size);
+      await page.waitForTimeout(100);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), language).toBeLessThanOrEqual(0);
+      const faults = await page.locator('.skb-form :is([data-swap], a, button, .app-switch-track):visible').evaluateAll((all) =>
+        all.flatMap((el) => {
+          el.scrollIntoView({ block: 'center', behavior: 'instant' });
+          const r = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          const row = el.closest('label') ?? el;
+          return row.contains(hit) && row.getBoundingClientRect().height >= 44 ? [] : [el.outerHTML.slice(0, 80)];
+        }),
+      );
+      expect(faults, language).toEqual([]);
+    }
+  });
+
 test('when saving fails, the page says so, claims nothing and does not leave with the entry', async ({ page }) => {
   await withCard(page, '/de/my-card/edit/');
   await page.evaluate(() => {

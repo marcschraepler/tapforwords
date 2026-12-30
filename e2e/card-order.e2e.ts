@@ -60,7 +60,7 @@ test('tapping two grips swaps these two only, is saved at once and can be swappe
   // One of them is ticked, the other is not: both keep their tick or its absence.
   expect(await order(page)).toEqual(swapped(MAIN, 'zeit', 'zeigen'));
   expect((await ticked(page)).sort()).toEqual(['jaNein', 'langsam', 'zeit']);
-  await expect(hint).toHaveText('Tippen Sie bei zwei Zeilen auf die sechs Punkte, um sie zu tauschen.');
+  await expect(hint).toHaveText('Tippen Sie auf die sechs Punkte zweier Zeilen, um sie zu tauschen.');
   await expect(page.locator('[data-app-card-status]')).not.toBeEmpty();
   expect(await stored(page)).toMatchObject({ bitten: ['langsam', 'jaNein', 'zeit'], name: 'Erika Muster', aufSperrbild: false, order: { bitten: [...swapped(MAIN, 'zeit', 'zeigen'), ...MORE] } });
   expect(await stored(page)).not.toHaveProperty('sperrWahl');
@@ -69,6 +69,17 @@ test('tapping two grips swaps these two only, is saved at once and can be swappe
   await pause(page);
   await grip(page, 'zeigen').click();
   await grip(page, 'zeit').click();
+  expect(await order(page)).toEqual(MAIN);
+  expect(await stored(page)).toEqual(CARD);
+});
+
+test('tapping the same grip again clears the choice and changes nothing', async ({ page }) => {
+  await given(page, EDIT);
+  await grip(page, 'zeit').click();
+  await pause(page);
+  await grip(page, 'zeit').click();
+  await expect(grip(page, 'zeit')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('[data-app-chosen]')).toHaveCount(0);
   expect(await order(page)).toEqual(MAIN);
   expect(await stored(page)).toEqual(CARD);
 });

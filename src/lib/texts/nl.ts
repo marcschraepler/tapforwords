@@ -349,7 +349,6 @@ export const nl: AppTexts = {
     tryOut: '← Probeer het meteen uit.',
     tryOutWrite: '← Schrijf een bericht om te tonen of te laten horen.',
     tryOutDraw: '← Teken wat u bedoelt.',
-    tryOutCard: '← Laat anderen zien hoe ze u kunnen helpen.',
     qr: 'Gebruiken of doorgeven',
     copy: 'Link kopiëren',
     copied: 'Link gekopieerd',

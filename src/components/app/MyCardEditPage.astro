@@ -1,15 +1,15 @@
 ---
 /**
- * Edit the personal card: the six most common requests come first, everything else waits behind “More about my card” in five
- * closed groups that say what is filled in. Both views are one form, so that nothing is lost when switching or saving.
- * The voice row is here too, because visitors of the public card have no other way to it (Marc, 27.12.2026).
+ * Edit the personal card, in an order Marc has decided (30.12.2026): voice, the six most common requests, “More about my card”,
+ * “Done”. Everything else waits behind “More about my card” in five closed groups that say what is filled in. Both views are one
+ * form, so that nothing is lost when switching or saving. The voice row is here too, because visitors of the public card have no
+ * other way to it (Marc, 27.12.2026).
  * Lock screen and print are deliberately not here (docs/aphasia-card-product-strategy.md).
  */
 import { NATIVE } from '../../lib/native';
 import { STORAGE_ERROR_APP } from '../../lib/native-texts';
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
-import { INTRO_TEXTS } from '../../lib/intro-texts';
 import CardSortList from './CardSortList.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
@@ -56,17 +56,20 @@ const person = [
   seite="karteBearbeiten"
   title={`${t.editTitle} – ${f.name}`}
   description={t.editDescription}
-  heading={c.editTitle}
-  intro={INTRO_TEXTS[language].cardEdit}
+  heading={t.editTitle}
   backHref={f.pfade.karte}
   zurueckAuch={[f.pfade.karteVerwalten]}
   gear={false}
   jaNein={false}
 >
-  <Fragment slot="heading"><span data-app-card-main>{c.editTitle}</span><span data-app-card-more tabindex="-1" hidden>{c.moreTitle}</span></Fragment>
+  <Fragment slot="heading"><span data-app-card-main>{t.editTitle}</span><span data-app-card-more tabindex="-1" hidden>{c.moreTitle}</span></Fragment>
   <p slot="kopf" class="skb-status" data-app-card-status data-text={t.gespeichert} role="status"></p>
   <form class="skb-form" data-app-card-form>
     <div class="skb-ansicht" data-app-card-main>
+      <ul class="app-paths app-list-group app-with-symbol" role="list">
+        <li><Route href={f.pfade.ton} label={f.helpPage.areas.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: f.helpPage.male, w: f.helpPage.weiblich }} /></li>
+      </ul>
+      <h2 class="skb-question">{c.editTitle}</h2>
       <CardSortList language={language} name="bitten" label={c.editTitle} items={requests(MAIN_REQUESTS)} />
       <button type="button" class="skb-gruppe-knopf" data-app-card-open-more>
         <Icon name="ph:plus-circle-bold" class="skb-plus" aria-hidden="true" />
@@ -76,9 +79,6 @@ const person = [
         </span>
         <Icon name="ph:caret-right-bold" aria-hidden="true" />
       </button>
-      <ul class="app-paths app-list-group app-with-symbol" role="list">
-        <li><Route href={f.pfade.ton} label={f.helpPage.areas.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: f.helpPage.male, w: f.helpPage.weiblich }} /></li>
-      </ul>
     </div>
 
     <div class="skb-ansicht" data-app-card-more hidden>
@@ -166,9 +166,15 @@ const person = [
 </AppLayout>
 
 <style>
-  /* The title is a whole question: with the largest text on a small phone its longest word would break in the middle. */
+  /* With the largest text on a small phone the longest word would break in the middle. */
   :global(.app:has(.skb-form) .app-bar-below .app-title) {
     font-size: min(1.375rem, 11vw);
+  }
+  .skb-question {
+    margin: 0.75rem 0 0;
+    font-size: min(1.25rem, 10vw);
+    font-weight: 700;
+    line-height: 1.3;
   }
   .skb-form {
     display: grid;
@@ -182,7 +188,7 @@ const person = [
     grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
   }
-  /* The sentence below the header and the hint about the dots belong together. */
+  /* The question and the hint about the dots belong together. */
   .skb-ansicht > :global(.skb-sort) {
     margin-top: -0.75rem;
   }

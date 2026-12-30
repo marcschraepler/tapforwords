@@ -44,9 +44,14 @@ describe.skipIf(!existsSync(page('')))('Desktop hint', () => {
     expect(notice()!.hasAttribute('data-empty')).toBe(true);
   });
 
-  it.each([['write/', f.desktop.tryOutWrite], ['draw/', f.desktop.tryOutDraw], ['my-card/', f.desktop.tryOutCard]])('shows its own hint on %s', async (path, text) => {
+  it.each([['write/', f.desktop.tryOutWrite], ['draw/', f.desktop.tryOutDraw]])('shows its own hint on %s', async (path, text) => {
     await load(path);
     expect(notice()!.textContent).toBe(text);
+  });
+
+  it('leaves it out beside the card, whose description already says the same', async () => {
+    await load('my-card/');
+    expect(notice()).toBeNull();
   });
 
   it('keeps the space empty in the help', async () => {

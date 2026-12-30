@@ -43,7 +43,8 @@ const rows: { href: string; label: string; icon: string; note?: string }[] = [
 const qrTarget = toBoards ? copyTarget : `${copyTarget}?von=desktop&utm_source=qr&utm_medium=praesentation&utm_campaign=tapforwords`;
 const boardTexts = BOARD_TEXTS[language];
 const c = CARD_TEXTS[language];
-const noticeText = selection ? `← ${boardTexts.choose}` : { schreiben: d.tryOutWrite, zeichnen: d.tryOutDraw, karte: d.tryOutCard, tafel: PUBLIC_TEXTS[language].home.instruction, fest: d.tryOut, keiner: d.tryOut }[notice];
+// None beside the card: its description already says the same (Marc, 30.12.2026).
+const noticeText = selection ? `← ${boardTexts.choose}` : { schreiben: d.tryOutWrite, zeichnen: d.tryOutDraw, karte: undefined, tafel: PUBLIC_TEXTS[language].home.instruction, fest: d.tryOut, keiner: d.tryOut }[notice];
 /** Write and “Find a word” share one page; write.ts switches between the two. */
 const modeHints = notice === 'schreiben' ? { 'data-app-try-write': noticeText, 'data-app-try-word': `← ${f.writePage.wortFinden.label}` } : {};
 const address = toBoards || notice === 'karte' ? `${new URL(f.url).host}${qrPath.replace(/\/$/, '')}` : f.shortAddress;
@@ -78,7 +79,7 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
       <h2 class="app-column-title">{notice === 'karte' ? c.entryTitle : d.titel}</h2>
       {notice !== 'karte' && <p class="app-column-subline">{t.subline}</p>}
       <p class="app-column-description">{notice === 'karte' ? c.entryText : <>{first}<span>{last}</span></>}</p>
-      <p class:list={['app-column-try', { 'app-column-try-large': noticeText === d.tryOut }]} data-empty={notice === 'keiner' && !selection ? '' : undefined} {...modeHints}>{noticeText}</p>
+      {noticeText && <p class:list={['app-column-try', { 'app-column-try-large': noticeText === d.tryOut }]} data-empty={notice === 'keiner' && !selection ? '' : undefined} {...modeHints}>{noticeText}</p>}
       <ul class="app-column-features" role="list">
         {features.map((feature) => <li>{feature}</li>)}
       </ul>
@@ -163,6 +164,7 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
     .app-column-capabilities { margin: 0 0 0.75rem; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.5; }
     .app-column-try[data-empty] { visibility: hidden; }
     .app-column-features { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; color: var(--tfw-muted); }
+    .app-column-description + .app-column-features { margin-top: 0.75rem; }
     .app-column-features li + li::before { content: "·"; margin-inline: 0.5rem; }
     .app-column-next { margin: 0.25rem 0 0; }
     .app-column-pdf { margin-top: 0.75rem; }

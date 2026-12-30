@@ -577,7 +577,7 @@ From the consistency pass over all screens. No new function, address or storage 
 - **Every settings and information page begins with one or two short sentences that say what the page is for.** The texts are in `src/lib/intro-texts.ts` (printing: `settings-texts.ts`, `boardTools.printPurpose`), in all 13 languages. The layout places them: pass `intro` to `AppLayout` or `ArticlePage`, never write the paragraph in a page.
 - **Say what a choice means, not only that there is one**, if older people may not know the word. “Appearance” therefore explains light and dark in one short sentence each (Marc, 26.12.2026).
 - **Look (`.app-intro`):** ordinary text, 17 pt, line height 1.6, on the common left edge, 1 rem above and below. No box, symbol, bold or grey, no extra heading.
-- **Without one:** pages whose first line already says it (story, professionals, research, legal pages, find a word, install, add voices, feedback, my card) and dialogs with one task.
+- **Without one:** pages whose first line already says it (story, professionals, research, legal pages, find a word, install, add voices, feedback, my card, and its editor since 30.12.2026) and dialogs with one task.
 - The sentence must be true for the page. “My tiles” therefore says where a tile is edited, because tapping one there swaps it. It names the button exactly as the button is called.
 - `intro.test.ts` checks place, number and length in every language.
 

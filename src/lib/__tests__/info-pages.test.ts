@@ -124,6 +124,8 @@ describe('Column beside the app: hints fit the open screen', () => {
     const column = besideTheApp(f.pfade.karte);
     expect(column.querySelector('.app-column-qr-title')!.textContent).toBe(c.qrTitle);
     expect(column.querySelector('.app-column-qr-hint')!.textContent).toBe(c.qrHint);
+    // One sentence says what the card is for, not two that say nearly the same.
+    expect([...column.querySelectorAll('.app-column-description, .app-column-subline, .app-column-try')].map((p) => p.textContent)).toEqual([c.entryText]);
     expect(column.querySelector<HTMLElement>('[data-app-copy]')!.dataset.appCopy).toBe(`${new URL(f.url).origin}${f.pfade.karte}`);
     expect(besideTheApp(f.pfade.tafel).textContent).not.toContain(c.qrTitle);
   });

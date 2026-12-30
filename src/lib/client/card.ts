@@ -187,14 +187,12 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
 
   // “More about my card” is a second view of the same form: “Back” on the page, in the browser and by gesture leads to the first one.
   const opens = form.querySelector<HTMLButtonElement>('[data-app-card-open-more]')!;
-  const intro = root.querySelector<HTMLElement>('.app-content > .app-intro');
   let more = false;
   let before = 0;
   const place = (open: boolean) => {
     more = open;
     root.querySelectorAll<HTMLElement>('[data-app-card-more]').forEach((el) => (el.hidden = !open));
     root.querySelectorAll<HTMLElement>('[data-app-card-main]').forEach((el) => (el.hidden = open));
-    if (intro) intro.hidden = open;
   };
   const closeMore = () => {
     place(false);

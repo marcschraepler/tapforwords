@@ -305,7 +305,6 @@ export const zh: AppTexts = {
     tryOut: '← 现在就试试。',
     tryOutWrite: '← 写一句话，给别人看或读出来。',
     tryOutDraw: '← 画出您的意思。',
-    tryOutCard: '← 告诉别人怎样帮您。',
     qr: '使用或分享',
     copy: '复制链接',
     copied: '链接已复制',

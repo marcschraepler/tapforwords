@@ -349,7 +349,6 @@ export const pt: AppTexts = {
     tryOut: '← Experimente agora.',
     tryOutWrite: '← Escreva uma mensagem para mostrar ou ouvir.',
     tryOutDraw: '← Desenhe o que quer dizer.',
-    tryOutCard: '← Mostre aos outros como ajudar você a se comunicar.',
     qr: 'Use ou recomende',
     copy: 'Copiar link',
     copied: 'Link copiado',

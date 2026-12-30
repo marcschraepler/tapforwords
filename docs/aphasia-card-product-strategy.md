@@ -36,11 +36,13 @@ The card button on the board opens `my-card/`. No address was renamed.
 
 ## Decisions
 
+- **Order of the editor (Marc, 30.12.2026), a deliberate product decision, not to be rearranged in passing:** 1. title “Edit my card”, 2. voice, 3. “What helps you communicate?” with the main requests to choose and arrange, 4. “More about my card”, 5. “Done”. The voice is part of how somebody communicates and has to be in reach without scrolling. The question is the heading of its list and no longer the title of the page; one sentence explains the dots, and there is no sentence below the header.
+- **One sentence beside the card (Marc, 30.12.2026):** on a computer the column says once what the card is for (`entryText`). The hint with the arrow said nearly the same and is gone there.
 - **One card view.** The large card above the board is gone; the page is the card.
 - **Six requests, then “More about my card”.** Further requests, difficulties, own explanation, personal details and thanks are one step away. Everything that could be set before can still be set.
 - **The person decides what comes first (Marc, 30.12.2026).** Main requests, further requests and difficulties are arranged with the six dots, each within its group; explanation, own request, personal details and thanks keep their places. They look and work like the list of “My topics”, with a switch in every row. Switching and arranging never change each other. The card itself shows no grips. How it is stored and what follows it: `docs/ios-hig-audit-and-design-system.md`, section 41.
 - **Removed from the editor:** lock screen and print; they are ways to save.
-- **Voice (Marc, 27.12.2026):** a row with the current voice stands in “My aphasia card” between editing and saving, and in the editor for visitors who have no settings. Both lead to the voice settings of the app: one voice for everything, no separate one for the card. Do not remove the rows again without asking.
+- **Voice (Marc, 27.12.2026):** a row with the current voice stands in “My aphasia card” between editing and saving, and at the top of the editor, also for visitors who have no settings. Both lead to the voice settings of the app and back to where they were opened: one voice for everything, no separate one for the card. Do not remove the rows again without asking.
 - **The standard sentence stays** until Marc decides. “Speaking and understanding can be difficult for me.” is a new choice under “My explanation”. That a shorter sentence works better is an assumption, not a finding. The same holds for requests as direct sentences (“Give me time.”); they are not built.
 - **Stored cards are never changed.** Only one new value for the explanation; IDs and storage keys are the same.
 - **“Not an official document” stays** below the card for first visitors although the mock-up leaves it out: the German word “Ausweis” could suggest the opposite.

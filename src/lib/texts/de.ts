@@ -338,7 +338,6 @@ export const de = {
     tryOut: '← Probieren Sie es gleich aus.',
     tryOutWrite: '← Schreiben Sie eine Nachricht.',
     tryOutDraw: '← Zeichnen Sie, was Sie meinen.',
-    tryOutCard: '← Zeigen Sie anderen, wie sie Ihnen helfen können.',
     qr: 'Nutzen oder weiterempfehlen',
     copy: 'Link kopieren',
     copied: 'Link kopiert',

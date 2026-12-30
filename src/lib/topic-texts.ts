@@ -76,7 +76,7 @@ export const TOPIC_TEXTS: Record<Language, TopicTexts> = {
     description: 'Themen für „Mehr Wörter“ auswählen, anpassen und selbst erstellen.',
     chooseSet: 'Vorlage auswählen',
     topics: 'Themen',
-    sortHint: 'Tippen Sie bei zwei Zeilen auf die sechs Punkte, um sie zu tauschen.',
+    sortHint: 'Tippen Sie auf die sechs Punkte zweier Zeilen, um sie zu tauschen.',
     sortSecond: 'Tippen Sie jetzt bei der zweiten Zeile auf die sechs Punkte.',
     swapped: 'Getauscht: „{a}“ und „{b}“',
     ownTopics: 'Eigene Themen',

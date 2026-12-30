@@ -304,7 +304,6 @@ export const tr: AppTexts = {
     tryOut: '← Şimdi deneyin.',
     tryOutWrite: '← Göstermek ya da okutmak için bir mesaj yazın.',
     tryOutDraw: '← Ne demek istediğinizi çizin.',
-    tryOutCard: '← Size nasıl yardım edebileceklerini gösterin.',
     qr: 'Kullanın ya da paylaşın',
     copy: 'Bağlantıyı kopyala',
     copied: 'Bağlantı kopyalandı',

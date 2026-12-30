@@ -5,7 +5,9 @@ import { LANGUAGES, appContent } from '../app';
 import { recordedTexts } from '../audio-texts';
 import { DEFAULT_CARD, DIFFICULT_IDS, HEAD_IDS, REQUEST_IDS, cardContent, cardSpeech, type Card } from '../card';
 import type { Language } from '../bases';
+import { CARD_TEXTS } from '../card-texts';
 import { STORAGE_KEYS } from '../constants';
+import { TOPIC_TEXTS } from '../topic-texts';
 import { cardAudioDirectory } from '../voice-data';
 import { SOUND_ERROR_EVENT, speak, speaksCurrent, stop } from '../client/speak';
 
@@ -29,6 +31,20 @@ describe('Aphasia card: where the voice is chosen', () => {
     expect(manage).toEqual([f.pfade.karteBearbeiten, f.pfade.ton, f.pfade.karteSpeichern]);
     expect(page(f.pfade.karteBearbeiten).querySelectorAll(`a[href="${f.pfade.ton}"] [data-app-gender-value]`)).toHaveLength(1);
     expect(JSON.parse(page(f.pfade.ton).querySelector('[data-app-back]')!.getAttribute('data-app-back-too')!)).toEqual([f.pfade.karteVerwalten, f.pfade.karteBearbeiten]);
+  });
+
+  // Marc's decision of 30.12.2026 (docs/aphasia-card-product-strategy.md), not to be rearranged in passing.
+  it.each(LANGUAGES)('the editor keeps its order: title, voice, question with the requests, more, done (%s)', (language) => {
+    const f = appContent(language);
+    const page = new DOMParser().parseFromString(readFileSync(`dist${f.pfade.karteBearbeiten}index.html`, 'utf8'), 'text/html');
+    expect(page.querySelector('h1 [data-app-card-main]')!.textContent).toBe(f.cardPage.editTitle);
+    const main = page.querySelector('form [data-app-card-main]')!;
+    const question = main.querySelector('h2')!;
+    expect([...main.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([CARD_TEXTS[language].editTitle]);
+    expect(page.querySelectorAll('.app-intro')).toHaveLength(0);
+    expect([...main.querySelectorAll('p')].map((p) => p.textContent)).toEqual([TOPIC_TEXTS[language].sortHint]);
+    const parts = [main.querySelector(`a[href="${f.pfade.ton}"]`), question, main.querySelector('[data-app-card-sort]'), main.querySelector('[data-app-card-open-more]'), page.querySelector('[data-app-card-done]')];
+    parts.slice(1).forEach((part, i) => expect(parts[i]!.compareDocumentPosition(part!) & Node.DOCUMENT_POSITION_FOLLOWING, String(i)).toBeTruthy());
   });
 
   it('the card page knows the card recordings of every other language that has some', () => {

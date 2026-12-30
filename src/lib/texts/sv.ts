@@ -301,7 +301,6 @@ export const sv: AppTexts = {
     tryOut: '← Prova direkt.',
     tryOutWrite: '← Skriv ett meddelande att visa eller spela upp.',
     tryOutDraw: '← Rita det du menar.',
-    tryOutCard: '← Visa andra hur de kan hjälpa dig att kommunicera.',
     qr: 'Använd eller tipsa andra',
     copy: 'Kopiera länk',
     copied: 'Länk kopierad',
