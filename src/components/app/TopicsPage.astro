@@ -1,0 +1,292 @@
+---
+/**
+ * Settings → My tiles → My topics: choose what stands under “More words”, adapt it and create topics of one's own. One page
+ * with several views, because everything lives in one draft until “Fertig” (client/topics-page.ts). The hidden board and the
+ * editor are those of the home page: tiles look the same here, and there is only one way to create one.
+ */
+import { Icon } from 'astro-icon/components';
+import AppLayout from '../AppLayout.astro';
+import AppIcon from '../AppIcon.astro';
+import CustomTileManager from './CustomTileManager.astro';
+import Grid from './Grid.astro';
+import { INTRO_TEXTS } from '../../lib/intro-texts';
+import { NATIVE } from '../../lib/native';
+import { STORAGE_ERROR_APP } from '../../lib/native-texts';
+import { BOARD_TEXTS } from '../../lib/board-texts';
+import { TOPIC_TEXTS } from '../../lib/topic-texts';
+import { DRAW_TEXTS } from '../../lib/draw-texts';
+import { SETTINGS_TEXTS } from '../../lib/settings-texts';
+import { PRESET_IDS, PRESETS, TEMPLATE_IDS, TOPIC_NAME_MAX, OWN_TOPICS_MAX } from '../../lib/topics';
+import { topicName, topicSymbol } from '../../lib/board-templates';
+import { appContent, type Language } from '../../lib/app';
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const f = appContent(language);
+const t = TOPIC_TEXTS[language];
+const mineTiles = DRAW_TEXTS[language].mineTiles;
+const texts = JSON.stringify({
+  ...t,
+  names: Object.fromEntries(TEMPLATE_IDS.map((id) => [id, topicName(language, id)])),
+  symbols: Object.fromEntries(TEMPLATE_IDS.map((id) => [id, topicSymbol(language, id).replace('bild:', '')])),
+  presets: Object.fromEntries(PRESET_IDS.map((id) => [id, { ...t.presets[id], topics: PRESETS[id] }])),
+  categories: f.library.categories,
+  tooMany: t.tooMany.replace('{max}', String(OWN_TOPICS_MAX)),
+  conflict: t.conflict.replace('{done}', f.client.fertig),
+  mineTiles,
+  moreWords: BOARD_TEXTS[language].boards,
+  back: f.frame.zurueck,
+  done: f.client.fertig,
+  undo: f.myPage.undo,
+  page: f.boardTools.seite,
+  symbolChoose: f.myPage.symbolChoose,
+  alarm: {
+    changes: [f.myPage.changesQuestion, SETTINGS_TEXTS[language].arrangeDiscard, f.myPage.continueEditing, f.myPage.changesDiscard],
+    delete: [t.deleteQuestion, t.deleteText, f.myPage.abbrechen, t.delete],
+  },
+}).replace(/</g, '\\u003c');
+const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.categories]));
+---
+
+<AppLayout
+  language={language}
+  seite="themen"
+  title={`${t.title} – Tap for Words`}
+  description={t.description}
+  heading={t.title}
+  intro={INTRO_TEXTS[language].topics}
+  backHref={`${f.pfade.tafel}#kacheln-anordnen`}
+  backLabel={mineTiles}
+  jaNein={false}
+>
+  <div class="app-topics-page" data-app-topics-page data-categories={JSON.stringify(inCategory)}>
+    <script type="application/json" is:inline data-app-topics-texts set:html={texts} />
+    <p class="app-error" data-app-saveerror role="alert" hidden>{NATIVE ? STORAGE_ERROR_APP[language] : f.myPage.storageError}</p>
+    <div class="app-topics-note" data-note hidden>
+      <p data-note-text></p>
+      <button type="button" class="app-button" data-note-undo>{f.myPage.undo}</button>
+    </div>
+
+    <section data-view="list">
+      <ul class="app-paths app-list-group app-with-symbol" role="list">
+        <li>
+          <button type="button" class="app-entry app-path-link" data-open-sets>
+            <span class="app-entry-inner"><Icon name="ph:stack-bold" aria-hidden="true" /><span>{t.chooseSet}</span></span>
+            <Icon name="ph:caret-right-bold" class="app-entry-arrow" aria-hidden="true" />
+          </button>
+        </li>
+      </ul>
+      <ul class="app-list-group app-topic-list" role="list" data-topics aria-label={BOARD_TEXTS[language].boards}></ul>
+      <h2 class="app-fieldtitle" id="app-own-topics">{t.ownTopics}</h2>
+      <ul class="app-list-group app-topic-list" role="list" data-own-topics aria-labelledby="app-own-topics"></ul>
+      <button type="button" class="app-button app-topic-wide" data-create><Icon name="ph:plus-bold" aria-hidden="true" /><span>{t.create}</span></button>
+      <p class="app-error" data-create-error role="alert" hidden></p>
+    </section>
+
+    <section data-view="topic" hidden>
+      <div class="app-topic-fields" data-own-fields>
+        <label for="app-topic-name">{t.name}</label>
+        <input id="app-topic-name" type="text" maxlength={TOPIC_NAME_MAX} autocomplete="off" enterkeyhint="done" aria-describedby="app-topic-name-error" />
+        <p class="app-error" id="app-topic-name-error" data-name-error role="alert" hidden></p>
+        <button type="button" class="app-button app-topic-picture" data-open-symbol>
+          <span class="app-topic-image" data-symbol-image></span>
+          <span>{t.picture}<small>{f.myPage.symbolChoose}</small></span>
+          <Icon name="ph:caret-right-bold" aria-hidden="true" />
+        </button>
+      </div>
+      <ul class="app-list-group" role="list">
+        <li>
+          <button type="button" class="app-switch-row" role="switch" aria-checked="true" data-topic-visible>
+            <span>{t.showIn}</span>
+            <span class="app-switch-track" aria-hidden="true"><span class="app-switch-thumb"></span></span>
+          </button>
+        </li>
+      </ul>
+      <h2 class="app-fieldtitle">{t.tiles}</h2>
+      <p class="app-text" data-tiles-hint>{t.tilesHint}</p>
+      <div data-tiles></div>
+      <p class="app-text" data-no-tiles hidden>{t.noTiles}</p>
+      <button type="button" class="app-button app-topic-wide" data-open-add><Icon name="ph:plus-bold" aria-hidden="true" /><span>{t.addTiles}</span></button>
+      <button type="button" class="app-arrange-reset" data-topic-reset hidden>{t.reset}</button>
+      <button type="button" class="app-topic-delete" data-topic-delete hidden>{t.delete}</button>
+    </section>
+
+    <section data-view="add" hidden>
+      <div class="app-topic-fields">
+        <label for="app-topic-search">{t.search}</label>
+        <input id="app-topic-search" type="search" autocomplete="off" enterkeyhint="search" />
+      </div>
+      <p class="sr-only" role="status" data-found></p>
+      <ul class="app-choose-list" role="list" data-results hidden></ul>
+      <p class="app-text" data-nothing hidden>{t.nothingFound}</p>
+      <div data-groups>
+        <ul class="app-paths app-list-group app-with-symbol" role="list">
+          <li>
+            <button type="button" class="app-entry app-path-link" data-group="own">
+              <span class="app-entry-inner"><Icon name="ph:user-circle-bold" aria-hidden="true" /><span>{t.ownTiles}</span></span>
+              <Icon name="ph:caret-right-bold" class="app-entry-arrow" aria-hidden="true" />
+            </button>
+          </li>
+        </ul>
+        <ul class="app-paths app-list-group" role="list">
+          {f.library.categories.map((c) => (
+            <li>
+              <button type="button" class="app-entry app-path-link" data-group={c.id}>
+                <span class="app-entry-inner"><span>{c.titel}</span></span>
+                <Icon name="ph:caret-right-bold" class="app-entry-arrow" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <button type="button" class="app-button app-topic-wide" data-app-tile-new><Icon name="ph:plus-bold" aria-hidden="true" /><span>{t.newTile}</span></button>
+        <p class="app-text">{t.newTileHint}</p>
+      </div>
+    </section>
+
+    <section data-view="group" hidden>
+      <ul class="app-choose-list" role="list" data-group-list></ul>
+      <p class="app-text" data-no-own hidden>{t.noOwnTiles}</p>
+    </section>
+
+    <section data-view="symbol" hidden data-symbols></section>
+
+    <section data-view="sets" hidden>
+      <ul class="app-paths app-list-group" role="list">
+        {PRESET_IDS.map((id) => (
+          <li>
+            <button type="button" class="app-entry app-path-link" data-preset={id}>
+              <span class="app-entry-inner"><span>{t.presets[id].name} <span class="app-topic-below">{t.presets[id].note}</span></span></span>
+              <Icon name="ph:caret-right-bold" class="app-entry-arrow" aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section data-view="preset" hidden>
+      <p class="app-text" id="app-set-shown">{t.setShown}</p>
+      <ul class="app-choose-list" role="list" data-preset-list aria-labelledby="app-set-shown"></ul>
+      <p class="app-text">{t.setKeeps}</p>
+    </section>
+
+    <template data-icon="open"><Icon name="ph:caret-right-bold" is:inline class="app-entry-arrow" aria-hidden="true" /></template>
+    <template data-icon="handle"><Icon name="ph:dots-six-vertical-bold" is:inline class="app-topic-handle" aria-hidden="true" /></template>
+    <template data-icon="up"><Icon name="ph:arrow-up-bold" is:inline aria-hidden="true" /></template>
+    <template data-icon="down"><Icon name="ph:arrow-down-bold" is:inline aria-hidden="true" /></template>
+    <template data-icon="remove"><Icon name="ph:x-bold" is:inline aria-hidden="true" /></template>
+    <template data-image><AppIcon name="bild:thema" /></template>
+
+    <div hidden>
+      <div data-app-start>
+        <Grid language={language} ordnung="tafel" kacheln={f.library.phrases.map((p) => ({ id: p.id, wort: p.wort, text: p.text, symbol: p.symbol, level: p.level, art: 'aussage' as const, area: p.area, defaultOff: !p.defaultOnStartPage }))} />
+      </div>
+    </div>
+  </div>
+  <CustomTileManager language={language} />
+  <dialog class="app-alarm" data-topic-alarm role="alertdialog" aria-labelledby="app-topic-alarm-title" aria-describedby="app-topic-alarm-text">
+    <div class="app-alarm-card">
+      <h2 id="app-topic-alarm-title"></h2>
+      <p id="app-topic-alarm-text"></p>
+      <button type="button" class="app-button app-button-blue" data-alarm-stay></button>
+      <button type="button" class="app-button app-button-danger" data-alarm-yes></button>
+    </div>
+  </dialog>
+  <div slot="fuss" class="app-arrange app-topics-footer" data-topics-footer>
+    <p class="app-error" data-topics-error role="alert" hidden></p>
+    <div class="app-arrange-buttons">
+      <button type="button" class="app-button" data-topics-undo aria-disabled="true" hidden>{f.myPage.undo}</button>
+      <button type="button" class="app-button-main" data-topics-main>{f.client.fertig}</button>
+    </div>
+  </div>
+</AppLayout>
+
+<style is:global>
+  /* The hidden board on this page must not give it the narrow edge of a board. */
+  .app.app:has([data-app-topics-page]) { --app-edge: var(--app-inset); }
+  .app-topics-page section[hidden], .app-topics-page [hidden] { display: none; }
+  .app-topics-footer button[hidden] { display: none; }
+  .app-topics-footer .app-error { margin: 0; }
+  .app-topics-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; margin-block: 0.5rem 0.75rem; padding: 0.5rem 0.75rem; border: 1.5px solid var(--tfw-success-ink); border-radius: var(--app-radius-small); background: var(--tfw-success-bg); }
+  .app-topics-note p { flex: 1 1 8rem; min-width: 0; margin: 0; font-size: 1.0625rem; font-weight: 600; color: var(--tfw-success-ink); overflow-wrap: anywhere; }
+  .app-topics-note .app-button { flex: none; max-width: 100%; overflow-wrap: anywhere; min-height: 3rem; }
+  .app-topics-page .app-fieldtitle:first-child { margin-top: 0; }
+  .app-topic-wide { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3.25rem; margin-top: 0.75rem; color: var(--app-blue-deep); }
+  .app-topic-wide + .app-text { margin-top: 0.5rem; }
+  .app-topic-wide svg { flex: none; width: 1.375rem; height: 1.375rem; }
+  .app-topic-below { display: block; color: var(--app-quiet); font-size: 1rem; font-weight: 500; }
+  .app-topic-list:empty { display: none; }
+  .app-topic-list { margin-top: 0.75rem; }
+  .app-fieldtitle + .app-topic-list { margin-top: 0; }
+  .app-topics-page button.app-path-link { width: 100%; }
+
+  /* Two targets in one row: the wide one opens, the switch only switches. */
+  .app-topic-row { display: flex; align-items: stretch; }
+  .app-topic-open { display: flex; flex: 1; align-items: center; gap: 0.625rem; min-width: 0; min-height: 4.25rem; padding: 0.375rem 0.25rem 0.375rem 0.75rem; border: 0; background: transparent; color: var(--app-ink); font: inherit; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; text-align: start; cursor: pointer; }
+  .app-topic-open > .app-topic-label { flex: 1; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+  .app-topic-open > .app-entry-arrow { flex: none; width: 1.125rem; height: 1.125rem; color: var(--app-chevron); }
+  .app-topic-image { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; overflow: hidden; border-radius: 0.375rem; }
+  .app-topic-image:empty { display: none; }
+  .app-topics-page .app-topic-image > :is(svg, img) { width: 100%; height: 100%; object-fit: cover; }
+  .app-topic-image > .app-scale-field { display: grid; place-items: center; width: 100%; height: 100%; }
+  html.dark .app-topic-image:has(> .app-image) { background: #fff; }
+  .app-topic-switch { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; min-width: 5.25rem; padding: 0.375rem 0.75rem; border: 0; border-inline-start: 1px solid var(--app-divider); background: transparent; color: var(--app-ink); font: inherit; font-size: 1rem; line-height: 1.2; cursor: pointer; }
+  .app-topic-switch .app-switch-track { flex: none; }
+  .app :is(.app-topic-open, .app-topic-switch):focus-visible { outline-offset: -4px; box-shadow: none; }
+  /* Very large text: the switch moves below, so that a long word keeps the whole width. */
+  .app-topic-list, .app-topic-tiles, .app-choose-list { container-type: inline-size; }
+  @container (max-width: 18rem) {
+    .app-topic-open { gap: 0.5rem; padding-inline-start: 0.5rem; }
+    .app-topic-open .app-topic-image { width: 2.5rem; height: 2.5rem; }
+    .app-topic-open > .app-entry-arrow { display: none; }
+    .app-topic-switch { min-width: 4.5rem; padding-inline: 0.375rem; }
+  }
+  @container (max-width: 16rem) {
+    .app-topic-row { flex-direction: column; }
+    .app-topic-open { flex-wrap: wrap; padding-inline: 0.5rem; }
+    .app-topic-open > .app-topic-label { flex-basis: 100%; }
+    .app-topic-switch { flex-direction: row; justify-content: space-between; border-inline-start: 0; padding-inline: 0.5rem; }
+  }
+  .app-topic-handle { flex: none; width: 1.25rem; height: 1.25rem; color: var(--app-quiet); }
+  .app-topic-page { margin: 0.75rem 0 0.25rem; color: var(--app-quiet); font-size: 1rem; font-weight: 600; }
+  .app-topic-tiles li[data-off] .app-topic-open { color: var(--app-quiet); }
+  .app-topic-tiles li[data-off] .app-topic-image { opacity: 0.45; }
+  .app-topic-tiles li[data-open] { background: var(--app-blue-light); }
+  .app-topic-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 0.5rem; padding: 0.25rem 0.75rem 0.75rem; }
+  .app-topic-actions .app-button { display: flex; align-items: center; justify-content: center; gap: 0.375rem; min-height: 3rem; padding-inline: 0.5rem; }
+  .app-topic-actions .app-button span { min-width: 0; }
+  .app-topic-actions .app-button:last-child { grid-column: 1 / -1; }
+  .app-topic-actions svg { flex: none; width: 1.25rem; height: 1.25rem; }
+  .app-topic-actions [aria-disabled='true'] { opacity: 0.42; box-shadow: none; cursor: default; }
+  .app-topic-delete { display: block; min-height: 3rem; margin: 0.5rem auto; padding: 0.5rem 1rem; border: 0; background: none; color: var(--color-danger); font: inherit; font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
+
+  .app-topic-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.375rem; margin-bottom: 0.75rem; }
+  .app-topic-fields label { font-size: 1.0625rem; font-weight: 700; }
+  .app-topic-fields input { min-width: 0; min-height: 3.25rem; padding: 0 0.75rem; border: 1.5px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-ink); font: inherit; font-size: 1.125rem; }
+  .app-topic-fields .app-error { margin: 0; }
+  .app-topic-picture { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 4rem; margin-top: 0.375rem; text-align: start; }
+  .app-topic-picture > span:nth-of-type(2) { flex: 1; min-width: 0; }
+  .app-topic-picture > svg { flex: none; width: 1.125rem; height: 1.125rem; color: var(--app-chevron); }
+  .app-topic-picture small { display: block; font-size: 1rem; font-weight: 500; color: var(--app-quiet); }
+
+  .app-choose-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; margin: 0.5rem 0 0.75rem; padding: 0; list-style: none; }
+  .app-choose-list label { display: flex; align-items: center; gap: 0.75rem; min-height: 4rem; padding: 0.5rem 0.75rem; border-radius: var(--app-radius-small); background: var(--app-surface); box-shadow: inset 0 0 0 1px var(--app-divider); cursor: pointer; }
+  .app-choose-list label:has(input:checked) { background: var(--app-blue-light); box-shadow: inset 0 0 0 3px var(--app-blue); }
+  .app-choose-list label:has(input:disabled) { background: var(--app-surface-secondary); box-shadow: inset 0 0 0 1px var(--app-divider); cursor: default; }
+  .app-choose-list label:has(input:focus-visible) { outline: 3px solid var(--app-ink); outline-offset: 2px; }
+  .app-choose-list input { flex: none; width: 1.75rem; height: 1.75rem; margin: 0; accent-color: var(--app-blue); }
+  .app-choose-text { display: grid; flex: 1; gap: 0.125rem; min-width: 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; hyphens: auto; }
+  .app-choose-text small { font-size: 1rem; font-weight: 500; color: var(--app-quiet); }
+  .app-choose-text strong { font-size: 1rem; font-weight: 600; }
+  @container (max-width: 16rem) {
+    .app-choose-list label { flex-wrap: wrap; padding-inline: 0.5rem; }
+    .app-choose-text { flex-basis: 100%; }
+  }
+  .app-topics-page section { container-type: inline-size; }
+  @container (max-width: 16rem) {
+    .app-topics-page .app-switch-row, .app-topic-picture { flex-wrap: wrap; justify-content: flex-start; padding-inline: 0.5rem; }
+    .app-topics-page .app-switch-row > span:first-child, .app-topic-picture > span:nth-of-type(2) { flex: 1 0 100%; hyphens: auto; }
+  }
+  /* Very large text on a small screen: the bar would cover the fields, so it stands below the content. */
+  @media (max-height: 20em), (max-width: 15em) { .app .app-topics-footer { position: static; } }
+  [data-topics-main][aria-disabled='true'] { opacity: 0.45; box-shadow: none; cursor: default; }
+</style>

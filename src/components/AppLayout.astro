@@ -13,7 +13,7 @@ import AppFooter from './app/AppFooter.astro';
 import { languageAlternates, LANGUAGES, APP_BASES } from '../lib/bases';
 import { BAR } from '../lib/worker';
 import { hreflangPair, pagePath, appContent, cardPreviewImage, previewImage, type PageKey, type Language } from '../lib/app';
-import { BOARD_IDS, boardPath, cardAddress, SITE_ORIGIN, type BoardId } from '../lib/board-templates';
+import { BOARD_IDS, boardPath, cardAddress, myTopicPath, SITE_ORIGIN, type BoardId } from '../lib/board-templates';
 import { CARD_TEXTS } from '../lib/card-texts';
 import { NATIVE } from '../lib/native';
 import { audioDirectory } from '../lib/voice-data';
@@ -27,6 +27,8 @@ interface Props {
   pathOf?: (language: Language) => string;
   /** The open ready-made board, for the desktop column. */
   board?: BoardId;
+  /** Shows what only this device knows: the desktop column then offers the app instead of the address of the page. */
+  personal?: boolean;
   title: string;
   description: string;
   /** Heading of the page, shown in the bar. */
@@ -63,10 +65,10 @@ interface Props {
   };
 }
 
-const { language, seite: page, pathOf, board, backLabel, title, description, heading, intro, jaNein: yesNo = false, entry = false, drucken: print = false, backHref, zurueckAuch, vonTafeln = false, jsonLd, noindex = false, alternates, eigen: own } = Astro.props;
+const { language, seite: page, pathOf, board, personal = false, backLabel, title, description, heading, intro, jaNein: yesNo = false, entry = false, drucken: print = false, backHref, zurueckAuch, vonTafeln = false, jsonLd, noindex = false, alternates, eigen: own } = Astro.props;
 const f = appContent(language);
 const t = f.frame;
-const boards = vonTafeln ? BOARD_IDS.map((id) => boardPath(language, id)) : [];
+const boards = vonTafeln ? [...BOARD_IDS.map((id) => boardPath(language, id)), myTopicPath(language)] : [];
 const backToo = [...(zurueckAuch ?? []), ...boards];
 const base = own?.basis ?? f.basis;
 const addressOf = pathOf ?? ((l: Language) => pagePath(l, page as PageKey));
@@ -269,7 +271,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
     </div>
   </div>
   {/* The apps never show the wide layout; without it every page of the package is smaller. */}
-  {!NATIVE && <DesktopColumn language={language} qrPath={own ? undefined : pathOf ? pathOf(language) : page === 'karte' ? f.pfade.karte : f.basis} board={board} hinweis={own ? 'fest' : page === 'tafel' || page === 'schreiben' || page === 'zeichnen' || page === 'karte' ? page : 'keiner'} />}
+  {!NATIVE && <DesktopColumn language={language} qrPath={own ? undefined : personal ? f.basis : pathOf ? pathOf(language) : page === 'karte' ? f.pfade.karte : f.basis} board={board} hinweis={own ? 'fest' : page === 'tafel' || page === 'schreiben' || page === 'zeichnen' || page === 'karte' ? page : 'keiner'} />}
   </div>
   {!own && <AppFooter language={language} onlyDesktop />}
   </div>
@@ -1741,6 +1743,9 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
   /* „Neue Kachel“ is configuration: it sits in the tile management above the size, no longer in the board's bar. */
   .app-arrange-new { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3.25rem; margin-bottom: 0.625rem; color: var(--app-blue-deep); }
   .app-arrange-new[hidden] { display: none; }
+  .app-arrange-topics { margin-bottom: 0.625rem; }
+  .app-arrange-topics[hidden] { display: none; }
+  .app .app-arrange-topics .app-path-link { min-height: 3.25rem; margin: 0; }
   .app-arrange-new svg { flex: none; width: 1.375rem; height: 1.375rem; }
   .app-arrange-hidden { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3.25rem; margin-bottom: 0.625rem; }
   .app-arrange-hidden[hidden] { display: none; }

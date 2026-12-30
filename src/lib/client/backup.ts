@@ -20,6 +20,8 @@ import type { RecordingTexts } from '../recording-texts';
 import { staysStored, read, remove, write, STORAGE_KEYS } from './storage';
 import { LATER_IDS, untouchedStart } from '../new-device';
 import { fill, quantities, pageTexts } from './texts';
+import { mergeTopics } from '../topics';
+import { saveTopics, storedTopics } from './topic-store';
 
 /** Save sentences, photos and order as a file and load them again on another device. */
 export function backup(root: HTMLElement, signal: AbortSignal): void {
@@ -28,7 +30,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
   const openTiles = tileShare(root, signal);
   const ask = confirmRestore(root, signal);
   const { t, language } = pageTexts();
-  const r = JSON.parse(box.dataset.appRecordingTexts ?? '{}') as Partial<RecordingTexts> & { backupWhere?: string };
+  const r = JSON.parse(box.dataset.appRecordingTexts ?? '{}') as Partial<RecordingTexts> & { backupWhere?: string; topicsWith?: string; topicsLoaded?: string };
   const message = box.querySelector<HTMLElement>('[data-app-backup-message]');
   const choice = box.querySelector<HTMLInputElement>('[data-app-backup-file]');
   const notify = (text: string, error = false) => {
@@ -88,8 +90,9 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
       const size = readSize();
       const appearance = readAppearance();
       const speech = checkSpeechChoice({ tempo: read(STORAGE_KEYS.TEMPO), geschlecht: read(STORAGE_KEYS.GENDER), haptik: read(STORAGE_KEYS.HAPTICS) });
-      if (sentences.length === 0 && photos.length === 0 && !ordered && !card && Object.keys(tiles).length === 0 && size === 'standard' && appearance === 'system' && Object.keys(speech).length === 0) return notify(photosMissing ? t.backupWithoutPhotos : t.backupEmpty, photosMissing);
-      const file = new File([JSON.stringify(buildBackup(sentences, photos, order, new Date(), card, loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES)), tiles, size, appearance, speech, recordings))], fileName(t.backupFile), { type: 'application/json' });
+      const topics = read(STORAGE_KEYS.TOPICS) === null ? undefined : storedTopics();
+      if (!topics && sentences.length === 0 && photos.length === 0 && !ordered && !card && Object.keys(tiles).length === 0 && size === 'standard' && appearance === 'system' && Object.keys(speech).length === 0) return notify(photosMissing ? t.backupWithoutPhotos : t.backupEmpty, photosMissing);
+      const file = new File([JSON.stringify(buildBackup(sentences, photos, order, new Date(), card, loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES)), tiles, size, appearance, speech, recordings, topics))], fileName(t.backupFile), { type: 'application/json' });
       let way: Awaited<ReturnType<typeof partsOrLoad>>;
       try {
         way = await partsOrLoad(file);
@@ -99,7 +102,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
         return notify(t.backupIncomplete, true);
       }
       const stored = fill(t.backupStored, quantities(t, sentences.length, photos.length, language));
-      notify([photosMissing ? t.backupWithoutPhotos : '', recordingsMissing ? r.backupMissing : '', stored, recorded ? fill(r.backupWith ?? '', { n: recorded }) : '', ordered ? t.backupOrderWith : '', card ? t.backupCardWith : '', way === 'saved' ? (r.backupWhere ?? '') : ''].filter(Boolean).join(' '), photosMissing || recordingsMissing);
+      notify([photosMissing ? t.backupWithoutPhotos : '', recordingsMissing ? r.backupMissing : '', stored, recorded ? fill(r.backupWith ?? '', { n: recorded }) : '', ordered ? t.backupOrderWith : '', card ? t.backupCardWith : '', topics ? (r.topicsWith ?? '') : '', way === 'saved' ? (r.backupWhere ?? '') : ''].filter(Boolean).join(' '), photosMissing || recordingsMissing);
     },
     { signal },
   );
@@ -259,6 +262,10 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
         remember(STORAGE_KEYS.TILES, { ...present, ...content.kacheln });
       }
 
+      // After the tiles: a topic only refers to them. Topics of this device that the file does not know stay.
+      const topicsNew = content.themen ? saveTopics(mergeTopics(storedTopics(), content.themen)) : false;
+      if (content.themen && !topicsNew) complete = false;
+
       if (content.groesse && !write(STORAGE_KEYS.TILE_SIZE, content.groesse)) complete = false;
       if (content.darstellung && !setAppearance(content.darstellung)) complete = false;
       const { tempo, geschlecht, haptik } = content.sprechen ?? {};
@@ -271,6 +278,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
       if (withoutSlot > 0) report.push(fill(t.backupWithoutSlot, { n: withoutSlot }));
       if (ordered) report.push(t.sicherungOrdnungGeladen);
       if (cardNew) report.push(t.backupCardLoaded);
+      if (topicsNew) report.push(r.topicsLoaded ?? '');
       if (photosDamaged) report.push(t.backupWithoutPhotos);
       if (recordingsDamaged) report.push(r.backupMissing ?? '');
       if (!complete) report.unshift(filesFailed && (await refusesFiles()) ? t.privateTab : t.backupIncomplete);

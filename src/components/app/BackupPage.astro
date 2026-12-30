@@ -9,6 +9,7 @@ import { INTRO_TEXTS } from '../../lib/intro-texts';
 import Route from './Route.astro';
 import { DATA_TEXTS } from '../../lib/data-texts';
 import { SETTINGS_TEXTS } from '../../lib/settings-texts';
+import { TOPIC_TEXTS } from '../../lib/topic-texts';
 import { RECORDING_TEXTS } from '../../lib/recording-texts';
 import { NATIVE } from '../../lib/native';
 import { TILE_SHARE_TEXTS } from '../../lib/tile-share-texts';
@@ -39,7 +40,7 @@ const { backupMissing, backupWith } = RECORDING_TEXTS[language];
   <p class="app-text" data-app-data-info data-may-delete={NATIVE ? undefined : d.mayDelete} data-home-screen={NATIVE ? undefined : d.homeScreen}>{d.info}</p>
   <h2 class="app-fieldtitle">{s.backupTitle}</h2>
   <p class="app-text">{d.backup}</p>
-  <div data-app-backup data-app-recording-texts={JSON.stringify({ backupMissing, backupWith, backupWhere: s.backupWhere })}>
+  <div data-app-backup data-app-recording-texts={JSON.stringify({ backupMissing, backupWith, backupWhere: s.backupWhere, topicsWith: TOPIC_TEXTS[language].backupWith, topicsLoaded: TOPIC_TEXTS[language].backupLoaded })}>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li>
         <button type="button" class="app-entry app-path-link" data-app-backup-save>

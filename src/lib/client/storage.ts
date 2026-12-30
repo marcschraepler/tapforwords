@@ -51,8 +51,8 @@ const INVENTORY = [STORAGE_KEYS.SENTENCES, STORAGE_KEYS.SENTENCE_IMAGES, STORAGE
  * saves with an old state overwrites its words. `storage` does not reach frozen tabs, therefore also when
  * becoming visible and via `pruefe()` immediately before every change.
  */
-export function observeInventory(signal: AbortSignal, newLoad: () => void): { check: () => void; adopt: () => void } {
-  const raw = () => JSON.stringify(INVENTORY.map(read));
+export function observeInventory(signal: AbortSignal, newLoad: () => void, keys: readonly string[] = INVENTORY): { check: () => void; adopt: () => void } {
+  const raw = () => JSON.stringify(keys.map(read));
   let state = raw();
   const adopt = () => {
     state = raw();

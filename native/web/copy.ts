@@ -40,7 +40,7 @@ const stateFile = (nr: number) => STATES[nr % 2]!;
 export const COUNTER = COPY_COUNTER;
 export const OPEN = 'tfw-kopie-offen';
 /** As long as one of these has a value, web storage counts as present. */
-const OWN = ['saetze', 'satzbilder', 'kacheln', 'ordnung', 'karte'].map((n) => `navigator-sprechhilfe-${n}`).concat('navigator-kommunikationskarte');
+const OWN = ['saetze', 'satzbilder', 'kacheln', 'ordnung', 'karte', 'themen'].map((n) => `navigator-sprechhilfe-${n}`).concat('navigator-kommunikationskarte');
 
 export const belongsToCopy = (k: string): boolean =>
   k === 'sh_lang' || k === 'navigator-kommunikationskarte' || (k.startsWith('navigator-sprechhilfe-') && k !== 'navigator-sprechhilfe-verlauf');

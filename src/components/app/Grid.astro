@@ -45,7 +45,7 @@ interface Props {
 
 const { kacheln: tiles, skala: scale = false, ordnung: order, vorlage: template = false, firstUse } = Astro.props;
 const key = order;
-const maxTiles = order === 'tafel' ? 120 : 36;
+const maxTiles = order === 'tafel' || template ? 120 : 36;
 if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles, a grid holds ${maxTiles}`);
 ---
 

@@ -25,7 +25,7 @@ export const pt: AppTexts = {
     ausweis: 'cartao-afasia',
     karte: 'meu-cartao',
     karteBearbeiten: 'editar',
-    karteDrucken: 'imprimir', karteSpeichern: 'save', karteVerwalten: 'my-card',
+    karteDrucken: 'imprimir', karteSpeichern: 'save', karteVerwalten: 'my-card', themen: 'my-topics',
     ton: 'voz',
     install: 'instalar-app',
     sicherung: 'backup',

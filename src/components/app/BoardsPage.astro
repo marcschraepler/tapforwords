@@ -1,9 +1,15 @@
 ---
-/** “Mehr Wörter”: six situations, one tap opens the board. Printing is preparation and has its place in the settings. */
+/**
+ * “Mehr Wörter”: the topics, one tap opens the board. Delivered with the six public boards; which topics a person has chosen
+ * is only known on the device (client/topic-board.ts). Choosing and printing are preparation and have their place in the settings.
+ */
 import AppLayout from '../AppLayout.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
-import { BOARD_IDS, boardPath, boardsPath, boardSymbol } from '../../lib/board-templates';
+import { BOARD_IDS, boardPath, boardsPath, boardSymbol, myTopicPath, topicName, topicSymbol } from '../../lib/board-templates';
+import { MORE_TOPIC_IDS, OWN_TOPIC_SYMBOL } from '../../lib/topics';
+import { TOPIC_TEXTS } from '../../lib/topic-texts';
+import { DRAW_TEXTS } from '../../lib/draw-texts';
 import { siteTexts } from '../../lib/site-shell';
 import { breadcrumbData } from '../../lib/structured-data';
 import { BOARD_TEXTS } from '../../lib/board-texts';
@@ -13,6 +19,8 @@ const { language } = Astro.props;
 const f = appContent(language);
 const site = siteTexts(language).pfade;
 const t = BOARD_TEXTS[language];
+const mine = myTopicPath(language);
+const topics = TOPIC_TEXTS[language];
 ---
 
 <AppLayout
@@ -26,13 +34,31 @@ const t = BOARD_TEXTS[language];
   zurueckAuch={[site.forschung]}
   jsonLd={breadcrumbData([['Tap for Words', f.basis], [t.boards]])}
 >
-  <ul class="app-paths app-boards" role="list">
-    {BOARD_IDS.map((id) => <li><Route href={boardPath(language, id)} label={t.names[id].name} symbol={boardSymbol(language, id)} /></li>)}
+  <ul class="app-paths app-boards" role="list" data-app-topics data-mine={mine} data-unnamed={topics.unnamed}>
+    {BOARD_IDS.map((id) => <li data-app-topic={id}><Route href={boardPath(language, id)} label={t.names[id].name} symbol={boardSymbol(language, id)} /></li>)}
   </ul>
+  <script is:inline data-astro-rerun>
+    /* Topics were changed on this device: do not show the delivered list first. Without the app script it appears after 2 s. */
+    (function () {
+      const ul = document.currentScript.previousElementSibling;
+      try {
+        if (localStorage.getItem('navigator-sprechhilfe-themen') === null) return;
+      } catch (e) { return; }
+      ul.setAttribute('data-app-waiting', '');
+      setTimeout(function () { ul.removeAttribute('data-app-waiting'); }, 2000);
+    })();
+  </script>
+  <template data-app-topics-more>
+    {MORE_TOPIC_IDS.map((id) => <li data-app-topic={id}><Route href={`${mine}#${id}`} label={topicName(language, id)} symbol={topicSymbol(language, id)} /></li>)}
+    <li data-app-topic="own"><Route href={mine} label={topics.unnamed} symbol={`bild:${OWN_TOPIC_SYMBOL}`} /></li>
+  </template>
+  <p class="app-text" data-app-no-topics hidden>{topics.noTopics.replace('{mine}', DRAW_TEXTS[language].mineTiles)}</p>
 </AppLayout>
 
 <style>
   .app-boards { display: grid; gap: 0.625rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+  .app-boards[hidden] { display: none; }
+  .app-boards[data-app-waiting] { visibility: hidden; }
   .app-boards :global(.app-path-link) { min-height: 5.25rem; margin: 0; padding-block: 0.375rem; font-size: 1.1875rem; font-weight: 700; line-height: 1.25; }
   .app-boards :global(.app-entry-inner) { gap: 1rem; }
   .app-boards :global(.app-entry-inner .app-image) { flex: none; width: 4.5rem; height: 4.5rem; padding: 0; background: none; mix-blend-mode: multiply; }

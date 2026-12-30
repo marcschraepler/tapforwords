@@ -266,6 +266,24 @@ Open questions:
 
 Usage statistics (see `docs/product-analytics.md`) can show the share of visits with at least one `gross` and the `quelle` of that event. They cannot separate first visits from returning ones. They cannot show time to the first tap, what was tapped before it, or later interactions, since each event counts once per load. A before and after comparison is not causal: the referrer mix changes at the same time, through sharing on Facebook. Tile activation is not proof of comprehension or independent use.
 
+## Personal topics (29.12.2026)
+
+Topics can be chosen, changed and created (see [topics.md](topics.md)). What supports this, and what does not:
+
+| Decision | Source | What it does not show |
+| --- | --- | --- |
+| Choose topics and create own ones | ASHA Practice Portal on AAC and RCSLT guidance on AAC: vocabulary is selected for the individual | Recommendations of professional bodies, not a test of this app |
+| Personal words are own tiles, not part of the library | Palmer 2017: the 100 most frequent words cover only 27 % of what 100 people chose | Words for word-finding therapy. It does not validate any set or board for AAC |
+| Own photos in topics | McKelvey 2010: personally relevant photos in context were preferred and matched more accurately | 8 people, one task |
+| Topics about conversation, leisure and feelings next to care | Worrall 2011: goals include opinions, autonomy and dignity | Interviews about goals, not about AAC |
+| Number of tiles per page stays a choice; tiles never move by themselves | Light 2019 on the design of AAC displays | Mostly other groups than people with aphasia; no best number |
+
+ASHA, RCSLT and Light 2019 were named in the work order and not read again for this entry; the other rows rest on the reviews above.
+
+**Design decisions without a study behind them:** the four new topics and their tiles, the four sets, their names, and hiding the new topics at first. **Hypotheses to test:** fewer, chosen topics make a phrase easier to find; relatives and therapists can set this up together with the person; nothing needed is missed because it was hidden. The sets are editorial suggestions, not clinically validated and not tied to a severity.
+
+Sources: [ASHA](https://www.asha.org/practice-portal/professional-issues/augmentative-and-alternative-communication/), [RCSLT](https://www.rcslt.org/members/clinical-guidance/augmentative-and-alternative-communication/augmentative-and-alternative-communication-guidance/), [Light 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6436972/), [Palmer 2017](https://doi.org/10.1371/journal.pone.0174065), [McKelvey 2010](https://doi.org/10.1044/1058-0360(2009/08-0021)), [Worrall 2011](https://doi.org/10.1080/02687038.2010.508530).
+
 ## Review for the professional pages (26.12.2026)
 
 The three pages for professionals name no study. Each design decision was checked against what the original can carry. Read as abstracts, except where noted.

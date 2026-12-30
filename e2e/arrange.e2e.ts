@@ -55,6 +55,8 @@ async function openSheet(page: Page, id: string) {
 }
 
 test('Mouse: dragging swaps only two places, after “Fertig” it stays, also after reloading', async ({ page }) => {
+  // Both tiles, on page 1 and page 2, have to be on the screen at once.
+  await page.setViewportSize({ width: 390, height: 960 });
   await open(page);
   const before = await sequence(page);
   expect(before).toHaveLength(18);

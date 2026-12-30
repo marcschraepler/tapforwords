@@ -17,6 +17,7 @@ async function used(page: Page): Promise<void> {
   await page.evaluate(async () => {
     localStorage.setItem('navigator-sprechhilfe-saetze', JSON.stringify(['Mein Testsatz.']));
     localStorage.setItem('navigator-sprechhilfe-darstellung', 'dunkel');
+    localStorage.setItem('navigator-sprechhilfe-themen', '{"v":1,"topics":[{"id":"t:garten","name":"Mein Garten","symbol":"thema","tiles":["durst"]}]}');
     localStorage.setItem('navigator-sprechhilfe-kachelgroesse', 'gross');
     document.cookie = 'sh_lang=fr; Path=/; Max-Age=1000';
     await new Promise<void>((done, error) => {

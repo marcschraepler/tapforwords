@@ -25,7 +25,7 @@ export const nl: AppTexts = {
     ausweis: 'afasiekaart',
     karte: 'mijn-kaart',
     karteBearbeiten: 'bewerken',
-    karteDrucken: 'printen', karteSpeichern: 'save', karteVerwalten: 'my-card',
+    karteDrucken: 'printen', karteSpeichern: 'save', karteVerwalten: 'my-card', themen: 'my-topics',
     ton: 'stem',
     install: 'app-installeren',
     sicherung: 'backup',

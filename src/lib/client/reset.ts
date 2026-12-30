@@ -6,6 +6,9 @@ import { allPhotos, deleteAllPhotos, type Photo } from './photos';
 import { deleteDraftPhotos, hasUnsavedDraft } from './drawing-draft';
 import { allRecordings, deleteAllRecordings } from './recordings';
 import { remove, read, write, STORAGE_KEYS } from './storage';
+import { isCustomUid } from '../board';
+import { ownTopics, withoutOwn } from '../topics';
+import { storedTopics, updateTopics } from './topic-store';
 import { fill, quantities, pageTexts } from './texts';
 
 /** A shaky double tap on the red entry point must not delete right away. */
@@ -52,9 +55,10 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
     recordings = await allRecordings().then((all) => all.length, () => 0);
     const z = numbers();
     const card = read(STORAGE_KEYS.APP_CARD) !== null;
+    const topics = ownTopics(storedTopics()).length > 0;
     const content = z.n > 0 || z.m > 0 || recordings > 0 || card;
     const rest = [STORAGE_KEYS.DRAFT, STORAGE_KEYS.DRAWING, STORAGE_KEYS.NEW_SENTENCE, STORAGE_KEYS.COMMUNICATION_CARD].some(hasRest) || hasUnsavedDraft();
-    const empty = !content && !rest && !photosUnclear && Object.keys(loadDefaultChanges()).length === 0;
+    const empty = !content && !topics && !rest && !photosUnclear && Object.keys(loadDefaultChanges()).length === 0;
     own.hidden = empty;
     emptyText.hidden = !empty;
     el('[data-app-reset-intro]').hidden = empty;
@@ -84,6 +88,11 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
       if (row) row.hidden = recordings === 0;
       const count = box.querySelector('[data-app-reset-recordings]');
       if (count) count.textContent = String(recordings);
+      const topics = ownTopics(storedTopics()).length;
+      const topicsRow = box.querySelector<HTMLElement>('[data-app-reset-topics-row]');
+      if (topicsRow) topicsRow.hidden = topics === 0;
+      const topicsCount = box.querySelector('[data-app-reset-topics]');
+      if (topicsCount) topicsCount.textContent = String(topics);
       message.hidden = true;
       choice.hidden = true;
       question.hidden = false;
@@ -123,6 +132,8 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
         changed = true;
       }
       if (changed) write(STORAGE_KEYS.ORDER, JSON.stringify(order));
+      // Which topics are shown is a setting and stays; own topics and own tiles in the others go.
+      updateTopics((c) => withoutOwn(c, isCustomUid));
       let text = t.ownRoute;
       // First: from here on, a photo still being saved can no longer come back.
       if (typeof indexedDB !== 'undefined') await deleteDraftPhotos().catch(() => (text = t.ownError));

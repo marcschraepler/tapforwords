@@ -14,6 +14,8 @@ Six situations (hospital, doctor, pharmacy and shops, offices and insurers, home
 
 A board reads exactly one thing from the device: the chosen tile size. Order, hidden and own tiles, photos, recordings and the aphasia card belong to the personal board and never appear on a ready-made one, on paper or in an address. Usage statistics count all of these pages as `boards`, without the situation.
 
+Topics that a person has changed or created are not ready-made boards. They share the look, but live on one page of their own without PDF and QR code: [topics.md](topics.md).
+
 ## PDF files
 
 `npm run build` builds the website and then prints every board from the finished pages with Chromium (`npm run boards:pdf` repeats only that). The files are in `dist/pdf/` and are never committed. No server and no network are involved.

@@ -34,7 +34,7 @@ npm run build      # website, then the boards as PDF (needs Chromium, see below)
 npm run test
 ```
 
-`npm run build` prints the ready-made boards as PDF files with Chromium; install it once with `npx playwright install chromium`. `npm run build:web` builds the website without them. How the boards work and how to add one: [docs/boards.md](docs/boards.md).
+`npm run build` prints the ready-made boards as PDF files with Chromium; install it once with `npx playwright install chromium`. `npm run build:web` builds the website without them. How the boards work and how to add one: [docs/boards.md](docs/boards.md). Topics that people set up for themselves: [docs/topics.md](docs/topics.md).
 
 Browser tests for the essential journeys (offline, updates, photos, backup, landscape, keyboard, boards) run against the built site. Build, then run:
 

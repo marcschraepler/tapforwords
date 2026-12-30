@@ -63,6 +63,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
   const leaveLink = root.querySelector<HTMLAnchorElement>('[data-app-arrange-leave]')!;
   const header = title.closest('header')!;
   const updated = root.querySelector<HTMLElement>('.app-arrange-new[data-app-tile-new]');
+  const topics = root.querySelector<HTMLElement>('[data-app-my-topics]');
   const choice = root.querySelector<HTMLElement>('[data-app-customize-size]')!;
   const levels = [...choice.querySelectorAll<HTMLElement>('[data-app-size-choice]')];
   const back = field.querySelector<HTMLElement>('[data-app-arrange-back]')!;
@@ -256,6 +257,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     root.dataset.appMode = 'anordnen';
     field.hidden = notice.hidden = leaveLink.hidden = choice.hidden = overview.hidden = false;
     if (updated) updated.hidden = false;
+    if (topics) topics.hidden = false;
     if (intro) intro.hidden = false;
     header.classList.add('app-bar-below');
     title.textContent = field.dataset.title ?? '';
@@ -279,6 +281,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     delete root.dataset.appMode;
     field.hidden = notice.hidden = leaveLink.hidden = choice.hidden = overview.hidden = hidden.hidden = true;
     if (updated) updated.hidden = true;
+    if (topics) topics.hidden = true;
     if (resetHome) resetHome.hidden = true;
     if (intro) intro.hidden = true;
     overview.replaceChildren();
@@ -373,12 +376,12 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     },
     { signal },
   );
-  // On wide screens the website header stays above: its links would discard the draft without a word.
+  // On wide screens the website header stays above: its links would discard the draft without a word, just like “Meine Themen”.
   document.addEventListener(
     'click',
     (e) => {
       const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
-      if (!link || passing || !active || root.contains(link) || link.target || e.metaKey || e.ctrlKey || e.shiftKey || !changed()) return;
+      if (!link || passing || !active || (root.contains(link) && !topics?.contains(link)) || link.target || e.metaKey || e.ctrlKey || e.shiftKey || !changed()) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       d.ask(() => {

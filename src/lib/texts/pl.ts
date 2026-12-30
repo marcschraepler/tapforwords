@@ -25,7 +25,7 @@ export const pl: AppTexts = {
     ausweis: 'karta-afazji',
     karte: 'moja-karta',
     karteBearbeiten: 'edytuj',
-    karteDrucken: 'drukuj', karteSpeichern: 'save', karteVerwalten: 'my-card',
+    karteDrucken: 'drukuj', karteSpeichern: 'save', karteVerwalten: 'my-card', themen: 'my-topics',
     ton: 'glos',
     install: 'zainstaluj',
     sicherung: 'kopia',

@@ -6,7 +6,7 @@ import { BOARD_IDS } from '../../src/lib/board-ids.ts';
 import { POLICY } from './native.mjs';
 
 const LANGUAGES = ['', 'de/', 'fr/', 'it/', 'sv/', 'es/', 'pt/', 'nl/', 'pl/', 'tr/', 'uk/', 'ru/', 'zh/'];
-const REQUIRED_PAGES = ['', 'write/', 'help/', 'my-card/', 'boards/', ...BOARD_IDS.map((id) => `boards/${id}/`)];
+const REQUIRED_PAGES = ['', 'write/', 'help/', 'help/my-topics/', 'my-card/', 'boards/', 'boards/mine/', ...BOARD_IDS.map((id) => `boards/${id}/`)];
 // Catches what got in by accident. 60 MB until the recordings of the aphasia card were added (26.12.2026, then 62 MB).
 const MAX_SIZE = 70 * 1024 * 1024;
 const BRIDGE = '<script src="/bridge.js"></script>';

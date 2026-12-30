@@ -28,6 +28,7 @@ import TechnologyPage from '../components/app/TechnologyPage.astro';
 import ResetPage from '../components/app/ResetPage.astro';
 import ContactPage from '../components/app/ContactPage.astro';
 import AppearancePage from '../components/app/AppearancePage.astro';
+import TopicsPage from '../components/app/TopicsPage.astro';
 import LanguagePage from '../components/app/LanguagePage.astro';
 import LicencesPage from '../components/app/LicencesPage.astro';
 import PrivacyPage from '../components/app/legal/PrivacyPage.astro';
@@ -70,6 +71,7 @@ const PAGES: Partial<Record<PageKey, typeof BoardPage>> = {
   karteDrucken: MyCardPrintPage,
   karteSpeichern: MyCardSavePage,
   karteVerwalten: MyCardManagePage,
+  themen: TopicsPage,
   // Former pages, merged on 26.12.2026. Their addresses show the page that took over the content: a redirect would work neither offline nor in the store apps.
   einsatz: ProfessionalsPage,
   grundlagen: ResearchPage,

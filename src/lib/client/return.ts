@@ -6,6 +6,8 @@ interface Memo {
   zurueck?: boolean;
   /** Opened with finger or mouse: the restored focus stays without a ring. */
   silent?: boolean;
+  /** All personal topics share one address; the page and focus of another topic do not count. */
+  topic?: string;
 }
 
 const MAX_PATHS = 20;
@@ -75,7 +77,7 @@ export function comeBack(root: HTMLElement, signal: AbortSignal): { blatt: numbe
   const path = location.pathname;
   const everything = load();
   const memo = everything[path];
-  const backHere = memo && cameBack(memo);
+  const backHere = memo && memo.topic === root.dataset.appTopic && cameBack(memo);
   if (memo?.zurueck) {
     delete memo.zurueck;
     save(everything);
@@ -87,7 +89,7 @@ export function comeBack(root: HTMLElement, signal: AbortSignal): { blatt: numbe
     const state = load();
     const grid = root.querySelector<HTMLElement>('[data-app-tiles][data-app-pagenumber]');
     delete state[path];
-    state[path] = { blatt: Number(grid?.dataset.appPagenumber ?? 0), ziel: target, ...(silent && { silent }) };
+    state[path] = { blatt: Number(grid?.dataset.appPagenumber ?? 0), ziel: target, ...(silent && { silent }), ...(root.dataset.appTopic && { topic: root.dataset.appTopic }) };
     save(state);
   };
 

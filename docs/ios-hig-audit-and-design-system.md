@@ -709,6 +709,17 @@ Approved by Marc, first of all for testing: a first start without reinstalling.
 - **Result:** the order of a new device is written first, then everything else is deleted. Without a stored order for even a moment, another open window answers by storing the 18 tiles again.
 - **Native apps:** no network needed. The recovery copy is deleted and stays locked until the next start (`startOver`), otherwise it would bring everything back.
 
+## 40. Personal topics (29.12.2026)
+
+Ordered by Marc. Architecture, data and open questions: [topics.md](topics.md).
+
+- **Entry:** one row “My topics” in “My tiles”, directly below “New tile”. No row in the settings, nothing new on the home page or in “More words”. With an unsaved arrangement the row asks first, like “Back”.
+- **One page, several views:** list, topic, add tiles, category, symbol, sets, preview. Title and “Back” name the view and where it leads, browser back and Escape do the same, and the focus goes to the title. Going back returns the focus to the row that was opened.
+- **Two targets in a row:** the wide one with picture, name and arrow opens; the labelled switch only switches. On narrow or strongly enlarged screens the switch moves below.
+- **Nothing before “Done”:** changes stay a draft. Leaving with changes asks with the texts of the home page. Saving a topic, applying a set and deleting a topic offer “Undo”.
+- **Tiles:** a tap opens “Up”, “Down” and “Remove from topic” as labelled buttons. The headings “Page 1”, “Page 2” show the board as it will be.
+- **Editor:** new tiles use the editor of the home page. There is no second one.
+
 ## Text size and zoom in the native apps
 
 Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 %): on iOS read from the system body style, on Android from the font scale, with the WebView's text zoom off. From 150 % `<html>` carries `app-large-font`: the bottom bar labels stay at 17 px, as iOS tab bars do not grow with Dynamic Type, the board's page buttons are no longer sticky, and below 600 px the board has one column.

@@ -7,7 +7,10 @@
 import { appContent, LANGUAGES, type Language, type LibraryPhrase } from './app';
 import { languageTag } from './bases';
 import { cardContent, DEFAULT_CARD } from './card';
-import { BOARD_IDS, type BoardId } from './board-ids';
+import { BOARD_IDS, BOARD_TILES, type BoardId } from './board-ids';
+import { BOARD_TEXTS } from './board-texts';
+import { TOPIC_TEXTS } from './topic-texts';
+import { isBoardId, MORE_TOPIC_SYMBOLS, type TemplateId } from './topics';
 import type { SituationText } from './texts/de';
 
 export { BOARD_IDS, type BoardId };
@@ -24,13 +27,12 @@ export const PHRASES_PER_BOARD = 9;
 
 /** Every default tile outside the six of a new start page has to be on one of these boards, or a new device cannot reach it. */
 export const BOARD_TEMPLATES: readonly BoardTemplate[] = [
-  // What the home page does not have comes first; otherwise the first page looks as if nothing had changed.
-  { id: 'hospital', kind: 'station', phrases: ['aufstehen', 'erklaeren', 'kalt', 'warm', 'hilfe', 'toilette', 'durst', 'schmerzen', 'hunger'] },
-  { id: 'doctor', kind: 'arzt', phrases: ['schmerzen', 'verstehe', 'arzt-langsamer', 'arzt-aufschreiben', 'mit-mir-reden', 'was-nun', 'rezept-neu', 'ueberweisung', 'therapie'] },
-  { id: 'pharmacy', kind: 'einkauf', phrases: ['rezept-haben', 'abholen', 'suche', 'preis', 'karte', 'betrag', 'verstehe', 'nicht-das', 'zeit'] },
-  { id: 'office', kind: 'amt', phrases: ['antrag', 'brief', 'verstehe', 'amt-zeit', 'einfach', 'schriftlich', 'begleitung', 'termin', 'ja-oder-nein'] },
-  { id: 'home', kind: 'zuhause', phrases: ['freude', 'traurig', 'angst', 'gefaellt', 'gefaellt-nicht', 'mitreden', 'entscheiden', 'erzaehlen', 'zusammen'] },
-  { id: 'travel', kind: 'unterwegs', phrases: ['hilfe', 'verlaufen', 'weg-zeigen', 'haltestelle', 'wo-toilette', 'nach-hause', 'taxi', 'langsamer', 'danke-geduld'] },
+  { id: 'hospital', kind: 'station', phrases: BOARD_TILES.hospital },
+  { id: 'doctor', kind: 'arzt', phrases: BOARD_TILES.doctor },
+  { id: 'pharmacy', kind: 'einkauf', phrases: BOARD_TILES.pharmacy },
+  { id: 'office', kind: 'amt', phrases: BOARD_TILES.office },
+  { id: 'home', kind: 'zuhause', phrases: BOARD_TILES.home },
+  { id: 'travel', kind: 'unterwegs', phrases: BOARD_TILES.travel },
 ];
 
 export function boardTemplate(id: BoardId): BoardTemplate {
@@ -57,11 +59,17 @@ export function boardSymbol(language: Language, id: BoardId): string {
   return situation.symbol;
 }
 
+/** Picture and name of every ready-made topic, with or without a public board. */
+export const topicSymbol = (language: Language, id: TemplateId): string => (isBoardId(id) ? boardSymbol(language, id) : `bild:${MORE_TOPIC_SYMBOLS[id]}`);
+export const topicName = (language: Language, id: TemplateId): string => (isBoardId(id) ? BOARD_TEXTS[language].names[id].name : TOPIC_TEXTS[language].names[id].name);
+
 export const SITE_ORIGIN = 'https://tapforwords.app';
 
 /** `/boards/` in English, `/de/boards/` in German: the paths are English in every language, like all others. */
 export const boardsPath = (language: Language) => `${appContent(language).basis}boards/`;
 export const boardPath = (language: Language, id: BoardId) => `${boardsPath(language)}${id}/`;
+/** One page for all personal topics; which one is open stands after `#` and stays on the device. */
+export const myTopicPath = (language: Language) => `${boardsPath(language)}mine/`;
 export const boardsPrintPath = (language: Language) => `${boardsPath(language)}print/`;
 
 /** Apart from the pages: `/boards/` is already the English selection. */

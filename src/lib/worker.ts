@@ -15,7 +15,7 @@
  */
 import { appContent, LANGUAGES, type Language } from './app';
 import { languageTag } from './bases';
-import { BOARD_IDS, boardPath, boardsPath, boardsPrintPath } from './board-templates';
+import { BOARD_IDS, boardPath, boardsPath, boardsPrintPath, myTopicPath } from './board-templates';
 import { BOARD_TEXTS } from './board-texts';
 import { DRAW_TEXTS } from './draw-texts';
 import { WORD_FIND_ACTIVE } from './word-provider';
@@ -51,12 +51,12 @@ const PREFIXES: Record<Language, string> = {
 /** Vitest does not know the value from astro.config.mjs. */
 const BUILD_ID = typeof __BUILD_ID__ === 'undefined' ? 'test' : __BUILD_ID__;
 
-/** Selection, six boards and the PDF list; the PDF files themselves are only fetched on request. */
-const boardPages = (language: Language) => [boardsPath(language), ...BOARD_IDS.map((id) => boardPath(language, id)), boardsPrintPath(language)];
+/** Selection, six boards, the page for personal topics and the PDF list; the PDF files themselves are only fetched on request. */
+const boardPages = (language: Language) => [boardsPath(language), ...BOARD_IDS.map((id) => boardPath(language, id)), myTopicPath(language), boardsPrintPath(language)];
 
 export function offlinePages(language: Language): string[] {
   const f = appContent(language);
-  return [f.pfade.tafel, f.pfade.schreiben, f.pfade.zeichnen, f.pfade.hilfe, f.pfade.sprache, f.pfade.darstellung, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.sicherung, f.pfade.tafelDrucken, ...(WORD_FIND_ACTIVE ? [f.pfade.wortFinden] : []), f.pfade.info, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.zuruecksetzen, f.pfade.anleitung, f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.hilfeKarte, f.pfade.angehoerige, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.datenschutz, f.pfade.impressum, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken, f.pfade.karteSpeichern, f.pfade.karteVerwalten, `${f.basis}background/`, ...boardPages(language)];
+  return [f.pfade.tafel, f.pfade.schreiben, f.pfade.zeichnen, f.pfade.hilfe, f.pfade.sprache, f.pfade.darstellung, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.sicherung, f.pfade.tafelDrucken, f.pfade.themen, ...(WORD_FIND_ACTIVE ? [f.pfade.wortFinden] : []), f.pfade.info, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.zuruecksetzen, f.pfade.anleitung, f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.hilfeKarte, f.pfade.angehoerige, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.datenschutz, f.pfade.impressum, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken, f.pfade.karteSpeichern, f.pfade.karteVerwalten, `${f.basis}background/`, ...boardPages(language)];
 }
 
 /** Without these there is no offline use; everything else may fail and is added later. */

@@ -33,6 +33,38 @@ test('lost web storage including photos comes back from the copy', async ({ page
   await expect(photos(page)).toHaveCount(1);
 });
 
+for (const platform of ['android', 'ios'] as const)
+  test.describe(platform, () => {
+    test.use({ plattformName: platform });
+    test('lost topics come back from the copy together with their own photo', async ({ page, dateien: files }) => {
+      await page.goto('/de/');
+      await newPhotoTile(page, 'Mein Hund');
+      await page.goto('/de/help/my-topics/');
+      await page.locator('[data-create]').click();
+      await page.locator('#app-topic-name').fill('Mein Garten');
+      await page.locator('[data-open-add]').click();
+      await page.waitForTimeout(1100);
+      await page.locator('[data-group="own"]').click();
+      await page.waitForTimeout(1100);
+      await page.locator('[data-group-list] label').click();
+      await page.locator('[data-topics-main]').click();
+      await page.locator('[data-topics-main]').click();
+      await expect.poll(() => Object.values(files).join('')).toContain('Mein Garten');
+      await page.goto('/bridge.js');
+      await page.evaluate(() => new Promise<void>((done) => {
+        localStorage.clear();
+        sessionStorage.clear();
+        indexedDB.deleteDatabase('navigator-sprechhilfe-fotos').onsuccess = () => done();
+      }));
+      // Restoring leads to the home page.
+      await page.goto('/de/');
+      await expect(photos(page)).toHaveCount(1);
+      await page.goto('/de/boards/');
+      await page.getByRole('link', { name: 'Mein Garten' }).click();
+      await expect(page.locator('[data-app-tiles] > li img')).toBeVisible();
+    });
+  });
+
 test('a backup from the web app can be loaded', async ({ page, browser }, info) => {
   const web = await browser.newContext({ baseURL: `http://localhost:${webPort(info.parallelIndex)}`, serviceWorkers: 'block', acceptDownloads: true });
   await web.addInitScript(() => Object.defineProperty(navigator, 'canShare', { configurable: true, value: undefined }));

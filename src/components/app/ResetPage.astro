@@ -10,6 +10,7 @@ import { pageTitle } from '../../lib/bases';
 import { FULL_RESET_TEXTS } from '../../lib/full-reset-texts';
 import { INTRO_TEXTS } from '../../lib/intro-texts';
 import { SETTINGS_TEXTS } from '../../lib/settings-texts';
+import { TOPIC_TEXTS } from '../../lib/topic-texts';
 import { RECORDING_TEXTS } from '../../lib/recording-texts';
 interface Props { language: Language }
 const { language } = Astro.props;
@@ -57,6 +58,7 @@ const v = FULL_RESET_TEXTS[language];
         <li><Icon name="ph:chat-circle-bold" aria-hidden="true" /><span>{z.saetze}</span><strong data-app-reset-sentences></strong></li>
         <li><Icon name="ph:image-bold" aria-hidden="true" /><span>{z.fotos}</span><strong data-app-reset-photos></strong></li>
         <li data-app-reset-recordings-row hidden><Icon name="ph:microphone-bold" aria-hidden="true" /><span>{RECORDING_TEXTS[language].many}</span><strong data-app-reset-recordings></strong></li>
+        <li data-app-reset-topics-row hidden><Icon name="ph:list-checks-bold" aria-hidden="true" /><span>{TOPIC_TEXTS[language].ownTopics}</span><strong data-app-reset-topics></strong></li>
       </ul>
       <p class="app-reset-path">{z.both}</p>
       <p class="app-reset-stays">{SETTINGS_TEXTS[language].resetStays}</p>

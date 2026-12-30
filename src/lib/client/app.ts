@@ -4,8 +4,10 @@ import { asApp } from './as-app';
 import { areaGroup, trackUmami, countTile } from '../umami-track';
 import { rememberLanguageChoice } from './language';
 import { DESKTOP } from '../desktop';
+import { isCustomUid } from '../board';
 import { voicesChoice, tempoChoice } from './mine';
 import { homePage } from './home';
+import { topicsPage } from './topics-page';
 import { writePage } from './write';
 import { drawingSurface } from './draw';
 import { haptics } from './haptics';
@@ -23,6 +25,7 @@ import { fullReset } from './full-reset';
 import { reset } from './reset';
 import { boardPrint } from './board-print';
 import { tileGrid } from './tiles';
+import { topicPages } from './topic-board';
 import { comeBack, settingsOpenedFrom } from './return';
 import { historyGuard } from './history-guard';
 import { lockAfterOpen } from './lock';
@@ -349,13 +352,14 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     reportSilent(speaks);
   };
 
-  /** On a ready-made board: put the shown tile on the home page as well, or say that it is there. */
+  /** On a board under “More words”: put the shown tile on the home page as well, or say that it is there. Own tiles always have their place there. */
   const toHome = root.querySelector<HTMLElement>('[data-app-to-home]');
   const onHome = root.querySelector<HTMLElement>('[data-app-on-home]');
   const showHome = () => {
     if (!toHome || !onHome) return;
-    const there = Boolean(shownTile) && isOnHome(shownTile!);
-    toHome.hidden = !shownTile || there;
+    const bundled = shownTile !== undefined && !isCustomUid(shownTile);
+    const there = bundled && isOnHome(shownTile!);
+    toHome.hidden = !bundled || there;
     onHome.hidden = !there;
   };
 
@@ -530,6 +534,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   boardPrint(root, signal);
   writePage(root, signal, showLarge);
   drawingSurface(root, signal);
+  topicPages(root, signal, showLarge);
   const again = comeBack(root, signal);
   tileGrid(root, signal, again.blatt);
   tempoChoice(root, signal);
@@ -540,6 +545,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   document.addEventListener('app-appearance', values, { signal });
   window.addEventListener('pageshow', (e) => e.persisted && (values(), voiceChanged()), { signal });
   homePage(root, signal, showLarge);
+  topicsPage(root, signal);
   const notice = document.querySelector<HTMLElement>('[data-app-try]');
   const showNotice = () => notice?.toggleAttribute('data-empty', root.dataset.appMode === 'anordnen');
   root.addEventListener('app-mode', showNotice, { signal });

@@ -37,6 +37,17 @@ The settings screen has a stable, intentional information architecture (approved
 
 Rationale and reference structure: `docs/ios-hig-audit-and-design-system.md`, section 37.
 
+### Personal topics and communication sets
+
+Binding decisions from Marc's work order (29.12.2026). Details: `docs/topics.md`.
+
+- “My topics” is reached only through “My tiles”. Setting up belongs there; “More words” and the boards get no switches, search, edit buttons or set selection.
+- The library is the only source of phrases. A topic stores tile ids, never copies of words, sentences or pictures.
+- Nothing is sorted, shown, hidden or suggested automatically, and not by usage. New tiles and topics go to the end; a new ready-made topic starts hidden.
+- Personal topics never reach public boards, PDFs, QR codes, metadata, addresses or shared links.
+- Communication sets are editorial suggestions: no clinical claims, no severity levels, no recommendation from health data. Applying one changes only which ready-made topics are shown.
+- New phrases in the standard vocabulary need editorial approval and a check in all 13 languages.
+
 ### Navigation stability and scope control
 
 Stable navigation is particularly important for people with aphasia and cognitive accessibility needs. Familiarity and predictability take precedence over opportunistic reorganization. These rules apply to all navigation, not only the settings:

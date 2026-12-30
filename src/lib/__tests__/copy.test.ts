@@ -82,6 +82,21 @@ describe('Recovery copy', () => {
     expect(voices[0]!.audio.type).toBe('audio/wav');
   });
 
+  it('brings back own topics, and topics alone count as data of the person', async () => {
+    const key = 'navigator-sprechhilfe-themen';
+    const topics = '{"v":1,"topics":[{"id":"t:garten","name":"Mein Garten","symbol":"thema","tiles":["durst"]}]}';
+    storage.setItem(key, topics);
+    await start().start(true);
+    lose();
+    expect(await start().start(true)).toBe('daten');
+    expect(storage.getItem(key)).toBe(topics);
+    // Web storage with topics but without anything else is not empty: the copy must not replace it.
+    storage = newStorage();
+    storage.setItem(key, '{"v":1,"topics":[{"id":"travel","on":false}]}');
+    await start().start(true);
+    expect(storage.getItem(key)).toContain('travel');
+  });
+
   it('brings back whichever database is lost alone', async () => {
     voices = [voice('s:moin')];
     await withData();

@@ -1,0 +1,527 @@
+import type { Page } from '@playwright/test';
+import { test, expect, close, designed, done, offlineReady, PNG, restore, spoken, tileManager } from './helpers';
+import { layoutFaults, show, type View } from './layout-audit';
+
+const LANGUAGES = ['de', 'en', 'fr', 'it', 'es', 'pt', 'nl', 'sv', 'pl', 'tr', 'uk', 'ru', 'zh'];
+const base = (language: string) => (language === 'en' ? '/' : `/${language}/`);
+const KEY = 'navigator-sprechhilfe-themen';
+const MANAGE = '/de/help/my-topics/';
+const SIX = ['Krankenhaus und Pflege', 'Beim Arzt', 'Apotheke und Einkauf', 'Amt und Krankenkasse', 'Zuhause und Familie', 'Unterwegs'];
+
+const clean = (all: string[]) => all.map((w) => w.replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim());
+/** A second tap on the same spot within a second counts as a stray one, also between the views of one page. */
+const pause = (page: Page) => page.waitForTimeout(1100);
+const title = (page: Page) => page.locator('.app-title');
+const back = (page: Page) => page.locator('[data-app-back]');
+const main = (page: Page) => page.locator('[data-topics-main]');
+const undo = (page: Page) => page.locator('[data-topics-undo]');
+const alarm = (page: Page) => page.locator('dialog[data-topic-alarm]');
+const listed = async (page: Page) => clean(await page.locator('[data-app-topics] > li').allTextContents());
+const tileNames = async (page: Page) => clean(await page.locator('[data-tiles] .app-topic-label').allTextContents());
+const shown = (page: Page) => page.locator('[data-app-tiles] > li:not([data-app-off]):not([data-app-hidden])');
+const words = async (page: Page) => clean(await shown(page).locator('.app-word, .app-sentencetext, .app-phototext').allTextContents());
+const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null') as { topics: { id: string; on?: boolean; name?: string; tiles?: string[]; off?: string[] }[] } | null, KEY);
+/** Prepares what an earlier visit left behind; later page changes keep what the app has stored since. */
+async function given(page: Page, values: Record<string, unknown>, path: string): Promise<void> {
+  await page.goto('/build.json');
+  await page.evaluate((v) => Object.entries(v).forEach(([k, x]) => localStorage.setItem(k, typeof x === 'string' ? x : JSON.stringify(x))), values);
+  await page.goto(path);
+}
+const garden = (tiles = ['durst', 'freude']) => ({ v: 1, topics: [{ id: 't:garten', name: 'Mein Garten', symbol: 'thema', tiles }] });
+const add = async (page: Page, group: string, names: string[]) => {
+  await page.locator('[data-open-add]').click();
+  await pause(page);
+  await page.locator(`[data-group="${group}"]`).click();
+  await pause(page);
+  for (const name of names) await page.locator('[data-group-list] label').filter({ hasText: name }).first().click();
+  await main(page).click();
+};
+
+test.describe('More words', () => {
+  test('without changes: the six public boards, nothing stored', async ({ page }) => {
+    await page.goto('/de/boards/');
+    expect(await listed(page)).toEqual(SIX);
+    expect(await page.locator('[data-app-topics] a').evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual(['hospital', 'doctor', 'pharmacy', 'office', 'home', 'travel'].map((b) => `/de/boards/${b}/`));
+    expect(await stored(page)).toBeNull();
+    await expect(page.locator('.app :is([role="switch"], input[type="search"])')).toHaveCount(0);
+  });
+
+  test('damaged settings: the standard topics stay usable', async ({ page }) => {
+    for (const broken of ['{', '[]', '{"v":1,"topics":7}', 'null']) {
+      await given(page, { [KEY]: broken }, '/de/boards/');
+      expect(await listed(page)).toEqual(SIX);
+    }
+  });
+
+  test('blocked storage: the standard topics stay usable, and saving says that it failed', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get: () => { throw new DOMException('blocked', 'SecurityError'); } }));
+    await page.goto('/de/boards/');
+    expect(await listed(page)).toEqual(SIX);
+    await page.goto(MANAGE);
+    await page.locator('[data-topic-switch="travel"]').click();
+    await main(page).click();
+    await expect(page.locator('[data-topics-error]')).toBeVisible();
+    await expect(page.locator('[data-topic-switch="travel"]')).toHaveAttribute('aria-checked', 'false');
+  });
+
+  test('all topics hidden: a short text says where to find them', async ({ page }) => {
+    await given(page, { [KEY]: { v: 1, topics: ['hospital', 'doctor', 'pharmacy', 'office', 'home', 'travel'].map((id) => ({ id, on: false })) } }, '/de/boards/');
+    await expect(page.locator('[data-app-no-topics]')).toBeVisible();
+    await expect(page.locator('[data-app-topics]')).toBeHidden();
+    await expect(page.locator('[data-app-no-topics]')).toContainText('Meine Kacheln');
+  });
+
+  test('an own topic speaks, pages, and Write, Draw and Settings lead back to it', async ({ page }) => {
+    await given(page, { [KEY]: garden(['durst', 'freude', 'hunger', 'muede', 'angst', 'traurig', 'hilfe', 'gibt-es-nicht']) }, '/de/boards/');
+    expect(await listed(page)).toEqual([...SIX, 'Mein Garten']);
+    await page.getByRole('link', { name: 'Mein Garten' }).click();
+    await expect(title(page)).toHaveText('Mein Garten');
+    expect(await words(page)).toEqual(['Durst', 'Freude', 'Hunger', 'Müde', 'Angst', 'Traurig']);
+    await pause(page);
+    await page.locator('[data-app-page="1"]').click();
+    expect(await words(page)).toEqual(['Hilfe']);
+    await shown(page).first().locator('.app-tile').click();
+    await expect(page.locator('[data-app-large-text]')).toHaveText('Ich brauche bitte Hilfe.');
+    await close(page);
+    expect(await spoken(page)).toEqual(['Ich brauche bitte Hilfe.']);
+    await expect(page.locator('.app-yn-button').first()).toBeVisible();
+    for (const [link, address] of [['[data-app-write-link]', /\/write\//], ['[data-app-settings-link]', /\/help\/$/], ['.app-actions a[href*="draw"]', /\/draw\//]] as const) {
+      await pause(page);
+      await page.locator(link).first().click();
+      await expect(page).toHaveURL(address);
+      await pause(page);
+      await back(page).click();
+      await expect(title(page)).toHaveText('Mein Garten');
+      expect(await words(page)).toEqual(['Hilfe']);
+    }
+    await pause(page);
+    await back(page).click();
+    await expect(page).toHaveURL(/\/de\/boards\/$/);
+  });
+
+  for (const [value, per] of [['standard', 6], ['gross', 4], ['sehr-gross', 2]] as const)
+    test(`Tile size ${value}: an own topic shows ${per} at a time`, async ({ page }) => {
+      const tiles = ['durst', 'freude', 'hunger', 'muede', 'angst', 'traurig', 'hilfe'];
+      await given(page, { [KEY]: garden(tiles), 'navigator-sprechhilfe-kachelgroesse': value }, '/de/boards/mine/#t:garten');
+      const pages = Math.ceil(tiles.length / per);
+      await expect(page.locator('[data-app-state]')).toHaveText(`1 von ${pages}`);
+      await expect(shown(page)).toHaveCount(per);
+    });
+
+  test('a changed topic opens privately, the public board stays as it is', async ({ page }) => {
+    await given(page, { [KEY]: { v: 1, topics: [{ id: 'home', tiles: ['traurig', 'durst'] }] }, 'navigator-sprechhilfe-kacheln': { traurig: { w: 'Geheim', s: 'Mein Geheimnis.' } } }, '/de/boards/');
+    await page.getByRole('link', { name: 'Zuhause und Familie' }).click();
+    await expect(page).toHaveURL(/\/boards\/mine\/#home$/);
+    expect(await words(page)).toEqual(['Geheim', 'Durst']);
+    await expect(page.locator('[data-app-boardsheet], a[href$=".pdf"]')).toHaveCount(0);
+    await expect(page).toHaveTitle(/^(?!.*(Geheim|Zuhause)).*Tap for Words$/);
+    await page.goto('/de/boards/home/');
+    expect((await words(page))[1]).toBe('Traurig');
+    await expect(page.locator('body')).not.toContainText('Geheim');
+  });
+
+  test('works offline', async ({ page, request }) => {
+    await given(page, { [KEY]: garden() }, '/de/');
+    await offlineReady(page);
+    await request.post('/__stoerung', { data: { aus: true } });
+    await designed(page, '/de/boards/');
+    await page.getByRole('link', { name: 'Mein Garten' }).click();
+    await expect(shown(page)).toHaveCount(2);
+    expect(await words(page)).toEqual(['Durst', 'Freude']);
+    await designed(page, MANAGE);
+    await page.locator('[data-topic="t:garten"]').click();
+    expect(await tileNames(page)).toEqual(['Durst', 'Freude']);
+  });
+});
+
+test.describe('My topics', () => {
+  test('is reached from “My tiles” and leads back there; the home page does not change', async ({ page }) => {
+    await page.goto('/de/');
+    const home = await words(page);
+    const order = await page.evaluate(() => localStorage.getItem('navigator-sprechhilfe-ordnung'));
+    await tileManager(page);
+    await page.locator('[data-app-my-topics] a').click();
+    await expect(title(page)).toHaveText('Meine Themen');
+    await pause(page);
+    await page.locator('[data-topic-switch="travel"]').click();
+    await page.locator('[data-topic-switch="food"]').click();
+    expect(await stored(page)).toBeNull();
+    await main(page).click();
+    await expect(page.locator('[data-app-root]')).toHaveAttribute('data-app-mode', 'anordnen');
+    await pause(page);
+    await done(page);
+    expect(await words(page)).toEqual(home);
+    expect(await page.evaluate(() => localStorage.getItem('navigator-sprechhilfe-ordnung'))).toBe(order);
+    await page.goto('/de/boards/');
+    expect(await listed(page)).toEqual([...SIX.slice(0, 5), 'Essen und Trinken']);
+  });
+
+  test('unsaved order of the home page: the way to the topics asks first', async ({ page }) => {
+    await page.goto('/de/');
+    await tileManager(page);
+    await page.locator('.app-arrange-tile').nth(0).click();
+    await page.locator('.app-arrange-tile').nth(1).click();
+    await page.locator('[data-app-my-topics] a').click();
+    const question = page.locator('dialog[open]');
+    await expect(question).toBeVisible();
+    await page.waitForTimeout(700);
+    await question.getByRole('button').first().click();
+    await expect(page.locator('[data-app-root]')).toHaveAttribute('data-app-mode', 'anordnen');
+    await page.locator('[data-app-my-topics] a').click();
+    await page.waitForTimeout(700);
+    await question.getByRole('button').last().click();
+    await expect(page).toHaveURL(/my-topics/);
+    await expect(title(page)).toHaveText('Meine Themen');
+  });
+
+  test('hide, move, remove and undo; the order on the board is the one shown', async ({ page }) => {
+    await page.goto(MANAGE);
+    await page.locator('[data-topic="home"]').click();
+    const before = await tileNames(page);
+    await page.locator('[data-tile-switch="traurig"]').click();
+    await page.locator('[data-tile="freude"]').click();
+    await expect(page.locator('[data-action="up"]')).toHaveAttribute('aria-disabled', 'true');
+    await page.locator('[data-action="down"]').click();
+    await page.locator('[data-action="down"]').click();
+    await expect(page.locator('[data-action="down"]')).toBeFocused();
+    expect((await tileNames(page)).slice(0, 3)).toEqual(['Traurig', 'Angst', 'Freude']);
+    await page.locator('[data-action="remove"]').click();
+    expect(await tileNames(page)).not.toContain('Freude');
+    await undo(page).click();
+    expect((await tileNames(page)).slice(0, 3)).toEqual(['Traurig', 'Angst', 'Freude']);
+    await main(page).click();
+    await expect(page.locator('[data-note]')).toBeVisible();
+    await page.goto('/de/boards/mine/#home');
+    expect((await words(page)).slice(0, 2)).toEqual(['Angst', 'Freude']);
+    await page.goto(MANAGE);
+    await page.locator('[data-topic="home"]').click();
+    await page.locator('[data-topic-reset]').click();
+    expect(await tileNames(page)).toEqual(before);
+    await main(page).click();
+    await page.goto('/de/boards/');
+    await expect(page.getByRole('link', { name: 'Zuhause und Familie' })).toHaveAttribute('href', '/de/boards/home/');
+  });
+
+  test('hiding and showing a topic keeps the order inside', async ({ page }) => {
+    await given(page, { [KEY]: { v: 1, topics: [{ id: 'home', tiles: ['traurig', 'durst', 'freude'] }] } }, MANAGE);
+    for (const checked of ['false', 'true']) {
+      await page.locator('[data-topic-switch="home"]').click();
+      await expect(page.locator('[data-topic-switch="home"]')).toHaveAttribute('aria-checked', checked);
+    }
+    await page.locator('[data-topic="home"]').click();
+    expect(await tileNames(page)).toEqual(['Traurig', 'Durst', 'Freude']);
+  });
+
+  test('create, rename and delete an own topic', async ({ page }) => {
+    await page.goto(MANAGE);
+    await page.locator('[data-create]').click();
+    await expect(title(page)).toHaveText('Neues Thema');
+    await main(page).click();
+    await expect(page.locator('[data-name-error]')).toBeVisible();
+    await expect(page.locator('#app-topic-name')).toBeFocused();
+    await page.locator('#app-topic-name').fill('  Mein   Garten ');
+    await page.locator('[data-open-symbol]').click();
+    await page.locator('[data-topic-symbol="freude"]').click();
+    await main(page).click();
+    // Without tiles it is kept, but it is no board yet.
+    await expect(page.locator('[data-own-topics]')).toContainText('Noch keine Kacheln');
+    await page.goto('/de/boards/');
+    expect(await listed(page)).toEqual(SIX);
+    await page.goto(MANAGE);
+    await page.locator('[data-own-topics] [data-topic]').click();
+    await add(page, 'beduerfnisse', ['Durst', 'Hunger']);
+    expect(await tileNames(page)).toEqual(['Durst', 'Hunger']);
+    // Already there: shown as present, cannot be added twice.
+    await page.locator('[data-open-add]').click();
+    await page.locator('#app-topic-search').fill('dúrst');
+    await expect(page.locator('[data-results] input')).toBeDisabled();
+    await expect(page.locator('[data-results] input')).toBeChecked();
+    await page.locator('#app-topic-search').fill('xyzxyz');
+    await expect(page.locator('[data-nothing]')).toBeVisible();
+    await back(page).click();
+    await page.locator('#app-topic-name').fill('Balkon');
+    await main(page).click();
+    await page.goto('/de/boards/');
+    expect(await listed(page)).toEqual([...SIX, 'Balkon']);
+    await page.goto(MANAGE);
+    await page.locator('[data-own-topics] [data-topic]').click();
+    await page.locator('[data-topic-delete]').click();
+    await page.waitForTimeout(700);
+    await alarm(page).locator('[data-alarm-yes]').click();
+    await expect(page.locator('[data-own-topics] li')).toHaveCount(0);
+    await page.locator('[data-note-undo]').click();
+    await expect(page.locator('[data-own-topics] li')).toHaveCount(1);
+    expect((await stored(page))!.topics.find((x) => x.name === 'Balkon')!.tiles).toEqual(['durst', 'hunger']);
+  });
+
+  test('unsaved changes: Back, browser back and Escape ask first', async ({ page }) => {
+    await page.goto('/de/help/');
+    await page.goto(MANAGE);
+    await page.locator('[data-topic="home"]').click();
+    // Nothing changed: no question.
+    await page.goBack();
+    await expect(title(page)).toHaveText('Meine Themen');
+    await page.locator('[data-topic="home"]').click();
+    await page.locator('[data-tile-switch="traurig"]').click();
+    for (const leave of [() => back(page).click(), () => page.goBack(), () => page.keyboard.press('Escape')]) {
+      await leave();
+      await expect(alarm(page)).toBeVisible();
+      await page.waitForTimeout(700);
+      await alarm(page).locator('[data-alarm-stay]').click();
+      await expect(title(page)).toHaveText('Zuhause und Familie');
+    }
+    await page.goBack();
+    await page.waitForTimeout(700);
+    await alarm(page).locator('[data-alarm-yes]').click();
+    await expect(title(page)).toHaveText('Meine Themen');
+    expect(await stored(page)).toBeNull();
+    await page.locator('[data-topic-switch="home"]').click();
+    await page.goBack();
+    await page.waitForTimeout(700);
+    await alarm(page).locator('[data-alarm-yes]').click();
+    await expect(page).not.toHaveURL(/my-topics/);
+    expect(await stored(page)).toBeNull();
+  });
+
+  test('a new tile is created with the usual editor and stands in the topic and on the home page', async ({ page }) => {
+    await given(page, { [KEY]: garden() }, MANAGE);
+    await page.locator('[data-topic="t:garten"]').click();
+    await page.locator('[data-open-add]').click();
+    await page.locator('[data-app-tile-new]').click();
+    await page.locator('#app-new-sentence').fill('Ich will gießen.');
+    await page.locator('[data-app-new] [type="submit"]').click();
+    await expect(title(page)).toHaveText('Mein Garten');
+    await expect.poll(async () => (await tileNames(page)).length).toBe(3);
+    await main(page).click();
+    await page.goto('/de/boards/mine/#t:garten');
+    await expect(shown(page)).toHaveCount(3);
+    await shown(page).last().locator('.app-tile').click();
+    await expect(page.locator('[data-app-large-text]')).toHaveText('Ich will gießen.');
+    await page.goto('/de/');
+    await expect(page.locator('[data-app-start] li[data-app-own="satz"]')).toHaveCount(1);
+  });
+
+  test('changing the text of an own tile keeps its places; deleting it removes them, and undo brings them back', async ({ page }) => {
+    await given(page, { 'navigator-sprechhilfe-saetze': ['Ich will gießen.'], [KEY]: garden() }, MANAGE);
+    await page.locator('[data-topic="t:garten"]').click();
+    await add(page, 'own', ['gießen']);
+    // In the middle, so that a changed place would be noticed.
+    await page.locator('[data-tiles] [data-tile^="s:"]').click();
+    await page.locator('[data-action="up"]').click();
+    await main(page).click();
+    const place = async () => (await stored(page))!.topics.find((x) => x.id === 't:garten')!.tiles!;
+    const before = await place();
+    expect(before.map((k) => k.slice(0, 2))).toEqual(['du', 's:', 'fr']);
+    await page.goto('/de/');
+    const tile = page.locator('[data-app-start] li[data-app-own="satz"] .app-tile');
+    for (let i = 0; i < 6 && !(await tile.isVisible()); i++) await page.locator('[data-app-page="1"]').click();
+    await tile.click();
+    await page.waitForTimeout(700);
+    await page.locator('[data-app-large-edit]').click();
+    await page.locator('#app-new-sentence').fill('Ich will Tomaten gießen.');
+    await page.locator('[data-app-new] [type="submit"]').click();
+    await expect.poll(async () => (await place())[1]).not.toBe(before[1]);
+    expect((await place()).map((k) => k.slice(0, 2))).toEqual(['du', 's:', 'fr']);
+    await page.goto('/de/boards/mine/#t:garten');
+    await expect(shown(page)).toHaveCount(3);
+  });
+
+  test('a photo with a recording is shown in the topic', async ({ page }) => {
+    await page.goto('/de/');
+    await tileManager(page);
+    await page.locator('[data-app-tile-new]').click();
+    await page.locator('#app-new-sentence').fill('Mein Hund');
+    await page.locator('[data-app-photo-choice]').setInputFiles(PNG);
+    await page.locator('[data-app-new] [type="submit"]').click();
+    await expect(page.locator('[data-app-tiles] > li[data-app-own="foto"]')).toHaveCount(1);
+    await page.goto(MANAGE);
+    await page.locator('[data-topic="home"]').click();
+    await add(page, 'own', ['Mein Hund']);
+    await main(page).click();
+    await page.goto('/de/boards/mine/#home');
+    await page.locator('[data-app-page="1"]').click();
+    await expect(shown(page).last().locator('img')).toBeVisible();
+    // Restored on another device together with its photo.
+    await page.goto('/de/help/backup/');
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-app-backup-save]').click()]);
+    await expect(page.locator('[data-app-backup-message]')).toContainText('Themen');
+    const file = await download.path();
+    await page.evaluate(() => (localStorage.clear(), new Promise((r) => (indexedDB.deleteDatabase('navigator-sprechhilfe-fotos').onsuccess = r))));
+    await page.goto('/de/help/backup/');
+    await restore(page, file);
+    await expect(page.locator('[data-app-backup-message]')).toContainText('Ihre Themen sind geladen.');
+    await page.goto('/de/boards/mine/#home');
+    await page.locator('[data-app-page="1"]').click();
+    await expect(shown(page).last().locator('img')).toBeVisible();
+  });
+
+  test('two windows: nothing is overwritten without a word', async ({ page, context }) => {
+    await given(page, { [KEY]: garden() }, MANAGE);
+    const other = await context.newPage();
+    await other.goto(MANAGE);
+    await page.locator('[data-topic="t:garten"]').click();
+    await page.locator('[data-tile-switch="durst"]').click();
+    await other.locator('[data-topic="t:garten"]').click();
+    await add(other, 'beduerfnisse', ['Hunger']);
+    await main(other).click();
+    await expect(other.locator('[data-note]')).toBeVisible();
+    await main(page).click();
+    await expect(page.locator('[data-topics-error]')).toBeVisible();
+    expect((await stored(page))!.topics[0].tiles).toEqual(['durst', 'freude', 'hunger']);
+    // Another topic is no conflict: both changes are kept.
+    await main(page).click();
+    await expect(title(page)).toHaveText('Meine Themen');
+    await other.bringToFront();
+    await other.locator('[data-topic-switch="travel"]').click();
+    await main(other).click();
+    await expect.poll(async () => (await stored(page))!.topics.map((x) => x.id).sort()).toEqual(['t:garten', 'travel']);
+  });
+
+  test('keyboard alone is enough', async ({ page }) => {
+    await page.goto(MANAGE);
+    await page.locator('[data-topic="home"]').focus();
+    await page.keyboard.press('Enter');
+    await expect(title(page)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('[data-topic-visible]')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-tile="freude"]')).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('switch', { name: 'Freude: Anzeigen' })).toHaveAttribute('aria-checked', 'false');
+    await expect(page.getByRole('switch', { name: 'Freude: Anzeigen' })).toBeFocused();
+    await main(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-topic="home"]')).toBeFocused();
+  });
+});
+
+test.describe('Communication sets', () => {
+  const visible = (page: Page) => page.locator('[data-topics] [role="switch"][aria-checked="true"]').evaluateAll((all) => all.map((b) => (b as HTMLElement).dataset.topicSwitch));
+
+  test('the preview is what is applied; everything else stays, and it can be undone', async ({ page }) => {
+    const before = { [KEY]: { v: 1, topics: [{ id: 'home', tiles: ['traurig', 'durst'] }, ...garden().topics] }, 'navigator-sprechhilfe-kachelgroesse': 'gross', 'navigator-sprechhilfe-tempo': 'slow' };
+    await given(page, before, '/de/');
+    const home = await words(page);
+    const others = () => page.evaluate((k) => Object.fromEntries(Object.entries(localStorage).filter(([x]) => x !== k)), KEY);
+    const rest = await others();
+    await page.goto(MANAGE);
+    await page.locator('[data-open-sets]').click();
+    await expect(page.locator('[data-preset]')).toHaveCount(4);
+    await pause(page);
+    await page.locator('[data-preset="home"]').click();
+    await pause(page);
+    const ticked = page.locator('[data-preset-list] input:checked');
+    await expect(ticked).toHaveCount(5);
+    // Leaving the preview changes nothing.
+    await back(page).click();
+    await back(page).click();
+    expect(await visible(page)).toEqual(['hospital', 'doctor', 'pharmacy', 'office', 'home', 'travel']);
+    await page.locator('[data-open-sets]').click();
+    await pause(page);
+    await page.locator('[data-preset="home"]').click();
+    await pause(page);
+    await page.locator('[data-preset-list] label').filter({ hasText: 'Freizeit' }).click();
+    await page.locator('[data-preset-list] label').filter({ hasText: 'Beim Arzt' }).click();
+    const chosen = (await ticked.evaluateAll((all) => all.map((b) => (b as HTMLElement).dataset.chooseTopic!))).sort();
+    await main(page).click();
+    await expect(title(page)).toHaveText('Meine Themen');
+    expect((await visible(page)).sort()).toEqual(chosen);
+    const now = (await stored(page))!.topics;
+    expect(now.find((x) => x.id === 'home')!.tiles).toEqual(['traurig', 'durst']);
+    expect(now.find((x) => x.id === 't:garten')).toEqual(garden().topics[0]);
+    expect(await others()).toEqual(rest);
+    await page.locator('[data-note-undo]').click();
+    expect(await visible(page)).toEqual(['hospital', 'doctor', 'pharmacy', 'office', 'home', 'travel']);
+    await page.goto('/de/');
+    expect(await words(page)).toEqual(home);
+  });
+});
+
+test.describe('Backup and reset', () => {
+  const file = (content: object) => ({ name: 'sicherung.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ art: 'sprechhilfe-sicherung', version: 1, erstellt: '2026-12-01T00:00:00.000Z', saetze: [], fotos: [], ...content })) });
+
+  test('an older backup leaves the topics alone; a new one brings its own and keeps the others', async ({ page }) => {
+    await given(page, { [KEY]: garden() }, '/de/help/backup/');
+    await restore(page, file({ saetze: ['Moin!'] }));
+    await expect(page.locator('[data-app-backup-message]')).toBeVisible();
+    expect(await stored(page)).toEqual(garden());
+    await restore(page, file({ themen: { v: 1, topics: [{ id: 'travel', on: false }, { id: 't:enkel', name: 'Enkel', symbol: 'freude', tiles: ['freude', 'neu-in-version-9'] }] } }));
+    await expect(page.locator('[data-app-backup-message]')).toContainText('Ihre Themen sind geladen.');
+    expect((await stored(page))!.topics.map((x) => x.id).sort()).toEqual(['t:enkel', 't:garten', 'travel']);
+    await page.goto('/de/boards/mine/#t:enkel');
+    expect(await words(page)).toEqual(['Freude']);
+  });
+
+  test('“Delete own data” removes own topics and keeps which topics are shown', async ({ page }) => {
+    await given(page, { [KEY]: { v: 1, topics: [{ id: 'travel', on: false }, ...garden().topics] } }, '/de/help/reset/');
+    await page.locator('[data-app-reset-custom]').click();
+    await expect(page.locator('[data-app-reset-topics]')).toHaveText('1');
+    await page.waitForTimeout(900);
+    await page.locator('[data-app-reset-delete]').click();
+    await expect(page.locator('[data-app-reset-message]')).toBeVisible();
+    expect((await stored(page))!.topics).toEqual([{ id: 'travel', on: false }]);
+  });
+
+  test('“Reset home page” does not touch the topics', async ({ page }) => {
+    await given(page, { [KEY]: garden(), 'navigator-sprechhilfe-ordnung': { tafel: { r: ['durst', 'hilfe'], aus: ['toilette'] } } }, '/de/');
+    await tileManager(page);
+    await page.locator('[data-app-reset-home]').click();
+    await page.locator('[data-app-arrange-done]').click();
+    await expect(page.locator('[data-app-root]')).not.toHaveAttribute('data-app-mode', 'anordnen');
+    expect(await stored(page)).toEqual(garden());
+  });
+});
+
+const VIEWS: View[] = [
+  { width: 320, height: 568 },
+  { width: 320, height: 568, text: 200, wide: true },
+  { width: 390, height: 844, dark: true },
+  { width: 667, height: 375 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 },
+];
+for (const language of LANGUAGES)
+  test(`Every view fits the screen: ${language}`, async ({ page }) => {
+    test.slow();
+    const faults: string[] = [];
+    const look = async (name: string) => {
+      for (const view of VIEWS) {
+        await show(page, view);
+        for (const fault of await layoutFaults(page)) faults.push(`${name} ${view.width}×${view.height}${view.text ? ` ${view.text} %` : ''}${view.dark ? ' dark' : ''}: ${fault}`);
+      }
+      await show(page, { width: 390, height: 844 });
+    };
+    await given(page, { [KEY]: { v: 1, topics: [{ id: 't:leer', on: true, name: 'Rehabilitationsklinik', symbol: 'thema', tiles: [] }] } }, `${base(language)}help/my-topics/`);
+    await look('list');
+    await page.locator('[data-topic="hospital"]').click();
+    await page.locator('[data-tile]').first().click();
+    await look('topic');
+    await page.locator('[data-open-add]').click();
+    await look('add');
+    await page.locator('[data-group="verstaendigung"], [data-group]').nth(2).click();
+    await look('group');
+    await back(page).click();
+    await back(page).click();
+    await back(page).click();
+    await page.locator('[data-open-sets]').click();
+    await look('sets');
+    await pause(page);
+    await page.locator('[data-preset="home"]').click();
+    await pause(page);
+    await look('preview');
+    await main(page).click();
+    await expect(page.locator('[data-note]')).toBeVisible();
+    await look('applied');
+    await page.locator('[data-create]').click();
+    await main(page).click();
+    await look('new topic');
+    await page.locator('[data-open-symbol]').click();
+    await look('symbol');
+    await page.goto(`${base(language)}boards/`);
+    await look('more words');
+    await page.goto(`${base(language)}boards/mine/#conversation`);
+    await look('board');
+    expect(faults).toEqual([]);
+  });

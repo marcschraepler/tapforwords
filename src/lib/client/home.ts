@@ -16,6 +16,8 @@ import { shrink } from './shrink-image';
 import { haptics } from './haptics';
 import { createImageSvg, createScaleSpan, loadDefaultChanges, loadBoard, loadBoardOrDefault, type DefaultChange } from './inventory';
 import { orderTiles, setCustomTiles } from './custom-tiles';
+import { imageNameFromHref, photoTile, sentenceTile, showChange, span } from './own-tiles';
+import { storedTopics, updateTopics } from './topic-store';
 import { allPhotos, deletePhoto, newPhoto, refusesFiles, savePhoto, type Photo } from './photos';
 import { recordingSheet } from './recording-sheet';
 import { deleteRecording, loadRecordings, recordingOf, saveRecording, storedRecording } from './recordings';
@@ -24,6 +26,7 @@ import { makeSheetClosable, alignSheet as alignSheetToFrame } from './sheet';
 import { lockAfterOpen } from './lock';
 import { SPEAK_EVENT, speak, speakRecording, speaksCurrent, stop, soundRunning, showPlayback, stopMeant } from './speak';
 import { fill, pageTexts } from './texts';
+import { forgetTile, placesOf, putBack, replaceTile, type Places } from '../topics';
 
 const show = (el: HTMLElement | null | undefined, text: string) => {
   if (!el) return;
@@ -45,42 +48,13 @@ type Open =
   | { art: 'satz'; uid: string; satz: string }
   | { art: 'foto'; uid: string; foto: Photo };
 type Back =
-  | { art: 'satz'; satz: string; index: number; bild?: SentenceImage; tafel: OrderEntry; ton: Blob | null }
-  | { art: 'foto'; foto: Photo; tafel: OrderEntry; ton: Blob | null }
+  | { art: 'satz'; satz: string; index: number; bild?: SentenceImage; tafel: OrderEntry; themen: Places; ton: Blob | null }
+  | { art: 'foto'; foto: Photo; tafel: OrderEntry; themen: Places; ton: Blob | null }
   | { art: 'aus'; uids: string[] }
   | { art: 'start'; tafel: OrderEntry };
 
-function imageElement(href: string): SVGSVGElement {
-  return createImageSvg(href);
-}
-
 /** A custom sentence without a short word can be 200 characters long; questions and messages only need the beginning. */
 const short = (word: string) => (word.length > 24 ? `${word.slice(0, 23).trimEnd()}…` : word);
-
-const span = (cssClass: string, text: string) => Object.assign(document.createElement('span'), { className: cssClass, textContent: text });
-
-/** With a picture or word, a custom sentence looks like a fixed tile; the whole sentence is shown and spoken. */
-function sentenceTile(sentence: string, extra?: SentenceImage): HTMLButtonElement {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.dataset.sentence = sentence;
-  const display = (extra?.w ?? sentence).trim();
-  const size = display.length <= 16 ? ' app-tile-short' : display.length > 40 ? ' app-tile-long' : '';
-  if (!extra) {
-    button.className = `app-tile app-tile-sentence${size}`;
-    button.append(span('app-sentencetext', sentence));
-    return button;
-  }
-  if (!extra.b) {
-    button.className = `app-tile app-tile-sentence${size}`;
-    button.append(span(extra.w ? 'app-word' : 'app-word app-word-long', extra.w ?? sentence), span('app-full', sentence));
-    return button;
-  }
-  button.className = 'app-tile';
-  button.append(imageElement(tileImage(extra.b)));
-  button.append(span(extra.w ? 'app-word' : 'app-word app-word-long', extra.w ?? sentence), span('app-full', sentence));
-  return button;
-}
 
 /** The board: add tiles, change them from the large display, hide and delete them. */
 export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sentence: string, from: HTMLElement, image?: string) => void): void {
@@ -110,7 +84,6 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   const newButton = root.querySelector<HTMLElement>('[data-app-tile-new]');
   const large = root.querySelector<HTMLDialogElement>('[data-app-large]');
 
-  const imageNameFromHref = (href: string) => href.match(/\/([^/]+)\.\w+(?:\?|$)/)?.[1] ?? '';
   const defaults = new Map<
     string,
     { wort: string; satz?: string; bild: string; level?: number; art: TileKind; href?: string; subtitle?: string; area?: string; defaultOff: boolean }
@@ -137,22 +110,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     for (const [uid, orig] of defaults) {
       const li = [...grid.children].find((el) => (el as HTMLElement).dataset.appId === uid) as HTMLElement | undefined;
       if (!li) continue;
-      const ov = tileChanges[uid];
-      const wordEl = li.querySelector('.app-word');
-      if (wordEl) wordEl.textContent = ov?.w || orig.wort;
-      if (orig.satz !== undefined) {
-        const sentence = ov?.s || orig.satz;
-        const button = li.querySelector<HTMLElement>('.app-tile');
-        if (button) button.dataset.sentence = sentence;
-        const full = li.querySelector('.app-full');
-        if (full) full.textContent = sentence;
-      }
-      const image = ov?.b !== undefined ? ov.b : orig.bild;
-      const svg = li.querySelector<SVGSVGElement>('.app-image');
-      if (svg) {
-        svg.style.display = image ? '' : 'none';
-        if (image) svg.querySelector('image')?.setAttribute('href', tileImage(image));
-      }
+      showChange(li, orig, tileChanges[uid]);
     }
   };
   applyDefaultAn();
@@ -212,9 +170,11 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   };
   const replaceUid = (alt: string, updated: string) => {
     saveBoard(replaceIn(board(), alt, updated));
+    updateTopics((c) => replaceTile(c, alt, updated));
   };
   const removeUid = (uid: string) => {
     saveBoard(removeOff(board(), (k) => k === uid));
+    updateTopics((c) => forgetTile(c, uid));
   };
   const placeOff = (uids: readonly string[], off: boolean) => {
     const e = withSequence(board());
@@ -282,15 +242,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     setCustomTiles(
       root,
       'foto',
-      photos.map((f, i) => {
-        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'app-tile app-tile-photo' });
-        button.dataset.appPhoto = String(i);
-        const name = f.wort || f.text;
-        button.setAttribute('aria-label', name ? fill(t.photoShowLabel, { text: name }) : t.photoShow);
-        button.append(Object.assign(document.createElement('img'), { src: urls[i], alt: '' }));
-        if (f.wort || f.text) button.append(span('app-phototext', f.wort || f.text));
-        return { uid: photoUid(f.id), tile: button };
-      }),
+      photos.map((f, i) => ({ uid: photoUid(f.id), tile: photoTile(f, i, urls[i], t) })),
     );
   };
 
@@ -494,7 +446,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     const level = open.art === 'fest' && !image ? defaults.get(open.uid)?.level : undefined;
     const imageBox = el('[data-app-current-image]');
     imageBox.replaceChildren(...(photo ? [Object.assign(document.createElement('img'), { src: previewUrl, alt: '' })]
-      : image ? [imageElement(tileImage(image))] : level !== undefined ? [createScaleSpan(level)] : []));
+      : image ? [createImageSvg(tileImage(image))] : level !== undefined ? [createScaleSpan(level)] : []));
     const there = imageBox.childElementCount > 0;
     const pattern = [...grid.querySelectorAll<HTMLElement>('.app-tile')].find((k) => k.clientWidth > 0 && k.clientHeight > 0);
     if (pattern) {
@@ -916,7 +868,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     const before = withSequence(board());
     if (open.art === 'satz') {
       const { satz: sentence, uid } = open;
-      const was: Back = { art: 'satz', satz: sentence, index: sentences.indexOf(sentence), bild: imageFrom(images, sentence), tafel: before, ton: typeof indexedDB === 'undefined' ? null : await inMemory(uid) };
+      const was: Back = { art: 'satz', satz: sentence, index: sentences.indexOf(sentence), bild: imageFrom(images, sentence), tafel: before, themen: placesOf(storedTopics(), uid), ton: typeof indexedDB === 'undefined' ? null : await inMemory(uid) };
       const slot = slotFrom(uid);
       removeUid(uid);
       saveSentences(sentences.filter((s) => s !== sentence));
@@ -934,7 +886,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
         .arrayBuffer()
         .then((data) => new Blob([data], { type: photo.bild.type }))
         .catch(() => photo.bild);
-      const was: Back = { art: 'foto', foto: { ...photo, bild: image }, tafel: before, ton: await inMemory(uid) };
+      const was: Back = { art: 'foto', foto: { ...photo, bild: image }, tafel: before, themen: placesOf(storedTopics(), uid), ton: await inMemory(uid) };
       try {
         await deletePhoto(photo.id);
       } catch {
@@ -999,6 +951,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       saveSentences(setAgainOn(sentences, was.satz, was.index));
       drawSentences();
       saveBoard(was.tafel);
+      updateTopics((c) => putBack(c, sentenceUid(was.satz), was.themen));
       everything();
       focusTile(sentenceUid(was.satz));
       if (was.ton) void saveRecording(sentenceUid(was.satz), was.ton).catch(() => showBar(recording.notStored, null));
@@ -1008,6 +961,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
         photos = await allPhotos();
         drawPhotos();
         saveBoard(was.tafel);
+        updateTopics((c) => putBack(c, photoUid(was.foto.id), was.themen));
         everything();
         focusTile(photoUid(was.foto.id));
         if (was.ton) void saveRecording(photoUid(was.foto.id), was.ton).catch(() => showBar(recording.notStored, null));
@@ -1261,6 +1215,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
         sheetTrigger = null;
         closeSheet();
         everything();
+        root.dispatchEvent(new CustomEvent('app-tile-saved', { detail: { uid: lastStored, neu: kind === 'neu' } }));
         if (kind === 'neu') showNew(lastStored);
         else focusTile(lastStored);
       } catch {

@@ -25,7 +25,7 @@ export const es: AppTexts = {
     ausweis: 'tarjeta-afasia',
     karte: 'mi-tarjeta',
     karteBearbeiten: 'editar',
-    karteDrucken: 'imprimir', karteSpeichern: 'save', karteVerwalten: 'my-card',
+    karteDrucken: 'imprimir', karteSpeichern: 'save', karteVerwalten: 'my-card', themen: 'my-topics',
     ton: 'voz',
     install: 'instalar-app',
     sicherung: 'copia',

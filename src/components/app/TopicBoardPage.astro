@@ -1,0 +1,63 @@
+---
+/**
+ * The one page for all personal topics. It is built once per language with the whole library and nothing personal in it;
+ * which topic is open and what stands on it is only decided on the device (client/topic-board.ts). It works like the
+ * ready-made boards, but without their PDF and QR code: what stands here cannot be shared by its address.
+ */
+import { Icon } from 'astro-icon/components';
+import AppLayout from '../AppLayout.astro';
+import Grid from './Grid.astro';
+import Paging from './Pager.astro';
+import CommunicationActions from './CommunicationActions.astro';
+import { appContent, type Language } from '../../lib/app';
+import { boardsPath, myTopicPath } from '../../lib/board-templates';
+import { isBoardId, TEMPLATE_IDS } from '../../lib/topics';
+import { TOPIC_TEXTS } from '../../lib/topic-texts';
+import { BOARD_TEXTS } from '../../lib/board-texts';
+import { HOME_TEXTS } from '../../lib/home-texts';
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const f = appContent(language);
+const t = TOPIC_TEXTS[language];
+const boards = BOARD_TEXTS[language];
+const home = HOME_TEXTS[language];
+const names = Object.fromEntries(TEMPLATE_IDS.map((id) => [id, isBoardId(id) ? boards.names[id].short : t.names[id].short]));
+---
+
+<AppLayout
+  language={language}
+  seite="vorlage"
+  pathOf={myTopicPath}
+  personal
+  title={`${boards.boards}: ${t.title} – Tap for Words`}
+  description={t.description}
+  heading={boards.boards}
+  backHref={boardsPath(language)}
+  backLabel={boards.boards}
+  jaNein
+>
+  <span slot="heading" data-app-topic-title data-app-waiting data-none={boards.boards}>{boards.boards}</span>
+  <div class="app-start" data-app-topic-board data-names={JSON.stringify(names)} data-unnamed={t.unnamed}>
+    <Grid language={language} vorlage kacheln={f.library.phrases.map((p) => ({ id: p.id, wort: p.wort, text: p.text, symbol: p.symbol, level: p.level, art: 'aussage' as const, area: 'vorlage', defaultOff: true }))} />
+    <Paging language={language} />
+    <p class="app-text app-topic-empty" data-app-topic-empty hidden>{t.emptyTopic}</p>
+  </div>
+  <CommunicationActions slot="dock" language={language} />
+  <Fragment slot="gross-ecke">
+    <button type="button" class="app-large-edit" data-app-to-home data-failed={home.failed} aria-label={home.addLabel} hidden>
+      <Icon name="ph:plus-bold" aria-hidden="true" />
+      <span>{home.add}</span>
+    </button>
+    <p class="app-large-edit" data-app-on-home tabindex="-1" hidden>
+      <Icon name="ph:check-bold" aria-hidden="true" />
+      <span>{home.there}</span>
+    </p>
+  </Fragment>
+</AppLayout>
+
+<style>
+  [data-app-topic-title][data-app-waiting] { visibility: hidden; }
+  [data-app-topic-board] :global(li[data-app-hidden]) { display: none; }
+  .app-topic-empty { margin: 1rem 0.25rem; }
+</style>

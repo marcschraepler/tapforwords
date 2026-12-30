@@ -11,6 +11,7 @@ import { migrateStartOrder, checkOrder, type Order } from './order';
 import { cleanCard, type Card } from './card';
 import { checkAppearance, type Appearance } from './appearance';
 import { checkSize, type TileSize } from './tile-size';
+import { checkTopics, type TopicConfig } from './topics';
 import { TEMPO_DEFAULT, tempoName, type Gender, type TempoName } from './voice';
 
 export const BACKUP_KIND = 'sprechhilfe-sicherung';
@@ -51,6 +52,8 @@ export interface Backup {
   haptik?: 'aus';
   /** Own recordings (data: URL) under the identifier of their tile; older versions of the app ignore the field. */
   aufnahmen?: Record<string, string>;
+  /** Only set if topics were ever changed; without the field, loading leaves the topics of the device alone. */
+  themen?: TopicConfig;
 }
 
 export type SpeechChoice = Pick<Backup, 'tempo' | 'geschlecht' | 'haptik'>;
@@ -109,6 +112,7 @@ export function buildBackup(
   appearance: Appearance = 'system',
   speech: SpeechChoice = {},
   recordings: Record<string, string> = {},
+  topics?: TopicConfig,
 ): Backup {
   return {
     art: BACKUP_KIND,
@@ -124,11 +128,12 @@ export function buildBackup(
     ...(appearance !== 'system' && { darstellung: appearance }),
     ...speech,
     ...(Object.keys(recordings).length > 0 && { aufnahmen: recordings }),
+    ...(topics && { themen: topics }),
   };
 }
 
 /** `null` if the file is not a backup; otherwise only what the Sprechhilfe itself could create. */
-export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto[]; ordnung: Order; satzbilder?: SentenceImages; karte?: Card; kacheln?: Record<string, DefaultChange>; groesse?: Exclude<TileSize, 'standard'>; darstellung?: Exclude<Appearance, 'system'>; sprechen?: SpeechChoice; aufnahmen?: Record<string, string>; aufnahmenFehlen?: true; fotosFehlen?: true } | null {
+export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto[]; ordnung: Order; satzbilder?: SentenceImages; karte?: Card; kacheln?: Record<string, DefaultChange>; groesse?: Exclude<TileSize, 'standard'>; darstellung?: Exclude<Appearance, 'system'>; sprechen?: SpeechChoice; aufnahmen?: Record<string, string>; aufnahmenFehlen?: true; fotosFehlen?: true; themen?: TopicConfig } | null {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -174,8 +179,10 @@ export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto
   const appearance = checkAppearance(s.darstellung);
   const speech = checkSpeechChoice(s);
   const { recordings, damaged } = checkRecordings(s.aufnahmen);
+  // Anything but a list of topics is damaged and must not count as “no topics changed”.
+  const topics = Array.isArray((s.themen as { topics?: unknown } | null | undefined)?.topics) ? checkTopics(s.themen) : undefined;
   const missing = photos.length < Math.min(rawPhotos.length, PHOTO_MAX_COUNT);
-  return { saetze: sentences, fotos: photos, ordnung: migrated.ordnung, ...(Object.keys(sentenceImages).length > 0 && { satzbilder: sentenceImages }), ...(card && { karte: card }), ...(cleanedTiles && { kacheln: cleanedTiles }), ...(size !== 'standard' && { groesse: size }), ...(appearance !== 'system' && { darstellung: appearance }), ...(Object.keys(speech).length > 0 && { sprechen: speech }), ...(Object.keys(recordings).length > 0 && { aufnahmen: recordings }), ...(damaged && { aufnahmenFehlen: true as const }), ...(missing && { fotosFehlen: true as const }) };
+  return { saetze: sentences, fotos: photos, ordnung: migrated.ordnung, ...(Object.keys(sentenceImages).length > 0 && { satzbilder: sentenceImages }), ...(card && { karte: card }), ...(cleanedTiles && { kacheln: cleanedTiles }), ...(size !== 'standard' && { groesse: size }), ...(appearance !== 'system' && { darstellung: appearance }), ...(Object.keys(speech).length > 0 && { sprechen: speech }), ...(Object.keys(recordings).length > 0 && { aufnahmen: recordings }), ...(damaged && { aufnahmenFehlen: true as const }), ...(missing && { fotosFehlen: true as const }), ...(topics && { themen: topics }) };
 }
 
 export function fileName(prefix: string, now = new Date()): string {
