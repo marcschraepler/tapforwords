@@ -7,6 +7,7 @@ import { checkSheet, CHECKSUMS, missingSheets, plain, SHEET_COUNT, SHEET_LIST } 
 import { appContent, LANGUAGES, type Language } from '../app';
 import { languageTag } from '../bases';
 import { BOARD_IDS, boardPath, boardPdfPath, boardPhrases, boardSheets, boardsPath, boardsPrintPath, cardPdfPath, cardSheets } from '../board-templates';
+import { TERMS } from '../terms';
 import { BOARD_TEXTS } from '../board-texts';
 import { SETTINGS_TEXTS } from '../settings-texts';
 import { offlineCore, offlinePages, workerSource } from '../worker';
@@ -55,8 +56,8 @@ describe.each(LANGUAGES)('Ready-made boards: pages in %s', (language: Language) 
     const link = read(f.pfade.tafel).querySelector('[data-app-boards-link]')!;
     expect(link.getAttribute('href')).toBe(boardsPath(language));
     expect(link.textContent!.trim()).toBe(t.boards);
-    // Voice control finds the button by its visible word.
-    expect(link.getAttribute('aria-label')!.startsWith(t.boards)).toBe(true);
+    // Voice control and screen readers use the visible word.
+    expect(link.hasAttribute('aria-label')).toBe(false);
     const d = read(boardsPath(language));
     expect(d.querySelector('.app-bar h1')!.textContent!.trim()).toBe(t.boards);
     expect(d.querySelector('[data-app-back]')!.textContent!.trim()).toBe(f.frame.zurueck);
@@ -113,9 +114,9 @@ describe.each(LANGUAGES)('Ready-made boards: pages in %s', (language: Language) 
     expect(hub!.querySelector('.app-bar h1')!.textContent!.trim()).toBe(SETTINGS_TEXTS[language].printBoards);
     expect(hub!.querySelector('[data-app-back]')!.getAttribute('href')).toBe(f.pfade.hilfe);
     const mine = hub!.querySelector('.app-boards-print-mine a')!;
-    expect([mine.getAttribute('href'), mine.textContent!.trim()]).toEqual([f.pfade.tafelDrucken, f.boardTools.tafelDrucken]);
+    expect([mine.getAttribute('href'), mine.textContent!.trim()]).toEqual([f.pfade.tafelDrucken, TERMS[language].printHome]);
     expect(texts(hub!, 'main h2').slice(0, 2)).toEqual([t.mine, t.pdfs]);
-    expect(own!.querySelector('.app-bar h1')!.textContent!.trim()).toBe(f.boardTools.tafelDrucken);
+    expect(own!.querySelector('.app-bar h1')!.textContent!.trim()).toBe(TERMS[language].printHome);
     expect(own!.querySelector('[data-app-back]')!.getAttribute('href')).toBe(boardsPrintPath(language));
     expect(own!.querySelector('[data-app-board-print] a')).toBeNull();
   });

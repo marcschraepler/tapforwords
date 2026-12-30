@@ -114,7 +114,7 @@ test('a tile of a ready-made board goes to the end of the home page and stays on
 test('tiles already on the home page say so, answers say nothing', async ({ page }) => {
   await page.goto('/de/boards/hospital/');
   await openTile(page, 'hilfe');
-  await expect(onHome(page)).toHaveText('Auf Startseite');
+  await expect(onHome(page)).toHaveText('Auf der Startseite');
   await expect(toHome(page)).toBeHidden();
   await close(page);
   await page.locator('.app-yn-button').first().click();

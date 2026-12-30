@@ -3,6 +3,7 @@
  * The sentences on the boards are not here; they come from the library (board-templates.ts).
  */
 import type { Language } from './bases';
+import { TERMS } from './terms';
 import type { BoardId } from './board-templates';
 
 interface BoardName {
@@ -17,11 +18,9 @@ interface BoardName {
 }
 
 export interface BoardTexts {
-  /** Way in on the personal board, heading of the selection and way back from a board. */
+  /** Way in on the home page, heading of the selection and way back from a board. */
   boards: string;
-  /** Accessible name of the way in; starts with `boards`. */
-  boardsLabel: string;
-  /** The personal board, where it stands beside the ready-made ones. */
+  /** The home page, where it stands beside the ready-made boards for printing. */
   mine: string;
   /** Heading of the six PDF files under “Drucken”. */
   pdfs: string;
@@ -50,9 +49,8 @@ export interface BoardTexts {
 
 export const BOARD_TEXTS: Record<Language, BoardTexts> = {
   de: {
-    boards: 'Mehr Wörter',
-    boardsLabel: 'Mehr Wörter für Alltagssituationen',
-    mine: 'Meine Tafel',
+    boards: TERMS.de.topics,
+    mine: TERMS.de.myHome,
     pdfs: 'Fertige Tafeln',
     openPdf: '{board} als PDF öffnen',
     seoTitle: 'Kommunikationstafeln bei Aphasie für sechs Alltagssituationen',
@@ -62,7 +60,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Wählen Sie eine Tafel für eine Alltagssituation. Jede PDF-Datei passt auf eine A4-Seite.',
     printCode: 'Über den QR-Code können Sie dieselbe Tafel am Handy öffnen.',
     point: 'Zeigen Sie, was Sie sagen möchten.',
-    choose: 'Wählen Sie eine Situation.',
+    choose: 'Wählen Sie ein Thema.',
     openOnPhone: 'Diese Tafel am Handy öffnen',
     scan: 'Scannen Sie den Code oder geben Sie den Link weiter.',
     offline: 'Diese Tafel ist noch nicht auf diesem Gerät verfügbar. Öffnen Sie sie mit Internetverbindung.',
@@ -78,9 +76,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   en: {
-    boards: 'More words',
-    boardsLabel: 'More words for everyday situations',
-    mine: 'My board',
+    boards: TERMS.en.topics,
+    mine: TERMS.en.myHome,
     pdfs: 'Ready-to-use boards',
     openPdf: 'Open PDF: {board}',
     seoTitle: 'Communication boards for aphasia in six everyday situations',
@@ -90,7 +87,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Choose a board for an everyday situation. Each PDF fits on one A4 page.',
     printCode: 'The QR code opens the same board on a phone.',
     point: 'Point to what you want to say.',
-    choose: 'Choose a situation.',
+    choose: 'Choose a topic.',
     openOnPhone: 'Open this board on your phone',
     scan: 'Scan the code or pass on the link.',
     offline: 'This board is not on this device yet. Open it while you are connected to the internet.',
@@ -101,14 +98,13 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
       doctor: { name: 'At the doctor’s', short: 'Doctor', place: 'At the doctor’s', title: 'Communication board for a doctor’s visit' },
       pharmacy: { name: 'Pharmacy and shopping', short: 'Shopping', place: 'At the pharmacy and in shops', title: 'Communication board for pharmacy and shopping' },
       office: { name: 'Offices and insurance', short: 'Offices', place: 'At offices and insurers', title: 'Communication board for offices and insurance' },
-      home: { name: 'Home and family', short: 'Home', place: 'At home', title: 'Communication board for home and family' },
+      home: { name: 'Home and family', short: 'At home', place: 'At home', title: 'Communication board for home and family' },
       travel: { name: 'Out and about', short: 'Out and about', place: 'Out and about', title: 'Communication board for getting around' },
     },
   },
   fr: {
-    boards: 'Plus de mots',
-    boardsLabel: 'Plus de mots pour le quotidien',
-    mine: 'Mon tableau',
+    boards: TERMS.fr.topics,
+    mine: TERMS.fr.myHome,
     pdfs: 'Tableaux prêts à l’emploi',
     openPdf: 'Ouvrir le PDF : {board}',
     seoTitle: 'Tableaux de communication pour l’aphasie : six situations',
@@ -118,7 +114,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Choisissez un tableau adapté à une situation du quotidien. Chaque PDF tient sur une page A4.',
     printCode: 'Le code QR ouvre le même tableau sur un téléphone.',
     point: 'Montrez ce que vous voulez dire.',
-    choose: 'Choisissez une situation.',
+    choose: 'Choisissez un thème.',
     openOnPhone: 'Ouvrir ce tableau sur le téléphone',
     scan: 'Scannez le code ou transmettez le lien.',
     offline: 'Ce tableau n’est pas encore disponible sur cet appareil. Ouvrez-le avec une connexion internet.',
@@ -134,9 +130,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   it: {
-    boards: 'Altre parole',
-    boardsLabel: 'Altre parole per la vita quotidiana',
-    mine: 'La mia tavola',
+    boards: TERMS.it.topics,
+    mine: TERMS.it.myHome,
     pdfs: 'Tavole pronte all’uso',
     openPdf: 'Apri il PDF: {board}',
     seoTitle: 'Tavole di comunicazione per l’afasia in sei situazioni',
@@ -146,7 +141,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Scelga una tavola per una situazione di ogni giorno. Ogni PDF sta in una pagina A4.',
     printCode: 'Con il codice QR può aprire la stessa tavola sul telefono.',
     point: 'Indichi che cosa vuole dire.',
-    choose: 'Scelga una situazione.',
+    choose: 'Scelga un tema.',
     openOnPhone: 'Apra questa tavola sul telefono',
     scan: 'Scansioni il codice o condivida il link.',
     offline: 'Questa tavola non è ancora disponibile su questo dispositivo. La apra con una connessione internet.',
@@ -162,9 +157,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   sv: {
-    boards: 'Fler ord',
-    boardsLabel: 'Fler ord för vardagen',
-    mine: 'Min tavla',
+    boards: TERMS.sv.topics,
+    mine: TERMS.sv.myHome,
     pdfs: 'Färdiga tavlor',
     openPdf: 'Öppna PDF: {board}',
     seoTitle: 'Kommunikationstavlor vid afasi för sex vardagssituationer',
@@ -174,7 +168,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Välj en tavla för en vardagssituation. Varje PDF får plats på en A4-sida.',
     printCode: 'Med QR-koden kan du öppna samma tavla i mobilen.',
     point: 'Peka på det du vill säga.',
-    choose: 'Välj en situation.',
+    choose: 'Välj ett ämne.',
     openOnPhone: 'Öppna den här tavlan i mobilen',
     scan: 'Skanna koden eller skicka länken vidare.',
     offline: 'Den här tavlan finns inte på enheten än. Öppna den när du har internet.',
@@ -190,9 +184,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   es: {
-    boards: 'Más palabras',
-    boardsLabel: 'Más palabras para el día a día',
-    mine: 'Mi tablero',
+    boards: TERMS.es.topics,
+    mine: TERMS.es.myHome,
     pdfs: 'Tableros listos para usar',
     openPdf: 'Abrir PDF: {board}',
     seoTitle: 'Tableros de comunicación para la afasia en seis situaciones',
@@ -202,7 +195,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Elija un tablero para una situación cotidiana. Cada PDF cabe en una página A4.',
     printCode: 'Con el código QR puede abrir el mismo tablero en el móvil.',
     point: 'Señale lo que quiere decir.',
-    choose: 'Elija una situación.',
+    choose: 'Elija un tema.',
     openOnPhone: 'Abrir este tablero en el móvil',
     scan: 'Escanee el código o comparta el enlace.',
     offline: 'Este tablero aún no está disponible en este dispositivo. Ábralo con conexión a internet.',
@@ -218,9 +211,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   pt: {
-    boards: 'Mais palavras',
-    boardsLabel: 'Mais palavras para o dia a dia',
-    mine: 'Minha prancha',
+    boards: TERMS.pt.topics,
+    mine: TERMS.pt.myHome,
     pdfs: 'Pranchas prontas para usar',
     openPdf: 'Abrir PDF: {board}',
     seoTitle: 'Pranchas de comunicação para afasia em seis situações',
@@ -230,7 +222,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Escolha uma prancha para uma situação do dia a dia. Cada PDF cabe em uma página A4.',
     printCode: 'Com o código QR, você abre a mesma prancha no celular.',
     point: 'Aponte para o que você quer dizer.',
-    choose: 'Escolha uma situação.',
+    choose: 'Escolha um tema.',
     openOnPhone: 'Abrir esta prancha no celular',
     scan: 'Escaneie o código ou compartilhe o link.',
     offline: 'Esta prancha ainda não está disponível neste aparelho. Abra-a com conexão à internet.',
@@ -246,9 +238,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   nl: {
-    boards: 'Meer woorden',
-    boardsLabel: 'Meer woorden voor alledaagse situaties',
-    mine: 'Mijn bord',
+    boards: TERMS.nl.topics,
+    mine: TERMS.nl.myHome,
     pdfs: 'Kant-en-klare borden',
     openPdf: 'Pdf openen: {board}',
     seoTitle: 'Communicatieborden bij afasie voor zes situaties',
@@ -258,7 +249,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Kies een bord voor een alledaagse situatie. Elke pdf past op één A4-pagina.',
     printCode: 'Met de QR-code opent u hetzelfde bord op uw telefoon.',
     point: 'Wijs aan wat u wilt zeggen.',
-    choose: 'Kies een situatie.',
+    choose: 'Kies een onderwerp.',
     openOnPhone: 'Dit bord op uw telefoon openen',
     scan: 'Scan de code of geef de link door.',
     offline: 'Dit bord staat nog niet op dit apparaat. Open het met een internetverbinding.',
@@ -274,9 +265,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   pl: {
-    boards: 'Więcej słów',
-    boardsLabel: 'Więcej słów na co dzień',
-    mine: 'Moja tablica',
+    boards: TERMS.pl.topics,
+    mine: TERMS.pl.myHome,
     pdfs: 'Gotowe tablice',
     openPdf: 'Otwórz PDF: {board}',
     seoTitle: 'Tablice komunikacyjne przy afazji na sześć sytuacji',
@@ -286,7 +276,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Wybierz tablicę na codzienną sytuację. Każdy PDF mieści się na jednej stronie A4.',
     printCode: 'Kod QR otwiera tę samą tablicę w telefonie.',
     point: 'Pokaż, co chcesz powiedzieć.',
-    choose: 'Wybierz sytuację.',
+    choose: 'Wybierz temat.',
     openOnPhone: 'Otwórz tę tablicę w telefonie',
     scan: 'Zeskanuj kod lub przekaż link.',
     offline: 'Tej tablicy nie ma jeszcze na tym urządzeniu. Otwórz ją przy połączeniu z internetem.',
@@ -302,9 +292,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   tr: {
-    boards: 'Daha fazla kelime',
-    boardsLabel: 'Daha fazla kelime, günlük durumlar için',
-    mine: 'Panom',
+    boards: TERMS.tr.topics,
+    mine: TERMS.tr.myHome,
     pdfs: 'Hazır panolar',
     openPdf: 'PDF olarak aç: {board}',
     seoTitle: 'Altı gündelik durum için afazi iletişim panoları',
@@ -314,7 +303,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Günlük bir durum için bir pano seçin. Her PDF bir A4 sayfasına sığar.',
     printCode: 'QR koduyla aynı panoyu telefonda açabilirsiniz.',
     point: 'Söylemek istediğinizi gösterin.',
-    choose: 'Bir durum seçin.',
+    choose: 'Bir konu seçin.',
     openOnPhone: 'Bu panoyu telefonda açın',
     scan: 'Kodu okutun veya bağlantıyı paylaşın.',
     offline: 'Bu pano henüz bu cihazda yok. İnternet bağlantısı varken açın.',
@@ -330,9 +319,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   uk: {
-    boards: 'Більше слів',
-    boardsLabel: 'Більше слів для щоденних ситуацій',
-    mine: 'Моя дошка',
+    boards: TERMS.uk.topics,
+    mine: TERMS.uk.myHome,
     pdfs: 'Готові дошки',
     openPdf: 'Відкрити PDF: {board}',
     seoTitle: 'Комунікативні дошки при афазії для шести ситуацій',
@@ -342,7 +330,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Виберіть дошку для щоденної ситуації. Кожен PDF уміщується на одній сторінці A4.',
     printCode: 'За QR-кодом можна відкрити ту саму дошку на телефоні.',
     point: 'Покажіть, що Ви хочете сказати.',
-    choose: 'Виберіть ситуацію.',
+    choose: 'Виберіть тему.',
     openOnPhone: 'Відкрити цю дошку на телефоні',
     scan: 'Відскануйте код або передайте посилання.',
     offline: 'Цієї дошки ще немає на цьому пристрої. Відкрийте її, коли буде інтернет.',
@@ -358,9 +346,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   ru: {
-    boards: 'Больше слов',
-    boardsLabel: 'Больше слов для повседневных ситуаций',
-    mine: 'Моя доска',
+    boards: TERMS.ru.topics,
+    mine: TERMS.ru.myHome,
     pdfs: 'Готовые доски',
     openPdf: 'Открыть PDF: {board}',
     seoTitle: 'Коммуникативные доски при афазии для шести ситуаций',
@@ -370,7 +357,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Выберите доску для повседневной ситуации. Каждый PDF помещается на одной странице A4.',
     printCode: 'По QR-коду можно открыть ту же доску на телефоне.',
     point: 'Покажите, что вы хотите сказать.',
-    choose: 'Выберите ситуацию.',
+    choose: 'Выберите тему.',
     openOnPhone: 'Открыть эту доску на телефоне',
     scan: 'Отсканируйте код или передайте ссылку.',
     offline: 'Этой доски ещё нет на этом устройстве. Откройте её, когда будет интернет.',
@@ -386,9 +373,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   zh: {
-    boards: '更多词语',
-    boardsLabel: '更多词语，用于日常场合',
-    mine: '我的沟通板',
+    boards: TERMS.zh.topics,
+    mine: TERMS.zh.myHome,
     pdfs: '现成的沟通板',
     openPdf: '打开 PDF：{board}',
     seoTitle: '失语症沟通板：六种日常场合',
@@ -398,7 +384,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: '选择适合日常情况的沟通板。每个 PDF 正好一页 A4 纸。',
     printCode: '扫描二维码可以在手机上打开同一块沟通板。',
     point: '请指出您想说的话。',
-    choose: '选择一个场景。',
+    choose: '请选择一个主题。',
     openOnPhone: '在手机上打开这块沟通板',
     scan: '请扫描二维码，或把链接发给别人。',
     offline: '这台设备上还没有这块沟通板。请在联网时打开。',

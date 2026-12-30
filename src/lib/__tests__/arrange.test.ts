@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tileGrid } from '../client/tiles';
 import { homePage } from '../client/home';
-import { DRAW_TEXTS } from '../draw-texts';
+import { TERMS } from '../terms';
 import { STORAGE_KEYS } from '../constants';
 import { DEFAULT_START_IDS } from '../library';
 import { loadOrder, BOARD } from '../order';
@@ -73,7 +73,7 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
 
   it('starts via the anchor with title, hint and all tiles by page', async () => {
     await startImMode();
-    expect(q('.app-title').textContent).toBe(DRAW_TEXTS.de.myStartPage);
+    expect(q('.app-title').textContent).toBe(TERMS.de.myHome);
     expect(q('[data-app-arrange-text]').textContent).toBe(w.arrangeNotice);
     expect(q('[data-app-arrange]').hidden).toBe(false);
     expect(q('[data-app-overview]').hidden).toBe(false);

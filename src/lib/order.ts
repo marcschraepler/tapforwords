@@ -10,7 +10,7 @@ export interface OrderEntry {
   aus: string[];
   /** Built-in tiles hidden by default that were explicitly activated. */
   ein?: string[];
-  /** Part of `aus` that nobody chose to hide: on a new device these tiles are only offered under “More words”. */
+  /** Part of `aus` that nobody chose to hide: on a new device these tiles are only offered under “Topics”. */
   later?: string[];
   /** `r` is the one sequence of all pages. If it is missing, the board dates from before `vereinheitliche()`. */
   fest?: true;

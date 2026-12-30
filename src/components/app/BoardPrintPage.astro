@@ -3,6 +3,7 @@
  * Printing of the personal communication board: all visible tiles in the order of the board.
  * The content is created in the browser from the own data; none of it leaves the device.
  */
+import { TERMS } from '../../lib/terms';
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import { appContent, type Language } from '../../lib/app';
@@ -25,9 +26,9 @@ const responseSymbols = ['ph:check-bold', 'ph:x-bold', 'ph:question-mark-bold'];
 <AppLayout
   language={language}
   seite="tafelDrucken"
-  title={`${w.tafelDrucken} – ${f.name}`}
-  description={w.tafelDrucken}
-  heading={w.tafelDrucken}
+  title={`${TERMS[language].printHome} – ${f.name}`}
+  description={TERMS[language].printHome}
+  heading={TERMS[language].printHome}
   intro={w.printPurpose}
   backHref={boardsPrintPath(language)}
   jaNein={false}

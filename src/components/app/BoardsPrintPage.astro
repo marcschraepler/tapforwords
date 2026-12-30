@@ -3,6 +3,7 @@
  * “Tafeln drucken”, reached from the settings: two equal sections, the personal board and one PDF per ready-made board.
  * The files are produced with the build (scripts/generate-board-pdfs.mjs).
  */
+import { TERMS } from '../../lib/terms';
 import AppLayout from '../AppLayout.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
@@ -36,7 +37,7 @@ const s = SETTINGS_TEXTS[language];
   <h2 class="app-fieldtitle">{t.mine}</h2>
   <p class="app-text">{f.boardTools.printPurpose}</p>
   <ul class="app-paths app-list-group app-with-symbol app-boards-print-mine" role="list">
-    <li><Route href={f.pfade.tafelDrucken} label={f.boardTools.tafelDrucken} symbol="ph:printer-bold" /></li>
+    <li><Route href={f.pfade.tafelDrucken} label={TERMS[language].printHome} symbol="ph:printer-bold" /></li>
   </ul>
   <h2 class="app-fieldtitle">{t.pdfs}</h2>
   <p class="app-text">{t.printChoose}</p>

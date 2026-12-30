@@ -1,5 +1,5 @@
 /**
- * Personal topics while communicating: the list under “More words” and the one board page that shows any topic from what
+ * Personal topics while communicating: the list under “Topics” and the one board page that shows any topic from what
  * is stored on this device. Tiles, pages, large display and answers are those of every other board; here it is only decided
  * which tiles stand on it. The address names the topic by its ID after `#`, which browsers never send to a server.
  */
@@ -48,7 +48,7 @@ const mayBeThere = (sentences: readonly string[]) => {
   return (uid: string) => !uid.startsWith('s:') || own.has(uid);
 };
 
-/** “More words”: exactly the chosen topics in the chosen order. A standard topic keeps its public page as long as that shows the same tiles, words and pictures. */
+/** “Topics”: exactly the chosen topics in the chosen order. A standard topic keeps its public page as long as that shows the same tiles, words and pictures. */
 export function topicList(root: ParentNode): void {
   const list = root.querySelector<HTMLElement>('[data-app-topics]');
   const extra = list?.parentElement?.querySelector<HTMLTemplateElement>('template[data-app-topics-more]');

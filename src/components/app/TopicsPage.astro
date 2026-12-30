@@ -1,6 +1,6 @@
 ---
 /**
- * Settings → My topics: choose what stands under “More words”, adapt it and create topics of one's own. One page
+ * Settings → My topics: choose what stands under “Topics”, adapt it and create topics of one's own. One page
  * with several views, because everything lives in one draft until “Fertig” (client/topics-page.ts). The hidden board and the
  * editor are those of the home page: tiles look the same here, and there is only one way to create one.
  */
@@ -12,7 +12,6 @@ import Grid from './Grid.astro';
 import { INTRO_TEXTS } from '../../lib/intro-texts';
 import { NATIVE } from '../../lib/native';
 import { STORAGE_ERROR_APP } from '../../lib/native-texts';
-import { BOARD_TEXTS } from '../../lib/board-texts';
 import { TOPIC_TEXTS } from '../../lib/topic-texts';
 import { PRESET_IDS, PRESETS, TEMPLATE_IDS, TOPIC_NAME_MAX, OWN_TOPICS_MAX } from '../../lib/topics';
 import { topicName, topicSymbol } from '../../lib/board-templates';
@@ -30,7 +29,6 @@ const texts = JSON.stringify({
   categories: f.library.categories,
   tooMany: t.tooMany.replace('{max}', String(OWN_TOPICS_MAX)),
   conflict: t.conflict.replace('{done}', f.client.fertig),
-  moreWords: BOARD_TEXTS[language].boards,
   back: f.frame.zurueck,
   position: f.myPage.positionChange,
   done: f.client.fertig,

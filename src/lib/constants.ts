@@ -24,7 +24,7 @@ export const STORAGE_KEYS = {
   VIEW: 'navigator-sprechhilfe-ansicht',
   ORDER: 'navigator-sprechhilfe-ordnung',
   TILES: 'navigator-sprechhilfe-kacheln',
-  /** Personal topics under “More words”: only what differs from the ready-made ones (topics.ts). */
+  /** Personal topics under “Topics”: only what differs from the ready-made ones (topics.ts). */
   TOPICS: 'navigator-sprechhilfe-themen',
   RETURN: 'navigator-sprechhilfe-rueckkehr',
   /** Only for the moment of reloading (sessionStorage): which version was replaced. */

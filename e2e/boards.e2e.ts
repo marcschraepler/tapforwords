@@ -149,7 +149,7 @@ test('A shared link leads back to the selection and then to the personal board',
   await expect(page).toHaveURL(/\/de\/$/);
 });
 
-test('Printing: settings, “Tafeln drucken”, “Meine Tafel drucken”, and “Zurück” one step at a time', async ({ page }) => {
+test('Printing: settings, “Tafeln drucken”, “Startseite drucken”, and “Zurück” one step at a time', async ({ page }) => {
   await page.goto('/de/help/');
   await page.getByRole('link', { name: 'Tafeln drucken', exact: true }).click();
   await expect(page).toHaveURL(/\/boards\/print\/$/);
@@ -157,7 +157,7 @@ test('Printing: settings, “Tafeln drucken”, “Meine Tafel drucken”, and �
   // The files themselves are made and checked with the full build; the browser tests in CI run without them.
   await expect(page.locator('.app-boards-print a')).toHaveCount(BOARDS.length);
   await expect(page.locator('.app-boards-print a').first()).toHaveAttribute('href', /^\/.*\.pdf$/);
-  await page.getByRole('link', { name: 'Meine Tafel drucken', exact: true }).click();
+  await page.getByRole('link', { name: 'Startseite drucken', exact: true }).click();
   await expect(page).toHaveURL(/\/help\/print-board\/$/);
   await expect(page.locator('[data-app-board-print]')).toBeVisible();
   for (const address of [/\/boards\/print\/$/, /\/de\/help\/$/, /\/de\/$/]) {
@@ -178,7 +178,7 @@ test('Drawing opened from the personal board still leads there; an address canno
 });
 
 for (const wait of [150, 300, 500])
-  test(`Double tap ${wait} ms on “Mehr Wörter” opens the selection only`, async ({ page }) => {
+  test(`Double tap ${wait} ms on “Themen” opens the selection only`, async ({ page }) => {
     await page.goto('/de/');
     await pause(page);
     const box = (await page.locator('[data-app-boards-link]').boundingBox())!;
@@ -257,7 +257,7 @@ test('A board that could not be stored says so offline, never shows another one,
   await designed(page, '/de/boards/home/');
   await page.goto('/de/boards/office/');
   await expect(page.locator('[data-app-tiles]')).toHaveCount(0);
-  await page.getByRole('link', { name: 'Meine Tafel' }).click();
+  await page.getByRole('link', { name: 'Startseite', exact: true }).click();
   await expect(page.locator('[data-app-start]')).toBeVisible();
   await request.post('/__stoerung', { data: {} });
   await page.goto('/de/');

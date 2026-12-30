@@ -70,8 +70,8 @@ Before the first store release: the privacy policy (German, English, French) say
 
 ## D4a. Short texts for 1.2.0
 
-- en: “Arrange your tiles, choose larger tiles, share written messages, and print your own board.”
-- de: „Kacheln anordnen, größere Kacheln wählen, Nachrichten teilen, und die eigene Tafel drucken.“
+- en: “Arrange your tiles, choose larger tiles, share written messages, and print your Home tiles.”
+- de: „Kacheln anordnen, größere Kacheln wählen, Nachrichten teilen, und die Startseite drucken.“
 
 ## D5. Questions for outside
 

@@ -224,7 +224,7 @@ describe.skipIf(!existsSync(page))('Board: follow-up in the DOM', () => {
   });
 
   describe('header and bar of the board', () => {
-    it('shows name, aphasia card and the way to more words at the top, and write, settings and draw at the bottom', () => {
+    it('shows name, aphasia card and the way to the topics at the top, and write, settings and draw at the bottom', () => {
       start();
       expect(q('.app-bar').querySelectorAll(':is(a, button):not([hidden])')).toHaveLength(2);
       expect(q('.app-bar .app-title').textContent!.trim()).toBe(f.name);
@@ -233,7 +233,8 @@ describe.skipIf(!existsSync(page))('Board: follow-up in the DOM', () => {
       expect(bar).toEqual([DRAW_TEXTS.de.schreiben, f.tabs.hilfe, DRAW_TEXTS.de.zeichnen]);
       const boards = q('.app-bar [data-app-boards-link]');
       expect(boards.getAttribute('href')).toBe('/de/boards/');
-      expect(boards.getAttribute('aria-label')!.startsWith(boards.textContent!.trim())).toBe(true);
+      expect(boards.textContent!.trim()).toBe('Themen');
+      expect(boards.hasAttribute('aria-label')).toBe(false);
       expect(q('[data-app-actions] [data-app-settings-link]').getAttribute('href')).toBe(f.pfade.hilfe);
     });
   });

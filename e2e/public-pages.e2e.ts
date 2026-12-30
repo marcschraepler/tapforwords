@@ -168,11 +168,11 @@ test('beside the selection the hint names the next step, and the way to a board 
     expect(await page.locator('.app-column').evaluate((e) => e.scrollWidth - e.clientWidth), language).toBeLessThanOrEqual(0);
   }
   await page.goto('/boards/');
-  await expect(page.locator('.app-column-try')).toHaveText('← Choose a situation.');
+  await expect(page.locator('.app-column-try')).toHaveText('← Choose a topic.');
   await page.waitForTimeout(700);
   await page.locator('.app-boards a').first().click();
   await expect(page).toHaveURL(/\/boards\/hospital\/$/);
   await expect(page.locator('.app-column-try')).toHaveCount(0);
   await page.goBack();
-  await expect(page.locator('.app-column-try')).toHaveText('← Choose a situation.');
+  await expect(page.locator('.app-column-try')).toHaveText('← Choose a topic.');
 });

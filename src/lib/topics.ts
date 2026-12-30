@@ -1,5 +1,5 @@
 /**
- * The topics under “More words” and what a person has changed about them: which ones are shown, which tiles stand in them
+ * The topics under “Topics” and what a person has changed about them: which ones are shown, which tiles stand in them
  * and in which order, and topics of their own. A thin layer over the library: topics refer to tiles by ID and never hold a
  * copy of a word, sentence or picture. No DOM and no texts, so that scripts in the browser and tests can use it directly.
  *
@@ -198,7 +198,7 @@ const sequence = (c: TopicConfig): string[] => {
   const own = c.topics.map((t) => t.id).filter(isOwnTopicId);
   return unique([...(c.order ?? []), ...FIRST_TEMPLATE_IDS, ...own, ...TEMPLATE_IDS]).filter((id) => !isOwnTopicId(id) || own.includes(id));
 };
-/** The one order of all topics, for “My topics” and “More words” alike. */
+/** The one order of all topics, for “My topics” and “Topics” alike. */
 export const orderOf = (c: TopicConfig): string[] => sequence(c).filter((id) => isTemplateId(id) || isOwnTopicId(id));
 export const allTopics = (c: TopicConfig): Topic[] => orderOf(c).map((id) => build(id, stored(c, id)));
 export const topicOf = (c: TopicConfig, id: string): Topic | undefined => allTopics(c).find((t) => t.id === id);

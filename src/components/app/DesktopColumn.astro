@@ -3,6 +3,7 @@
  * Column beside the phone frame: recognize the product, try it out, open it on the phone or pass it on.
  * The working app is the main thing here. Explanations belong on the pages of the product navigation.
  */
+import { NAV_ICONS } from '../../lib/terms';
 import { Icon } from 'astro-icon/components';
 import QRCode from 'qrcode';
 import { appContent, type Language } from '../../lib/app';
@@ -36,9 +37,9 @@ const toBoards = qrPath.startsWith(boardsPath(language));
 const selection = !board && qrPath === boardsPath(language);
 /** On the boards and on the card the column has a notice of its own instead of the row. */
 const rows: { href: string; label: string; icon: string; note?: string }[] = [
-  ...(toBoards ? [] : [{ href: boardsPath(language), label: t.boards, icon: 'ph:squares-four-bold' }]),
+  ...(toBoards ? [] : [{ href: boardsPath(language), label: t.boards, icon: NAV_ICONS.topics }]),
   { href: f.pfade.zeichnen, label: t.draw, icon: 'ph:pencil-simple-bold' },
-  ...(notice === 'karte' ? [] : [{ href: f.pfade.karte, label: t.card, icon: 'ph:identification-card-bold', note: home?.card }]),
+  ...(notice === 'karte' ? [] : [{ href: f.pfade.karte, label: t.card, icon: NAV_ICONS.card, note: home?.card }]),
 ];
 const qrTarget = toBoards ? copyTarget : `${copyTarget}?von=desktop&utm_source=qr&utm_medium=praesentation&utm_campaign=tapforwords`;
 const boardTexts = BOARD_TEXTS[language];

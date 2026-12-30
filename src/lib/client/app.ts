@@ -352,7 +352,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     reportSilent(speaks);
   };
 
-  /** On a board under “More words”: put the shown tile on the home page as well, or say that it is there. Own tiles always have their place there. */
+  /** On a board under “Topics”: put the shown tile on the home page as well, or say that it is there. Own tiles always have their place there. */
   const toHome = root.querySelector<HTMLElement>('[data-app-to-home]');
   const onHome = root.querySelector<HTMLElement>('[data-app-on-home]');
   const showHome = () => {

@@ -2,7 +2,7 @@ import { STORAGE_KEYS } from './constants';
 import { DEFAULT_START_IDS } from './library';
 import { BOARD, type Order, type OrderEntry } from './order';
 
-/** One page without paging. The other default tiles are offered under “More words”, each on at least one ready-made board. */
+/** One page without paging. The other default tiles are offered under “Topics”, each on at least one ready-made board. */
 export const NEW_START_COUNT = 6;
 export const LATER_IDS: readonly string[] = DEFAULT_START_IDS.slice(NEW_START_COUNT);
 

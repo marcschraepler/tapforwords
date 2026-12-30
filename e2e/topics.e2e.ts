@@ -65,7 +65,7 @@ const drag = async (page: Page, from: { x: number; y: number }, to: { x: number;
   await page.mouse.up();
 };
 
-test.describe('More words', () => {
+test.describe('Topics', () => {
   test('without changes: the six public boards, nothing stored', async ({ page }) => {
     await page.goto('/de/boards/');
     expect(await listed(page)).toEqual(SIX);
@@ -538,15 +538,15 @@ test.describe('One list of all topics', () => {
     expect(await order(page)).toEqual(['Mein Garten', 'Essen und Trinken', ...START.filter((n) => n !== 'Essen und Trinken')]);
     await expect(page.locator('[data-create]')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('[data-topics] [role="switch"]').first()).toHaveText('');
-    await page.getByRole('switch', { name: 'Mein Garten: In „Mehr Wörter“ anzeigen' }).click();
+    await page.getByRole('switch', { name: 'Mein Garten: Anzeigen' }).click();
     await expect(title(page)).toHaveText('Meine Themen');
     await expect(page.locator('[data-topic-switch="t:garten"]')).toHaveAttribute('aria-checked', 'false');
     await page.locator('[data-topic="t:garten"]').click();
     await expect(title(page)).toHaveText('Mein Garten');
-    await expect(page.locator('[data-view="topic"]').getByRole('switch', { name: /Mehr Wörter/ })).toHaveCount(0);
+    await expect(page.locator('[data-view="topic"]').getByRole('switch', { name: 'Mein Garten: Anzeigen' })).toHaveCount(0);
   });
 
-  test('two grips one after the other swap two topics: undo, leaving and saving; “More words” shows the same order', async ({ page }) => {
+  test('two grips one after the other swap two topics: undo, leaving and saving; “Topics” shows the same order', async ({ page }) => {
     await given(page, { [KEY]: garden() }, MANAGE);
     const home = await page.evaluate(() => localStorage.getItem('navigator-sprechhilfe-ordnung'));
     const before = [...START, 'Mein Garten'];
@@ -939,7 +939,7 @@ for (const language of LANGUAGES)
     await page.locator('[data-open-symbol]').click();
     await look('symbol');
     await page.goto(`${base(language)}boards/`);
-    await look('more words');
+    await look('topics');
     await page.goto(`${base(language)}boards/mine/#conversation`);
     await look('board');
     expect(faults).toEqual([]);

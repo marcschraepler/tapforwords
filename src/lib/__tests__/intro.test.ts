@@ -33,7 +33,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/index.html')))('Setting
     }
   });
 
-  it.each(LANGUAGES)('“My start page” names the button that edits a tile (%s)', (language) => {
+  it.each(LANGUAGES)('“My Home” names the button that edits a tile (%s)', (language) => {
     expect(INTRO_TEXTS[language].tiles).toContain(appContent(language).myPage.listenEdit);
   });
 

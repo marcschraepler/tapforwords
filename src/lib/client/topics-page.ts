@@ -167,7 +167,7 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
       if (shownTiles(topic, (uid) => there(uid) || uid.startsWith('f:')).length === 0) label.append(make('span', 'app-topic-below', t.noTiles));
       const edit = make('button', 'app-topic-open', picture(imageOf(topic)), label, icon('open'));
       edit.dataset.topic = topic.id;
-      const toggle = switchButton(`${nameOf(topic)}: ${t.showIn}`, topic.visible);
+      const toggle = switchButton(`${nameOf(topic)}: ${t.show}`, topic.visible);
       toggle.dataset.topicSwitch = topic.id;
       return make('li', '', swapRow(topic.id, nameOf(topic), edit, toggle));
     };
@@ -266,7 +266,7 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     el('[data-no-own]').hidden = group !== 'own' || uids.length > 0;
   };
   const drawPreset = () => {
-    // The order of “More words”; ticking does not move a row.
+    // The order of “Topics”; ticking does not move a row.
     el('[data-preset-list]').replaceChildren(
       ...allTopics(draft).filter((x) => !x.own).map((topic) => {
         const id = topic.id as TemplateId;

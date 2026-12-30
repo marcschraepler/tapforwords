@@ -3,6 +3,7 @@
  * „Eigene Daten löschen“ under „Meine Daten“: deletes only own content (sentences, photos, card, drafts), only after confirmation,
  * on the same page and without a dialog; below it “App komplett zurücksetzen” for everything including settings (27.12.2026); „Behalten“ is the primary button (UX work order 07.12.2026, separate page 15.12.2026).
  */
+import { NAV_ICONS } from '../../lib/terms';
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import { appContent, type Language } from '../../lib/app';
@@ -58,7 +59,7 @@ const v = FULL_RESET_TEXTS[language];
         <li><Icon name="ph:chat-circle-bold" aria-hidden="true" /><span>{z.saetze}</span><strong data-app-reset-sentences></strong></li>
         <li><Icon name="ph:image-bold" aria-hidden="true" /><span>{z.fotos}</span><strong data-app-reset-photos></strong></li>
         <li data-app-reset-recordings-row hidden><Icon name="ph:microphone-bold" aria-hidden="true" /><span>{RECORDING_TEXTS[language].many}</span><strong data-app-reset-recordings></strong></li>
-        <li data-app-reset-topics-row hidden><Icon name="ph:list-checks-bold" aria-hidden="true" /><span>{TOPIC_TEXTS[language].ownTopics}</span><strong data-app-reset-topics></strong></li>
+        <li data-app-reset-topics-row hidden><Icon name={NAV_ICONS.topics} aria-hidden="true" /><span>{TOPIC_TEXTS[language].ownTopics}</span><strong data-app-reset-topics></strong></li>
       </ul>
       <p class="app-reset-path">{z.both}</p>
       <p class="app-reset-stays">{SETTINGS_TEXTS[language].resetStays}</p>

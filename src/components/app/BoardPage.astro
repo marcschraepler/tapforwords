@@ -1,4 +1,5 @@
 ---
+import { NAV_ICONS, TERMS } from '../../lib/terms';
 import { FIRST_USE_ACTIVE } from '../../lib/first-use';
 import { NATIVE } from '../../lib/native';
 import { STORAGE_ERROR_APP } from '../../lib/native-texts';
@@ -14,7 +15,6 @@ import { TILE_SIZES } from '../../lib/tile-size';
 import { productData } from '../../lib/structured-data';
 import { appContent, DEFAULT_START_IDS, type Language } from '../../lib/app';
 import { boardsPath } from '../../lib/board-templates';
-import { DRAW_TEXTS } from '../../lib/draw-texts';
 import { BOARD_TEXTS } from '../../lib/board-texts';
 interface Props { language: Language }
 const { language } = Astro.props;
@@ -74,7 +74,7 @@ const groups = [
     <span>{f.frame.zurueck}</span>
   </a>
   <a slot="kopf" href={f.pfade.karte} class="app-header-action app-idcard-banner" data-app-card data-app-not-print data-pagefind-ignore>
-    <Icon name="ph:identification-card-bold" aria-hidden="true" />
+    <Icon name={NAV_ICONS.card} aria-hidden="true" />
     <span>{t.cardShort}</span>
   </a>
   {/* On a slow connection people tap before the page router is there; the card page then learns this way that it is held out. */}
@@ -86,8 +86,8 @@ const groups = [
       } catch {}
     });
   </script>
-  <a slot="kopf" href={boardsPath(language)} class="app-header-action" data-app-boards-link data-pagefind-ignore data-app-not-print aria-label={b.boardsLabel}>
-    <Icon name="ph:squares-four-bold" aria-hidden="true" />
+  <a slot="kopf" href={boardsPath(language)} class="app-header-action" data-app-boards-link data-pagefind-ignore data-app-not-print>
+    <Icon name={NAV_ICONS.topics} aria-hidden="true" />
     <span>{b.boards}</span>
   </a>
   <div class="app-start" data-app-start>
@@ -120,7 +120,7 @@ const groups = [
       <span data-app-number></span>
     </button>
     <p class="app-arrange-text" data-hint={w.arrangeNotice} data-second={w.chooseSecond} hidden data-pagefind-ignore data-app-not-print><span data-app-arrange-text></span></p>
-    <div class="app-overview" data-app-overview data-page={w.seite} data-startpage={w.homePage} hidden data-pagefind-ignore data-app-not-print></div>
+    <div class="app-overview" data-app-overview data-page={w.seite} data-startpage={TERMS[language].home} hidden data-pagefind-ignore data-app-not-print></div>
     <button type="button" class="app-arrange-reset" data-app-reset-home data-done={HOME_TEXTS[language].homeIsReset} hidden data-pagefind-ignore data-app-not-print>{HOME_TEXTS[language].resetHome}</button>
   </div>
   <script type="application/json" id="app-library" is:inline set:html={libraryJson} />
@@ -129,7 +129,7 @@ const groups = [
     <CommunicationActions language={language} />
   </Fragment>
   <Fragment slot="fuss">
-    <div class="app-arrange" data-app-arrange data-title={DRAW_TEXTS[language].myStartPage} hidden data-pagefind-ignore data-app-not-print>
+    <div class="app-arrange" data-app-arrange data-title={TERMS[language].myHome} hidden data-pagefind-ignore data-app-not-print>
       <div class="app-arrange-buttons">
         <button type="button" class="app-button" data-app-arrange-back aria-disabled="true">{f.myPage.undo}</button>
         <button type="button" class="app-button-main" data-app-arrange-done>{f.client.fertig}</button>

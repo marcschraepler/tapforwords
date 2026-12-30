@@ -22,11 +22,33 @@ For every further development, adjustment or redesign of the user interface of *
 
 Deviate from classic iOS patterns only where the particular needs of people with aphasia explicitly justify it (e.g. tap targets larger than 44 pt, combined icon and text labels, mixed upper and lower case, stronger focus and active states, no gesture-only actions).
 
+## Product glossary
+
+Binding (Marc, 30.12.2026). One concept has one name and one symbol, in the navigation, in the settings, in help texts and for screen readers. The names in all 13 languages and the symbols stand in `src/lib/terms.ts`; other texts refer to them.
+
+| Concept | German | English | Symbol |
+|---|---|---|---|
+| The tiles at hand when the app opens | Startseite | Home | – |
+| Settings: arranging them | Meine Startseite | My Home | `ph:squares-four-bold` |
+| Groups of tiles for situations and interests | Themen | Topics | `ph:list-bullets-bold` |
+| Settings: choosing, arranging and creating them | Meine Themen | My topics | `ph:list-bullets-bold` |
+| One picture with a word or sentence | Kachel | Tile | – |
+| Prepared selection of topics | Vorlage | Template | – |
+| Public, printable boards | Kommunikationstafeln | Communication boards | – |
+| Aphasia card | Aphasie-Ausweis | Aphasia card | `ph:identification-card-bold` |
+
+- Navigation and settings use the same vocabulary. The settings add “Meine/My” because they personalize.
+- The same destination has the same symbol everywhere, and one symbol never stands for two destinations.
+- “Mehr Wörter” / “More words” is no longer a navigation term. “Meine Kacheln”, “Meine Tafel”, “Themenbereiche” and “Kommunikationssets” are not used in the interface either.
+- “Tafeln drucken” / “Print boards” stays the name of the entry that holds “Startseite drucken” and the public boards.
+- Public communication boards stay technically separate from personal topics.
+- New synonyms and changes to approved names need Marc's approval first.
+
 ## Settings information architecture
 
 The settings screen has a stable, intentional information architecture (approved by Marc, 27.12.2026). Its groups represent different user intentions, not technical implementation categories:
 
-1. **Personal communication customization:** My aphasia card, My start page, My topics (exactly these three, in this order; Marc, 30.12.2026)
+1. **Personal communication customization:** My aphasia card, My Home, My topics (exactly these three, in this order; Marc, 30.12.2026)
 2. **Application preferences:** Voice, Language, Appearance
 3. **Personal data:** My data
 4. **Auxiliary action:** Print boards, a standalone group immediately after My data and before Help
@@ -42,7 +64,7 @@ Rationale and reference structure: `docs/ios-hig-audit-and-design-system.md`, se
 
 Binding decisions from Marc's work order (29.12.2026). Details: `docs/topics.md`.
 
-- “My start page” and “My topics” are each one tap away in the settings, without a page in between, and do not link to each other (Marc, 30.12.2026). Setting up belongs there; “More words” and the boards get no switches, search, edit buttons or set selection.
+- “My Home” and “My topics” are each one tap away in the settings, without a page in between, and do not link to each other (Marc, 30.12.2026). Setting up belongs there; “Topics” and the boards get no switches, search, edit buttons or set selection.
 - The library is the only source of phrases. A topic stores tile ids, never copies of words, sentences or pictures.
 - All topics stand in one list. Ready-made and own topics are equal for the user; only resetting, deleting and translating tell them apart (Marc, 30.12.2026).
 - The user sets the order of the topics. It never changes by itself; hiding, showing and templates keep it.

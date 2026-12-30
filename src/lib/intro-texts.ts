@@ -55,7 +55,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   en: {
     settings: 'Make Tap for Words work for you.',
-    tiles: 'To edit a tile, tap it on the start page, then “Edit”.',
+    tiles: 'To edit a tile, tap it on Home, then “Edit”.',
     topics: 'Choose and arrange your topics.',
     voice: 'Choose how your words and sentences are read aloud.',
     language: 'Choose the language you want to use in Tap for Words.',
@@ -79,7 +79,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   fr: {
     settings: 'Adaptez Tap for Words à vos besoins.',
-    tiles: 'Pour modifier une case, touchez-la sur la page d’accueil, puis « Modifier ».',
+    tiles: 'Pour modifier une case, touchez-la sur l’accueil, puis « Modifier ».',
     topics: 'Choisissez et organisez vos thèmes.',
     voice: 'Choisissez comment vos mots et vos phrases sont lus à voix haute.',
     language: 'Choisissez la langue dans laquelle vous souhaitez utiliser Tap for Words.',

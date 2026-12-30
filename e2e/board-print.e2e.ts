@@ -65,7 +65,7 @@ test('board printing: preview and paper put every tile in the same place, on eve
   }
 });
 
-test('board printing: preview and paper follow the order saved in “My start page”; there is nothing to arrange here', async ({ page }) => {
+test('board printing: preview and paper follow the order saved in “My Home”; there is nothing to arrange here', async ({ page }) => {
   const names = () => page.locator('.std-feld strong').allTextContents();
   await page.goto('/de/help/print-board/');
   await expect(page.locator('.std-feld')).toHaveCount(18);

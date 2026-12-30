@@ -1,15 +1,17 @@
 # Personal topics and communication sets
 
-“More words” can be adapted to one person: choose which topics are shown, change what stands in them, create own topics, put them in order, start from a template. All of it is optional and happens under Settings → My topics. While communicating, nothing was added: no switch, no search, no edit button. As of 30.12.2026.
+“Topics” can be adapted to one person: choose which topics are shown, change what stands in them, create own topics, put them in order, start from a template. All of it is optional and happens under Settings → My topics. While communicating, nothing was added: no switch, no search, no edit button. As of 30.12.2026.
 
 **A topic is a topic.** For the person it makes no difference who made it: ready-made and own topics stand in one list, without a label, and are sorted, shown and hidden in the same way. Only the code tells them apart, for resetting, deleting and translating.
+
+Names and symbols follow the product glossary in `AGENTS.md`: the way in on the home page and its page are called “Topics”, the settings entry “My topics”, both with the list symbol.
 
 ## Four things that stay separate
 
 | What | Where | Who changes it |
 |---|---|---|
 | Library: every ready-made phrase, once | `src/lib/library.ts`, `src/lib/texts/` | us |
-| Home page | `STORAGE_KEYS.ORDER` | the person, under “My start page” |
+| Home page | `STORAGE_KEYS.ORDER` | the person, under “My Home” |
 | Public boards: page, PDF, QR code | `src/lib/board-ids.ts`, [boards.md](boards.md) | us |
 | Personal topics | `STORAGE_KEYS.TOPICS` | the person, under “My topics” |
 
@@ -22,7 +24,7 @@ A topic is a list of tile ids and nothing else. Word, sentence, picture and reco
 | `src/lib/topics.ts` | Data model, templates, sets, every change as a pure function |
 | `src/lib/topic-texts.ts` | Texts in 13 languages |
 | `src/lib/client/topic-store.ts` | Reading and writing |
-| `src/lib/client/topic-board.ts` | “More words” and the page for one topic |
+| `src/lib/client/topic-board.ts` | “Topics” and the page for one topic |
 | `src/lib/client/topics-page.ts`, `TopicsPage.astro` | “My topics” with all its views |
 | `TopicBoardPage.astro` | The one page `/…/boards/mine/` for every personal topic |
 
@@ -44,7 +46,7 @@ A topic is a list of tile ids and nothing else. Word, sentence, picture and reco
 
 - An unchanged standard topic opens its public page. A changed or own topic, and the four new ones, open `/…/boards/mine/#id`. The part after `#` is not sent to a server and holds only the id, never a name.
 - That page is built once per language with the whole library and nothing personal. Title, description and metadata are neutral, it is not indexed, and it offers neither PDF nor QR code: its address would show something else on another device.
-- If a person changed the sentence, word or picture of a standard tile, every topic with this tile opens the personal page and shows the tile as changed (`isPersonal`). Otherwise the same tile would say something else in “More words” than on the home page. The public page keeps the original.
+- If a person changed the sentence, word or picture of a standard tile, every topic with this tile opens the personal page and shows the tile as changed (`isPersonal`). Otherwise the same tile would say something else in “Topics” than on the home page. The public page keeps the original.
 
 ## Order never changes by itself
 
@@ -58,7 +60,7 @@ Both lists use the common pattern of the app (`swapping` in `drag.ts`, design do
 - Each view has its own “Undo”. What a view took over is one step in the list; the list also undoes switches, deleted topics and templates.
 - Leaving a view drops only what was changed in it, leaving the list drops the draft. Both ask first if something would be lost.
 - An own tile created on the way is stored at once by the usual editor and stays; only its place in the topic is dropped. The question says that the tiles are kept.
-- A closed tab or app loses the draft, as in “My start page”.
+- A closed tab or app loses the draft, as in “My Home”.
 
 ## Two windows
 
@@ -78,7 +80,7 @@ The sets are editorial suggestions. They are not clinically validated, are not a
 - **Order in the backup:** a new backup always names the order, even if nobody has sorted anything (`withOrder`), so restoring it brings exactly this order back; own topics that exist only on the device follow at the end. A file without `order` is older and says nothing about it: the order of the device stays, even if it was never sorted, and the new topics of the file follow at the end.
 - **Recovery copy in the apps:** part of the stored entries, and one of the entries that mark web storage as present (`OWN` in `native/web/copy.ts`).
 - **Delete my data:** removes own topics and own tiles from the others; which ready-made topics are shown is a setting and stays.
-- **Reset the whole app:** everything. **Reset start page:** topics are not touched.
+- **Reset the whole app:** everything. **Reset Home:** topics are not touched.
 
 ## Adding a ready-made topic later
 
@@ -102,8 +104,8 @@ A public board is something else and needs its own decision; see [boards.md](boa
 
 Marc’s decisions: one list for all topics; the order is set by the person and never changes by itself; “Fertig” in the list is the only place that saves; the visibility of a topic is switched only in the list; changed tiles look the same in every topic; public boards stay as they are.
 
-- The hint above both lists stays visible below the header, as in “My start page”, unless the text is so large that too little would be left for the topics.
-- Creating a topic without a tile is allowed. It waits in the list with the note “No tiles yet” and appears in “More words” once it has one.
+- The hint above both lists stays visible below the header, as in “My Home”, unless the text is so large that too little would be left for the topics.
+- Creating a topic without a tile is allowed. It waits in the list with the note “No tiles yet” and appears in “Topics” once it has one.
 
 ## Reasons and their limits
 

@@ -654,7 +654,7 @@ test('“Zurück” of the phone closes the list of hidden tiles only', async ({
   await expect(page).toHaveURL(/\/de\/help\/$/);
 });
 
-test('The way named in “My start page” leads to editing: “Fertig”, start screen, tile, “Bearbeiten”', async ({ page }) => {
+test('The way named in “My Home” leads to editing: “Fertig”, start screen, tile, “Bearbeiten”', async ({ page }) => {
   await open(page);
   await expect(page.locator('[data-app-arrange-intro]')).toHaveText('Kachel auf der Startseite antippen, dann „Bearbeiten“.');
   await done(page);

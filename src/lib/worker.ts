@@ -17,6 +17,7 @@ import { appContent, LANGUAGES, type Language } from './app';
 import { languageTag } from './bases';
 import { BOARD_IDS, boardPath, boardsPath, boardsPrintPath, myTopicPath } from './board-templates';
 import { BOARD_TEXTS } from './board-texts';
+import { TERMS } from './terms';
 import { DRAW_TEXTS } from './draw-texts';
 import { WORD_FIND_ACTIVE } from './word-provider';
 import { REQUEST_IMAGE, CUSTOM_REQUEST_IMAGE } from './card';
@@ -381,7 +382,7 @@ export function buildWorker(w: { basis: string; prefix: string; version: string;
 function boardMissing(language: Language): string {
   const f = appContent(language);
   const t = BOARD_TEXTS[language];
-  return `<!doctype html><html lang="${languageTag(language)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t.boards}</title><style>:root{color-scheme:light dark}body{margin:0;padding:1.5rem;font:1.25rem/1.5 system-ui,sans-serif;background:#f2f2f7;color:#0f1419}a{display:inline-flex;align-items:center;min-height:3.5rem;padding:0 1.25rem;border-radius:.75rem;background:#0b5394;color:#fff;font-weight:700;text-decoration:none}@media(prefers-color-scheme:dark){body{background:#000;color:#fff}}</style></head><body><main><p>${t.offline}</p><a href="${f.pfade.tafel}">${t.mine}</a></main></body></html>`;
+  return `<!doctype html><html lang="${languageTag(language)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t.boards}</title><style>:root{color-scheme:light dark}body{margin:0;padding:1.5rem;font:1.25rem/1.5 system-ui,sans-serif;background:#f2f2f7;color:#0f1419}a{display:inline-flex;align-items:center;min-height:3.5rem;padding:0 1.25rem;border-radius:.75rem;background:#0b5394;color:#fff;font-weight:700;text-decoration:none}@media(prefers-color-scheme:dark){body{background:#000;color:#fff}}</style></head><body><main><p>${t.offline}</p><a href="${f.pfade.tafel}">${TERMS[language].home}</a></main></body></html>`;
 }
 
 export function workerSource(language: Language): string {

@@ -20,8 +20,7 @@ import { APPEARANCE_TEXTS } from '../../lib/appearance-texts';
 import { DATA_TEXTS } from '../../lib/data-texts';
 import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 import { helpTexts } from '../../lib/help-texts';
-import { DRAW_TEXTS } from '../../lib/draw-texts';
-import { TOPIC_TEXTS } from '../../lib/topic-texts';
+import { NAV_ICONS, TERMS } from '../../lib/terms';
 import { UPDATE_TEXTS } from '../../lib/update-texts';
 import { NATIVE } from '../../lib/native';
 interface Props { language: Language }
@@ -44,10 +43,10 @@ const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXT
   vonTafeln
 >
   <div data-app-settings>
-    <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={f.boardTools.tafel}>
-      <li><Route href={f.pfade.karteVerwalten} label={f.cardPage.heading} symbol="ph:identification-card-bold" /></li>
-      <li><Route href={`${f.pfade.tafel}#kacheln-anordnen`} label={DRAW_TEXTS[language].myStartPage} symbol="ph:squares-four-bold" /></li>
-      <li><Route href={f.pfade.themen} label={TOPIC_TEXTS[language].title} symbol="ph:list-checks-bold" /></li>
+    <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={f.boardTools.communication}>
+      <li><Route href={f.pfade.karteVerwalten} label={f.cardPage.heading} symbol={NAV_ICONS.card} /></li>
+      <li><Route href={`${f.pfade.tafel}#kacheln-anordnen`} label={TERMS[language].myHome} symbol={NAV_ICONS.home} /></li>
+      <li><Route href={f.pfade.themen} label={TERMS[language].myTopics} symbol={NAV_ICONS.topics} /></li>
     </ul>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={t.groups.anpassen}>
       <li><Route href={f.pfade.ton} label={t.areas.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: t.male, w: t.weiblich }} /></li>
