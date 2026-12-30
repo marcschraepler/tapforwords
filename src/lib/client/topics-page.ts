@@ -1,16 +1,17 @@
 /**
- * “My topics”: one page with several views on top of each other. Everything happens in a draft; nothing is stored before
- * “Fertig” or “Übernehmen”, and every way out with unsaved changes asks first. Tiles are never copied: their picture and word
+ * “My topics”: one page with several views on top of each other. Everything happens in a draft: “Übernehmen” takes the
+ * changes of a view over into it, only “Fertig” on the list stores it, and every way out with changes asks first. Tiles are never copied: their picture and word
  * are taken from the hidden board on this page, which the home page code keeps up to date.
  */
 import {
-  addTiles, allTopics, applySelection, deleteTopic, moveTile, newTopicId, OWN_TOPICS_MAX, OWN_TOPIC_SYMBOL, ownTopics, TOPIC_PHOTO_EDGE, rebase, removeTile, resetTopic, sameTopics, setOwnTopic, setVisible, shownTiles, TEMPLATE_IDS, toggleTile, topicOf,
+  addTiles, allTopics, applySelection, deleteTopic, moveTile, moveTopic, newTopicId, OWN_TOPICS_MAX, OWN_TOPIC_SYMBOL, ownTopics, TOPIC_PHOTO_EDGE, rebase, removeTile, resetTopic, sameTopics, setOwnTopic, setVisible, shownTiles, swapTopics, toggleTile, topicOf,
   type TemplateId, type Topic, type TopicConfig,
 } from '../topics';
 import { buildPages, isCustomUid } from '../board';
 import { perPage } from '../tile-size';
 import type { TopicTexts } from '../topic-texts';
 import { announce } from './announcement';
+import { drag } from './drag';
 import { asDataUrl } from './files';
 import { haptics } from './haptics';
 import { historyGuard } from './history-guard';
@@ -35,7 +36,7 @@ type Texts = Omit<TopicTexts, 'names' | 'presets'> & {
   symbolChoose: string;
   alarm: Record<'changes' | 'delete', [string, string, string, string]>;
 };
-type ViewName = 'list' | 'topic' | 'add' | 'group' | 'image' | 'symbol' | 'sets' | 'preset';
+type ViewName = 'list' | 'sort' | 'topic' | 'add' | 'group' | 'image' | 'symbol' | 'sets' | 'preset';
 interface View {
   name: ViewName;
   title: string;
@@ -60,7 +61,9 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
   const main = footer.querySelector<HTMLElement>('[data-topics-main]')!;
   const undo = footer.querySelector<HTMLElement>('[data-topics-undo]')!;
   const error = footer.querySelector<HTMLElement>('[data-topics-error]')!;
-  const note = el('[data-note]');
+  const sortList = el('[data-sort-list]');
+  const sortHint = el('[data-sort-hint]');
+  const header = title.closest('header')!;
   const intro = root.querySelector<HTMLElement>('.app-intro');
   const nameField = el<HTMLInputElement>('#app-topic-name');
   const search = el<HTMLInputElement>('#app-topic-search');
@@ -71,10 +74,15 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
   /** What was stored when the draft began; another window may have stored something since. */
   let base = storedTopics();
   let draft = base;
-  /** Drafts before each step in the open topic, for “Rückgängig”. */
+  /** Drafts before each step in the view that is open, for “Rückgängig”. What a view takes over is one step in the list. */
   let steps: TopicConfig[] = [];
-  /** Draft to return to when the open topic is left without saving. */
+  let listSteps: TopicConfig[] = [];
+  /** Draft to return to when an open topic or the sorting is left without “Übernehmen”. */
   let entered = draft;
+  /** The same, but with the empty new topic: without any input nothing would be lost. */
+  let began = draft;
+  /** Topic tapped first while sorting. */
+  let picked: string | undefined;
   let open = '';
   let isNew = false;
   let opened: string | undefined;
@@ -85,7 +93,6 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
   /** Counts the chosen photos: one that is still being prepared must not appear after another choice. */
   let photoNr = 0;
   let photoLoading = false;
-  let takeBack: (() => void) | null = null;
   let views: View[] = [{ name: 'list', title: t.title }];
   let pending: (() => void) | null = null;
   let passing = false;
@@ -114,10 +121,10 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     showTopicPicture(svg, symbol, photo);
     return svg;
   };
-  const switchButton = (label: string, on: boolean) => {
+  const switchButton = (label: string, on: boolean, caption = '') => {
     const track = make('span', 'app-switch-track', make('span', 'app-switch-thumb'));
     track.setAttribute('aria-hidden', 'true');
-    const button = make('button', 'app-topic-switch', make('span', '', t.show), track);
+    const button = make('button', 'app-topic-switch', ...(caption ? [make('span', '', caption)] : []), track);
     button.setAttribute('role', 'switch');
     button.setAttribute('aria-checked', String(on));
     button.setAttribute('aria-label', label);
@@ -138,11 +145,10 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
   const nameOf = (topic: Topic) => (topic.own ? topic.name || t.unnamed : t.names[topic.id as TemplateId]);
   const imageOf = (topic: Topic) => symbolPicture(topic.own ? (topic.symbol ?? OWN_TOPIC_SYMBOL) : t.symbols[topic.id as TemplateId], topic.photo);
 
-  const topicChanged = () => !sameTopics(draft, entered);
   const changed = () => !sameTopics(draft, base);
   /** Only what would be lost by leaving the view that is open. */
   const loses = () => {
-    if (view().name === 'topic') return topicChanged() || photoLoading;
+    if (view().name === 'topic' || view().name === 'sort') return !sameTopics(draft, began) || photoLoading;
     if (view().name === 'add') return selected.length > 0;
     if (view().name === 'list') return changed();
     return false;
@@ -159,9 +165,28 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
       toggle.dataset.topicSwitch = topic.id;
       return make('li', '', make('div', 'app-topic-row', edit, toggle));
     };
-    const topics = allTopics(draft);
-    el('[data-topics]').replaceChildren(...topics.filter((x) => !x.own).map(row));
-    el('[data-own-topics]').replaceChildren(...topics.filter((x) => x.own).map(row));
+    el('[data-topics]').replaceChildren(...allTopics(draft).map(row));
+  };
+
+  const drawSort = () => {
+    sortList.replaceChildren(
+      ...allTopics(draft).map((topic) => {
+        const on = picked === topic.id;
+        const grip = make('span', 'app-topic-grip', icon(on ? 'check' : 'handle'));
+        grip.dataset.grip = '';
+        const row = make('button', 'app-topic-sort', picture(imageOf(topic)), make('span', 'app-topic-label', nameOf(topic)), grip);
+        row.dataset.sortTopic = topic.id;
+        row.setAttribute('aria-pressed', String(on));
+        return make('li', '', row);
+      }),
+    );
+    sortHint.firstElementChild!.textContent = picked ? t.sortSecond : t.sortHint;
+  };
+  /** The hint stays below the header, as in “My tiles”, unless that would leave too little room for the topics. */
+  const pinHint = () => {
+    if (view().name !== 'sort') return;
+    sortHint.toggleAttribute('data-app-fixed', getComputedStyle(header).position === 'sticky' && header.offsetHeight + sortHint.offsetHeight <= window.innerHeight / 3);
+    sortHint.style.setProperty('--app-arrange-top', `${header.offsetHeight}px`);
   };
 
   const tileRow = (topic: Topic, uid: string, known: string[]) => {
@@ -170,7 +195,7 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     const head = make('button', 'app-topic-open', icon('handle'), tile.image(), make('span', 'app-topic-label', tile.word));
     head.dataset.tile = uid;
     head.setAttribute('aria-expanded', String(opened === uid));
-    const toggle = switchButton(`${tile.word}: ${t.show}`, !off);
+    const toggle = switchButton(`${tile.word}: ${t.show}`, !off, t.show);
     toggle.dataset.tileSwitch = uid;
     const li = make('li', '', make('div', 'app-topic-row', head, toggle));
     li.toggleAttribute('data-off', off);
@@ -193,7 +218,6 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     el('[data-own-fields]').hidden = !topic.own;
     if (topic.own) el('[data-topic-image]').replaceChildren(imageOf(topic));
     el('[data-photo-loading]').hidden = !photoLoading;
-    el('[data-topic-visible]').setAttribute('aria-checked', String(topic.visible));
     const known = topic.tiles.filter(there);
     // The same distribution as on the board: hidden tiles take no place there, so they stay with the tile before them.
     const pages = buildPages(shownTiles(topic, there), perPage(readSize()));
@@ -251,10 +275,10 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     el('[data-no-own]').hidden = group !== 'own' || uids.length > 0;
   };
   const drawPreset = () => {
-    // The chosen topics first, each part in the order of “More words”; ticking does not move a row.
-    const { topics } = t.presets[preset];
+    // The order of “More words”; ticking does not move a row.
     el('[data-preset-list]').replaceChildren(
-      ...[...TEMPLATE_IDS.filter((id) => topics.includes(id)), ...TEMPLATE_IDS.filter((id) => !topics.includes(id))].map((id) => {
+      ...allTopics(draft).filter((x) => !x.own).map((topic) => {
+        const id = topic.id as TemplateId;
         const row = chooseRow(t.names[id], '', picture(symbolPicture(t.symbols[id])), chosen.includes(id), false);
         row.box.dataset.chooseTopic = id;
         return row.li;
@@ -300,14 +324,14 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     const { name } = view();
     const adds = name === 'add' || name === 'group';
     footer.hidden = name === 'image' || name === 'symbol' || name === 'sets';
-    undo.hidden = name !== 'topic';
+    undo.hidden = name !== 'list' && name !== 'topic' && name !== 'sort';
     undo.setAttribute('aria-disabled', String(steps.length === 0));
-    main.textContent = adds ? `${t.addTiles} (${selected.length})` : name === 'preset' ? t.apply : t.done;
+    main.textContent = adds ? `${t.addTiles} (${selected.length})` : name === 'list' ? t.done : t.apply;
     main.setAttribute('aria-disabled', String((adds && selected.length === 0) || (name === 'topic' && photoLoading)));
   };
-  const drawers: Record<ViewName, () => void> = { list: drawList, topic: drawTopic, add: drawAdd, group: drawGroup, image: drawImage, symbol: drawSymbols, sets: () => undefined, preset: drawPreset };
+  const drawers: Record<ViewName, () => void> = { list: drawList, sort: drawSort, topic: drawTopic, add: drawAdd, group: drawGroup, image: drawImage, symbol: drawSymbols, sets: () => undefined, preset: drawPreset };
   /** Rebuilding must not take the focus away from the control that was just used. */
-  const focusKeys = ['topic', 'topicSwitch', 'tile', 'tileSwitch', 'action', 'choose', 'chooseTopic', 'group', 'preset', 'openSets', 'openAdd', 'openImage', 'openSymbol', 'create'];
+  const focusKeys = ['topic', 'topicSwitch', 'sortTopic', 'openSort', 'tile', 'tileSwitch', 'action', 'choose', 'chooseTopic', 'group', 'preset', 'openSets', 'openAdd', 'openImage', 'openSymbol', 'create'];
   const markOf = (node: Element | null) => {
     const data = node instanceof HTMLElement ? node.dataset : {};
     const k = focusKeys.find((x) => data[x] !== undefined);
@@ -324,11 +348,11 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     const now = view();
     page.querySelectorAll<HTMLElement>('[data-view]').forEach((s) => (s.hidden = s.dataset.view !== now.name));
     if (intro) intro.hidden = now.name !== 'list';
-    if (now.name !== 'list') note.hidden = true;
     title.textContent = now.title;
-    backText.textContent = views.length > 1 ? (['add', 'image', 'symbol'].includes(now.name) ? t.back : views.at(-2)!.title) : t.mineTiles;
+    backText.textContent = views.length > 1 ? (['sort', 'add', 'image', 'symbol'].includes(now.name) ? t.back : views.at(-2)!.title) : t.mineTiles;
     show(error, '');
     draw('');
+    pinHint();
     const target = focus ? el(`[data-view="${now.name}"]`).querySelector<HTMLElement>(focus) : null;
     if (!target) {
       root.scrollTop = 0;
@@ -418,9 +442,10 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     const now = view();
     if (now.name === 'list') return changed() ? ask('changes', exit) : exit();
     const leave = () => {
-      if (now.name === 'topic') {
-        discardPhoto();
+      if (now.name === 'topic') discardPhoto();
+      if (now.name === 'topic' || now.name === 'sort') {
         draft = entered;
+        steps = listSteps;
       }
       if (now.name === 'add') selected = [];
       pop();
@@ -437,20 +462,14 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
   });
 
   /* Saving. */
-  const done = (text: string, back: (() => void) | null) => {
-    takeBack = back;
-    el('[data-note-text]').textContent = text;
-    el('[data-note-undo]').hidden = !back;
-    note.hidden = false;
-    announce(text);
-    haptics('erfolg');
-  };
   /** `false`: nothing was stored and the reason is on the screen. */
   const store = (next: TopicConfig): boolean => {
     const latest = storedTopics();
     const { config, conflict } = rebase(base, next, latest);
     if (conflict) {
       // From here on the draft contains what the other window changed elsewhere; tapping again means these topics are wanted.
+      // “Rückgängig” must not take that away either.
+      steps = steps.map((x) => rebase(base, x, latest).config);
       base = latest;
       draft = config;
       draw();
@@ -458,7 +477,6 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
       haptics('warnung');
       return false;
     }
-    const before = latest;
     if (!saveTopics(config)) {
       show(error, t.notSaved);
       haptics('warnung');
@@ -467,27 +485,30 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     base = draft = config;
     staysStored();
     inventory.adopt();
-    takeBack = () => {
-      const now = storedTopics();
-      const undone = rebase(config, before, now).config;
-      if (!saveTopics(undone)) return show(error, t.notSaved);
-      base = draft = undone;
-      inventory.adopt();
-      draw();
-      done(t.undone, null);
-      title.focus({ preventScroll: true });
-    };
+    haptics('erfolg');
     return true;
   };
 
+  /** Opens a view whose changes are taken over or dropped as a whole. */
+  const enter = () => {
+    listSteps = steps;
+    steps = [];
+    entered = began = draft;
+  };
+  /** Back to the list with what the open view has changed; there it is one step. */
+  const takeOver = (focus: string) => {
+    steps = sameTopics(draft, entered) ? listSteps : [...listSteps, entered];
+    views = views.slice(0, 1);
+    showView(focus);
+  };
+  const topicRow = (id?: string) => (id ? `[data-topic="${CSS.escape(id)}"]` : '[data-create]');
+
   const openTopicView = (id: string, fresh = false) => {
-    entered = draft;
+    enter();
     open = id;
     isNew = fresh;
-    steps = [];
     opened = undefined;
-    if (fresh) draft = setOwnTopic(draft, id, { name: '', symbol: OWN_TOPIC_SYMBOL });
-    if (fresh) entered = draft;
+    if (fresh) began = draft = setOwnTopic(draft, id, { name: '', symbol: OWN_TOPIC_SYMBOL });
     show(el('[data-name-error]'), '');
     show(el('[data-photo-error]'), '');
     const topic = topicOf(draft, id)!;
@@ -500,6 +521,46 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     draft = next;
     haptics('leicht');
   };
+  /** Shows the new order; rows glide to their place unless the device asks for less motion. `from`: where a released row is hovering. */
+  const reorder = (next: TopicConfig, focus: string, from?: DOMRect) => {
+    const rows = () => [...sortList.querySelectorAll<HTMLElement>('[data-sort-topic]')];
+    const before = new Map(rows().map((r) => [r.dataset.sortTopic, r.getBoundingClientRect().top]));
+    if (from) before.set(focus, from.top);
+    picked = undefined;
+    step(next);
+    draw(`[data-sort-topic="${CSS.escape(focus)}"]`);
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    for (const r of rows()) {
+      const way = before.get(r.dataset.sortTopic)! - r.getBoundingClientRect().top;
+      if (way) r.animate?.([{ transform: `translateY(${way}px)` }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+    }
+  };
+  const nameById = (id: string) => nameOf(topicOf(draft, id)!);
+  const pick = (row: HTMLElement) => {
+    const id = row.dataset.sortTopic!;
+    if (picked && picked !== id) {
+      const first = picked;
+      reorder(swapTopics(draft, first, id), first);
+      return announce(fill(t.swapped, { a: nameById(first), b: nameById(id) }));
+    }
+    picked = picked ? undefined : id;
+    haptics('leicht');
+    draw();
+    announce(picked ? t.sortSecond : t.sortHint);
+  };
+  const gesture = drag({
+    signal,
+    container: sortList,
+    selection: '.app-topic-sort',
+    strip: () => ({ top: Math.max(0, header.getBoundingClientRect().bottom, sortHint.getBoundingClientRect().bottom), bottom: Math.min(window.innerHeight, footer.getBoundingClientRect().top) }),
+    atStore: (from, on, rect) => {
+      const id = from.dataset.sortTopic!;
+      reorder(moveTopic(draft, id, on.dataset.sortTopic!), id, rect);
+      const ids = allTopics(draft).map((x) => x.id);
+      announce(`${nameById(id)}: ${ids.indexOf(id) + 1} / ${ids.length}`);
+    },
+    atTip: pick,
+  });
   const takePhoto = async (file: File) => {
     discardPhoto();
     const nr = photoNr;
@@ -535,13 +596,13 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     }
     if (name === 'add' || name === 'group') return addSelected();
     if (name === 'preset') {
-      if (!store(applySelection(draft, chosen))) return;
-      const back = takeBack;
-      views = views.slice(0, 1);
-      showView('[data-open-sets]');
-      done(fill(t.setApplied, { set: t.presets[preset].name }), back);
-      return note.scrollIntoView?.({ block: 'nearest' });
+      enter();
+      draft = applySelection(draft, chosen);
+      haptics('leicht');
+      takeOver('[data-open-sets]');
+      return announce(fill(t.setApplied, { set: t.presets[preset].name }));
     }
+    if (name === 'sort') return takeOver('[data-open-sort]');
     if (name !== 'topic') return;
     const topic = topicOf(draft, open)!;
     if (topic.own && !topic.name) {
@@ -550,12 +611,7 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
       nameField.focus();
       return haptics('warnung');
     }
-    const something = changed();
-    if (something && !store(draft)) return;
-    const back = takeBack;
-    views = views.slice(0, 1);
-    showView(`[data-topic="${CSS.escape(open)}"]`);
-    if (something) done(t.saved, back);
+    takeOver(topicRow(open));
   };
 
   root.addEventListener(
@@ -567,12 +623,22 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
       if (at('[data-topics-undo]')) {
         const before = steps.pop();
         if (!before) return;
-        const { name } = topicOf(draft, open)!;
-        draft = topicOf(before, open)!.own ? setOwnTopic(before, open, { name }) : before;
+        // A name that was typed is no step of its own and stays.
+        const topic = view().name === 'topic' ? topicOf(draft, open) : undefined;
+        draft = topic?.own ? setOwnTopic(before, open, { name: topic.name }) : before;
+        picked = undefined;
+        show(error, '');
+        haptics('leicht');
         draw();
         return announce(t.undone);
       }
-      if (at('[data-note-undo]')) return takeBack?.();
+      if (at('[data-open-sort]')) {
+        enter();
+        picked = undefined;
+        return push('sort', t.title);
+      }
+      const row = at('[data-sort-topic]');
+      if (row) return pick(row);
       if (at('[data-open-sets]')) return push('sets', t.sets);
       const set = at('[data-preset]');
       if (set) {
@@ -585,19 +651,13 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
       const toggle = at('[data-topic-switch]');
       if (toggle) {
         const id = toggle.dataset.topicSwitch!;
-        draft = setVisible(draft, id, toggle.getAttribute('aria-checked') !== 'true');
-        note.hidden = true;
-        haptics('leicht');
+        step(setVisible(draft, id, toggle.getAttribute('aria-checked') !== 'true'));
         return draw();
       }
       if (at('[data-create]')) {
         const full = ownTopics(draft).length >= OWN_TOPICS_MAX;
         show(el('[data-create-error]'), full ? t.tooMany : '');
         return full ? haptics('warnung') : openTopicView(newTopicId(), true);
-      }
-      if (at('[data-topic-visible]')) {
-        step(setVisible(draft, open, !topicOf(draft, open)!.visible));
-        return draw();
       }
       const tile = at('[data-tile]');
       if (tile) {
@@ -636,11 +696,12 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
       if (at('[data-topic-delete]'))
         return ask('delete', () => {
           discardPhoto();
-          if (!store(deleteTopic(draft, open))) return;
-          const back = takeBack;
-          views = views.slice(0, 1);
-          showView('[data-create]');
-          done(t.deleted, back);
+          const ids = allTopics(draft).map((x) => x.id);
+          const i = ids.indexOf(open);
+          draft = deleteTopic(draft, open);
+          haptics('leicht');
+          takeOver(topicRow(ids[i + 1] ?? ids[i - 1]));
+          announce(t.deleted);
         });
       if (at('[data-open-image]')) return push('image', t.imageChange);
       if (at('[data-topic-camera]')) return cameraFile.click();
@@ -724,7 +785,7 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
   window.addEventListener(
     'keydown',
     (e) => {
-      if (e.key !== 'Escape' || root.querySelector('dialog[open]')) return;
+      if (e.key !== 'Escape' || root.querySelector('dialog[open]') || gesture.abbrechen()) return;
       e.preventDefault();
       goBack();
     },
@@ -741,7 +802,8 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     { signal },
   );
   // Own sentences and photos reach the hidden board a little later.
-  const watcher = new MutationObserver(() => draw());
+  // The rows for sorting show no tiles; drawing them anew would end a drag.
+  const watcher = new MutationObserver(() => view().name !== 'sort' && draw());
   watcher.observe(grid, { childList: true });
   signal.addEventListener('abort', () => watcher.disconnect());
 
@@ -751,11 +813,15 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
       // With unsaved changes the comparison follows when saving.
       if (changed() || views.length > 1) return;
       base = draft = storedTopics();
+      steps = [];
       draw();
     },
     [STORAGE_KEYS.TOPICS],
   );
   window.addEventListener('pageshow', (e) => e.persisted && inventory.check(), { signal });
+  const heights = new ResizeObserver(pinHint);
+  for (const box of [root, header, sortHint]) heights.observe(box);
+  signal.addEventListener('abort', () => heights.disconnect());
 
   // Left with a view open and come back with “forward”: the page starts with the list, and the extra entry is still there.
   draw('');

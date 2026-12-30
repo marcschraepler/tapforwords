@@ -50,8 +50,19 @@ for (const platform of ['android', 'ios'] as const)
       await page.locator('[data-group="own"]').click();
       await page.waitForTimeout(1100);
       await page.locator('[data-group-list] label').click();
-      await page.locator('[data-topics-main]').click();
-      await page.locator('[data-topics-main]').click();
+      const main = page.locator('[data-topics-main]');
+      await main.click();
+      await page.waitForTimeout(1100);
+      await main.click();
+      await expect(main).toHaveText('Fertig');
+      await page.locator('[data-open-sort]').click();
+      await page.locator('[data-sort-topic^="t:"]').click();
+      await page.waitForTimeout(1100);
+      await page.locator('[data-sort-topic="hospital"]').click();
+      await main.click();
+      await expect(main).toHaveText('Fertig');
+      await page.waitForTimeout(1100);
+      await main.click();
       await expect.poll(() => Object.values(files).join('')).toContain('Mein Garten');
       await page.goto('/bridge.js');
       await page.evaluate(() => new Promise<void>((done) => {
@@ -64,6 +75,7 @@ for (const platform of ['android', 'ios'] as const)
       await expect(photos(page)).toHaveCount(1);
       await page.goto('/de/boards/');
       await expect(page.locator('[data-app-topic^="t:"] image')).toHaveAttribute('href', /^data:/);
+      await expect(page.locator('[data-app-topics] > li').first()).toContainText('Mein Garten');
       await page.getByRole('link', { name: 'Mein Garten' }).click();
       await expect(page.locator('[data-app-tiles] > li img')).toBeVisible();
     });

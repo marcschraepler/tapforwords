@@ -122,7 +122,8 @@ export function drag(w: Effect): { abbrechen: () => boolean } {
       if (!el || e.button !== 0) return;
       from = el;
       pointer = e.pointerId;
-      mouse = e.pointerType === 'mouse';
+      // At a handle nobody wants to scroll: like the mouse, the finger drags without holding first.
+      mouse = e.pointerType === 'mouse' || (e.target as Element).closest('[data-grip]') !== null;
       start = now = { x: e.clientX, y: e.clientY };
       if (!mouse) clock = setTimeout(raise, HOLD_MS);
     },

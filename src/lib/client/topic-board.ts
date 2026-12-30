@@ -3,7 +3,7 @@
  * is stored on this device. Tiles, pages, large display and answers are those of every other board; here it is only decided
  * which tiles stand on it. The address names the topic by its ID after `#`, which browsers never send to a server.
  */
-import { allTopics, isBoardId, isOwnTopicId, isTemplateId, shownTiles, topicOf, type Topic } from '../topics';
+import { allTopics, isBoardId, isOwnTopicId, isPersonal, isTemplateId, shownTiles, topicOf, type Topic } from '../topics';
 import { imageFrom, loadCustom, loadSentenceImages } from '../sentences';
 import { photoUid, sentenceUid } from '../order';
 import { perPage } from '../tile-size';
@@ -48,13 +48,14 @@ const mayBeThere = (sentences: readonly string[]) => {
   return (uid: string) => !uid.startsWith('s:') || own.has(uid);
 };
 
-/** “More words”: exactly the chosen topics. An unchanged standard topic keeps its public page. */
+/** “More words”: exactly the chosen topics in the chosen order. A standard topic keeps its public page as long as that shows the same tiles, words and pictures. */
 export function topicList(root: ParentNode): void {
   const list = root.querySelector<HTMLElement>('[data-app-topics]');
   const extra = list?.parentElement?.querySelector<HTMLTemplateElement>('template[data-app-topics-more]');
   if (!list || !extra) return;
   const config = storedTopics();
   const there = mayBeThere(loadCustom(read(STORAGE_KEYS.SENTENCES)));
+  const changedTiles = Object.keys(loadDefaultChanges());
   const row = (t: Topic) => {
     const li =
       list.querySelector<HTMLElement>(`:scope > [data-app-topic="${t.id}"]`) ??
@@ -63,7 +64,7 @@ export function topicList(root: ParentNode): void {
     if (!li || !link) return [];
     li.dataset.appTopic = t.id;
     link.dataset.public ??= link.getAttribute('href')!;
-    link.setAttribute('href', isBoardId(t.id) && !t.edited ? link.dataset.public : `${list.dataset.mine}#${t.id}`);
+    link.setAttribute('href', isBoardId(t.id) && !isPersonal(t, changedTiles) ? link.dataset.public : `${list.dataset.mine}#${t.id}`);
     if (t.own) {
       link.querySelector('.app-entry-inner > span')!.textContent = t.name || list.dataset.unnamed!;
       showTopicPicture(link.querySelector('.app-image')!, t.symbol!, t.photo);
@@ -161,7 +162,7 @@ export function topicPages(root: HTMLElement, signal: AbortSignal, showLarge: (s
   if (root.querySelector('[data-app-topics]')) {
     topicList(root);
     const draw = () => topicList(root);
-    observeInventory(signal, draw, [STORAGE_KEYS.TOPICS, STORAGE_KEYS.SENTENCES]);
+    observeInventory(signal, draw, [STORAGE_KEYS.TOPICS, STORAGE_KEYS.SENTENCES, STORAGE_KEYS.TILES]);
     window.addEventListener('pageshow', (e) => e.persisted && draw(), { signal });
   }
   const board = root.querySelector<HTMLElement>('[data-app-topic-board]');

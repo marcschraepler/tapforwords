@@ -15,7 +15,6 @@ import { STORAGE_ERROR_APP } from '../../lib/native-texts';
 import { BOARD_TEXTS } from '../../lib/board-texts';
 import { TOPIC_TEXTS } from '../../lib/topic-texts';
 import { DRAW_TEXTS } from '../../lib/draw-texts';
-import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 import { PRESET_IDS, PRESETS, TEMPLATE_IDS, TOPIC_NAME_MAX, OWN_TOPICS_MAX } from '../../lib/topics';
 import { topicName, topicSymbol } from '../../lib/board-templates';
 import { appContent, type Language } from '../../lib/app';
@@ -42,7 +41,7 @@ const texts = JSON.stringify({
   imageChange: f.myPage.imageChange,
   symbolChoose: f.myPage.symbolChoose,
   alarm: {
-    changes: [f.myPage.changesQuestion, SETTINGS_TEXTS[language].arrangeDiscard, f.myPage.continueEditing, f.myPage.changesDiscard],
+    changes: [f.myPage.changesQuestion, t.discard, f.myPage.continueEditing, f.myPage.changesDiscard],
     delete: [t.deleteQuestion, t.deleteText, f.myPage.abbrechen, t.delete],
   },
 }).replace(/</g, '\\u003c');
@@ -63,13 +62,14 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
   <div class="app-topics-page" data-app-topics-page data-categories={JSON.stringify(inCategory)}>
     <script type="application/json" is:inline data-app-topics-texts set:html={texts} />
     <p class="app-error" data-app-saveerror role="alert" hidden>{NATIVE ? STORAGE_ERROR_APP[language] : f.myPage.storageError}</p>
-    <div class="app-topics-note" data-note hidden>
-      <p data-note-text></p>
-      <button type="button" class="app-button" data-note-undo>{f.myPage.undo}</button>
-    </div>
-
     <section data-view="list">
       <ul class="app-paths app-list-group app-with-symbol" role="list">
+        <li>
+          <button type="button" class="app-entry app-path-link" data-create>
+            <span class="app-entry-inner"><Icon name="ph:plus-bold" aria-hidden="true" /><span>{t.newTopic}</span></span>
+            <Icon name="ph:caret-right-bold" class="app-entry-arrow" aria-hidden="true" />
+          </button>
+        </li>
         <li>
           <button type="button" class="app-entry app-path-link" data-open-sets>
             <span class="app-entry-inner"><Icon name="ph:stack-bold" aria-hidden="true" /><span>{t.chooseSet}</span></span>
@@ -77,11 +77,17 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
           </button>
         </li>
       </ul>
-      <ul class="app-list-group app-topic-list" role="list" data-topics aria-label={BOARD_TEXTS[language].boards}></ul>
-      <h2 class="app-fieldtitle" id="app-own-topics">{t.ownTopics}</h2>
-      <ul class="app-list-group app-topic-list" role="list" data-own-topics aria-labelledby="app-own-topics"></ul>
-      <button type="button" class="app-button app-topic-wide" data-create><Icon name="ph:plus-bold" aria-hidden="true" /><span>{t.create}</span></button>
       <p class="app-error" data-create-error role="alert" hidden></p>
+      <div class="app-topic-head">
+        <h2 class="app-fieldtitle">{t.show}</h2>
+        <button type="button" data-open-sort><Icon name="ph:arrows-down-up-bold" aria-hidden="true" /><span>{t.sort}</span></button>
+      </div>
+      <ul class="app-list-group app-topic-list" role="list" data-topics aria-label={BOARD_TEXTS[language].boards}></ul>
+    </section>
+
+    <section data-view="sort" hidden>
+      <p class="app-arrange-text" data-sort-hint data-hint={t.sortHint}><span></span></p>
+      <ul class="app-list-group app-topic-list" role="list" data-sort-list aria-label={BOARD_TEXTS[language].boards}></ul>
     </section>
 
     <section data-view="topic" hidden>
@@ -97,14 +103,6 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
         <p class="app-text" data-photo-loading role="status" hidden>{f.myPage.photoLoads}</p>
         <p class="app-error" data-photo-error role="alert" hidden></p>
       </div>
-      <ul class="app-list-group" role="list">
-        <li>
-          <button type="button" class="app-switch-row" role="switch" aria-checked="true" data-topic-visible>
-            <span>{t.showIn}</span>
-            <span class="app-switch-track" aria-hidden="true"><span class="app-switch-thumb"></span></span>
-          </button>
-        </li>
-      </ul>
       <h2 class="app-fieldtitle">{t.tiles}</h2>
       <p class="app-text" data-tiles-hint>{t.tilesHint}</p>
       <div data-tiles></div>
@@ -180,6 +178,7 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
 
     <template data-icon="open"><Icon name="ph:caret-right-bold" is:inline class="app-entry-arrow" aria-hidden="true" /></template>
     <template data-icon="handle"><Icon name="ph:dots-six-vertical-bold" is:inline class="app-topic-handle" aria-hidden="true" /></template>
+    <template data-icon="check"><Icon name="ph:check-bold" is:inline aria-hidden="true" /></template>
     <template data-icon="up"><Icon name="ph:arrow-up-bold" is:inline aria-hidden="true" /></template>
     <template data-icon="down"><Icon name="ph:arrow-down-bold" is:inline aria-hidden="true" /></template>
     <template data-icon="remove"><Icon name="ph:x-bold" is:inline aria-hidden="true" /></template>
@@ -203,7 +202,7 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
   <div slot="fuss" class="app-arrange app-topics-footer" data-topics-footer>
     <p class="app-error" data-topics-error role="alert" hidden></p>
     <div class="app-arrange-buttons">
-      <button type="button" class="app-button" data-topics-undo aria-disabled="true" hidden>{f.myPage.undo}</button>
+      <button type="button" class="app-button" data-topics-undo aria-disabled="true">{f.myPage.undo}</button>
       <button type="button" class="app-button-main" data-topics-main>{f.client.fertig}</button>
     </div>
   </div>
@@ -215,9 +214,6 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
   .app-topics-page section[hidden], .app-topics-page [hidden] { display: none; }
   .app-topics-footer button[hidden] { display: none; }
   .app-topics-footer .app-error { margin: 0; }
-  .app-topics-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; margin-block: 0.5rem 0.75rem; padding: 0.5rem 0.75rem; border: 1.5px solid var(--tfw-success-ink); border-radius: var(--app-radius-small); background: var(--tfw-success-bg); }
-  .app-topics-note p { flex: 1 1 8rem; min-width: 0; margin: 0; font-size: 1.0625rem; font-weight: 600; color: var(--tfw-success-ink); overflow-wrap: anywhere; }
-  .app-topics-note .app-button { flex: none; max-width: 100%; overflow-wrap: anywhere; min-height: 3rem; }
   .app-topics-page .app-fieldtitle:first-child { margin-top: 0; }
   .app-topic-wide { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3.25rem; margin-top: 0.75rem; color: var(--app-blue-deep); }
   .app-topic-wide + .app-text { margin-top: 0.5rem; }
@@ -225,7 +221,11 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
   .app-topic-below { display: block; color: var(--app-quiet); font-size: 1rem; font-weight: 500; }
   .app-topic-list:empty { display: none; }
   .app-topic-list { margin-top: 0.75rem; }
-  .app-fieldtitle + .app-topic-list { margin-top: 0; }
+  .app-topic-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0 0.75rem; margin-top: 0.75rem; }
+  .app .app-topic-head .app-fieldtitle { margin: 0; padding-block: 0.75rem; }
+  .app-topic-head button { display: flex; align-items: center; gap: 0.375rem; min-width: 3rem; min-height: 3rem; margin-inline-end: -0.5rem; padding: 0.5rem; border: 0; background: none; color: var(--app-blue-deep); font: inherit; font-size: 1.0625rem; font-weight: 600; text-align: start; cursor: pointer; }
+  .app-topic-head svg { flex: none; width: 1.25rem; height: 1.25rem; }
+  .app-topic-head + .app-topic-list { margin-top: 0; }
   .app-topics-page button.app-path-link { width: 100%; }
 
   /* Two targets in one row: the wide one opens, the switch only switches. */
@@ -241,6 +241,24 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
   .app-topic-switch { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; min-width: 5.25rem; padding: 0.375rem 0.75rem; border: 0; border-inline-start: 1px solid var(--app-divider); background: transparent; color: var(--app-ink); font: inherit; font-size: 1rem; line-height: 1.2; cursor: pointer; }
   .app-topic-switch .app-switch-track { flex: none; }
   .app :is(.app-topic-open, .app-topic-switch):focus-visible { outline-offset: -4px; box-shadow: none; }
+  /* Under the common heading the switches of the topics need no words; a short line keeps the two targets apart. */
+  [data-topics] .app-topic-switch { position: relative; min-width: 4.75rem; border: 0; }
+  [data-topics] .app-topic-switch::before { content: ''; position: absolute; inset-block: 1.125rem; inset-inline-start: 0; width: 1px; background: var(--app-divider); }
+
+  /* Sorting: the whole row can be tapped or dragged; at its handle a finger drags at once. */
+  .app-topics-page [data-sort-hint] { margin-top: 0; }
+  .app-topic-sort { display: flex; align-items: stretch; box-sizing: border-box; width: 100%; min-height: 4.25rem; padding: 0 0 0 0.75rem; border: 0; background: var(--app-surface); color: var(--app-ink); font: inherit; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; text-align: start; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .app-topic-sort > .app-topic-image { align-self: center; }
+  .app-topic-sort > .app-topic-image > :is(svg, img) { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .app-topic-sort > .app-topic-label { flex: 1; align-self: center; min-width: 0; padding: 0.375rem 0.25rem 0.375rem 0.625rem; overflow-wrap: anywhere; hyphens: auto; }
+  .app-topic-grip { flex: none; display: grid; place-items: center; width: 3.5rem; color: var(--app-quiet); touch-action: none; }
+  .app-topic-grip svg { width: 1.5rem; height: 1.5rem; }
+  .app-topic-sort:is([aria-pressed='true'], [data-app-target]) { outline: 4px solid var(--app-blue); outline-offset: -4px; background: var(--app-blue-light); }
+  .app .app-topic-sort:focus-visible { outline: 3px solid var(--app-ink); outline-offset: -4px; box-shadow: none; }
+  .app .app-topic-sort[aria-pressed='true']:focus-visible { box-shadow: inset 0 0 0 7px var(--app-blue); }
+  .app-topic-sort[aria-pressed='true'] .app-topic-grip { color: var(--app-blue-deep); }
+  .app-topic-sort[data-app-dragged] { opacity: 0.35; }
+  .app-topic-sort.app-arrange-shadow { border-radius: var(--app-radius-small); transform: scale(1.02); }
   /* Very large text: the switch moves below, so that a long word keeps the whole width. */
   .app-topic-list, .app-topic-tiles, .app-choose-list { container-type: inline-size; }
   @container (max-width: 18rem) {
@@ -254,6 +272,11 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
     .app-topic-open { flex-wrap: wrap; padding-inline: 0.5rem; }
     .app-topic-open > .app-topic-label { flex-basis: 100%; }
     .app-topic-switch { flex-direction: row; justify-content: space-between; border-inline-start: 0; padding-inline: 0.5rem; }
+    [data-topics] .app-topic-switch { justify-content: flex-end; min-height: 3rem; }
+    [data-topics] .app-topic-switch::before { display: none; }
+    .app-topic-sort { flex-wrap: wrap; padding: 0.375rem 0.5rem 0; }
+    .app-topic-sort > .app-topic-label { flex: 1 0 100%; padding: 0.375rem 0; }
+    .app-topic-grip { min-height: 3rem; margin-inline-start: auto; }
   }
   .app-topic-handle { flex: none; width: 1.25rem; height: 1.25rem; color: var(--app-quiet); }
   .app-topic-page { margin: 0.75rem 0 0.25rem; color: var(--app-quiet); font-size: 1rem; font-weight: 600; }
@@ -291,8 +314,8 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
   }
   .app-topics-page section { container-type: inline-size; }
   @container (max-width: 16rem) {
-    .app-topics-page .app-switch-row, .app-topic-picture, .app-topics-page [data-image-sources] button { flex-wrap: wrap; justify-content: flex-start; padding-inline: 0.5rem; }
-    .app-topics-page .app-switch-row > span:first-child, .app-topic-picture > span:nth-of-type(2), .app-topics-page [data-image-sources] .app-image-change > span:nth-of-type(1) { flex: 1 0 100%; hyphens: auto; }
+    .app-topic-picture, .app-topics-page [data-image-sources] button { flex-wrap: wrap; justify-content: flex-start; padding-inline: 0.5rem; }
+    .app-topic-picture > span:nth-of-type(2), .app-topics-page [data-image-sources] .app-image-change > span:nth-of-type(1) { flex: 1 0 100%; hyphens: auto; }
   }
   /* Very large text on a small screen: the bar would cover the fields, so it stands below the content. */
   @media (max-height: 20em), (max-width: 15em) { .app .app-topics-footer { position: static; } }

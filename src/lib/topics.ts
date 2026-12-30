@@ -13,7 +13,7 @@ import { IMAGE_URL } from './photos';
 export const MORE_TOPIC_IDS = ['conversation', 'food', 'leisure', 'feelings'] as const;
 export type TemplateId = BoardId | (typeof MORE_TOPIC_IDS)[number];
 
-/** Their order is the order under “More words”; new ones go to the end. */
+/** Their order applies until somebody sorts the topics; new ones go to the end. */
 export const TEMPLATE_IDS: readonly TemplateId[] = [...BOARD_IDS, ...MORE_TOPIC_IDS];
 
 /** Changing the order of a list would move tiles people have learned: only add at the end. */
@@ -77,15 +77,19 @@ export interface StoredTopic {
 }
 export interface TopicConfig {
   v: 1;
-  /** Ready-made topics in any order, own topics in the order they are shown. */
   topics: StoredTopic[];
+  /**
+   * IDs of all topics, ready-made and own ones mixed, in the order the person has chosen. Missing: nobody has sorted them
+   * yet; the ready-made ones come first, then the own ones as they stand in `topics`.
+   */
+  order?: string[];
 }
 
 export interface Topic {
   id: string;
   own: boolean;
   visible: boolean;
-  /** The tiles differ from the ready-made topic; its public board would then show something else. */
+  /** The list of tiles differs from the ready-made topic. */
   edited: boolean;
   name?: string;
   symbol?: string;
@@ -110,6 +114,14 @@ function checkIds(value: unknown): string[] | undefined {
   return unique(value.filter((k): k is string => typeof k === 'string' && k.length > 0 && k.length <= 60)).slice(0, TOPIC_TILES_MAX);
 }
 
+const TOPIC_ID = /^[a-z][a-z0-9:-]{0,39}$/;
+/** Nothing usable counts like an order that was never set. */
+function checkOrder(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const ids = unique(value.filter((id): id is string => typeof id === 'string' && TOPIC_ID.test(id))).slice(0, 2 * STORED_MAX);
+  return ids.length > 0 ? ids : undefined;
+}
+
 /** Drops what says nothing beyond the ready-made topic, so that going back to it leaves no trace. */
 function compact(t: StoredTopic): StoredTopic | null {
   const own = isOwnTopicId(t.id);
@@ -131,11 +143,12 @@ function compact(t: StoredTopic): StoredTopic | null {
 export function checkTopics(data: unknown): TopicConfig {
   const raw = data && typeof data === 'object' && Array.isArray((data as { topics?: unknown }).topics) ? (data as { topics: unknown[] }).topics : [];
   const topics: StoredTopic[] = [];
+  const order = checkOrder((data as { order?: unknown } | null | undefined)?.order);
   for (const x of raw) {
     if (topics.length >= STORED_MAX) break;
     if (!x || typeof x !== 'object') continue;
     const { id, on, name, symbol, photo, tiles, off } = x as Record<string, unknown>;
-    if (typeof id !== 'string' || !/^[a-z][a-z0-9:-]{0,39}$/.test(id) || topics.some((t) => t.id === id)) continue;
+    if (typeof id !== 'string' || !TOPIC_ID.test(id) || topics.some((t) => t.id === id)) continue;
     const list = checkIds(tiles);
     const topic = compact({
       id,
@@ -147,7 +160,7 @@ export function checkTopics(data: unknown): TopicConfig {
     });
     if (topic) topics.push(topic);
   }
-  return { v: 1, topics };
+  return { v: 1, topics, ...(order && { order }) };
 }
 
 export function loadTopics(raw: string | null): TopicConfig {
@@ -174,9 +187,18 @@ function build(id: string, t: StoredTopic | undefined): Topic {
   };
 }
 
-/** All topics in their fixed order: the ready-made ones, then the own ones. */
-export const allTopics = (c: TopicConfig): Topic[] => [...TEMPLATE_IDS.map((id) => build(id, stored(c, id))), ...c.topics.filter((t) => isOwnTopicId(t.id)).map((t) => build(t.id, t))];
+/** Every place in the order, also those of topics only a newer version knows. Topics without a place go to the end, deleted ones have none. */
+const sequence = (c: TopicConfig): string[] => {
+  const own = c.topics.map((t) => t.id).filter(isOwnTopicId);
+  return unique([...(c.order ?? []), ...TEMPLATE_IDS, ...own]).filter((id) => !isOwnTopicId(id) || own.includes(id));
+};
+/** The one order of all topics, for “My topics” and “More words” alike. */
+export const orderOf = (c: TopicConfig): string[] => sequence(c).filter((id) => isTemplateId(id) || isOwnTopicId(id));
+export const allTopics = (c: TopicConfig): Topic[] => orderOf(c).map((id) => build(id, stored(c, id)));
 export const topicOf = (c: TopicConfig, id: string): Topic | undefined => allTopics(c).find((t) => t.id === id);
+
+/** Its public board would show something else than the person has chosen: other tiles, or other words or pictures on them. */
+export const isPersonal = (t: Topic, changedTiles: readonly string[]): boolean => t.edited || t.tiles.some((k) => changedTiles.includes(k));
 
 /** What a board shows. `there` leaves out tiles that do not exist on this device (yet). */
 export const shownTiles = (t: Topic, there: (uid: string) => boolean = () => true): string[] => t.tiles.filter((k) => !t.off.includes(k) && there(k));
@@ -188,6 +210,22 @@ function change(c: TopicConfig, id: string, patch: Partial<StoredTopic>): TopicC
   if (!before) return after ? { ...c, topics: [...c.topics, after] } : c;
   return { ...c, topics: c.topics.flatMap((t) => (t.id !== id ? [t] : after ? [after] : [])) };
 }
+
+/** Puts a topic in the place of another one; those in between move up or down by one. */
+export function moveTopic(c: TopicConfig, id: string, target: string): TopicConfig {
+  const order = sequence(c);
+  const to = order.indexOf(target);
+  if (id === target || to < 0 || !order.includes(id)) return c;
+  const rest = order.filter((k) => k !== id);
+  return { ...c, order: [...rest.slice(0, to), id, ...rest.slice(to)] };
+}
+export function swapTopics(c: TopicConfig, a: string, b: string): TopicConfig {
+  const order = sequence(c);
+  if (a === b || !order.includes(a) || !order.includes(b)) return c;
+  return { ...c, order: order.map((k) => (k === a ? b : k === b ? a : k)) };
+}
+/** For a backup: says in which order the topics stand even if nobody has sorted them, unlike a backup from before topics could be sorted. */
+export const withOrder = (c: TopicConfig): TopicConfig => ({ ...c, order: sequence(c) });
 
 export const setVisible = (c: TopicConfig, id: string, on: boolean): TopicConfig => change(c, id, { on });
 /** `off` that is not part of `tiles` drops out; an unchanged ready-made list is not stored. */
@@ -221,9 +259,10 @@ export const resetTopic = (c: TopicConfig, id: string): TopicConfig => (isTempla
 export const newTopicId = (): string => `t:${[...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 export const ownTopics = (c: TopicConfig): Topic[] => allTopics(c).filter((t) => t.own);
 export const setOwnTopic = (c: TopicConfig, id: string, patch: { name?: string; symbol?: string; photo?: string }): TopicConfig =>
-  isOwnTopicId(id) ? change(c, id, { ...patch, ...(patch.name !== undefined && { name: cleanTopicName(patch.name) }) }) : c;
+  isOwnTopicId(id) ? change(stored(c, id) ? c : { ...c, order: [...sequence(c), id] }, id, { ...patch, ...(patch.name !== undefined && { name: cleanTopicName(patch.name) }) }) : c;
+const withoutTopics = (c: TopicConfig, gone: (id: string) => boolean): TopicConfig => ({ ...c, topics: c.topics.filter((t) => !gone(t.id)), ...(c.order && { order: c.order.filter((id) => !gone(id)) }) });
 /** Removes the topic and its references; the tiles themselves belong to the person and stay. */
-export const deleteTopic = (c: TopicConfig, id: string): TopicConfig => (isOwnTopicId(id) ? { ...c, topics: c.topics.filter((t) => t.id !== id) } : c);
+export const deleteTopic = (c: TopicConfig, id: string): TopicConfig => (isOwnTopicId(id) ? withoutTopics(c, (k) => k === id) : c);
 
 /** A changed sentence gives its tile a new ID; the place in every topic stays. */
 export function replaceTile(c: TopicConfig, before: string, after: string): TopicConfig {
@@ -247,33 +286,44 @@ export const putBack = (c: TopicConfig, uid: string, places: Places): TopicConfi
 /** Shows exactly these ready-made topics. Own topics, tiles and their order are none of its business. */
 export const applySelection = (c: TopicConfig, visible: readonly string[]): TopicConfig => TEMPLATE_IDS.reduce((o, id) => setVisible(o, id, visible.includes(id)), c);
 
-/** “Delete my own data”: own topics and own tiles in the others. Which ready-made topics are shown is a setting and stays, like the order of the home page. */
+/** “Delete my own data”: own topics and own tiles in the others. Which ready-made topics are shown and in which order is a setting and stays, like the order of the home page. */
 export function withoutOwn(c: TopicConfig, isOwnTile: (uid: string) => boolean): TopicConfig {
-  const rest = { ...c, topics: c.topics.filter((t) => !isOwnTopicId(t.id)) };
+  const rest = withoutTopics(c, isOwnTopicId);
   return unique(rest.topics.flatMap((t) => t.tiles ?? []).filter(isOwnTile)).reduce(forgetTile, rest);
 }
 
 /**
  * A backup is loaded: its topics apply as they were saved, including ready-made ones it left unchanged. Own topics that only
- * exist on this device are kept behind them; nothing is deleted without a word.
+ * exist on this device are kept behind them; nothing is deleted without a word. A file from before topics could be sorted says
+ * nothing about their order, so the one of this device stays.
  */
 export function mergeTopics(local: TopicConfig, file: TopicConfig): TopicConfig {
   const inFile = new Set(file.topics.map((t) => t.id));
-  return { v: 1, topics: [...file.topics, ...local.topics.filter((t) => isOwnTopicId(t.id) && !inFile.has(t.id))] };
+  const topics = [...file.topics, ...local.topics.filter((t) => isOwnTopicId(t.id) && !inFile.has(t.id))];
+  const order = file.order ?? local.order;
+  return { v: 1, topics, ...(order && { order }) };
 }
 
 const key = (t: StoredTopic | undefined) => (t ? JSON.stringify([t.on, t.name, t.symbol, t.photo, t.tiles, t.off]) : '');
 export const sameTopics = (a: TopicConfig, b: TopicConfig): boolean =>
-  same(a.topics.filter((t) => isOwnTopicId(t.id)).map((t) => t.id), b.topics.filter((t) => isOwnTopicId(t.id)).map((t) => t.id)) &&
+  same(orderOf(a), orderOf(b)) &&
   unique([...a.topics, ...b.topics].map((t) => t.id)).every((id) => key(stored(a, id)) === key(stored(b, id)));
 
 /**
- * Saves a draft although another window has stored something meanwhile: only the topics changed in the draft are written.
- * `conflict`: both changed the same topic; then nothing may be written before the person has been told.
+ * Saves a draft although another window has stored something meanwhile: only what was changed in the draft is written.
+ * `conflict`: both changed the same topic, or both sorted the topics differently; then nothing may be written before the person has been told.
  */
 export function rebase(base: TopicConfig, draft: TopicConfig, latest: TopicConfig): { config: TopicConfig; conflict: boolean } {
   let config = latest;
   let conflict = false;
+  const added = (c: TopicConfig) => sequence(c).filter((id) => !sequence(base).includes(id));
+  /** New topics at the end and deleted ones are no sorting. */
+  const sorted = (c: TopicConfig) => !same(sequence(c), [...sequence(base).filter((id) => sequence(c).includes(id)), ...added(c)]);
+  if (sorted(draft)) {
+    const both = (c: TopicConfig, other: TopicConfig) => sequence(c).filter((id) => sequence(other).includes(id));
+    conflict = sorted(latest) && !same(both(draft, latest), both(latest, draft));
+    config = { ...latest, order: [...sequence(draft), ...added(latest)] };
+  } else if (latest.order || draft.order) config = { ...latest, order: [...sequence(latest), ...added(draft)] };
   for (const id of unique([...base.topics, ...draft.topics].map((t) => t.id))) {
     const [was, mine, now] = [key(stored(base, id)), key(stored(draft, id)), key(stored(latest, id))];
     if (mine === was || mine === now) continue;
@@ -281,5 +331,6 @@ export function rebase(base: TopicConfig, draft: TopicConfig, latest: TopicConfi
     const t = stored(draft, id);
     config = !t ? { ...config, topics: config.topics.filter((x) => x.id !== id) } : stored(config, id) ? { ...config, topics: config.topics.map((x) => (x.id === id ? t : x)) } : { ...config, topics: [...config.topics, t] };
   }
-  return { config, conflict };
+  // A topic without an entry is a deleted own one or a ready-made one back in its original state; only the first loses its place.
+  return { config: { ...config, ...(config.order && { order: sequence(config) }) }, conflict };
 }

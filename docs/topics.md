@@ -1,6 +1,8 @@
 # Personal topics and communication sets
 
-“More words” can be adapted to one person: choose which topics are shown, change what stands in them, create own topics, start from a ready-made set. All of it is optional and happens under Settings → My tiles → My topics. While communicating, nothing was added: no switch, no search, no edit button. As of 29.12.2026.
+“More words” can be adapted to one person: choose which topics are shown, change what stands in them, create own topics, put them in order, start from a template. All of it is optional and happens under Settings → My tiles → My topics. While communicating, nothing was added: no switch, no search, no edit button. As of 30.12.2026.
+
+**A topic is a topic.** For the person it makes no difference who made it: ready-made and own topics stand in one list, without a label, and are sorted, shown and hidden in the same way. Only the code tells them apart, for resetting, deleting and translating.
 
 ## Four things that stay separate
 
@@ -26,11 +28,12 @@ A topic is a list of tile ids and nothing else. Word, sentence, picture and reco
 
 ## Stored data
 
-`navigator-sprechhilfe-themen`: `{ v: 1, topics: [{ id, on?, name?, symbol?, photo?, tiles?, off? }] }`
+`navigator-sprechhilfe-themen`: `{ v: 1, topics: [{ id, on?, name?, symbol?, photo?, tiles?, off? }], order? }`
 
-- Only differences from the standard are stored. No entry means: six topics shown, four hidden, contents as delivered. Nothing is migrated and nothing is written until somebody taps “Fertig”.
+- Only differences from the standard are stored. No entry means: six topics shown, four hidden, contents as delivered. Nothing is migrated and nothing is written until somebody taps “Fertig” in the list of topics.
 - Ready-made topics keep their ids (`hospital` … `travel`, `conversation`, `food`, `leisure`, `feelings`). Own topics have `t:` plus random characters. Names of ready-made topics come from the texts; own names are never translated.
 - `photo` (own topics only) is a picture of the person, taken or chosen in the same three ways as for a tile. It is scaled to 320 px and stored as a data: URL in the topic itself, not with the photos of the tiles: it is only shown small in lists, does not use up one of the 12 photo tiles, and draft, undo, backup, recovery copy and reset include it without further code. Even 20 topics with detailed photos stay below 1 MB. The symbol stays stored as the fallback for a damaged photo; choosing a symbol removes the photo.
+- `order` holds the ids of all topics, ready-made and own ones mixed. Without it the ready-made ones come first in the order of the code, then the own ones as they stand in `topics`: exactly the order from before topics could be sorted. It is written when somebody sorts or creates a topic. Ids missing in it go to the end, double and deleted ones are dropped, ids of a newer version keep their place. `orderOf` is the only place that decides about the order; “My topics”, the preview of a template and “More words” all use it.
 - `tiles` is the full order of a changed topic, `off` the hidden ones among them. Hidden tiles keep their place.
 - A topic whose tiles were changed no longer receives later additions to its template. “Reset topic” goes back to the current template.
 - Unknown ids stay in storage and are not shown: they may come from a newer version, or a photo may still be loading.
@@ -41,25 +44,38 @@ A topic is a list of tile ids and nothing else. Word, sentence, picture and reco
 
 - An unchanged standard topic opens its public page. A changed or own topic, and the four new ones, open `/…/boards/mine/#id`. The part after `#` is not sent to a server and holds only the id, never a name.
 - That page is built once per language with the whole library and nothing personal. Title, description and metadata are neutral, it is not indexed, and it offers neither PDF nor QR code: its address would show something else on another device.
-- If a person changed a standard tile on the home page, an unchanged topic still opens the public page with the original sentence. Changing anything in the topic makes it personal.
+- If a person changed the sentence, word or picture of a standard tile, every topic with this tile opens the personal page and shows the tile as changed (`isPersonal`). Otherwise the same tile would say something else in “More words” than on the home page. The public page keeps the original.
 
 ## Order never changes by itself
 
-New tiles and new topics go to the end. Hiding and showing a topic, or applying a set, moves nothing. Removing or hiding a tile moves the following ones up, as on the home page; the editor shows the pages as they will be, before “Fertig”, and has “Undo”.
+Only the person changes the order of the topics, with “Reorder” in “My topics”. New tiles and new topics go to the end, also ready-made ones that a later version brings. Hiding, showing, renaming, a new picture, or applying a template moves nothing: a hidden topic keeps its place.
+
+Reordering is a mode of the list, not a page: switches and arrows disappear, handles appear. Two topics change places when they are tapped one after the other, with the keyboard as well; a dragged one takes the place of the other and those in between move up. Dragging is `drag.ts`, as in “My tiles”; at the handle a finger drags at once, elsewhere a swipe scrolls. Removing or hiding a tile moves the following ones up, as on the home page; the editor shows the pages as they will be, before “Übernehmen”, and has “Undo”.
+
+## One draft
+
+- “Übernehmen” in a topic, in a template or while reordering takes the changes over into the draft of the list. Only “Fertig” in the list stores it, all at once.
+- Each view has its own “Undo”. What a view took over is one step in the list; the list also undoes switches, deleted topics and templates.
+- Leaving a view drops only what was changed in it, leaving the list drops the draft. Both ask first if something would be lost.
+- An own tile created on the way is stored at once by the usual editor and stays; only its place in the topic is dropped. The question says that the tiles are kept.
+- A closed tab or app loses the draft, as in “My tiles”.
 
 ## Two windows
 
-Saving compares three states (`rebase`): where the draft began, the draft, and what is stored now. Changes to different topics are combined. If the same topic was changed in both windows, nothing is saved, a message says so, and a second tap on “Fertig” takes the version on the screen.
+Saving compares three states (`rebase`): where the draft began, the draft, and what is stored now. Changes to different topics are combined, and so are a new order in one window and other changes in the other. If the same topic was changed in both windows, or both sorted the topics differently, nothing is saved, a message says so, and a second tap on “Fertig” takes the version on the screen.
 
 ## Sets
 
-`PRESETS` in `src/lib/topics.ts`. A set is a list of ready-made topics to show. Applying it changes only their visibility; own topics, contents, order, home page, tile size, voice and language stay. The preview can be changed first, and “Undo” returns to the state before.
+On the screen they are called “templates” (Marc, 30.12.2026).
+
+`PRESETS` in `src/lib/topics.ts`. A set is a list of ready-made topics to show. Applying it changes only their visibility in the draft; own topics, contents, order, home page, tile size, voice and language stay. The preview can be changed first, lists the topics in the person’s own order, and “Undo” returns to the state before.
 
 The sets are editorial suggestions. They are not clinically validated, are not assigned to a severity of aphasia, and the app recommends none.
 
 ## Backup, recovery copy, reset
 
 - **Backup:** field `themen`, only if topics were ever changed. Older app versions ignore it. A file without it leaves the topics of the device alone. A file with it decides about every topic it could know; own topics that exist only on the device stay.
+- **Order in the backup:** a new backup always names the order, even if nobody has sorted anything (`withOrder`), so restoring it brings exactly this order back; own topics that exist only on the device follow at the end. A file without `order` is older and says nothing about it: the order of the device stays.
 - **Recovery copy in the apps:** part of the stored entries, and one of the entries that mark web storage as present (`OWN` in `native/web/copy.ts`).
 - **Delete my data:** removes own topics and own tiles from the others; which ready-made topics are shown is a setting and stays.
 - **Reset the whole app:** everything. **Reset start page:** topics are not touched.
@@ -80,8 +96,15 @@ A public board is something else and needs its own decision; see [boards.md](boa
 - Moving a tile: a tap on it opens “Up”, “Down” and “Remove from topic”. There is no dragging in this list, so nothing depends on a gesture.
 - The button reads “Add tiles (2)” instead of “Add 2 tiles”: the languages need up to three plural forms.
 - The categories have the names they already have in the app.
-- Topics themselves cannot be reordered; the work order asks for a stable order and gives no control for it.
 - A new own tile also stands at the end of the home page, as every own tile does. The page says so.
+
+## Decisions and deviations (30.12.2026)
+
+Marc’s decisions: one list for all topics; the order is set by the person and never changes by itself; “Fertig” in the list is the only place that saves; the visibility of a topic is switched only in the list; changed tiles look the same in every topic; public boards stay as they are.
+
+- While reordering, “Back” reads “Back” instead of “My tiles”: it leads to the list, not out of the page.
+- While reordering, the hint stays visible below the header, as in “My tiles”, unless the text is so large that too little would be left for the topics.
+- Creating a topic without a tile is allowed. It waits in the list with the note “No tiles yet” and appears in “More words” once it has one.
 
 ## Reasons and their limits
 
@@ -112,3 +135,4 @@ Better as own tiles: coffee, tea, water, breakfast, music, reading, garden, spor
 - Are the names of the four new topics and the sets understood? “Leisure and interests” and “Feelings and well-being” are abstract.
 - Who sets this up: the person alone, together, or somebody else for them? Does the person agree with the choice?
 - Is a set used as a starting point, or left as it is?
+- Is “Reorder” found, and is swapping by two taps understood without help?

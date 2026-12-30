@@ -180,6 +180,7 @@ export const ICON_PH = [
   'arrow-square-out-duotone',
   'arrow-up-bold',
   'arrow-down-bold',
+  'arrows-down-up-bold',
   'eye-slash-bold',
   'barbell',
   'bell-ringing',

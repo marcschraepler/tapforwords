@@ -11,7 +11,7 @@ import { migrateStartOrder, checkOrder, type Order } from './order';
 import { cleanCard, type Card } from './card';
 import { checkAppearance, type Appearance } from './appearance';
 import { checkSize, type TileSize } from './tile-size';
-import { checkTopics, type TopicConfig } from './topics';
+import { checkTopics, withOrder, type TopicConfig } from './topics';
 import { TEMPO_DEFAULT, tempoName, type Gender, type TempoName } from './voice';
 
 export const BACKUP_KIND = 'sprechhilfe-sicherung';
@@ -127,7 +127,7 @@ export function buildBackup(
     ...(appearance !== 'system' && { darstellung: appearance }),
     ...speech,
     ...(Object.keys(recordings).length > 0 && { aufnahmen: recordings }),
-    ...(topics && { themen: topics }),
+    ...(topics && { themen: withOrder(topics) }),
   };
 }
 

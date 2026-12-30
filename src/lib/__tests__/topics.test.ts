@@ -4,8 +4,8 @@ import { appContent, LANGUAGES } from '../app';
 import { BOARD_IDS, BOARD_TILES } from '../board-ids';
 import { isCustomUid } from '../board';
 import {
-  addTiles, allTopics, applySelection, checkTopics, deleteTopic, forgetTile, isOwnTopicId, loadTopics, mergeTopics, MORE_TOPIC_IDS, MORE_TOPIC_SYMBOLS, moveTile, newTopicId, NO_TOPICS, OWN_TOPIC_SYMBOL, ownTopics,
-  placesOf, PRESET_IDS, PRESETS, putBack, rebase, removeTile, replaceTile, resetTopic, sameTopics, setOwnTopic, setTiles, setVisible, shownTiles, TEMPLATE_IDS, TEMPLATE_TILES, toggleTile, TOPIC_NAME_MAX, topicOf, withoutOwn, type TopicConfig,
+  addTiles, allTopics, applySelection, checkTopics, deleteTopic, forgetTile, isOwnTopicId, loadTopics, isPersonal, mergeTopics, MORE_TOPIC_IDS, MORE_TOPIC_SYMBOLS, moveTile, moveTopic, newTopicId, NO_TOPICS, orderOf, OWN_TOPIC_SYMBOL, ownTopics,
+  placesOf, PRESET_IDS, PRESETS, putBack, rebase, removeTile, replaceTile, resetTopic, sameTopics, setOwnTopic, setTiles, setVisible, shownTiles, swapTopics, TEMPLATE_IDS, TEMPLATE_TILES, toggleTile, TOPIC_NAME_MAX, topicOf, withoutOwn, type TopicConfig,
 } from '../topics';
 import { TOPIC_TEXTS } from '../topic-texts';
 
@@ -128,6 +128,104 @@ describe('topics: changes', () => {
     expect(ownTopics(c)).toEqual([]);
     expect(topicOf(c, 'home')!.tiles).toEqual([...BOARD_TILES.home, 'schoen']);
     expect(topicOf(c, 'travel')!.visible).toBe(false);
+  });
+});
+
+describe('topics: the order', () => {
+  const start = [...BOARD_IDS, ...MORE_TOPIC_IDS];
+  const mixed = moveTopic(moveTopic(withGarden(), garden, 'hospital'), 'food', 'doctor');
+
+  it('of settings from before topics could be sorted stays exactly as it was', () => {
+    const before = checkTopics({ topics: [{ id: 't:b', name: 'B' }, { id: 'travel', on: false }, { id: 't:a', name: 'A' }] });
+    expect(before).not.toHaveProperty('order');
+    expect(orderOf(before)).toEqual([...start, 't:b', 't:a']);
+    expect(orderOf(setVisible(before, 'food', true))).toEqual(orderOf(before));
+  });
+
+  it('mixes ready-made and own topics freely: move over any distance, up and down, and swap', () => {
+    expect(orderOf(mixed).slice(0, 4)).toEqual([garden, 'hospital', 'food', 'doctor']);
+    expect(orderOf(moveTopic(NO_TOPICS, 'hospital', 'feelings'))).toEqual([...start.slice(1), 'hospital']);
+    expect(orderOf(moveTopic(NO_TOPICS, 'doctor', 'pharmacy')).slice(0, 3)).toEqual(['hospital', 'pharmacy', 'doctor']);
+    const swapped = swapTopics(withGarden(), garden, 'hospital');
+    expect([orderOf(swapped)[0], orderOf(swapped).at(-1)]).toEqual([garden, 'hospital']);
+    expect(swapTopics(swapped, 'hospital', garden).order).toEqual([...start, garden]);
+    for (const c of [moveTopic(mixed, garden, garden), moveTopic(mixed, 'nope', garden), swapTopics(mixed, garden, 'nope')]) expect(c).toBe(mixed);
+    expect(orderOf(again(mixed))).toEqual(orderOf(mixed));
+  });
+
+  it('is not touched by hiding, showing, renaming, a photo, other tiles, a reset or a set', () => {
+    let c = setVisible(setVisible(mixed, 'food', false), 'food', true);
+    c = setOwnTopic(c, garden, { name: 'Balkon', photo: 'data:image/jpeg;base64,/9j/' });
+    c = resetTopic(addTiles(setVisible(c, garden, false), 'home', ['schoen']), 'home');
+    for (const id of PRESET_IDS) c = applySelection(c, PRESETS[id]);
+    expect(orderOf(c)).toEqual(orderOf(mixed));
+    expect(orderOf(withoutOwn(mixed, isCustomUid))).toEqual(orderOf(mixed).filter((id) => id !== garden));
+  });
+
+  it('new topics go to the end, own ones as well as ready-made ones this order does not know yet', () => {
+    const added = setOwnTopic(mixed, 't:neu', { name: 'Neu' });
+    expect(orderOf(added)).toEqual([...orderOf(mixed), 't:neu']);
+    const older = checkTopics({ ...added, order: orderOf(added).filter((id) => id !== 'feelings') });
+    expect(orderOf(older)).toEqual([...orderOf(added).filter((id) => id !== 'feelings'), 'feelings']);
+  });
+
+  it('forgets deleted topics, shows none twice and keeps the place of topics from a newer version', () => {
+    const gone = deleteTopic(mixed, garden);
+    expect(gone.order).not.toContain(garden);
+    expect(orderOf(gone)).toEqual(orderOf(mixed).filter((id) => id !== garden));
+    const c = checkTopics({ topics: [{ id: 'music', on: true }], order: ['food', 'music', 'food', 't:weg', 7, '<b>', 'home'] });
+    expect(orderOf(c)).toEqual(['food', 'home', ...start.filter((id) => id !== 'food' && id !== 'home')]);
+    expect(moveTopic(c, 'home', 'food').order!.slice(0, 3)).toEqual(['home', 'food', 'music']);
+    for (const order of [7, 'x', {}, [], [null]]) expect(checkTopics({ topics: [], order })).toEqual(NO_TOPICS);
+  });
+
+  it('counts as a change, but sorting back does not', () => {
+    const moved = moveTopic(NO_TOPICS, 'food', 'hospital');
+    expect(sameTopics(moved, NO_TOPICS)).toBe(false);
+    expect(sameTopics(moveTopic(moved, 'food', 'leisure'), NO_TOPICS)).toBe(false);
+    expect(sameTopics(moveTopic(moved, 'food', 'conversation'), NO_TOPICS)).toBe(true);
+  });
+
+  it('two windows: independent changes are combined, two different orders are a conflict', () => {
+    const base = withGarden();
+    const sorted = moveTopic(base, garden, 'hospital');
+    const other = setVisible(setOwnTopic(deleteTopic(setOwnTopic(base, 't:x', { name: 'X' }), 't:x'), 't:neu', { name: 'Neu' }), 'doctor', false);
+    for (const [draft, latest] of [[sorted, other], [other, sorted]]) {
+      const { config, conflict } = rebase(base, draft, latest);
+      expect(conflict).toBe(false);
+      expect(orderOf(config)).toEqual([garden, ...start, 't:neu']);
+      expect(topicOf(config, 'doctor')!.visible).toBe(false);
+    }
+    const both = rebase(base, sorted, swapTopics(base, 'home', 'travel'));
+    expect(both.conflict).toBe(true);
+    expect(orderOf(both.config)).toEqual(orderOf(sorted));
+    expect(rebase(base, sorted, sorted).conflict).toBe(false);
+    expect(rebase(base, deleteTopic(base, garden), sorted).conflict).toBe(false);
+    // A new topic that was moved up at once keeps that place.
+    const first = moveTopic(setOwnTopic(base, 't:neu', { name: 'Neu' }), 't:neu', 'hospital');
+    expect(orderOf(rebase(base, first, setVisible(base, 'food', true)).config)[0]).toBe('t:neu');
+  });
+
+  it('a ready-made topic that is back in its original state keeps its place when it is saved', () => {
+    const base = setVisible(mixed, 'doctor', false);
+    expect(orderOf(rebase(base, setVisible(base, 'doctor', true), base).config)).toEqual(orderOf(mixed));
+  });
+
+  it('a draft that was undone completely changes nothing another window has stored', () => {
+    const latest = moveTopic(setVisible(mixed, 'doctor', false), 'leisure', 'hospital');
+    const { config, conflict } = rebase(mixed, mixed, latest);
+    expect(conflict).toBe(false);
+    expect(sameTopics(config, latest)).toBe(true);
+  });
+});
+
+describe('topics: personal tiles', () => {
+  it('a changed tile makes exactly the topics personal in which it stands', () => {
+    const personal = (c: TopicConfig, changed: string[]) => BOARD_IDS.filter((id) => isPersonal(topicOf(c, id)!, changed));
+    expect(personal(NO_TOPICS, [])).toEqual([]);
+    expect(personal(NO_TOPICS, ['traurig'])).toEqual(BOARD_IDS.filter((id) => BOARD_TILES[id].includes('traurig')));
+    expect(personal(NO_TOPICS, ['traurig'])).toContain('home');
+    expect(personal(moveTile(NO_TOPICS, 'travel', BOARD_TILES.travel[1], -1), [])).toEqual(['travel']);
   });
 });
 
