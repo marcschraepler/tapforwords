@@ -6,6 +6,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 - **Improved:** The help page “Write” now mentions “Find a word”, the button below the text field for when you cannot think of a word.
 - **Fixed:** On “Write”, the phone’s keyboard covered “Find a word” and “Clear”. The text field now makes room, so both stay visible above the keyboard.
+- **Fixed:** “Speak more slowly” under “Voice” made almost no difference. Tiles and sentences are now clearly slower when it is on. Your own recordings keep their natural speed.
 
 ## [1.24.0] - 2026-12-30
 

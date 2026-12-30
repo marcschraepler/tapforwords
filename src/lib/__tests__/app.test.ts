@@ -283,6 +283,8 @@ describe('Sprechhilfe: voice', () => {
 
   it('knows three speeds and falls back to normal on nonsense', () => {
     expect(TEMPO.normal).toBe(0.85);
+    // Below about a quarter, the switch “Langsamer sprechen” cannot be heard in short sentences.
+    expect(TEMPO.normal / TEMPO.langsam).toBeGreaterThanOrEqual(1.25);
     expect(tempoName('langsam')).toBe('langsam');
     expect(tempoName('wuppdich')).toBe('normal');
     expect(tempoName(null)).toBe('normal');

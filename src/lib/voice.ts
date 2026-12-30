@@ -9,8 +9,11 @@ import { ANDROID_BY_ID, APPLE_BY_ID, APPLE_BY_NAME, MICROSOFT_BY_NAME, type Gend
  * only voices the device itself provides count (`localService`).
  */
 
-/** About 150 words per minute is the preferred speed (Hux et al. 2020, PMID 31689376); some follow better when slower. */
-export const TEMPO = { langsam: 0.75, normal: 0.85, schneller: 1 } as const;
+/**
+ * About 150 words per minute is the preferred speed (Hux et al. 2020, PMID 31689376); some follow better when slower.
+ * “Langsam” needs a clear distance from “normal”: at 0.75 a short sentence took only 0.2 s longer, and nobody heard the switch.
+ */
+export const TEMPO = { langsam: 0.6, normal: 0.85, schneller: 1 } as const;
 export type TempoName = keyof typeof TEMPO;
 export const TEMPO_DEFAULT: TempoName = 'normal';
 
