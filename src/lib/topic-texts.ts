@@ -8,7 +8,7 @@ import type { MORE_TOPIC_IDS, PresetId } from './topics';
 type MoreTopicId = (typeof MORE_TOPIC_IDS)[number];
 
 export interface TopicTexts {
-  /** Row under “My tiles”, heading of the page and way back to it. */
+  /** Row in the settings, heading of the page and way back to it. */
   title: string;
   description: string;
   chooseSet: string;
@@ -60,7 +60,7 @@ export interface TopicTexts {
   /** {done} is the label of the button that saves. */
   conflict: string;
   notSaved: string;
-  /** Under “More words” without any topic. {mine} is “My tiles” in the settings. */
+  /** Under “More words” without any topic. {mine} is “My topics” in the settings. */
   noTopics: string;
   /** An open topic without a tile to show. */
   emptyTopic: string;

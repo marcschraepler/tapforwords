@@ -176,13 +176,13 @@ test('Paging: page 1 without „Zurück“, from page 2 with it; page number, �
   }
 });
 
-test('New tile in the tile management, also reachable via „Meine Kacheln“ in the settings', async ({ page }) => {
+test('New tile in the tile management, also reachable via „Meine Startseite“ in the settings', async ({ page }) => {
   await page.goto('/de/help/');
-  await page.getByRole('link', { name: 'Meine Kacheln' }).click();
+  await page.getByRole('link', { name: 'Meine Startseite' }).click();
   await expect(page.locator('[data-app-root]')).toHaveAttribute('data-app-mode', 'anordnen');
   const updated = page.locator('[data-app-tile-new]');
   await expect(updated).toBeVisible();
-  // “Neue Kachel” can lie where “Meine Kacheln” was tapped; within a second that counts as a double tap.
+  // “Neue Kachel” can lie where “Meine Startseite” was tapped; within a second that counts as a double tap.
   await page.waitForTimeout(1000);
   await updated.click();
   await page.locator('#app-new-sentence').fill('Mein Garten');

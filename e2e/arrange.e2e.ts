@@ -629,7 +629,7 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024]])
 
 test('settings opened directly: after “Fertig”, “Zurück” leads to the board and not out of the app', async ({ page }) => {
   await page.goto('/de/help/');
-  await page.getByRole('link', { name: 'Meine Kacheln' }).click();
+  await page.getByRole('link', { name: 'Meine Startseite' }).click();
   await expect(page.locator('[data-app-root]')).toHaveAttribute('data-app-mode', 'anordnen');
   await page.waitForTimeout(1000);
   await page.locator('[data-app-arrange-done]').click();
@@ -654,9 +654,9 @@ test('“Zurück” of the phone closes the list of hidden tiles only', async ({
   await expect(page).toHaveURL(/\/de\/help\/$/);
 });
 
-test('The way named in “My tiles” leads to editing: “Fertig”, start screen, tile, “Bearbeiten”', async ({ page }) => {
+test('The way named in “My start page” leads to editing: “Fertig”, start screen, tile, “Bearbeiten”', async ({ page }) => {
   await open(page);
-  await expect(page.locator('[data-app-arrange-intro]')).toHaveText('Kacheln erstellen und ordnen. Zum Bearbeiten auf der Startseite eine Kachel antippen, dann „Bearbeiten“.');
+  await expect(page.locator('[data-app-arrange-intro]')).toHaveText('Kachel auf der Startseite antippen, dann „Bearbeiten“.');
   await done(page);
   await toBoard(page);
   await openSheet(page, 'durst');

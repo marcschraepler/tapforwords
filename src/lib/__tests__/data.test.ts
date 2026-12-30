@@ -11,6 +11,7 @@ import { UPDATE_TEXTS } from '../update-texts';
 import { SETTINGS_TEXTS } from '../settings-texts';
 import { TILE_SHARE_TEXTS } from '../tile-share-texts';
 import { DRAW_TEXTS } from '../draw-texts';
+import { TOPIC_TEXTS } from '../topic-texts';
 
 /** Settings: the approved groups of AGENTS.md, “Settings information architecture”; „Meine Daten“ holds only backup, restore and reset. */
 const page = (path: string) => readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8');
@@ -23,7 +24,7 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     const dok = mainPart(f.pfade.hilfe);
     const groups = [...dok.querySelectorAll('.app-paths')];
     // A product decision, not a description of the page: if this fails, correct the page, or ask Marc first.
-    const customizing = [f.pfade.karteVerwalten, `${f.pfade.tafel}#kacheln-anordnen`];
+    const customizing = [f.pfade.karteVerwalten, `${f.pfade.tafel}#kacheln-anordnen`, f.pfade.themen];
     const preferences = [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung];
     const print = boardsPrintPath(language);
     expect(groups.map((g) => [...g.querySelectorAll('a')].map((a) => a.getAttribute('href')))).toEqual([
@@ -34,8 +35,8 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
       [f.pfade.anleitung, f.pfade.info],
     ]);
     // No entry outside the groups, none twice, and no switch or button smuggled in beside the rows.
-    expect(groups.map((g) => g.children.length)).toEqual([2, 3, 1, 1, 2]);
-    expect(dok.querySelectorAll('a, button, input, select, textarea')).toHaveLength(9);
+    expect(groups.map((g) => g.children.length)).toEqual([3, 3, 1, 1, 2]);
+    expect(dok.querySelectorAll('a, button, input, select, textarea')).toHaveLength(10);
     expect(dok.querySelectorAll(`a[href="${print}"]`)).toHaveLength(1);
     expect(dok.querySelectorAll('h2, h3')).toHaveLength(0);
     // The group names remain for screen readers.
@@ -44,7 +45,7 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     const names = dok.querySelectorAll('.app-paths a');
     const entry = (href: string) => dok.querySelector(`.app-paths a[href="${href}"]`)!;
     const named = (href: string) => entry(href).textContent!.trim();
-    expect(customizing.map(named)).toEqual([f.cardPage.heading, DRAW_TEXTS[language].mineTiles]);
+    expect(customizing.map(named)).toEqual([f.cardPage.heading, DRAW_TEXTS[language].myStartPage, TOPIC_TEXTS[language].title]);
     expect(named(f.pfade.sicherung)).toBe(DATA_TEXTS[language].titel);
     expect(named(print)).toBe(SETTINGS_TEXTS[language].printBoards);
     expect(entry(print).closest('.app-paths')!.className).toBe(entry(f.pfade.sicherung).closest('.app-paths')!.className);

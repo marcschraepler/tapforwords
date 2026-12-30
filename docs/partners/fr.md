@@ -67,7 +67,7 @@ Il s’agit d’un essai d’utilisation au quotidien, pas d’une étude cliniq
 3. Exprimer sa propre décision.
 4. Commencer une conversation.
 5. Utiliser une case personnelle.
-6. Créer ensemble une case personnelle : « Réglages », « Mes cases ».
+6. Créer ensemble une case personnelle : « Réglages », « Ma page d’accueil ».
 7. Préparer des cases sur un appareil : « Réglages », « Mes données », « Transmettre des cases ». Envoyer le fichier, par exemple par e-mail. Sur l’autre appareil : « Réglages », « Mes données », « Ajouter des cases ».
 8. Utiliser un tableau pour une situation, par exemple chez le médecin.
 9. Utiliser l’application sans Internet : l’ouvrir une fois avec Internet, puis activer le mode avion.

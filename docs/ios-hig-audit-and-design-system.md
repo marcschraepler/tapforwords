@@ -396,7 +396,7 @@ Replaces the bottom bar of section 23 and the "New tile" entry on the board. All
 - **Communication bar:** fixed at the bottom of every board page, part of the layout, no floating position, no animation. Order: **Write** (keyboard), **Draw** (pencil), gear (icon only, accessible name "Settings"). Write and Draw are equal neutral buttons (white surface, 1.5 px border, dark text, icon left of the label); the gear is a square in the quiet colour. When width or text size is tight, the icon moves above the label instead of truncating the word.
 - **Pagination:** replaced by section 25.
 - **One configuration entry:** the gear in the bottom bar is the only way to settings on communication pages. Settings has four groups: [My tiles, Print communication board] · [Voice, Language, Appearance] · [My data] · [Help, About] (replaced on 27.12.2026, section 37). "My tiles" carries no extra colour; position and its own group are enough.
-- **Tile management** (arrange mode) is the only place to create tiles: "New tile" sits above the tile size. It is reached from "My tiles" in Settings (`#kacheln-anordnen`); that link restores the board page that was open before (same return marker as "Back"). Done and Back lead to where it was opened from, see section 30. A tile saved in the editor stays even if the draft is discarded.
+- **Tile management** (arrange mode) is the only place to create tiles: "New tile" sits above the tile size. It is reached from "My start page" in Settings (`#kacheln-anordnen`); that link restores the board page that was open before (same return marker as "Back"). Done and Back lead to where it was opened from, see section 30. A tile saved in the editor stays even if the draft is discarded.
 - **Write view (21.12.2026):** title "Write", visible field label removed (kept for screen readers), the text field takes all free height. Below it: "Show and speak" (primary), then [Find a word | Clear] (eraser icon), then "Large keys" full width. "Share message" and "Save as tile" were removed from this view; the empty hint and the undo row after "Clear" sit inside the field, so nothing below moves. On iOS the field shrinks with `visualViewport` while the system keyboard is open so "Show and speak" stays visible; Android resizes the page itself.
 - **Draw page** (`draw/`): one canvas that fills the page between header and buttons: "Choose photo" on its own full-width row, below it "Start over" and "Undo". No tools, colours, gallery, export or recognition. Unavailable buttons stay visible and greyed out (`aria-disabled`).
   - Undo removes the last whole stroke. Clear asks nothing; Undo brings a cleared drawing back.
@@ -491,7 +491,7 @@ Marc's order of 25.12.2026. No new function; addresses, categories, tiles and st
 - **Exception:** the Ukrainian “Налаштування” breaks at a marked place up to about 344 px width and in the landscape rail. On 320 × 568 this costs the tiles 9 px of height; in every other language and size measured, the tile area is unchanged.
 - **Ready-made boards** have the same footer, Write · Settings · Draw (Marc, 27.12.2026; before, Settings was missing there and people looked for it). “Back” in the settings leads to the board they were opened from, on the same page, also after visiting a subpage.
 - **Name “More words”** instead of “Boards”, also as heading of the selection, way back from a ready-made board, app shortcut and in the help. “Boards” names how the app is built, not what the person gets. From the selection a plain “Back” leads to the personal board. Pages for professionals, search titles and the PDF list still say “boards”.
-- **Open:** the four-tile symbol of “More words” also stands for “My tiles” in the settings and for tiles in two other places; Marc chose it, the risk of confusion is untested.
+- **Open:** the four-tile symbol of “More words” also stands for “My start page” in the settings and for tiles in two other places; Marc chose it, the risk of confusion is untested.
 - **Open:** behind “More words” comes a choice of situations first, not a list of words. Whether people expect that is untested. The names in the languages other than German have not been checked by native speakers.
 
 ## 29. One place for printing (25.12.2026)
@@ -510,7 +510,7 @@ Follows the UX audit of the settings of 25.12.2026. No new function, no changed 
 ### Leaving a page: one contract
 
 - **The header is navigation, the bottom bar completes the task.** Every subpage, tile management included, has “Back” on the left and the page title. There is no “Cancel” in a page header any more; sheets keep theirs, because they are dialogs.
-- **Path:** board → Settings → My tiles → edit tile. **Done** stores size and order and leads to where the person came from: the settings, or the board after “Change position” in a tile. Opened directly by address, it leads to the settings, and “Back” there to the board.
+- **Path:** board → Settings → My start page → edit tile. **Done** stores size and order and leads to where the person came from: the settings, or the board after “Change position” in a tile. Opened directly by address, it leads to the settings, and “Back” there to the board.
 - **Back without changes** leads there at once. Swapping two tiles back is no change.
 - **Back with changes** asks “Close without saving?”: *Keep editing* is the main button, *Don’t save* the red one (plain words since section 32; before: “Discard changes?”). This replaces the decision of 20.12.2026 to drop the draft without asking. The question says that tiles stay: whatever was saved in the tile sheet is stored at once and is never part of the draft.
 - **Same question on every way out:** “Back” in the header, browser back, the back gesture, Android back, Escape, and links of the website header on wide screens. Browsers do not let a page cancel “back”, so an open draft lies on one extra history entry (`history-guard.ts`). It is added only after a change and removed on leaving. Reloading or closing the page still drops the draft.
@@ -578,7 +578,7 @@ From the consistency pass over all screens. No new function, address or storage 
 - **Say what a choice means, not only that there is one**, if older people may not know the word. “Appearance” therefore explains light and dark in one short sentence each (Marc, 26.12.2026).
 - **Look (`.app-intro`):** ordinary text, 17 pt, line height 1.6, on the common left edge, 1 rem above and below. No box, symbol, bold or grey, no extra heading.
 - **Without one:** pages whose first line already says it (story, professionals, research, legal pages, find a word, install, add voices, feedback, my card, and its editor since 30.12.2026) and dialogs with one task.
-- The sentence must be true for the page. “My tiles” therefore says where a tile is edited, because tapping one there swaps it. It names the button exactly as the button is called.
+- The sentence must be true for the page. “My start page” therefore says where a tile is edited, because tapping one there swaps it. It names the button exactly as the button is called.
 - `intro.test.ts` checks place, number and length in every language.
 
 ### Parts
@@ -674,7 +674,7 @@ Marc's decision of 27.12.2026. This is the reference for the groups of the setti
 
 | Group | Entries | Purpose |
 |---|---|---|
-| 1. Customization | My aphasia card, My tiles | Fit the person's own communication tools to them |
+| 1. Customization | My aphasia card, My start page, My topics | Fit the person's own communication tools to them |
 | 2. Preferences | Voice, Language, Appearance | How the app behaves from now on; each row shows its current value |
 | 3. Personal data | My data | Back up, restore, share and delete own content |
 | 4. Auxiliary action | Print boards | Do something once, with a result outside the app |
@@ -684,6 +684,7 @@ Marc's decision of 27.12.2026. This is the reference for the groups of the setti
 - **Print boards stands alone, directly after My data and before Help.** From 23.12. to 27.12.2026 it was in the first group, because the paper board is a way to communicate too. That sorted by topic instead of intention: between two rows for adapting, it read as one more thing to adapt.
 - **It stays directly in the settings**, without a further level, and is the only entry for printing there (section 29). The links on the public “About” page, for professionals and in “Design and evidence” stay.
 - **No visible headings.** Every group has a name for screen readers only; a group with one row has the name of that row. All groups look the same.
+- **Two entries instead of “My tiles” (Marc, 30.12.2026).** “My tiles” held two tasks: arranging the home page and choosing topics. “My start page” and “My topics” now stand side by side, one tap away, without a page in between and without a link from one to the other. The number of tiles per page stays in “My start page”, because its effect is visible there; it also applies to the topics. The address `#kacheln-anordnen` stays.
 - **Changes need Marc's explicit approval first**, with exact place and reason: another entry, group, order or name. People with aphasia find their way by place; a moved row has to be learned again. The tests in `data.test.ts` and `boards.e2e.ts` protect this decision.
 
 ## 38. A home page that can be small (27.12.2026)
@@ -696,7 +697,7 @@ Approved by Marc. 18 tiles on three pages are too much for some people, and the 
 - **“Add to start page”** stands in the corner of the large view of a ready-made board, where home tiles have “Edit”. The tile goes to the end, so learned places stay, and it stays on the board too. If it is on the home page, the same place says so as a status, not a button: a second tap must never remove a tile. Removing stays Edit, then Hide.
 - **No marks on the small tiles:** a check mark there can be read as “chosen” or “yes”. No selection mode in “More words”: a tap there always speaks.
 - **No buttons for all tiles at once** (Marc, 27.12.2026): neither “Hide all” nor “Show all”. Single tiles are hidden with Edit, then Hide. “Hidden tiles” lists only what somebody hid and is missing while there is nothing; the tiles a new device never showed are marked with `later` in the stored order. No tile is forced; Yes, No and Don’t know are always there.
-- **“Reset start page”** (27.12.2026) is a quiet line of text below the tiles in “My tiles”, with a full-size tap area: a device that was in use before keeps its 18 tiles, and bringing tiles back one by one was the only way to a small page. It shows the first six in their first order, applies at once and can be undone. Own tiles stay behind them, tile size stays. Hidden while the page already looks like that. For handing a device on there is section 39.
+- **“Reset start page”** (27.12.2026) is a quiet line of text below the tiles in “My start page”, with a full-size tap area: a device that was in use before keeps its 18 tiles, and bringing tiles back one by one was the only way to a small page. It shows the first six in their first order, applies at once and can be undone. Own tiles stay behind them, tile size stays. Hidden while the page already looks like that. For handing a device on there is section 39.
 - **Hospital board:** what the home page does not have comes first (`aufstehen`, `erklaeren`, `kalt`, `warm`). Pharmacy got `nicht-das` and `zeit` instead of `langsamer` and `danke-geduld` (both still under Travel), Office got `ja-oder-nein` instead of `mit-mir-reden` (still under Doctor). A sheet has room for nine.
 
 ## 39. Resetting the whole app (27.12.2026)
@@ -713,7 +714,7 @@ Approved by Marc, first of all for testing: a first start without reinstalling.
 
 Ordered by Marc. Architecture, data and open questions: [topics.md](topics.md).
 
-- **Entry:** one row “My topics” in “My tiles”, directly below “New tile”. No row in the settings, nothing new on the home page or in “More words”. With an unsaved arrangement the row asks first, like “Back”.
+- **Entry:** the row “My topics” in the settings, directly below “My start page” (section 37). “Back” leads to the settings. Nothing new on the home page or in “More words”.
 - **One list (Marc, 30.12.2026):** “New topic” and “Choose a template” form a group at the top, reachable without scrolling. Below stands one list of all topics, ready-made and own ones alike, under the heading “Topics”.
 - **Arranging** follows section 41, for the topics and for the tiles of a topic. There is no mode for it. The order never changes by itself.
 - **One page, several views:** list, topic, add tiles, category, picture, symbol, sets, preview. Title and “Back” name the view and where it leads, browser back and Escape do the same, and the focus goes to the title. Going back returns the focus to the row that was opened.
@@ -732,7 +733,7 @@ Ordered by Marc. Binding for every view in which a person puts something in orde
 - **Two change places, all others stay.** Tapping two grips one after the other and dragging one onto the other do the same. Nothing moves up, so learned positions stay learned. It works across pages.
 - **No mode, no “Sort” button.** The grips are there while editing and never while communicating.
 - **The chosen one** has a filled grip and a blue frame; a line above the list, which stays visible, says what to tap next. Tapping it again clears the choice. “Undo” takes back the last swap.
-- **Picture and name edit, the switch switches.** Neither ever starts sorting. In “My tiles” there is nothing else to do with a tile, so there the whole tile is the target.
+- **Picture and name edit, the switch switches.** Neither ever starts sorting. In “My start page” there is nothing else to do with a tile, so there the whole tile is the target.
 - **Finger:** hold for 200 ms, then drag; a swipe that starts on a grip scrolls. Many people with aphasia use only the left hand, whose thumb scrolls right where the grips are. With a mouse dragging starts at once. No result needs dragging.
 - **Keyboard and screen reader:** the grip is a button named “{name}: Change position” with a pressed state; the swap is announced, and the focus stays with the element that was chosen first.
 - **Size:** the grip of a row is at least 44 px wide and as high as the row. With very large text the switch moves below; nothing shrinks.
@@ -746,7 +747,7 @@ A: personal content the person arranges. B: choices in a fixed order. C: views a
 
 | View | Before | What it did | Arranging useful? | Change | Files |
 | --- | --- | --- | --- | --- | --- |
-| My tiles | A: tap two tiles or drag, dots on the right | swapped two | yes | dots on the left, common code, same mark for the chosen one | `arrange.ts`, `drag.ts`, `BoardPage.astro`, `AppLayout.astro` |
+| My start page | A: tap two tiles or drag, dots on the right | swapped two | yes | dots on the left, common code, same mark for the chosen one | `arrange.ts`, `drag.ts`, `BoardPage.astro`, `AppLayout.astro` |
 | My topics | A: “Reorder” opened a mode | tapping swapped, dragging moved everything in between | yes | mode and button gone, grip in every row, always swaps | `topics-page.ts`, `topics.ts`, `TopicsPage.astro`, `topic-texts.ts` |
 | Tiles of a topic | A: tile, then “Up” or “Down” | one place at a time; the dots were only decoration | yes | grip in every row, swaps across pages; “Up”, “Down” and the word beside every switch gone | the same |
 | Add tiles, categories, search | B: tick | fixed order of the library; chosen ones go to the end of the topic | no | none | `topics-page.ts` |
@@ -758,9 +759,9 @@ A: personal content the person arranges. B: choices in a fixed order. C: views a
 | Lock screen contents | B: tick | order of the card | in the card editor | follows the order of the person | `card.ts` |
 | Language, voice, appearance, tile size | B: choose one | languages by name, voices by quality | no | none | `voice.ts` |
 | Passing on and receiving tiles | B: tick | received ones go to the end | no | none | `tile-share` |
-| Home page | C | order from “My tiles” | in “My tiles” | none | `order.ts` |
+| Home page | C | order from “My start page” | in “My start page” | none | `order.ts` |
 | More words, personal topic | C | order from “My topics” | in “My topics” | none | `topic-board.ts` |
-| Print my board, PDF, native print | C | the same stored order as the home page | in “My tiles” | none, now tested | `board-print.ts` |
+| Print my board, PDF, native print | C | the same stored order as the home page | in “My start page” | none, now tested | `board-print.ts` |
 | Aphasia card, public card, picture, PDF, print, emergency text | C | order of the card; the emergency text puts the own request first on purpose | in the card editor | follow the order of the person | `card.ts`, `card-pdf.ts` |
 | Backup | C | carries both orders | – | none | `backup.ts` |
 | Public boards, their PDFs and QR codes | C | editorial order | no | none | `board-ids.ts` |

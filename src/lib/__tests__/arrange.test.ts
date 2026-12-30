@@ -73,7 +73,7 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
 
   it('starts via the anchor with title, hint and all tiles by page', async () => {
     await startImMode();
-    expect(q('.app-title').textContent).toBe(DRAW_TEXTS.de.mineTiles);
+    expect(q('.app-title').textContent).toBe(DRAW_TEXTS.de.myStartPage);
     expect(q('[data-app-arrange-text]').textContent).toBe(w.arrangeNotice);
     expect(q('[data-app-arrange]').hidden).toBe(false);
     expect(q('[data-app-overview]').hidden).toBe(false);

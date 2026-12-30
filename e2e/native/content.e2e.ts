@@ -16,7 +16,7 @@ test('settings: printing is a group of its own between “Meine Daten” and “
   await page.goto('/de/help/');
   const groups = page.locator('[data-app-settings]').getByRole('list');
   await expect(groups).toHaveCount(5);
-  expect(await groups.evaluateAll((all) => all.map((g) => g.querySelectorAll('a').length))).toEqual([2, 3, 1, 1, 2]);
+  expect(await groups.evaluateAll((all) => all.map((g) => g.querySelectorAll('a').length))).toEqual([3, 3, 1, 1, 2]);
   await expect(groups.nth(3).getByRole('link')).toHaveText('Tafeln drucken');
   await groups.nth(3).getByRole('link').click();
   await expect(page).toHaveURL(/\/de\/boards\/print\/$/);

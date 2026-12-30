@@ -60,14 +60,14 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{printBoard}', steps: ['Tippen Sie in den Einstellungen auf „{printBoard}“.', 'Wählen Sie „{printMine}“ oder eine der fertigen Tafeln.', 'Drucken Sie die Tafel.'], saetze: ['Auf jedem PDF steht ein QR-Code. Er öffnet die passende Tafel auf dem Smartphone.'] },
       ],
       hilfeEigene: [
-        { steps: ['Tippen Sie unten auf das Zahnrad „{settings}“ und dann auf „{mineTiles}“.', 'Tippen Sie auf „{neu}“.', 'Schreiben Sie ein Wort oder einen Satz. Sie können auch ein Foto auswählen.', 'Tippen Sie auf „{speichern}“.'] },
-        { titel: 'Kachel ändern oder löschen', steps: ['Tippen Sie auf der Tafel auf die Kachel.', 'Tippen Sie oben auf „{edit}“.', 'Ändern Sie den Text oder das Bild.', 'Tippen Sie auf „{speichern}“.'], saetze: ['Eigene Kacheln können Sie dort auch löschen. Die Kacheln der App können Sie ausblenden.', 'Ausgeblendete Kacheln holen Sie unter „{mineTiles}“ zurück.', 'Mit „{homeReset}“ zeigt die Startseite wieder die ersten sechs Kacheln. Eigene Kacheln bleiben.'] },
+        { steps: ['Tippen Sie unten auf das Zahnrad „{settings}“ und dann auf „{myStartPage}“.', 'Tippen Sie auf „{neu}“.', 'Schreiben Sie ein Wort oder einen Satz. Sie können auch ein Foto auswählen.', 'Tippen Sie auf „{speichern}“.'] },
+        { titel: 'Kachel ändern oder löschen', steps: ['Tippen Sie auf der Tafel auf die Kachel.', 'Tippen Sie oben auf „{edit}“.', 'Ändern Sie den Text oder das Bild.', 'Tippen Sie auf „{speichern}“.'], saetze: ['Eigene Kacheln können Sie dort auch löschen. Die Kacheln der App können Sie ausblenden.', 'Ausgeblendete Kacheln holen Sie unter „{myStartPage}“ zurück.', 'Mit „{homeReset}“ zeigt die Startseite wieder die ersten sechs Kacheln. Eigene Kacheln bleiben.'] },
         { titel: '{imageAdd}', saetze: ['Sie können eigene Fotos oder die Bilder der App verwenden.', 'Ein Foto kann auch ohne Text als Kachel gespeichert werden.', 'Am Computer können Sie ein kopiertes Bild auch einfügen: mit Strg + V, am Mac mit Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['Mit „{aufnehmen}“ können Sie oder ein vertrauter Mensch den Text selbst sprechen.'] },
         { titel: '{myData}', saetze: ['Ihre eigenen Kacheln bleiben auf diesem Gerät. In den Einstellungen unter „{myData}“ können Sie sie sichern und wiederherstellen.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Tippen Sie unten auf das Zahnrad „{settings}“.', 'Tippen Sie dann auf „{mineTiles}“.', 'Tippen Sie auf eine Kachel und dann auf eine zweite. Die beiden tauschen die Plätze.', 'Tippen Sie auf „{fertig}“, um Ihre Änderungen zu speichern.'], saetze: ['„{undo}“ nimmt die letzte Änderung zurück.', 'Sie können eine Kachel auch mit dem Finger auf eine andere ziehen.', 'Unter „{perPage}“ wählen Sie, wie groß die Kacheln sind.', 'Mit „{back}“ verlassen Sie die Seite. Haben Sie etwas geändert, fragt die App vorher nach. Neue Kacheln bleiben gespeichert.'] },
+        { steps: ['Tippen Sie unten auf das Zahnrad „{settings}“.', 'Tippen Sie dann auf „{myStartPage}“.', 'Tippen Sie auf eine Kachel und dann auf eine zweite. Die beiden tauschen die Plätze.', 'Tippen Sie auf „{fertig}“, um Ihre Änderungen zu speichern.'], saetze: ['„{undo}“ nimmt die letzte Änderung zurück.', 'Sie können eine Kachel auch mit dem Finger auf eine andere ziehen.', 'Unter „{perPage}“ wählen Sie, wie groß die Kacheln sind.', 'Mit „{back}“ verlassen Sie die Seite. Haben Sie etwas geändert, fragt die App vorher nach. Neue Kacheln bleiben gespeichert.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Tippen Sie unten auf „{schreiben}“.', 'Schreiben Sie, was Sie sagen möchten.', 'Tippen Sie auf „{showSpeak}“. Die App zeigt den Text groß und liest ihn vor.'], saetze: ['„{largeKeys}“ zeigt große Buchstaben statt der normalen Tastatur.'] },
@@ -120,14 +120,14 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{printBoard}', steps: ['In the settings, tap “{printBoard}”.', 'Choose “{printMine}” or one of the ready-to-use boards.', 'Print the board.'], saetze: ['Every PDF has a QR code. It opens the matching board on a smartphone.'] },
       ],
       hilfeEigene: [
-        { steps: ['Tap the gear “{settings}” at the bottom, then tap “{mineTiles}”.', 'Tap “{neu}”.', 'Write a word or a sentence. You can also choose a photo.', 'Tap “{speichern}”.'] },
-        { titel: 'Edit or delete a tile', steps: ['Tap the tile on the board.', 'Tap “{edit}” at the top.', 'Change the text or the picture.', 'Tap “{speichern}”.'], saetze: ['You can also delete your own tiles there. You can hide the tiles of the app.', 'Bring hidden tiles back under “{mineTiles}”.', '“{homeReset}” shows the first six tiles on the start page again. Your own tiles stay.'] },
+        { steps: ['Tap the gear “{settings}” at the bottom, then tap “{myStartPage}”.', 'Tap “{neu}”.', 'Write a word or a sentence. You can also choose a photo.', 'Tap “{speichern}”.'] },
+        { titel: 'Edit or delete a tile', steps: ['Tap the tile on the board.', 'Tap “{edit}” at the top.', 'Change the text or the picture.', 'Tap “{speichern}”.'], saetze: ['You can also delete your own tiles there. You can hide the tiles of the app.', 'Bring hidden tiles back under “{myStartPage}”.', '“{homeReset}” shows the first six tiles on the start page again. Your own tiles stay.'] },
         { titel: '{imageAdd}', saetze: ['You can use your own photos or the pictures in the app.', 'A photo can also be saved as a tile without any text.', 'On a computer, you can also paste a copied picture: with Ctrl + V, or Cmd + V on a Mac.'] },
         { titel: '{aufnehmen}', saetze: ['With “{aufnehmen}”, you or someone close to you can speak the text yourselves.'] },
         { titel: '{myData}', saetze: ['Your own tiles stay on this device. You can back them up and restore them in the settings under “{myData}”.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Tap the gear “{settings}” at the bottom.', 'Then tap “{mineTiles}”.', 'Tap one tile, then a second one. The two swap places.', 'Tap “{fertig}” to save your changes.'], saetze: ['“{undo}” takes back the last change.', 'You can also drag a tile onto another one with your finger.', 'Under “{perPage}” you choose how large the tiles are.', '“{back}” leaves the page. If you changed something, the app asks first. New tiles stay saved.'] },
+        { steps: ['Tap the gear “{settings}” at the bottom.', 'Then tap “{myStartPage}”.', 'Tap one tile, then a second one. The two swap places.', 'Tap “{fertig}” to save your changes.'], saetze: ['“{undo}” takes back the last change.', 'You can also drag a tile onto another one with your finger.', 'Under “{perPage}” you choose how large the tiles are.', '“{back}” leaves the page. If you changed something, the app asks first. New tiles stay saved.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Tap “{schreiben}” at the bottom.', 'Write what you want to say.', 'Tap “{showSpeak}”. The app shows the text large and reads it aloud.'], saetze: ['“{largeKeys}” shows large letters instead of the standard keyboard.'] },
@@ -180,14 +180,14 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{printBoard}', steps: ['Dans les réglages, touchez « {printBoard} ».', 'Choisissez « {printMine} » ou l’un des tableaux prêts à l’emploi.', 'Imprimez le tableau.'], saetze: ['Chaque PDF contient un code QR. Il ouvre le tableau correspondant sur un smartphone.'] },
       ],
       hilfeEigene: [
-        { steps: ['Touchez la roue dentée « {settings} » en bas, puis « {mineTiles} ».', 'Touchez « {neu} ».', 'Écrivez un mot ou une phrase. Vous pouvez aussi choisir une photo.', 'Touchez « {speichern} ».'] },
-        { titel: 'Modifier ou supprimer une case', steps: ['Touchez la case sur le tableau.', 'Touchez « {edit} » en haut.', 'Changez le texte ou l’image.', 'Touchez « {speichern} ».'], saetze: ['Vous pouvez aussi y supprimer vos propres cases. Les cases de l’application peuvent être masquées.', 'Vous retrouvez les cases masquées sous « {mineTiles} ».', '« {homeReset} » affiche de nouveau les six premières cases à l’accueil. Vos propres cases restent.'] },
+        { steps: ['Touchez la roue dentée « {settings} » en bas, puis « {myStartPage} ».', 'Touchez « {neu} ».', 'Écrivez un mot ou une phrase. Vous pouvez aussi choisir une photo.', 'Touchez « {speichern} ».'] },
+        { titel: 'Modifier ou supprimer une case', steps: ['Touchez la case sur le tableau.', 'Touchez « {edit} » en haut.', 'Changez le texte ou l’image.', 'Touchez « {speichern} ».'], saetze: ['Vous pouvez aussi y supprimer vos propres cases. Les cases de l’application peuvent être masquées.', 'Vous retrouvez les cases masquées sous « {myStartPage} ».', '« {homeReset} » affiche de nouveau les six premières cases à l’accueil. Vos propres cases restent.'] },
         { titel: '{imageAdd}', saetze: ['Vous pouvez utiliser vos photos ou les images de l’application.', 'Une photo sans texte peut aussi être une case.', 'Sur un ordinateur, vous pouvez aussi coller une image copiée : avec Ctrl + V, ou Cmd + V sur un Mac.'] },
         { titel: '{aufnehmen}', saetze: ['Avec « {aufnehmen} », vous ou un proche pouvez enregistrer le texte de votre propre voix.'] },
         { titel: '{myData}', saetze: ['Vos propres cases restent sur cet appareil. Vous pouvez les sauvegarder et les restaurer dans les réglages, sous « {myData} ».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Touchez la roue dentée « {settings} » en bas.', 'Touchez ensuite « {mineTiles} ».', 'Touchez une case, puis une deuxième. Elles échangent leurs places.', 'Touchez « {fertig} » pour enregistrer vos changements.'], saetze: ['« {undo} » annule le dernier changement.', 'Vous pouvez aussi faire glisser une case sur une autre avec le doigt.', 'Sous « {perPage} », vous choisissez la taille des cases.', '« {back} » quitte la page. Si vous avez changé quelque chose, l’application vous pose d’abord la question. Les nouvelles cases restent enregistrées.'] },
+        { steps: ['Touchez la roue dentée « {settings} » en bas.', 'Touchez ensuite « {myStartPage} ».', 'Touchez une case, puis une deuxième. Elles échangent leurs places.', 'Touchez « {fertig} » pour enregistrer vos changements.'], saetze: ['« {undo} » annule le dernier changement.', 'Vous pouvez aussi faire glisser une case sur une autre avec le doigt.', 'Sous « {perPage} », vous choisissez la taille des cases.', '« {back} » quitte la page. Si vous avez changé quelque chose, l’application vous pose d’abord la question. Les nouvelles cases restent enregistrées.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Touchez « {schreiben} » en bas.', 'Écrivez ce que vous voulez dire.', 'Touchez « {showSpeak} ». L’application affiche le texte en grand et le lit.'], saetze: ['« {largeKeys} » affiche de grandes lettres à la place du clavier normal.'] },
@@ -240,14 +240,14 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{printBoard}', steps: ['Nelle impostazioni tocchi «{printBoard}».', 'Scelga «{printMine}» o una delle tavole pronte all’uso.', 'Stampi la tavola.'], saetze: ['Ogni PDF ha un codice QR. Apre la tavola corrispondente sullo smartphone.'] },
       ],
       hilfeEigene: [
-        { steps: ['Tocchi in basso l’ingranaggio «{settings}» e poi «{mineTiles}».', 'Tocchi «{neu}».', 'Scriva una parola o una frase. Può anche scegliere una foto.', 'Tocchi «{speichern}».'] },
-        { titel: 'Modificare o eliminare una casella', steps: ['Tocchi la casella sulla tavola.', 'Tocchi «{edit}» in alto.', 'Cambi il testo o l’immagine.', 'Tocchi «{speichern}».'], saetze: ['Lì può anche eliminare le Sue caselle. Le caselle dell’app si possono nascondere.', 'Ritrova le caselle nascoste in «{mineTiles}».', '«{homeReset}» mostra di nuovo le prime sei caselle nella pagina iniziale. Le Sue caselle restano.'] },
+        { steps: ['Tocchi in basso l’ingranaggio «{settings}» e poi «{myStartPage}».', 'Tocchi «{neu}».', 'Scriva una parola o una frase. Può anche scegliere una foto.', 'Tocchi «{speichern}».'] },
+        { titel: 'Modificare o eliminare una casella', steps: ['Tocchi la casella sulla tavola.', 'Tocchi «{edit}» in alto.', 'Cambi il testo o l’immagine.', 'Tocchi «{speichern}».'], saetze: ['Lì può anche eliminare le Sue caselle. Le caselle dell’app si possono nascondere.', 'Ritrova le caselle nascoste in «{myStartPage}».', '«{homeReset}» mostra di nuovo le prime sei caselle nella pagina iniziale. Le Sue caselle restano.'] },
         { titel: '{imageAdd}', saetze: ['Può usare le Sue foto o le immagini dell’app.', 'Anche una foto senza testo può diventare una casella.', 'Al computer può anche incollare un’immagine copiata: con Ctrl + V, sul Mac con Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['Con «{aufnehmen}» Lei o una persona cara potete dire il testo con la vostra voce.'] },
         { titel: '{myData}', saetze: ['Le Sue caselle restano su questo dispositivo. Può farne una copia e ripristinarla nelle impostazioni, in «{myData}».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Tocchi in basso l’ingranaggio «{settings}».', 'Poi tocchi «{mineTiles}».', 'Tocchi una casella e poi una seconda. Le due si scambiano di posto.', 'Tocchi «{fertig}» per salvare le modifiche.'], saetze: ['«{undo}» annulla l’ultima modifica.', 'Può anche trascinare una casella su un’altra con il dito.', 'In «{perPage}» sceglie quanto sono grandi le caselle.', 'Con «{back}» lascia la pagina. Se ha cambiato qualcosa, l’app prima chiede conferma. Le nuove caselle restano salvate.'] },
+        { steps: ['Tocchi in basso l’ingranaggio «{settings}».', 'Poi tocchi «{myStartPage}».', 'Tocchi una casella e poi una seconda. Le due si scambiano di posto.', 'Tocchi «{fertig}» per salvare le modifiche.'], saetze: ['«{undo}» annulla l’ultima modifica.', 'Può anche trascinare una casella su un’altra con il dito.', 'In «{perPage}» sceglie quanto sono grandi le caselle.', 'Con «{back}» lascia la pagina. Se ha cambiato qualcosa, l’app prima chiede conferma. Le nuove caselle restano salvate.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Tocchi «{schreiben}» in basso.', 'Scriva quello che vuole dire.', 'Tocchi «{showSpeak}». L’app mostra il testo in grande e lo legge.'], saetze: ['«{largeKeys}» mostra lettere grandi al posto della tastiera normale.'] },
@@ -300,14 +300,14 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{printBoard}', steps: ['En los ajustes, toque «{printBoard}».', 'Elija «{printMine}» o uno de los tableros listos para usar.', 'Imprima el tablero.'], saetze: ['Cada PDF tiene un código QR. Abre el tablero correspondiente en el teléfono.'] },
       ],
       hilfeEigene: [
-        { steps: ['Toque abajo la rueda dentada «{settings}» y luego «{mineTiles}».', 'Toque «{neu}».', 'Escriba una palabra o una frase. También puede elegir una foto.', 'Toque «{speichern}».'] },
-        { titel: 'Editar o eliminar una casilla', steps: ['Toque la casilla en el tablero.', 'Toque «{edit}» arriba.', 'Cambie el texto o la imagen.', 'Toque «{speichern}».'], saetze: ['Allí también puede eliminar sus propias casillas. Las casillas de la app se pueden ocultar.', 'Recupere las casillas ocultas en «{mineTiles}».', '«{homeReset}» muestra de nuevo las seis primeras casillas en inicio. Sus casillas propias se conservan.'] },
+        { steps: ['Toque abajo la rueda dentada «{settings}» y luego «{myStartPage}».', 'Toque «{neu}».', 'Escriba una palabra o una frase. También puede elegir una foto.', 'Toque «{speichern}».'] },
+        { titel: 'Editar o eliminar una casilla', steps: ['Toque la casilla en el tablero.', 'Toque «{edit}» arriba.', 'Cambie el texto o la imagen.', 'Toque «{speichern}».'], saetze: ['Allí también puede eliminar sus propias casillas. Las casillas de la app se pueden ocultar.', 'Recupere las casillas ocultas en «{myStartPage}».', '«{homeReset}» muestra de nuevo las seis primeras casillas en inicio. Sus casillas propias se conservan.'] },
         { titel: '{imageAdd}', saetze: ['Puede usar sus fotos o las imágenes de la app.', 'Una foto sin texto también puede ser una casilla.', 'En un ordenador también puede pegar una imagen copiada: con Ctrl + V, o Cmd + V en un Mac.'] },
         { titel: '{aufnehmen}', saetze: ['Con «{aufnehmen}», usted o una persona cercana puede decir el texto con su voz.'] },
         { titel: '{myData}', saetze: ['Sus propias casillas se quedan en este dispositivo. Puede hacer una copia y restaurarla en los ajustes, en «{myData}».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Toque abajo la rueda dentada «{settings}».', 'Luego toque «{mineTiles}».', 'Toque una casilla y después otra. Las dos cambian de sitio.', 'Toque «{fertig}» para guardar los cambios.'], saetze: ['«{undo}» deshace el último cambio.', 'También puede arrastrar una casilla sobre otra con el dedo.', 'En «{perPage}» elige el tamaño de las casillas.', 'Con «{back}» sale de la página. Si ha cambiado algo, la app pregunta antes. Las casillas nuevas siguen guardadas.'] },
+        { steps: ['Toque abajo la rueda dentada «{settings}».', 'Luego toque «{myStartPage}».', 'Toque una casilla y después otra. Las dos cambian de sitio.', 'Toque «{fertig}» para guardar los cambios.'], saetze: ['«{undo}» deshace el último cambio.', 'También puede arrastrar una casilla sobre otra con el dedo.', 'En «{perPage}» elige el tamaño de las casillas.', 'Con «{back}» sale de la página. Si ha cambiado algo, la app pregunta antes. Las casillas nuevas siguen guardadas.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Toque «{schreiben}» abajo.', 'Escriba lo que quiere decir.', 'Toque «{showSpeak}». La app muestra el texto en grande y lo lee.'], saetze: ['«{largeKeys}» muestra letras grandes en lugar del teclado normal.'] },
@@ -360,14 +360,14 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{printBoard}', steps: ['Nos ajustes, toque em «{printBoard}».', 'Escolha «{printMine}» ou uma das pranchas prontas.', 'Imprima a prancha.'], saetze: ['Cada PDF tem um código QR. Ele abre a prancha correspondente no celular.'] },
       ],
       hilfeEigene: [
-        { steps: ['Toque na engrenagem «{settings}» na parte de baixo e depois em «{mineTiles}».', 'Toque em «{neu}».', 'Escreva uma palavra ou uma frase. Você também pode escolher uma foto.', 'Toque em «{speichern}».'] },
-        { titel: 'Editar ou apagar um bloco', steps: ['Toque no bloco na prancha.', 'Toque em «{edit}» no alto.', 'Mude o texto ou a imagem.', 'Toque em «{speichern}».'], saetze: ['Ali você também pode apagar os seus próprios blocos. Os blocos do app podem ser ocultados.', 'Recupere os blocos ocultos em «{mineTiles}».', '«{homeReset}» mostra de novo os seis primeiros blocos na página inicial. Seus próprios blocos continuam.'] },
+        { steps: ['Toque na engrenagem «{settings}» na parte de baixo e depois em «{myStartPage}».', 'Toque em «{neu}».', 'Escreva uma palavra ou uma frase. Você também pode escolher uma foto.', 'Toque em «{speichern}».'] },
+        { titel: 'Editar ou apagar um bloco', steps: ['Toque no bloco na prancha.', 'Toque em «{edit}» no alto.', 'Mude o texto ou a imagem.', 'Toque em «{speichern}».'], saetze: ['Ali você também pode apagar os seus próprios blocos. Os blocos do app podem ser ocultados.', 'Recupere os blocos ocultos em «{myStartPage}».', '«{homeReset}» mostra de novo os seis primeiros blocos na página inicial. Seus próprios blocos continuam.'] },
         { titel: '{imageAdd}', saetze: ['Você pode usar suas fotos ou as imagens do app.', 'Uma foto sem texto também pode ser um bloco.', 'No computador, você também pode colar uma imagem copiada: com Ctrl + V, ou Cmd + V no Mac.'] },
         { titel: '{aufnehmen}', saetze: ['Com «{aufnehmen}», você ou alguém próximo pode dizer o texto com a própria voz.'] },
         { titel: '{myData}', saetze: ['Seus próprios blocos ficam neste dispositivo. Você pode fazer backup e restaurá-los nos ajustes, em «{myData}».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Toque na engrenagem «{settings}» na parte de baixo.', 'Depois toque em «{mineTiles}».', 'Toque em um bloco e depois em outro. Os dois trocam de lugar.', 'Toque em «{fertig}» para salvar as mudanças.'], saetze: ['«{undo}» desfaz a última mudança.', 'Você também pode arrastar um bloco até outro com o dedo.', 'Em «{perPage}» você escolhe o tamanho dos blocos.', 'Com «{back}» você sai da página. Se mudou algo, o app pergunta antes. Os blocos novos continuam salvos.'] },
+        { steps: ['Toque na engrenagem «{settings}» na parte de baixo.', 'Depois toque em «{myStartPage}».', 'Toque em um bloco e depois em outro. Os dois trocam de lugar.', 'Toque em «{fertig}» para salvar as mudanças.'], saetze: ['«{undo}» desfaz a última mudança.', 'Você também pode arrastar um bloco até outro com o dedo.', 'Em «{perPage}» você escolhe o tamanho dos blocos.', 'Com «{back}» você sai da página. Se mudou algo, o app pergunta antes. Os blocos novos continuam salvos.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Toque em «{schreiben}» embaixo.', 'Escreva o que você quer dizer.', 'Toque em «{showSpeak}». O app mostra o texto grande e lê em voz alta.'], saetze: ['«{largeKeys}» mostra letras grandes no lugar do teclado normal.'] },
@@ -420,14 +420,14 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{printBoard}', steps: ['Tik in de instellingen op ‘{printBoard}’.', 'Kies ‘{printMine}’ of een van de kant-en-klare borden.', 'Print het bord.'], saetze: ['Op elke pdf staat een QR-code. Die opent het juiste bord op de smartphone.'] },
       ],
       hilfeEigene: [
-        { steps: ['Tik onderaan op het tandwiel ‘{settings}’ en dan op ‘{mineTiles}’.', 'Tik op ‘{neu}’.', 'Schrijf een woord of een zin. U kunt ook een foto kiezen.', 'Tik op ‘{speichern}’.'] },
-        { titel: 'Een tegel wijzigen of verwijderen', steps: ['Tik op het bord op de tegel.', 'Tik bovenaan op ‘{edit}’.', 'Wijzig de tekst of de afbeelding.', 'Tik op ‘{speichern}’.'], saetze: ['Daar kunt u uw eigen tegels ook verwijderen. De tegels van de app kunt u verbergen.', 'Verborgen tegels haalt u terug bij ‘{mineTiles}’.', '‘{homeReset}’ toont weer de eerste zes tegels op de startpagina. Uw eigen tegels blijven.'] },
+        { steps: ['Tik onderaan op het tandwiel ‘{settings}’ en dan op ‘{myStartPage}’.', 'Tik op ‘{neu}’.', 'Schrijf een woord of een zin. U kunt ook een foto kiezen.', 'Tik op ‘{speichern}’.'] },
+        { titel: 'Een tegel wijzigen of verwijderen', steps: ['Tik op het bord op de tegel.', 'Tik bovenaan op ‘{edit}’.', 'Wijzig de tekst of de afbeelding.', 'Tik op ‘{speichern}’.'], saetze: ['Daar kunt u uw eigen tegels ook verwijderen. De tegels van de app kunt u verbergen.', 'Verborgen tegels haalt u terug bij ‘{myStartPage}’.', '‘{homeReset}’ toont weer de eerste zes tegels op de startpagina. Uw eigen tegels blijven.'] },
         { titel: '{imageAdd}', saetze: ['U kunt eigen foto’s of de plaatjes van de app gebruiken.', 'Een foto zonder tekst kan ook een tegel zijn.', 'Op een computer kunt u een gekopieerd plaatje ook plakken: met Ctrl + V, op een Mac met Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['Met ‘{aufnehmen}’ kunt u of een naaste de tekst zelf inspreken.'] },
         { titel: '{myData}', saetze: ['Uw eigen tegels blijven op dit apparaat. In de instellingen kunt u bij ‘{myData}’ een back-up maken en terugzetten.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Tik onderaan op het tandwiel ‘{settings}’.', 'Tik dan op ‘{mineTiles}’.', 'Tik op een tegel en dan op een tweede. De twee wisselen van plaats.', 'Tik op ‘{fertig}’ om uw wijzigingen op te slaan.'], saetze: ['‘{undo}’ draait de laatste wijziging terug.', 'U kunt een tegel ook met uw vinger naar een andere slepen.', 'Bij ‘{perPage}’ kiest u hoe groot de tegels zijn.', 'Met ‘{back}’ verlaat u de pagina. Hebt u iets gewijzigd, dan vraagt de app het eerst. Nieuwe tegels blijven bewaard.'] },
+        { steps: ['Tik onderaan op het tandwiel ‘{settings}’.', 'Tik dan op ‘{myStartPage}’.', 'Tik op een tegel en dan op een tweede. De twee wisselen van plaats.', 'Tik op ‘{fertig}’ om uw wijzigingen op te slaan.'], saetze: ['‘{undo}’ draait de laatste wijziging terug.', 'U kunt een tegel ook met uw vinger naar een andere slepen.', 'Bij ‘{perPage}’ kiest u hoe groot de tegels zijn.', 'Met ‘{back}’ verlaat u de pagina. Hebt u iets gewijzigd, dan vraagt de app het eerst. Nieuwe tegels blijven bewaard.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Tik onderaan op ‘{schreiben}’.', 'Schrijf wat u wilt zeggen.', 'Tik op ‘{showSpeak}’. De app toont de tekst groot en leest hem voor.'], saetze: ['‘{largeKeys}’ toont grote letters in plaats van het gewone toetsenbord.'] },
@@ -480,14 +480,14 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{printBoard}', steps: ['Tryck på ”{printBoard}” i inställningarna.', 'Välj ”{printMine}” eller någon av de färdiga tavlorna.', 'Skriv ut tavlan.'], saetze: ['Varje PDF har en QR-kod. Den öppnar rätt tavla i telefonen.'] },
       ],
       hilfeEigene: [
-        { steps: ['Tryck på kugghjulet ”{settings}” längst ner och sedan på ”{mineTiles}”.', 'Tryck på ”{neu}”.', 'Skriv ett ord eller en mening. Du kan också välja ett foto.', 'Tryck på ”{speichern}”.'] },
-        { titel: 'Ändra eller ta bort en ruta', steps: ['Tryck på rutan på tavlan.', 'Tryck på ”{edit}” högst upp.', 'Ändra texten eller bilden.', 'Tryck på ”{speichern}”.'], saetze: ['Där kan du också ta bort dina egna rutor. Appens rutor kan du dölja.', 'Dolda rutor hämtar du tillbaka under ”{mineTiles}”.', '”{homeReset}” visar de första sex rutorna på startsidan igen. Dina egna rutor finns kvar.'] },
+        { steps: ['Tryck på kugghjulet ”{settings}” längst ner och sedan på ”{myStartPage}”.', 'Tryck på ”{neu}”.', 'Skriv ett ord eller en mening. Du kan också välja ett foto.', 'Tryck på ”{speichern}”.'] },
+        { titel: 'Ändra eller ta bort en ruta', steps: ['Tryck på rutan på tavlan.', 'Tryck på ”{edit}” högst upp.', 'Ändra texten eller bilden.', 'Tryck på ”{speichern}”.'], saetze: ['Där kan du också ta bort dina egna rutor. Appens rutor kan du dölja.', 'Dolda rutor hämtar du tillbaka under ”{myStartPage}”.', '”{homeReset}” visar de första sex rutorna på startsidan igen. Dina egna rutor finns kvar.'] },
         { titel: '{imageAdd}', saetze: ['Du kan använda egna foton eller bilderna i appen.', 'Ett foto utan text kan också vara en ruta.', 'På en dator kan du också klistra in en kopierad bild: med Ctrl + V, på en Mac med Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['Med ”{aufnehmen}” kan du eller en närstående själv läsa in texten.'] },
         { titel: '{myData}', saetze: ['Dina egna rutor stannar på den här enheten. I inställningarna under ”{myData}” kan du säkerhetskopiera och återställa dem.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Tryck på kugghjulet ”{settings}” längst ner.', 'Tryck sedan på ”{mineTiles}”.', 'Tryck på en ruta och sedan på en annan. De två byter plats.', 'Tryck på ”{fertig}” för att spara ändringarna.'], saetze: ['”{undo}” tar tillbaka den senaste ändringen.', 'Du kan också dra en ruta till en annan med fingret.', 'Under ”{perPage}” väljer du hur stora rutorna är.', 'Med ”{back}” lämnar du sidan. Har du ändrat något frågar appen först. Nya rutor är kvar.'] },
+        { steps: ['Tryck på kugghjulet ”{settings}” längst ner.', 'Tryck sedan på ”{myStartPage}”.', 'Tryck på en ruta och sedan på en annan. De två byter plats.', 'Tryck på ”{fertig}” för att spara ändringarna.'], saetze: ['”{undo}” tar tillbaka den senaste ändringen.', 'Du kan också dra en ruta till en annan med fingret.', 'Under ”{perPage}” väljer du hur stora rutorna är.', 'Med ”{back}” lämnar du sidan. Har du ändrat något frågar appen först. Nya rutor är kvar.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Tryck på ”{schreiben}” längst ner.', 'Skriv det du vill säga.', 'Tryck på ”{showSpeak}”. Appen visar texten stort och läser upp den.'], saetze: ['”{largeKeys}” visar stora bokstäver i stället för det vanliga tangentbordet.'] },
@@ -540,14 +540,14 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{printBoard}', steps: ['W ustawieniach dotknij „{printBoard}”.', 'Wybierz „{printMine}” lub jedną z gotowych tablic.', 'Wydrukuj tablicę.'], saetze: ['W każdym pliku PDF jest kod QR. Otwiera on właściwą tablicę na smartfonie.'] },
       ],
       hilfeEigene: [
-        { steps: ['Dotknij na dole koła zębatego „{settings}”, a potem „{mineTiles}”.', 'Dotknij „{neu}”.', 'Napisz słowo lub zdanie. Możesz też wybrać zdjęcie.', 'Dotknij „{speichern}”.'] },
-        { titel: 'Jak zmienić lub usunąć kafelek', steps: ['Dotknij kafelka na tablicy.', 'Dotknij „{edit}” u góry.', 'Zmień tekst lub obrazek.', 'Dotknij „{speichern}”.'], saetze: ['Tam możesz też usunąć własne kafelki. Kafelki aplikacji można ukryć.', 'Ukryte kafelki przywrócisz w „{mineTiles}”.', '„{homeReset}” znów pokazuje na stronie startowej pierwsze sześć kafelków. Własne kafelki zostają.'] },
+        { steps: ['Dotknij na dole koła zębatego „{settings}”, a potem „{myStartPage}”.', 'Dotknij „{neu}”.', 'Napisz słowo lub zdanie. Możesz też wybrać zdjęcie.', 'Dotknij „{speichern}”.'] },
+        { titel: 'Jak zmienić lub usunąć kafelek', steps: ['Dotknij kafelka na tablicy.', 'Dotknij „{edit}” u góry.', 'Zmień tekst lub obrazek.', 'Dotknij „{speichern}”.'], saetze: ['Tam możesz też usunąć własne kafelki. Kafelki aplikacji można ukryć.', 'Ukryte kafelki przywrócisz w „{myStartPage}”.', '„{homeReset}” znów pokazuje na stronie startowej pierwsze sześć kafelków. Własne kafelki zostają.'] },
         { titel: '{imageAdd}', saetze: ['Możesz użyć własnych zdjęć lub obrazków z aplikacji.', 'Zdjęcie bez tekstu też może być kafelkiem.', 'Na komputerze możesz też wkleić skopiowany obrazek: Ctrl + V, a na Macu Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['Przyciskiem „{aufnehmen}” Ty lub bliska osoba możecie sami nagrać tekst.'] },
         { titel: '{myData}', saetze: ['Twoje własne kafelki zostają na tym urządzeniu. W ustawieniach, w „{myData}”, możesz utworzyć ich kopię i je przywrócić.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Dotknij na dole koła zębatego „{settings}”.', 'Potem dotknij „{mineTiles}”.', 'Dotknij jednego kafelka, a potem drugiego. Zamienią się miejscami.', 'Dotknij „{fertig}”, aby zapisać zmiany.'], saetze: ['„{undo}” cofa ostatnią zmianę.', 'Możesz też przeciągnąć kafelek palcem na inny.', 'W „{perPage}” wybierasz wielkość kafelków.', '„{back}” zamyka stronę. Jeśli coś zmienisz, aplikacja najpierw zapyta. Nowe kafelki pozostają zapisane.'] },
+        { steps: ['Dotknij na dole koła zębatego „{settings}”.', 'Potem dotknij „{myStartPage}”.', 'Dotknij jednego kafelka, a potem drugiego. Zamienią się miejscami.', 'Dotknij „{fertig}”, aby zapisać zmiany.'], saetze: ['„{undo}” cofa ostatnią zmianę.', 'Możesz też przeciągnąć kafelek palcem na inny.', 'W „{perPage}” wybierasz wielkość kafelków.', '„{back}” zamyka stronę. Jeśli coś zmienisz, aplikacja najpierw zapyta. Nowe kafelki pozostają zapisane.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Dotknij „{schreiben}” na dole.', 'Napisz to, co chcesz powiedzieć.', 'Dotknij „{showSpeak}”. Aplikacja pokaże tekst w dużym rozmiarze i go odczyta.'], saetze: ['„{largeKeys}” pokazuje duże litery zamiast zwykłej klawiatury.'] },
@@ -600,14 +600,14 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{printBoard}', steps: ['Ayarlarda “{printBoard}” satırına dokunun.', '“{printMine}” satırını ya da hazır panolardan birini seçin.', 'Panoyu yazdırın.'], saetze: ['Her PDF’de bir QR kod var. Bu kod, ilgili panoyu akıllı telefonda açar.'] },
       ],
       hilfeEigene: [
-        { steps: ['Alttaki dişliye (“{settings}”), sonra “{mineTiles}” satırına dokunun.', '“{neu}” düğmesine dokunun.', 'Bir kelime ya da cümle yazın. Fotoğraf da seçebilirsiniz.', '“{speichern}” düğmesine dokunun.'] },
-        { titel: 'Kutucuğu değiştirme veya silme', steps: ['Panoda kutucuğa dokunun.', 'Üstteki “{edit}” düğmesine dokunun.', 'Yazıyı ya da resmi değiştirin.', '“{speichern}” düğmesine dokunun.'], saetze: ['Kendi kutucuklarınızı orada silebilirsiniz. Uygulamanın kutucuklarını gizleyebilirsiniz.', 'Gizli kutucukları “{mineTiles}” altında geri getirirsiniz.', '“{homeReset}” başlangıçta yeniden ilk altı kutucuğu gösterir. Kendi kutucuklarınız kalır.'] },
+        { steps: ['Alttaki dişliye (“{settings}”), sonra “{myStartPage}” satırına dokunun.', '“{neu}” düğmesine dokunun.', 'Bir kelime ya da cümle yazın. Fotoğraf da seçebilirsiniz.', '“{speichern}” düğmesine dokunun.'] },
+        { titel: 'Kutucuğu değiştirme veya silme', steps: ['Panoda kutucuğa dokunun.', 'Üstteki “{edit}” düğmesine dokunun.', 'Yazıyı ya da resmi değiştirin.', '“{speichern}” düğmesine dokunun.'], saetze: ['Kendi kutucuklarınızı orada silebilirsiniz. Uygulamanın kutucuklarını gizleyebilirsiniz.', 'Gizli kutucukları “{myStartPage}” altında geri getirirsiniz.', '“{homeReset}” başlangıçta yeniden ilk altı kutucuğu gösterir. Kendi kutucuklarınız kalır.'] },
         { titel: '{imageAdd}', saetze: ['Kendi fotoğraflarınızı ya da uygulamadaki resimleri kullanabilirsiniz.', 'Bir fotoğrafı yazı olmadan da kutucuk olarak kaydedebilirsiniz.', 'Bilgisayarda kopyaladığınız bir resmi yapıştırabilirsiniz: Ctrl + V ile, Mac’te Cmd + V ile.'] },
         { titel: '{aufnehmen}', saetze: ['“{aufnehmen}” ile yazıyı siz ya da bir yakınınız kendi sesinizle okuyabilirsiniz.'] },
         { titel: '{myData}', saetze: ['Kendi kutucuklarınız bu cihazda kalır. Ayarlarda “{myData}” bölümünde yedekleyebilir ve geri yükleyebilirsiniz.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Alttaki dişliye (“{settings}”) dokunun.', 'Sonra “{mineTiles}” satırına dokunun.', 'Bir kutucuğa, sonra ikinci bir kutucuğa dokunun. İkisi yer değiştirir.', 'Değişiklikleri kaydetmek için “{fertig}” düğmesine dokunun.'], saetze: ['“{undo}” son değişikliği geri alır.', 'Bir kutucuğu parmağınızla başka bir kutucuğun üzerine de sürükleyebilirsiniz.', '“{perPage}” altında kutucukların büyüklüğünü seçersiniz.', '“{back}” ile sayfadan çıkarsınız. Bir şey değiştirdiyseniz uygulama önce sorar. Yeni kutucuklar kayıtlı kalır.'] },
+        { steps: ['Alttaki dişliye (“{settings}”) dokunun.', 'Sonra “{myStartPage}” satırına dokunun.', 'Bir kutucuğa, sonra ikinci bir kutucuğa dokunun. İkisi yer değiştirir.', 'Değişiklikleri kaydetmek için “{fertig}” düğmesine dokunun.'], saetze: ['“{undo}” son değişikliği geri alır.', 'Bir kutucuğu parmağınızla başka bir kutucuğun üzerine de sürükleyebilirsiniz.', '“{perPage}” altında kutucukların büyüklüğünü seçersiniz.', '“{back}” ile sayfadan çıkarsınız. Bir şey değiştirdiyseniz uygulama önce sorar. Yeni kutucuklar kayıtlı kalır.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Aşağıdaki “{schreiben}” düğmesine dokunun.', 'Söylemek istediğinizi yazın.', '“{showSpeak}” düğmesine dokunun. Uygulama yazıyı büyük gösterir ve sesli okur.'], saetze: ['“{largeKeys}” standart klavye yerine büyük harfler gösterir.'] },
@@ -660,14 +660,14 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{printBoard}', steps: ['У налаштуваннях торкніться «{printBoard}».', 'Виберіть «{printMine}» або одну з готових дошок.', 'Надрукуйте дошку.'], saetze: ['У кожному PDF є QR-код. Він відкриває потрібну дошку на смартфоні.'] },
       ],
       hilfeEigene: [
-        { steps: ['Торкніться шестерні «{settings}» унизу, потім «{mineTiles}».', 'Торкніться «{neu}».', 'Напишіть слово або речення. Можна також вибрати фото.', 'Торкніться «{speichern}».'] },
-        { titel: 'Змінити або видалити плитку', steps: ['Торкніться плитки на дошці.', 'Торкніться «{edit}» угорі.', 'Змініть текст або малюнок.', 'Торкніться «{speichern}».'], saetze: ['Там можна також видалити власні плитки. Плитки застосунку можна приховати.', 'Приховані плитки можна повернути в розділі «{mineTiles}».', '«{homeReset}» знову показує на початковій перші шість плиток. Ваші власні плитки залишаються.'] },
+        { steps: ['Торкніться шестерні «{settings}» унизу, потім «{myStartPage}».', 'Торкніться «{neu}».', 'Напишіть слово або речення. Можна також вибрати фото.', 'Торкніться «{speichern}».'] },
+        { titel: 'Змінити або видалити плитку', steps: ['Торкніться плитки на дошці.', 'Торкніться «{edit}» угорі.', 'Змініть текст або малюнок.', 'Торкніться «{speichern}».'], saetze: ['Там можна також видалити власні плитки. Плитки застосунку можна приховати.', 'Приховані плитки можна повернути в розділі «{myStartPage}».', '«{homeReset}» знову показує на початковій перші шість плиток. Ваші власні плитки залишаються.'] },
         { titel: '{imageAdd}', saetze: ['Можна використовувати власні фото або малюнки із застосунку.', 'Фото можна зберегти як плитку і без тексту.', 'На комп’ютері можна також вставити скопійований малюнок: Ctrl + V, а на Mac Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['За допомогою «{aufnehmen}» Ви або хтось із близьких можете самі озвучити текст.'] },
         { titel: '{myData}', saetze: ['Ваші плитки залишаються на цьому пристрої. Зберегти копію та відновити її можна в налаштуваннях, у розділі «{myData}».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Торкніться шестерні «{settings}» унизу.', 'Потім торкніться «{mineTiles}».', 'Торкніться однієї плитки, а потім другої. Вони поміняються місцями.', 'Торкніться «{fertig}», щоб зберегти зміни.'], saetze: ['«{undo}» скасовує останню зміну.', 'Плитку можна також перетягнути пальцем на іншу.', 'У розділі «{perPage}» Ви вибираєте розмір плиток.', '«{back}» закриває сторінку. Якщо Ви щось змінили, застосунок спершу запитає. Нові плитки залишаються збереженими.'] },
+        { steps: ['Торкніться шестерні «{settings}» унизу.', 'Потім торкніться «{myStartPage}».', 'Торкніться однієї плитки, а потім другої. Вони поміняються місцями.', 'Торкніться «{fertig}», щоб зберегти зміни.'], saetze: ['«{undo}» скасовує останню зміну.', 'Плитку можна також перетягнути пальцем на іншу.', 'У розділі «{perPage}» Ви вибираєте розмір плиток.', '«{back}» закриває сторінку. Якщо Ви щось змінили, застосунок спершу запитає. Нові плитки залишаються збереженими.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Торкніться «{schreiben}» унизу.', 'Напишіть, що хочете сказати.', 'Торкніться «{showSpeak}». Застосунок покаже текст великим і озвучить його.'], saetze: ['«{largeKeys}» показує великі літери замість звичайної клавіатури.'] },
@@ -720,14 +720,14 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{printBoard}', steps: ['В настройках коснитесь «{printBoard}».', 'Выберите «{printMine}» или одну из готовых досок.', 'Распечатайте доску.'], saetze: ['В каждом PDF есть QR-код. Он открывает нужную доску на смартфоне.'] },
       ],
       hilfeEigene: [
-        { steps: ['Коснитесь шестерёнки «{settings}» внизу, затем «{mineTiles}».', 'Коснитесь «{neu}».', 'Напишите слово или предложение. Можно также выбрать фото.', 'Коснитесь «{speichern}».'] },
-        { titel: 'Изменить или удалить плитку', steps: ['Коснитесь плитки на доске.', 'Коснитесь «{edit}» вверху.', 'Измените текст или картинку.', 'Коснитесь «{speichern}».'], saetze: ['Там можно также удалить свои плитки. Плитки приложения можно скрыть.', 'Скрытые плитки можно вернуть в разделе «{mineTiles}».', '«{homeReset}» снова показывает на главной первые шесть плиток. Ваши собственные плитки остаются.'] },
+        { steps: ['Коснитесь шестерёнки «{settings}» внизу, затем «{myStartPage}».', 'Коснитесь «{neu}».', 'Напишите слово или предложение. Можно также выбрать фото.', 'Коснитесь «{speichern}».'] },
+        { titel: 'Изменить или удалить плитку', steps: ['Коснитесь плитки на доске.', 'Коснитесь «{edit}» вверху.', 'Измените текст или картинку.', 'Коснитесь «{speichern}».'], saetze: ['Там можно также удалить свои плитки. Плитки приложения можно скрыть.', 'Скрытые плитки можно вернуть в разделе «{myStartPage}».', '«{homeReset}» снова показывает на главной первые шесть плиток. Ваши собственные плитки остаются.'] },
         { titel: '{imageAdd}', saetze: ['Можно использовать свои фото или картинки из приложения.', 'Фото можно сохранить как плитку и без текста.', 'На компьютере можно также вставить скопированную картинку: Ctrl + V, а на Mac Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['С помощью «{aufnehmen}» вы или кто-то из близких можете сами озвучить текст.'] },
         { titel: '{myData}', saetze: ['Ваши плитки остаются на этом устройстве. Сохранить копию и восстановить её можно в настройках, в разделе «{myData}».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Коснитесь шестерёнки «{settings}» внизу.', 'Затем коснитесь «{mineTiles}».', 'Коснитесь одной плитки, а затем второй. Они поменяются местами.', 'Коснитесь «{fertig}», чтобы сохранить изменения.'], saetze: ['«{undo}» отменяет последнее изменение.', 'Плитку можно также перетащить пальцем на другую.', 'В разделе «{perPage}» вы выбираете размер плиток.', '«{back}» закрывает страницу. Если вы что-то изменили, приложение сначала спросит. Новые плитки остаются сохранёнными.'] },
+        { steps: ['Коснитесь шестерёнки «{settings}» внизу.', 'Затем коснитесь «{myStartPage}».', 'Коснитесь одной плитки, а затем второй. Они поменяются местами.', 'Коснитесь «{fertig}», чтобы сохранить изменения.'], saetze: ['«{undo}» отменяет последнее изменение.', 'Плитку можно также перетащить пальцем на другую.', 'В разделе «{perPage}» вы выбираете размер плиток.', '«{back}» закрывает страницу. Если вы что-то изменили, приложение сначала спросит. Новые плитки остаются сохранёнными.'] },
       ],
       hilfeSchreiben: [
         { steps: ['Коснитесь «{schreiben}» внизу.', 'Напишите, что хотите сказать.', 'Коснитесь «{showSpeak}». Приложение покажет текст крупно и озвучит его.'], saetze: ['«{largeKeys}» показывает большие буквы вместо обычной клавиатуры.'] },
@@ -780,14 +780,14 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: '{printBoard}', steps: ['在设置里点“{printBoard}”。', '选择“{printMine}”，或选一张现成的沟通板。', '打印沟通板。'], saetze: ['每个 PDF 上都有二维码，用手机扫一扫就能打开对应的沟通板。'] },
       ],
       hilfeEigene: [
-        { steps: ['点下方的齿轮“{settings}”，然后点“{mineTiles}”。', '点“{neu}”。', '写一个词或一句话。也可以选一张照片。', '点“{speichern}”。'] },
-        { titel: '修改或删除图卡', steps: ['在沟通板上点这张图卡。', '点上方的“{edit}”。', '修改文字或图片。', '点“{speichern}”。'], saetze: ['自己的图卡也可以在那里删除。应用自带的图卡可以隐藏。', '隐藏的图卡可以在“{mineTiles}”里找回。', '“{homeReset}”会让首页重新显示最初的六张图卡。您自己的图卡会保留。'] },
+        { steps: ['点下方的齿轮“{settings}”，然后点“{myStartPage}”。', '点“{neu}”。', '写一个词或一句话。也可以选一张照片。', '点“{speichern}”。'] },
+        { titel: '修改或删除图卡', steps: ['在沟通板上点这张图卡。', '点上方的“{edit}”。', '修改文字或图片。', '点“{speichern}”。'], saetze: ['自己的图卡也可以在那里删除。应用自带的图卡可以隐藏。', '隐藏的图卡可以在“{myStartPage}”里找回。', '“{homeReset}”会让首页重新显示最初的六张图卡。您自己的图卡会保留。'] },
         { titel: '{imageAdd}', saetze: ['可以用自己的照片，也可以用应用里的图片。', '照片也可以不配文字，直接存成图卡。', '在电脑上，也可以粘贴复制好的图片：按 Ctrl + V，Mac 上按 Cmd + V。'] },
         { titel: '{aufnehmen}', saetze: ['点“{aufnehmen}”，您或家人可以自己录音。'] },
         { titel: '{myData}', saetze: ['您的图卡只留在这台设备上。备份和恢复在设置里的“{myData}”。'] },
       ],
       hilfeAnordnen: [
-        { steps: ['点下方的齿轮“{settings}”。', '然后点“{mineTiles}”。', '先点一张图卡，再点另一张，它们就会交换位置。', '点“{fertig}”保存修改。'], saetze: ['“{undo}”会撤回上一次修改。', '也可以用手指把一张图卡拖到另一张上。', '在“{perPage}”下选择图卡大小。', '点“{back}”离开页面。如果有修改，应用会先问您。新图卡已经保存。'] },
+        { steps: ['点下方的齿轮“{settings}”。', '然后点“{myStartPage}”。', '先点一张图卡，再点另一张，它们就会交换位置。', '点“{fertig}”保存修改。'], saetze: ['“{undo}”会撤回上一次修改。', '也可以用手指把一张图卡拖到另一张上。', '在“{perPage}”下选择图卡大小。', '点“{back}”离开页面。如果有修改，应用会先问您。新图卡已经保存。'] },
       ],
       hilfeSchreiben: [
         { steps: ['点下面的“{schreiben}”。', '写下您想说的话。', '点“{showSpeak}”。应用会把文字放大显示并读出来。'], saetze: ['用设备的键盘输入，拼音或手写都可以。'] },
@@ -842,7 +842,7 @@ export function helpTexts(language: Language): HelpTexts {
     restart: z.restart,
     photo: z.photo,
     undo: f.myPage.undo,
-    mineTiles: z.mineTiles,
+    myStartPage: z.myStartPage,
     myData: DATA_TEXTS[language].titel,
     giveTiles: TILE_SHARE_TEXTS[language].give,
     card: f.boardPage.cardShort,

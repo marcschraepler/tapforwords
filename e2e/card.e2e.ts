@@ -356,6 +356,8 @@ test('the voice settings lead back to the settings, by way of every page behind 
   const at = async (path: string) => {
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await settle(page);
+    // “Weitere Stimmen” can lie where “Stimme” was tapped; within a second that counts as a double tap.
+    await page.waitForTimeout(1000);
   };
   await page.goto('/de/help/');
   await settle(page);

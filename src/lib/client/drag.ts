@@ -12,7 +12,7 @@ const EDGE = 56;
 
 /** What changes places: a row or a tile. */
 const ITEM = '[data-swap-item]';
-/** Where it is taken: the grip of a row, or the whole tile in “My tiles”. The value is the ID. */
+/** Where it is taken: the grip of a row, or the whole tile in “My start page”. The value is the ID. */
 const GRIP = '[data-swap]';
 
 interface Effect {

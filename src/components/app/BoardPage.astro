@@ -7,8 +7,6 @@ import { INTRO_TEXTS } from '../../lib/intro-texts';
 import { HOME_TEXTS } from '../../lib/home-texts';
 import CustomTileManager from './CustomTileManager.astro';
 import { Icon } from 'astro-icon/components';
-import Route from './Route.astro';
-import { TOPIC_TEXTS } from '../../lib/topic-texts';
 import Grid, { type Tile } from './Grid.astro';
 import Paging from './Pager.astro';
 import CommunicationActions from './CommunicationActions.astro';
@@ -102,9 +100,6 @@ const groups = [
       <Icon name="ph:plus-bold" aria-hidden="true" />
       <span>{f.myPage.add}</span>
     </button>
-    <div class="app-arrange-topics" data-app-my-topics hidden data-pagefind-ignore data-app-not-print>
-      <Route href={f.pfade.themen} label={TOPIC_TEXTS[language].title} symbol="ph:list-checks-bold" />
-    </div>
     <div class="app-size" data-app-customize-size data-title={w.perPage} hidden data-pagefind-ignore data-app-not-print>
       <h2 id="app-size-title">{w.perPage}</h2>
       <div class="app-size-levels" role="radiogroup" aria-labelledby="app-size-title">
@@ -134,7 +129,7 @@ const groups = [
     <CommunicationActions language={language} />
   </Fragment>
   <Fragment slot="fuss">
-    <div class="app-arrange" data-app-arrange data-title={DRAW_TEXTS[language].mineTiles} hidden data-pagefind-ignore data-app-not-print>
+    <div class="app-arrange" data-app-arrange data-title={DRAW_TEXTS[language].myStartPage} hidden data-pagefind-ignore data-app-not-print>
       <div class="app-arrange-buttons">
         <button type="button" class="app-button" data-app-arrange-back aria-disabled="true">{f.myPage.undo}</button>
         <button type="button" class="app-button-main" data-app-arrange-done>{f.client.fertig}</button>

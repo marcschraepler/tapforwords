@@ -67,7 +67,7 @@ This is a usability trial in everyday life, not a clinical study. A formal study
 3. Express your own decision.
 4. Start a conversation.
 5. Use a personal tile.
-6. Create a personal tile together: Settings, “My tiles”.
+6. Create a personal tile together: Settings, “My start page”.
 7. Prepare tiles on one device: Settings, “My data”, “Pass on tiles”. Send the file, for example by email. On the other device: Settings, “My data”, “Add tiles”.
 8. Use a board for a situation, for example the doctor.
 9. Use the app without internet: open it once with internet, then switch on flight mode.

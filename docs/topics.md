@@ -1,6 +1,6 @@
 # Personal topics and communication sets
 
-“More words” can be adapted to one person: choose which topics are shown, change what stands in them, create own topics, put them in order, start from a template. All of it is optional and happens under Settings → My tiles → My topics. While communicating, nothing was added: no switch, no search, no edit button. As of 30.12.2026.
+“More words” can be adapted to one person: choose which topics are shown, change what stands in them, create own topics, put them in order, start from a template. All of it is optional and happens under Settings → My topics. While communicating, nothing was added: no switch, no search, no edit button. As of 30.12.2026.
 
 **A topic is a topic.** For the person it makes no difference who made it: ready-made and own topics stand in one list, without a label, and are sorted, shown and hidden in the same way. Only the code tells them apart, for resetting, deleting and translating.
 
@@ -9,7 +9,7 @@
 | What | Where | Who changes it |
 |---|---|---|
 | Library: every ready-made phrase, once | `src/lib/library.ts`, `src/lib/texts/` | us |
-| Home page | `STORAGE_KEYS.ORDER` | the person, under “My tiles” |
+| Home page | `STORAGE_KEYS.ORDER` | the person, under “My start page” |
 | Public boards: page, PDF, QR code | `src/lib/board-ids.ts`, [boards.md](boards.md) | us |
 | Personal topics | `STORAGE_KEYS.TOPICS` | the person, under “My topics” |
 
@@ -58,7 +58,7 @@ Both lists use the common pattern of the app (`swapping` in `drag.ts`, design do
 - Each view has its own “Undo”. What a view took over is one step in the list; the list also undoes switches, deleted topics and templates.
 - Leaving a view drops only what was changed in it, leaving the list drops the draft. Both ask first if something would be lost.
 - An own tile created on the way is stored at once by the usual editor and stays; only its place in the topic is dropped. The question says that the tiles are kept.
-- A closed tab or app loses the draft, as in “My tiles”.
+- A closed tab or app loses the draft, as in “My start page”.
 
 ## Two windows
 
@@ -102,7 +102,7 @@ A public board is something else and needs its own decision; see [boards.md](boa
 
 Marc’s decisions: one list for all topics; the order is set by the person and never changes by itself; “Fertig” in the list is the only place that saves; the visibility of a topic is switched only in the list; changed tiles look the same in every topic; public boards stay as they are.
 
-- The hint above both lists stays visible below the header, as in “My tiles”, unless the text is so large that too little would be left for the topics.
+- The hint above both lists stays visible below the header, as in “My start page”, unless the text is so large that too little would be left for the topics.
 - Creating a topic without a tile is allowed. It waits in the list with the note “No tiles yet” and appears in “More words” once it has one.
 
 ## Reasons and their limits
@@ -128,7 +128,7 @@ Better as own tiles: coffee, tea, water, breakfast, music, reading, garden, spor
 
 ## Open questions for trials with people with aphasia
 
-- Is “My topics” found below “My tiles”, by relatives and therapists as well?
+- Is “My topics” found in the settings, by relatives and therapists as well?
 - Is the difference understood between opening a topic and switching it on?
 - Do fewer topics help to find a phrase faster, or is something missed that was hidden?
 - Are the names of the four new topics and the sets understood? “Leisure and interests” and “Feelings and well-being” are abstract.

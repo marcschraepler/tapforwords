@@ -26,7 +26,7 @@ Deviate from classic iOS patterns only where the particular needs of people with
 
 The settings screen has a stable, intentional information architecture (approved by Marc, 27.12.2026). Its groups represent different user intentions, not technical implementation categories:
 
-1. **Personal communication customization:** My aphasia card, My tiles
+1. **Personal communication customization:** My aphasia card, My start page, My topics (exactly these three, in this order; Marc, 30.12.2026)
 2. **Application preferences:** Voice, Language, Appearance
 3. **Personal data:** My data
 4. **Auxiliary action:** Print boards, a standalone group immediately after My data and before Help
@@ -42,7 +42,7 @@ Rationale and reference structure: `docs/ios-hig-audit-and-design-system.md`, se
 
 Binding decisions from Marc's work order (29.12.2026). Details: `docs/topics.md`.
 
-- “My topics” is reached only through “My tiles”. Setting up belongs there; “More words” and the boards get no switches, search, edit buttons or set selection.
+- “My start page” and “My topics” are each one tap away in the settings, without a page in between, and do not link to each other (Marc, 30.12.2026). Setting up belongs there; “More words” and the boards get no switches, search, edit buttons or set selection.
 - The library is the only source of phrases. A topic stores tile ids, never copies of words, sentences or pictures.
 - All topics stand in one list. Ready-made and own topics are equal for the user; only resetting, deleting and translating tell them apart (Marc, 30.12.2026).
 - The user sets the order of the topics. It never changes by itself; hiding, showing and templates keep it.

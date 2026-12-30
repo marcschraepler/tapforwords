@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, close, designed, done, offlineReady, PNG, restore, spoken, tileManager } from './helpers';
+import { test, expect, close, designed, offlineReady, PNG, restore, spoken, tileManager } from './helpers';
 import { layoutFaults, show, type View } from './layout-audit';
 
 const LANGUAGES = ['de', 'en', 'fr', 'it', 'es', 'pt', 'nl', 'sv', 'pl', 'tr', 'uk', 'ru', 'zh'];
@@ -96,7 +96,7 @@ test.describe('More words', () => {
     await given(page, { [KEY]: { v: 1, topics: ['hospital', 'doctor', 'pharmacy', 'office', 'home', 'travel'].map((id) => ({ id, on: false })) } }, '/de/boards/');
     await expect(page.locator('[data-app-no-topics]')).toBeVisible();
     await expect(page.locator('[data-app-topics]')).toBeHidden();
-    await expect(page.locator('[data-app-no-topics]')).toContainText('Meine Kacheln');
+    await expect(page.locator('[data-app-no-topics]')).toContainText('Meine Themen');
   });
 
   test('an own topic speaks, pages, and Write, Draw and Settings lead back to it', async ({ page }) => {
@@ -163,44 +163,48 @@ test.describe('More words', () => {
 });
 
 test.describe('My topics', () => {
-  test('is reached from “My tiles” and leads back there; the home page does not change', async ({ page }) => {
+  test('is one tap away in the settings and leads back there; the home page does not change', async ({ page }) => {
     await page.goto('/de/');
     const home = await words(page);
     const order = await page.evaluate(() => localStorage.getItem('navigator-sprechhilfe-ordnung'));
-    await tileManager(page);
-    await page.locator('[data-app-my-topics] a').click();
-    await expect(title(page)).toHaveText('Meine Themen');
+    const entry = page.locator('[data-app-settings] a[href$="/my-topics/"]');
+    await page.locator('[data-app-settings-link]').click();
+    for (const leave of [() => back(page).click(), () => page.goBack()]) {
+      await pause(page);
+      await entry.click();
+      await expect(title(page)).toHaveText('Meine Themen');
+      await expect(back(page)).toHaveText('Zurück');
+      await pause(page);
+      await leave();
+      await expect(page).toHaveURL(/\/de\/help\/$/);
+      await expect(entry).toBeFocused();
+    }
+    await pause(page);
+    await entry.click();
     await pause(page);
     await page.locator('[data-topic-switch="travel"]').click();
     await pause(page);
     await page.locator('[data-topic-switch="food"]').click();
     expect(await stored(page)).toBeNull();
     await main(page).click();
-    await expect(page.locator('[data-app-root]')).toHaveAttribute('data-app-mode', 'anordnen');
+    await expect(page).toHaveURL(/\/de\/help\/$/);
+    await expect(entry).toBeFocused();
     await pause(page);
-    await done(page);
-    expect(await words(page)).toEqual(home);
+    await back(page).click();
+    await expect(page).toHaveURL(/\/de\/$/);
+    await expect.poll(() => words(page)).toEqual(home);
     expect(await page.evaluate(() => localStorage.getItem('navigator-sprechhilfe-ordnung'))).toBe(order);
     await page.goto('/de/boards/');
     expect(await listed(page)).toEqual([...SIX.slice(0, 5), 'Essen und Trinken']);
   });
 
-  test('unsaved order of the home page: the way to the topics asks first', async ({ page }) => {
-    await page.goto('/de/');
-    await tileManager(page);
-    await page.locator('.app-arrange-tile').nth(0).click();
-    await page.locator('.app-arrange-tile').nth(1).click();
-    await page.locator('[data-app-my-topics] a').click();
-    const question = page.locator('dialog[open]');
-    await expect(question).toBeVisible();
-    await page.waitForTimeout(700);
-    await question.getByRole('button').first().click();
-    await expect(page.locator('[data-app-root]')).toHaveAttribute('data-app-mode', 'anordnen');
-    await page.locator('[data-app-my-topics] a').click();
-    await page.waitForTimeout(700);
-    await question.getByRole('button').last().click();
-    await expect(page).toHaveURL(/my-topics/);
-    await expect(title(page)).toHaveText('Meine Themen');
+  test('opened by its address, “Back” leads to the settings and from there to the board', async ({ page }) => {
+    await page.goto(MANAGE);
+    await back(page).click();
+    await expect(page).toHaveURL(/\/de\/help\/$/);
+    await pause(page);
+    await back(page).click();
+    await expect(page).toHaveURL(/\/de\/$/);
   });
 
   test('hide, swap, remove and undo; the order on the board is the one shown', async ({ page }) => {
@@ -800,7 +804,7 @@ test.describe('Communication sets', () => {
   const visible = (page: Page) => page.locator('[data-topics] [role="switch"][aria-checked="true"]').evaluateAll((all) => all.map((b) => (b as HTMLElement).dataset.topicSwitch));
 
   test('the preview is what is applied; everything else stays, and it can be undone', async ({ page }) => {
-    const before = { [KEY]: { v: 1, topics: [{ id: 'home', tiles: ['traurig', 'durst'] }, ...garden().topics] }, 'navigator-sprechhilfe-kachelgroesse': 'gross', 'navigator-sprechhilfe-tempo': 'slow' };
+    const before = { [KEY]: { v: 1, topics: [{ id: 'home', tiles: ['traurig', 'durst'] }, ...garden().topics] }, 'navigator-sprechhilfe-kachelgroesse': 'gross', 'navigator-sprechhilfe-tempo': 'slow', 'navigator-sprechhilfe-einstellungen': 'gesehen' };
     await given(page, before, '/de/');
     const home = await words(page);
     const others = () => page.evaluate((k) => Object.fromEntries(Object.entries(localStorage).filter(([x]) => x !== k)), KEY);

@@ -28,7 +28,6 @@ type Texts = Omit<TopicTexts, 'names' | 'presets'> & {
   symbols: Record<TemplateId, string>;
   presets: Record<string, { name: string; note: string; topics: TemplateId[] }>;
   categories: { id: string; titel: string }[];
-  mineTiles: string;
   back: string;
   position: string;
   done: string;
@@ -342,7 +341,7 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     page.querySelectorAll<HTMLElement>('[data-view]').forEach((s) => (s.hidden = s.dataset.view !== now.name));
     if (intro) intro.hidden = now.name !== 'list';
     title.textContent = now.title;
-    backText.textContent = views.length > 1 ? (['add', 'image', 'symbol'].includes(now.name) ? t.back : views.at(-2)!.title) : t.mineTiles;
+    backText.textContent = views.length === 1 || ['add', 'image', 'symbol'].includes(now.name) ? t.back : views.at(-2)!.title;
     show(error, '');
     for (const o of Object.values(order)) o.choose(undefined);
     draw('');

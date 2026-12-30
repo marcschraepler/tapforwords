@@ -31,7 +31,7 @@ export type IntroPage =
 export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   de: {
     settings: 'Passen Sie Tap for Words an Ihre Bedürfnisse an.',
-    tiles: 'Kacheln erstellen und ordnen. Zum Bearbeiten auf der Startseite eine Kachel antippen, dann „Bearbeiten“.',
+    tiles: 'Kachel auf der Startseite antippen, dann „Bearbeiten“.',
     topics: 'Wählen und ordnen Sie Ihre Themen.',
     voice: 'Wählen Sie, wie Ihre Wörter und Sätze vorgelesen werden.',
     language: 'Wählen Sie die Sprache, in der Sie Tap for Words nutzen möchten.',
@@ -55,7 +55,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   en: {
     settings: 'Make Tap for Words work for you.',
-    tiles: 'Create and arrange tiles. Edit on the start screen: tap a tile, then Edit.',
+    tiles: 'To edit a tile, tap it on the start page, then “Edit”.',
     topics: 'Choose and arrange your topics.',
     voice: 'Choose how your words and sentences are read aloud.',
     language: 'Choose the language you want to use in Tap for Words.',
@@ -79,7 +79,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   fr: {
     settings: 'Adaptez Tap for Words à vos besoins.',
-    tiles: 'Créez et organisez vos cases. Pour modifier : sur l’accueil, touchez une case, puis Modifier.',
+    tiles: 'Pour modifier une case, touchez-la sur la page d’accueil, puis « Modifier ».',
     topics: 'Choisissez et organisez vos thèmes.',
     voice: 'Choisissez comment vos mots et vos phrases sont lus à voix haute.',
     language: 'Choisissez la langue dans laquelle vous souhaitez utiliser Tap for Words.',
@@ -103,7 +103,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   it: {
     settings: 'Adatti Tap for Words alle Sue esigenze.',
-    tiles: 'Crei e disponga le Sue caselle. Per modificarle: nella schermata iniziale, tocchi una casella, poi Modifica.',
+    tiles: 'Per modificare una casella, la tocchi nella pagina iniziale, poi «Modifica».',
     topics: 'Scelga e ordini i Suoi temi.',
     voice: 'Scelga come vengono lette ad alta voce le Sue parole e frasi.',
     language: 'Scelga la lingua in cui vuole usare Tap for Words.',
@@ -127,7 +127,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   es: {
     settings: 'Adapte Tap for Words a sus necesidades.',
-    tiles: 'Cree y ordene sus casillas. Para editar: en el inicio, toque una casilla y luego Editar.',
+    tiles: 'Para editar una casilla, tóquela en la página de inicio y luego «Editar».',
     topics: 'Elija y ordene sus temas.',
     voice: 'Elija cómo se leen en voz alta sus palabras y frases.',
     language: 'Elija el idioma en el que quiere usar Tap for Words.',
@@ -151,7 +151,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   pt: {
     settings: 'Adapte o Tap for Words às suas necessidades.',
-    tiles: 'Crie e organize seus blocos. Para editar: no início, toque em um bloco e depois em Editar.',
+    tiles: 'Para editar um bloco, toque nele na página inicial e depois em “Editar”.',
     topics: 'Escolha e organize seus temas.',
     voice: 'Escolha como suas palavras e frases são lidas em voz alta.',
     language: 'Escolha o idioma em que você quer usar o Tap for Words.',
@@ -175,7 +175,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   nl: {
     settings: 'Pas Tap for Words aan uw behoeften aan.',
-    tiles: 'Maak en orden uw tegels. Bewerken: tik op de startpagina op een tegel en daarna op Bewerken.',
+    tiles: 'Tik op de startpagina op een tegel en daarna op “Bewerken”.',
     topics: 'Kies en orden uw onderwerpen.',
     voice: 'Kies hoe uw woorden en zinnen worden voorgelezen.',
     language: 'Kies de taal waarin u Tap for Words wilt gebruiken.',
@@ -199,7 +199,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   sv: {
     settings: 'Anpassa Tap for Words efter dina behov.',
-    tiles: 'Skapa och ordna dina rutor. Redigera: tryck på en ruta på startsidan och sedan på Redigera.',
+    tiles: 'Tryck på en ruta på startsidan och sedan på ”Redigera”.',
     topics: 'Välj och ordna dina ämnen.',
     voice: 'Välj hur dina ord och meningar läses upp.',
     language: 'Välj vilket språk du vill använda i Tap for Words.',
@@ -223,7 +223,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   pl: {
     settings: 'Dostosuj Tap for Words do swoich potrzeb.',
-    tiles: 'Twórz i układaj kafelki. Aby edytować: na ekranie startowym dotknij kafelka, a potem Edytuj.',
+    tiles: 'Aby edytować kafelek, dotknij go na stronie startowej, a potem „Edytuj”.',
     topics: 'Wybierz i ułóż swoje tematy.',
     voice: 'Wybierz, jak mają być czytane na głos Twoje słowa i zdania.',
     language: 'Wybierz język, w którym chcesz korzystać z Tap for Words.',
@@ -247,7 +247,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   tr: {
     settings: 'Tap for Words uygulamasını ihtiyaçlarınıza göre ayarlayın.',
-    tiles: 'Kutucuklarınızı oluşturun ve sıralayın. Düzenlemek için başlangıç sayfasında bir kutucuğa, ardından Düzenle’ye dokunun.',
+    tiles: 'Düzenlemek için başlangıç sayfasında bir kutucuğa, ardından “Düzenle” düğmesine dokunun.',
     topics: 'Konularınızı seçin ve sıralayın.',
     voice: 'Kelimelerinizin ve cümlelerinizin nasıl sesli okunacağını seçin.',
     language: 'Tap for Words uygulamasını kullanmak istediğiniz dili seçin.',
@@ -271,7 +271,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   uk: {
     settings: 'Налаштуйте Tap for Words під свої потреби.',
-    tiles: 'Створюйте й розташовуйте плитки. Щоб змінити плитку, торкніться її на початковій, а потім натисніть «Редагувати».',
+    tiles: 'Щоб змінити плитку, торкніться її на початковій сторінці, а потім «Редагувати».',
     topics: 'Виберіть і впорядкуйте свої теми.',
     voice: 'Виберіть, як озвучуватимуться Ваші слова й фрази.',
     language: 'Виберіть мову, якою Ви хочете користуватися в Tap for Words.',
@@ -295,7 +295,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   ru: {
     settings: 'Настройте Tap for Words под свои потребности.',
-    tiles: 'Создавайте и располагайте плитки. Чтобы изменить плитку, коснитесь её на главной, затем нажмите «Изменить».',
+    tiles: 'Чтобы изменить плитку, коснитесь её на главной странице, а затем «Изменить».',
     topics: 'Выберите и упорядочьте свои темы.',
     voice: 'Выберите, как будут озвучиваться ваши слова и фразы.',
     language: 'Выберите язык, на котором вы хотите пользоваться Tap for Words.',
@@ -319,7 +319,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   zh: {
     settings: '按您的需要设置 Tap for Words。',
-    tiles: '创建和排列图卡。修改时，在首页点一张图卡，再点“修改”。',
+    tiles: '要修改图卡，请在首页点一张图卡，再点“修改”。',
     topics: '选择并排列您的主题。',
     voice: '选择用什么声音朗读您的词语和句子。',
     language: '选择您想在 Tap for Words 中使用的语言。',

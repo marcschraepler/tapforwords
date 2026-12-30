@@ -9,7 +9,6 @@ import { appContent, type Language } from '../../lib/app';
 import { BOARD_IDS, boardPath, boardsPath, boardSymbol, myTopicPath, topicName, topicSymbol } from '../../lib/board-templates';
 import { MORE_TOPIC_IDS, OWN_TOPIC_SYMBOL } from '../../lib/topics';
 import { TOPIC_TEXTS } from '../../lib/topic-texts';
-import { DRAW_TEXTS } from '../../lib/draw-texts';
 import { siteTexts } from '../../lib/site-shell';
 import { breadcrumbData } from '../../lib/structured-data';
 import { BOARD_TEXTS } from '../../lib/board-texts';
@@ -52,7 +51,7 @@ const topics = TOPIC_TEXTS[language];
     {MORE_TOPIC_IDS.map((id) => <li data-app-topic={id}><Route href={`${mine}#${id}`} label={topicName(language, id)} symbol={topicSymbol(language, id)} /></li>)}
     <li data-app-topic="own"><Route href={mine} label={topics.unnamed} symbol={`bild:${OWN_TOPIC_SYMBOL}`} /></li>
   </template>
-  <p class="app-text" data-app-no-topics hidden>{topics.noTopics.replace('{mine}', DRAW_TEXTS[language].mineTiles)}</p>
+  <p class="app-text" data-app-no-topics hidden>{topics.noTopics.replace('{mine}', topics.title)}</p>
 </AppLayout>
 
 <style>

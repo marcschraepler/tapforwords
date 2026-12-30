@@ -67,7 +67,7 @@ Es geht um die Gebrauchstauglichkeit im Alltag, nicht um eine klinische Studie. 
 3. Eine eigene Entscheidung ausdrücken.
 4. Ein Gespräch beginnen.
 5. Eine persönliche Kachel verwenden.
-6. Gemeinsam eine persönliche Kachel erstellen: „Einstellungen“, „Meine Kacheln“.
+6. Gemeinsam eine persönliche Kachel erstellen: „Einstellungen“, „Meine Startseite“.
 7. Kacheln auf einem Gerät vorbereiten: „Einstellungen“, „Meine Daten“, „Kacheln weitergeben“. Die Datei verschicken, zum Beispiel per E-Mail. Auf dem anderen Gerät: „Einstellungen“, „Meine Daten“, „Kacheln hinzufügen“.
 8. Eine Tafel für eine Situation verwenden, zum Beispiel beim Arzt.
 9. Die App ohne Internet verwenden: einmal mit Internet öffnen, dann den Flugmodus einschalten.

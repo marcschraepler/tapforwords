@@ -122,7 +122,7 @@ test('Settings opened from a topic lead back to it, also after a look around, an
   await pause(page);
   await settings.click();
   await pause(page);
-  for (const row of ['a[href$="/help/sound/"]', 'a[href$="#kacheln-anordnen"]']) {
+  for (const row of ['a[href$="/help/sound/"]', 'a[href$="#kacheln-anordnen"]', 'a[href$="/help/my-topics/"]']) {
     await page.locator(`[data-app-settings] ${row}`).click();
     await pause(page);
     await page.locator('[data-app-back]:visible, [data-app-arrange-leave]:visible').click();
@@ -342,10 +342,10 @@ for (const language of LANGUAGES)
     const groups = page.locator('[data-app-settings]').getByRole('list');
     await expect(groups).toHaveCount(5);
     const sizes = await groups.evaluateAll((all) => all.map((g) => g.querySelectorAll('a').length));
-    expect(sizes).toEqual([2, 3, 1, 1, 2]);
+    expect(sizes).toEqual([3, 3, 1, 1, 2]);
     const links = page.locator('[data-app-settings] a');
     const order = await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')));
-    expect(order.indexOf(print)).toBe(6);
+    expect(order.indexOf(print)).toBe(7);
     const faults: string[] = [];
     for (const view of [...VIEWS.slice(0, 3), { width: 390, height: 844 }]) {
       await show(page, view);
@@ -358,9 +358,9 @@ for (const language of LANGUAGES)
       expect(own).toEqual(data);
     }
     expect(faults).toEqual([]);
-    await links.nth(5).focus();
+    await links.nth(6).focus();
     await page.keyboard.press('Tab');
-    await expect(links.nth(6)).toBeFocused();
+    await expect(links.nth(7)).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(new RegExp(`${print}$`));
     await pause(page);

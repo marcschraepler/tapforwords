@@ -97,14 +97,14 @@ export async function pageUntil(page: Page, selection: string): Promise<void> {
   for (let i = 0; i < 30 && !(await target.isVisible()); i++) await page.locator('[data-app-page="1"]').click();
 }
 
-/** Tile management is only behind the gear: settings, then “Meine Kacheln” at the very top. */
+/** Tile management is only behind the gear: settings, then “Meine Startseite” at the very top. */
 export async function tileManager(page: Page): Promise<void> {
   await page.locator('[data-app-settings-link]').click();
   await page.locator('[data-app-settings] a[href$="#kacheln-anordnen"]').click();
   await expect(page.locator('[data-app-root]')).toHaveAttribute('data-app-mode', 'anordnen');
   // The page change is still cross-fading; measurements and gestures only afterwards.
   await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
-  // The size selection and “Neue Kachel” can lie where “Meine Kacheln” was tapped; within a second that counts as a double tap.
+  // The size selection and “Neue Kachel” can lie where “Meine Startseite” was tapped; within a second that counts as a double tap.
   await page.waitForTimeout(1000);
 }
 

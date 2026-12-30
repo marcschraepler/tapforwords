@@ -1,11 +1,11 @@
 ---
 /**
- * Settings, reached via the gear at the bottom of the board (back leads to the board it was opened from): nine entries in five groups.
+ * Settings, reached via the gear at the bottom of the board (back leads to the board it was opened from): ten entries in five groups.
  * The groups and their order are approved and binding (AGENTS.md, “Settings information architecture”); a change needs Marc’s yes first.
  * The groups carry only an invisible name for screen readers, no visible heading.
  * The gear is the only way to configuration (Marc, 21.12.2026). “Mein Aphasie-Ausweis” stands at the very top (Marc, 26.12.2026):
- * the board shows the card, this one row leads to changing, saving and sharing it (Marc, 27.12.2026). “Meine Kacheln” follows
- * and opens tile management, where new tiles are also created. Printing is an action, not a customization, and therefore a group
+ * the board shows the card, this one row leads to changing, saving and sharing it (Marc, 27.12.2026). “Meine Startseite” follows
+ * and opens tile management, where new tiles are also created, then “Meine Themen” (Marc, 30.12.2026). Printing is an action, not a customization, and therefore a group
  * of its own after “Meine Daten” (Marc, 27.12.2026). It is the only way to print, for the personal and the ready-made boards (Marc, 25.12.2026).
  * One row pattern for all: symbol, name, current value, arrow. No explaining second line; explanations belong on the subpages (Marc, 25.12.2026).
  * Otherwise nothing that is already reachable elsewhere: “App installieren” under “Hilfe”.
@@ -21,6 +21,7 @@ import { DATA_TEXTS } from '../../lib/data-texts';
 import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 import { helpTexts } from '../../lib/help-texts';
 import { DRAW_TEXTS } from '../../lib/draw-texts';
+import { TOPIC_TEXTS } from '../../lib/topic-texts';
 import { UPDATE_TEXTS } from '../../lib/update-texts';
 import { NATIVE } from '../../lib/native';
 interface Props { language: Language }
@@ -45,7 +46,8 @@ const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXT
   <div data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={f.boardTools.tafel}>
       <li><Route href={f.pfade.karteVerwalten} label={f.cardPage.heading} symbol="ph:identification-card-bold" /></li>
-      <li><Route href={`${f.pfade.tafel}#kacheln-anordnen`} label={DRAW_TEXTS[language].mineTiles} symbol="ph:squares-four-bold" /></li>
+      <li><Route href={`${f.pfade.tafel}#kacheln-anordnen`} label={DRAW_TEXTS[language].myStartPage} symbol="ph:squares-four-bold" /></li>
+      <li><Route href={f.pfade.themen} label={TOPIC_TEXTS[language].title} symbol="ph:list-checks-bold" /></li>
     </ul>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={t.groups.anpassen}>
       <li><Route href={f.pfade.ton} label={t.areas.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: t.male, w: t.weiblich }} /></li>

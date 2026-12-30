@@ -1,6 +1,6 @@
 ---
 /**
- * Settings → My tiles → My topics: choose what stands under “More words”, adapt it and create topics of one's own. One page
+ * Settings → My topics: choose what stands under “More words”, adapt it and create topics of one's own. One page
  * with several views, because everything lives in one draft until “Fertig” (client/topics-page.ts). The hidden board and the
  * editor are those of the home page: tiles look the same here, and there is only one way to create one.
  */
@@ -14,7 +14,6 @@ import { NATIVE } from '../../lib/native';
 import { STORAGE_ERROR_APP } from '../../lib/native-texts';
 import { BOARD_TEXTS } from '../../lib/board-texts';
 import { TOPIC_TEXTS } from '../../lib/topic-texts';
-import { DRAW_TEXTS } from '../../lib/draw-texts';
 import { PRESET_IDS, PRESETS, TEMPLATE_IDS, TOPIC_NAME_MAX, OWN_TOPICS_MAX } from '../../lib/topics';
 import { topicName, topicSymbol } from '../../lib/board-templates';
 import { appContent, type Language } from '../../lib/app';
@@ -23,7 +22,6 @@ interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
 const t = TOPIC_TEXTS[language];
-const mineTiles = DRAW_TEXTS[language].mineTiles;
 const texts = JSON.stringify({
   ...t,
   names: Object.fromEntries(TEMPLATE_IDS.map((id) => [id, topicName(language, id)])),
@@ -32,7 +30,6 @@ const texts = JSON.stringify({
   categories: f.library.categories,
   tooMany: t.tooMany.replace('{max}', String(OWN_TOPICS_MAX)),
   conflict: t.conflict.replace('{done}', f.client.fertig),
-  mineTiles,
   moreWords: BOARD_TEXTS[language].boards,
   back: f.frame.zurueck,
   position: f.myPage.positionChange,
@@ -56,8 +53,7 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
   description={t.description}
   heading={t.title}
   intro={INTRO_TEXTS[language].topics}
-  backHref={`${f.pfade.tafel}#kacheln-anordnen`}
-  backLabel={mineTiles}
+  backHref={f.pfade.hilfe}
   jaNein={false}
 >
   <div class="app-topics-page" data-app-topics-page data-categories={JSON.stringify(inCategory)}>

@@ -83,7 +83,7 @@ None of this can be judged in the browser tests. Note device, system and voice.
 2. „Eigene Daten löschen“, then „Sicherung wiederherstellen“ and confirm the question: sentences, photos and card come back.
 3. Restore the file in the other setup on the same device (browser ↔ installed app).
 
-### Leaving “Meine Kacheln” (open, 25.12.2026)
+### Leaving “Meine Startseite” (open, 25.12.2026)
 
 The browser tests cover Chromium only.
 
@@ -103,7 +103,7 @@ The browser tests cover Chromium only.
 
 ### Arranging with the six dots (open, 30.12.2026)
 
-1. “My tiles”, “My topics” and the tiles of a topic, iPhone and Android: tap the dots of two entries, then hold the dots and drag. Each time exactly two change places. “Undo” restores them.
+1. “My start page”, “My topics” and the tiles of a topic, iPhone and Android: tap the dots of two entries, then hold the dots and drag. Each time exactly two change places. “Undo” restores them.
 2. Scroll all three with the left thumb, starting on the dots: the list scrolls, nothing is chosen or moved.
 3. Tap name, picture and switch: nothing is moved.
 4. Largest text size: dots, name and switch can be hit without touching a neighbour.
@@ -159,7 +159,7 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 ## 8. Arranging, size, sharing, printing (1.2.0)
 
 1. Swap two tiles on different pages (“Edit phrase” → “Change position”). After a restart the order is kept, nothing else moved.
-2. “My tiles” in Settings (gear at the bottom, in the middle): swap two tiles on different pages by tapping, then hold a tile and drag it from page 3 to page 1 (the view scrolls at the edge). Quick swiping only scrolls. “Undo” twice restores both. Swap again: “Cancel” and system back restore the old order, “Done” keeps the new one, also after restarting the app; all three return to the page shown before. Repeat with VoiceOver and TalkBack by tapping.
+2. “My start page” in Settings (gear at the bottom, in the middle): swap two tiles on different pages by tapping, then hold a tile and drag it from page 3 to page 1 (the view scrolls at the edge). Quick swiping only scrolls. “Undo” twice restores both. Swap again: “Cancel” and system back restore the old order, “Done” keeps the new one, also after restarting the app; all three return to the page shown before. Repeat with VoiceOver and TalkBack by tapping.
    Without help, ask a person with aphasia or a relative: “Bring ‘Hunger’ to the first place.”
 3. Tile size 4 and 2 under “Adjust”: the groups change at once and the order stays; change the size, swap two tiles, “Undo” takes both back in reverse order; “Cancel” and system back keep the old size. VoiceOver and TalkBack read “Tiles per page”, number, name and the selected state. After “Done”: all words visible, nothing cut off, “Start” returns to page 1. Landscape and largest text size too.
 4. “New tile”: type text, add a picture, tap “Listen”, tap “Stop”, save. “Listen” and “Save” stay reachable with the keyboard open.
