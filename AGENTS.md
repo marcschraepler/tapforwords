@@ -88,7 +88,8 @@ Marc works alone on this project.
 - No pull requests.
 - Exception only for a compelling reason Marc cannot know: state the reason **beforehand** and wait for his approval.
 - If a session nevertheless runs in a branch or worktree (e.g. cloud or desktop app), merge the work into `main` at the end and remove the branch.
-- Commit and push only when Marc asks for it.
+- Commit every finished task on your own, without asking, once the checks below have passed: one commit per completed step, so that work can proceed in steps (Marc, 30.12.2026). Never commit unfinished or failing work.
+- Push only when Marc asks for it.
 
 ## Quality assurance before commit / deploy
 
