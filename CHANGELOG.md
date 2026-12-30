@@ -15,7 +15,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Improved:** In the Android app, “Male” and “Female” now also work with the voices of your device in Italian, Spanish, Portuguese, Dutch, Polish, Swedish, Turkish, Russian and Chinese.
 - **Fixed:** In some languages, such as Turkish and Chinese, tapping “Male” or “Female” changed nothing. The choice now appears only where your device can speak with both.
 - **New:** Four more topics to switch on: conversation and wishes, food and drink, leisure and interests, feelings and well-being.
-- **New:** Four templates help you choose topics. You can adapt a template before you apply it, and undo it.
+- **New:** Four templates help you choose topics. Tap one and you are back in “My topics”, where you can adapt everything as usual or undo it. The order of your topics and your own topics stay as they are.
 - **Improved:** If you have changed the text or picture of a tile, “Topics” now shows it your way in every topic. The public boards stay as they are.
 - **Data:** The order of your aphasia card is stored on your device with the card and is included in your backup. Existing cards look the same until you change the order.
 - **Data:** Your topics, their order and their photos are stored on your device and are included in your backup. Older backups still work and leave the order of your topics as it is; new topics from them go to the end. “Delete my data” also deletes your own topics.

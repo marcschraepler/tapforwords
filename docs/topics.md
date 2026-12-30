@@ -35,7 +35,7 @@ A topic is a list of tile ids and nothing else. Word, sentence, picture and reco
 - Only differences from the standard are stored. No entry means: six topics shown, four hidden, contents as delivered. Nothing is migrated and nothing is written until somebody taps “Fertig” in the list of topics.
 - Ready-made topics keep their ids (`hospital` … `travel`, `conversation`, `food`, `leisure`, `feelings`). Own topics have `t:` plus random characters. Names of ready-made topics come from the texts; own names are never translated.
 - `photo` (own topics only) is a picture of the person, taken or chosen in the same three ways as for a tile. It is scaled to 320 px and stored as a data: URL in the topic itself, not with the photos of the tiles: it is only shown small in lists, does not use up one of the 12 photo tiles, and draft, undo, backup, recovery copy and reset include it without further code. Even 20 topics with detailed photos stay below 1 MB. The symbol stays stored as the fallback for a damaged photo; choosing a symbol removes the photo.
-- `order` holds the ids of all topics, ready-made and own ones mixed. Without it the first ten ready-made ones come first (`FIRST_TEMPLATE_IDS`, a list that never changes), then the own ones as they stand in `topics`: exactly the order from before topics could be sorted. Ready-made ones added later follow behind the own ones, so an update never moves anything. It is written when somebody sorts or creates a topic. Ids missing in it go to the end, double and deleted ones are dropped, ids of a newer version keep their place. `orderOf` is the only place that decides about the order; “My topics”, the preview of a template and “More words” all use it.
+- `order` holds the ids of all topics, ready-made and own ones mixed. Without it the first ten ready-made ones come first (`FIRST_TEMPLATE_IDS`, a list that never changes), then the own ones as they stand in `topics`: exactly the order from before topics could be sorted. Ready-made ones added later follow behind the own ones, so an update never moves anything. It is written when somebody sorts or creates a topic. Ids missing in it go to the end, double and deleted ones are dropped, ids of a newer version keep their place. `orderOf` is the only place that decides about the order; “My topics” and “Topics” both use it.
 - `tiles` is the full order of a changed topic, `off` the hidden ones among them. Hidden tiles keep their place.
 - A topic whose tiles were changed no longer receives later additions to its template. “Reset topic” goes back to the current template.
 - Unknown ids stay in storage and are not shown: they may come from a newer version, or a photo may still be loading.
@@ -56,8 +56,8 @@ Both lists use the common pattern of the app (`swapping` in `drag.ts`, design do
 
 ## One draft
 
-- “Übernehmen” in a topic or in a template takes the changes over into the draft of the list. Only “Fertig” in the list stores it, all at once.
-- Each view has its own “Undo”. What a view took over is one step in the list; the list also undoes switches, deleted topics and templates.
+- “Übernehmen” in a topic takes the changes over into the draft of the list. Only “Fertig” in the list stores it, all at once.
+- Each view has its own “Undo”. What a view took over is one step in the list; the list also undoes switches, swaps, deleted topics and templates. A template is exactly one step, and none if it changes nothing.
 - Leaving a view drops only what was changed in it, leaving the list drops the draft. Both ask first if something would be lost.
 - An own tile created on the way is stored at once by the usual editor and stays; only its place in the topic is dropped. The question says that the tiles are kept.
 - A closed tab or app loses the draft, as in “My Home”.
@@ -70,7 +70,11 @@ Saving compares three states (`rebase`): where the draft began, the draft, and w
 
 On the screen they are called “templates” (Marc, 30.12.2026).
 
-`PRESETS` in `src/lib/topics.ts`. A set is a list of ready-made topics to show. Applying it changes only their visibility in the draft; own topics, contents, order, home page, tile size, voice and language stay. The preview can be changed first, lists the topics in the person’s own order, and “Undo” returns to the state before.
+`PRESETS` in `src/lib/topics.ts`. A set is a list of ready-made topics to show. It is a starting point for the one personal list, not a list, profile or mode of its own, and nothing remembers which one was chosen.
+
+Tapping a template applies it to the draft of “My topics” (`applySelection`) and leads straight back to that list, which is preview and editor in one: show, hide, swap, open and undo work there as always, and only “Fertig” saves (Marc, 30.12.2026). Until then a separate view listed the same topics with ticks and without grips; two ways of handling the same content are gone with it. Only the visibility of ready-made topics changes; own topics, contents, photos, order, home page, tile size, voice and language stay.
+
+Not planned: templates saved by users, patient profiles, communication modes.
 
 The sets are editorial suggestions. They are not clinically validated, are not assigned to a severity of aphasia, and the app recommends none.
 

@@ -147,6 +147,7 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
     <section data-view="symbol" hidden data-symbols></section>
 
     <section data-view="sets" hidden>
+      <p class="app-text">{t.setsHint}</p>
       <ul class="app-paths app-list-group" role="list">
         {PRESET_IDS.map((id) => (
           <li>
@@ -157,12 +158,6 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
           </li>
         ))}
       </ul>
-    </section>
-
-    <section data-view="preset" hidden>
-      <p class="app-text" id="app-set-shown">{t.setShown}</p>
-      <ul class="app-choose-list" role="list" data-preset-list aria-labelledby="app-set-shown"></ul>
-      <p class="app-text">{t.setKeeps}</p>
     </section>
 
     <template data-icon="open"><Icon name="ph:caret-right-bold" is:inline class="app-entry-arrow" aria-hidden="true" /></template>
@@ -207,6 +202,7 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
   .app-topic-wide { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3.25rem; margin-top: 0.75rem; color: var(--app-blue-deep); }
   .app-topic-wide + .app-text { margin-top: 0.5rem; }
   .app-topic-wide svg { flex: none; width: 1.375rem; height: 1.375rem; }
+  .app-topics-page .app-text + .app-paths { margin-top: 0.75rem; }
   .app-topic-below { display: block; color: var(--app-quiet); font-size: 1rem; font-weight: 500; }
   .app-topic-list:empty { display: none; }
   .app-topics-page button.app-path-link { width: 100%; }

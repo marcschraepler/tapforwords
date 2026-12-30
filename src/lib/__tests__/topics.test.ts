@@ -273,6 +273,8 @@ describe('communication sets', () => {
       expect(ownTopics(after)).toEqual(ownTopics(before));
       for (const t of allTopics(before)) expect(topicOf(after, t.id)).toMatchObject({ tiles: t.tiles, off: t.off, edited: t.edited });
       expect(allTopics(after).map((t) => t.id)).toEqual(allTopics(before).map((t) => t.id));
+      // Choosing it a second time must not leave an empty “Undo” step.
+      expect(sameTopics(applySelection(after, PRESETS[id]), after), id).toBe(true);
     }
   });
 });

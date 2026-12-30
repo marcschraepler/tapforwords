@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { test, expect, close, designed, offlineReady, PNG, restore, spoken, tileManager } from './helpers';
+import { PRESET_IDS, PRESETS } from '../src/lib/topics';
 import { layoutFaults, show, type View } from './layout-audit';
 
 const LANGUAGES = ['de', 'en', 'fr', 'it', 'es', 'pt', 'nl', 'sv', 'pl', 'tr', 'uk', 'ru', 'zh'];
@@ -800,55 +802,152 @@ test.describe('One list of all topics', () => {
   });
 });
 
-test.describe('Communication sets', () => {
-  const visible = (page: Page) => page.locator('[data-topics] [role="switch"][aria-checked="true"]').evaluateAll((all) => all.map((b) => (b as HTMLElement).dataset.topicSwitch));
+test.describe('Templates', () => {
+  const visible = (page: Page) => page.locator('[data-topics] [role="switch"][aria-checked="true"]').evaluateAll((all) => all.map((b) => (b as HTMLElement).dataset.topicSwitch!));
+  const ids = (page: Page) => page.locator('[data-topics] [data-topic]').evaluateAll((all) => all.map((b) => (b as HTMLElement).dataset.topic!));
+  const toggle = (page: Page, id: string) => page.locator(`[data-topic-switch="${id}"]`);
+  const choose = async (page: Page, id: string) => {
+    await page.locator('[data-open-sets]').click();
+    await expect(title(page)).toHaveText('Vorlagen');
+    await pause(page);
+    await page.locator(`[data-preset="${id}"]`).click();
+    await expect(title(page)).toHaveText('Meine Themen');
+    await pause(page);
+  };
+  const photo = `data:image/png;base64,${readFileSync(PNG).toString('base64')}`;
+  /** Everything a template must leave alone: a sorted list, a changed topic, own topics (one hidden, one with a photo). */
+  const ORDER = ['travel', 't:garten', 'home', 'hospital', 'feelings', 'doctor', 't:enkel', 'pharmacy', 'office', 'conversation', 'food', 'leisure'];
+  const MINE = {
+    v: 1,
+    topics: [{ id: 'home', tiles: ['traurig', 'durst', 'freude'], off: ['durst'] }, { ...garden().topics[0], photo }, { id: 't:enkel', on: false, name: 'Enkel', symbol: 'freude', tiles: ['freude'] }],
+    order: ORDER,
+  };
+  const FIRST = ['travel', 't:garten', 'home', 'hospital', 'doctor', 'pharmacy', 'office'];
+  const inOrder = (all: readonly string[]) => ORDER.filter((id) => all.includes(id));
 
-  test('the preview is what is applied; everything else stays, and it can be undone', async ({ page }) => {
-    const before = { [KEY]: { v: 1, topics: [{ id: 'home', tiles: ['traurig', 'durst'] }, ...garden().topics] }, 'navigator-sprechhilfe-kachelgroesse': 'gross', 'navigator-sprechhilfe-tempo': 'slow', 'navigator-sprechhilfe-einstellungen': 'gesehen' };
-    await given(page, before, '/de/');
+  test('each one leads straight back to the one list and changes only which ready-made topics are shown', async ({ page }) => {
+    await given(page, { [KEY]: MINE }, MANAGE);
+    await page.locator('[data-open-sets]').click();
+    await expect(page.locator('[data-preset]')).toHaveCount(4);
+    await expect(page.locator('[data-view="sets"]')).toContainText('Wählen Sie eine Vorlage. Danach können Sie Ihre Themen anpassen.');
+    await expect(page.locator('[data-view="sets"] input')).toHaveCount(0);
+    await expect(page.locator('[data-topics-footer]')).toBeHidden();
+    // Looking at them and going back changes nothing.
+    await back(page).click();
+    await expect(page.locator('[data-open-sets]')).toBeFocused();
+    expect(await visible(page)).toEqual(FIRST);
+    await expect(undo(page)).toHaveAttribute('aria-disabled', 'true');
+    await pause(page);
+
+    for (const id of PRESET_IDS) {
+      await choose(page, id);
+      expect(await visible(page), id).toEqual(inOrder([...PRESETS[id], 't:garten']));
+      expect(await ids(page), id).toEqual(ORDER);
+      await expect(page.locator('[data-open-sets]')).toBeFocused();
+      await expect(page.locator('[data-app-announcement]').filter({ hasText: 'wurde übernommen.' })).toHaveCount(1);
+      expect(await stored(page)).toEqual(MINE);
+    }
+    // Each of them was one step.
+    for (const id of [...PRESET_IDS].reverse().slice(1)) {
+      await undo(page).click();
+      expect(await visible(page), id).toEqual(inOrder([...PRESETS[id], 't:garten']));
+    }
+    await undo(page).click();
+    expect(await visible(page)).toEqual(FIRST);
+    await expect(undo(page)).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test('afterwards the list is edited as always, and “Undo” goes back step by step', async ({ page }) => {
+    await given(page, { [KEY]: MINE }, MANAGE);
+    await toggle(page, 'travel').click();
+    await choose(page, 'home');
+    const applied = await visible(page);
+    // The same selection again is no step of its own.
+    await choose(page, 'home');
+    await toggle(page, 'doctor').click();
+    await toggle(page, 'food').click();
+    await grip(page, 't:garten').click();
+    await grip(page, 'feelings').click();
+    const tapped = swapped(ORDER, 't:garten', 'feelings');
+    expect(await ids(page)).toEqual(tapped);
+    await grip(page, 'hospital').focus();
+    await page.keyboard.press('Space');
+    await grip(page, 't:garten').focus();
+    await page.keyboard.press('Enter');
+    const typed = swapped(tapped, 'hospital', 't:garten');
+    expect(await ids(page)).toEqual(typed);
+    await grip(page, 'travel').scrollIntoViewIfNeeded();
+    await drag(page, await middle(page, 'travel'), await middle(page, 'home'));
+    expect(await ids(page)).toEqual(swapped(typed, 'travel', 'home'));
+
+    await undo(page).click();
+    expect(await ids(page)).toEqual(typed);
+    await undo(page).click();
+    expect(await ids(page)).toEqual(tapped);
+    await undo(page).click();
+    expect(await ids(page)).toEqual(ORDER);
+    await expect(toggle(page, 'food')).toHaveAttribute('aria-checked', 'false');
+    await undo(page).click();
+    await undo(page).click();
+    expect(await visible(page)).toEqual(applied);
+    await undo(page).click();
+    expect(await visible(page)).toEqual(FIRST.filter((id) => id !== 'travel'));
+    await undo(page).click();
+    expect(await visible(page)).toEqual(FIRST);
+    await expect(undo(page)).toHaveAttribute('aria-disabled', 'true');
+    expect(await stored(page)).toEqual(MINE);
+  });
+
+  test('only “Done” stores: leaving drops the choice, saving keeps it after a reload and touches nothing else', async ({ page }) => {
+    await given(page, { [KEY]: MINE, 'navigator-sprechhilfe-kachelgroesse': 'gross', 'navigator-sprechhilfe-tempo': 'slow', 'navigator-sprechhilfe-einstellungen': 'gesehen' }, '/de/');
     const home = await words(page);
     const others = () => page.evaluate((k) => Object.fromEntries(Object.entries(localStorage).filter(([x]) => x !== k)), KEY);
     const rest = await others();
     await page.goto(MANAGE);
-    await page.locator('[data-open-sets]').click();
-    await expect(page.locator('[data-preset]')).toHaveCount(4);
+    await choose(page, 'home');
+    await page.goBack();
+    await expect(alarm(page)).toBeVisible();
     await pause(page);
-    await page.locator('[data-preset="home"]').click();
+    await alarm(page).locator('[data-alarm-yes]').click();
+    await expect(page).not.toHaveURL(/my-topics/);
+    expect(await stored(page)).toEqual(MINE);
+
+    await page.goto(MANAGE);
+    await choose(page, 'home');
+    // Contents of a topic can still be changed before saving.
+    await page.locator('[data-topic="food"]').click();
     await pause(page);
-    const ticked = page.locator('[data-preset-list] input:checked');
-    await expect(ticked).toHaveCount(5);
-    // Leaving the preview changes nothing.
-    await back(page).click();
-    await back(page).click();
-    expect(await visible(page)).toEqual(['hospital', 'doctor', 'pharmacy', 'office', 'home', 'travel', 't:garten']);
-    await page.locator('[data-open-sets]').click();
-    await pause(page);
-    await page.locator('[data-preset="home"]').click();
-    await pause(page);
-    await page.locator('[data-preset-list] label').filter({ hasText: 'Freizeit' }).click();
-    await page.locator('[data-preset-list] label').filter({ hasText: 'Beim Arzt' }).click();
-    const chosen = (await ticked.evaluateAll((all) => all.map((b) => (b as HTMLElement).dataset.chooseTopic!))).sort();
-    await main(page).click();
-    await expect(title(page)).toHaveText('Meine Themen');
-    expect((await visible(page)).sort()).toEqual([...chosen, 't:garten']);
-    expect(await stored(page)).toEqual(before[KEY]);
-    await undo(page).click();
-    expect(await visible(page)).toEqual(['hospital', 'doctor', 'pharmacy', 'office', 'home', 'travel', 't:garten']);
-    await expect(undo(page)).toHaveAttribute('aria-disabled', 'true');
-    await page.locator('[data-open-sets]').click();
-    await pause(page);
-    await page.locator('[data-preset="home"]').click();
-    await pause(page);
-    await main(page).click();
-    await pause(page);
+    await page.locator('[data-tile-switch="durst"]').click();
+    await apply(page);
+    await toggle(page, 'leisure').click();
     await save(page);
-    const now = (await stored(page))!.topics;
-    expect(now.find((x) => x.id === 'home')!.tiles).toEqual(['traurig', 'durst']);
-    expect(now.find((x) => x.id === 't:garten')).toEqual(garden().topics[0]);
+    await page.goto(MANAGE);
+    expect(await visible(page)).toEqual(inOrder(['t:garten', 'home', 'conversation', 'food', 'feelings']));
+    expect(await ids(page)).toEqual(ORDER);
+    const now = (await stored(page))!;
+    for (const topic of MINE.topics) expect(now.topics.find((x) => x.id === topic.id)).toEqual(topic);
+    expect(now.topics.find((x) => x.id === 'food')!.off).toEqual(['durst']);
     expect(await others()).toEqual(rest);
-    expect((await stored(page))!.order).toBeUndefined();
+    await page.goto('/de/boards/');
+    expect(await listed(page)).toEqual(['Mein Garten', 'Zuhause und Familie', 'Gefühle und Wohlbefinden', 'Gespräche und Wünsche', 'Essen und Trinken']);
     await page.goto('/de/');
     expect(await words(page)).toEqual(home);
+  });
+
+  test('two windows: a template does not overwrite a topic the other window has changed', async ({ page, context }) => {
+    await page.goto(MANAGE);
+    await choose(page, 'home');
+    const other = await context.newPage();
+    await other.goto(MANAGE);
+    await other.locator('[data-topic="travel"]').click();
+    await pause(other);
+    await other.locator('[data-tile-switch]').first().click();
+    await apply(other);
+    await save(other);
+    const theirs = await stored(other);
+    await main(page).click();
+    await expect(page.locator('[data-topics-error]')).toContainText('in einem anderen Fenster geändert');
+    expect(await stored(page)).toEqual(theirs);
   });
 });
 
@@ -925,9 +1024,6 @@ for (const language of LANGUAGES)
     await look('sets');
     await pause(page);
     await page.locator('[data-preset="home"]').click();
-    await pause(page);
-    await look('preview');
-    await main(page).click();
     await expect(page.locator('[data-view="list"]')).toBeVisible();
     await look('applied');
     await page.locator('[data-create]').click();

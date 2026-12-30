@@ -71,7 +71,11 @@ Binding decisions from Marc's work order (29.12.2026). Details: `docs/topics.md`
 - A tile the user has changed looks the same in every personal topic; the public boards stay as they are.
 - Nothing is sorted, shown, hidden or suggested automatically, and not by usage. New tiles and topics go to the end; a new ready-made topic starts hidden.
 - Personal topics never reach public boards, PDFs, QR codes, metadata, addresses or shared links.
-- Communication sets are editorial suggestions: no clinical claims, no severity levels, no recommendation from health data. Applying one changes only which ready-made topics are shown.
+- Communication sets (“templates” on the screen) are editorial suggestions to start from: no clinical claims, no severity levels, no recommendation from health data.
+- A template is a prepared selection of visible topics for the one personal list of topics. Tapping it takes the selection over into the open draft of “My topics” and leads straight back there; that list is the preview and the only place to adapt it. No separate view for editing templates, no extra step to apply one (Marc, 30.12.2026).
+- A template changes only which ready-made topics are shown, never their order. Own topics, tiles, photos and all other settings stay. Only “Done” saves.
+- No patient profiles, no templates saved by users, no communication modes.
+- Where the same action is possible in several places, reuse the existing component instead of building a second one.
 - New phrases in the standard vocabulary need editorial approval and a check in all 13 languages.
 
 ### Arranging and sorting

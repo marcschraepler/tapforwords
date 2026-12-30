@@ -36,7 +36,7 @@ type Texts = Omit<TopicTexts, 'names' | 'presets'> & {
   symbolChoose: string;
   alarm: Record<'changes' | 'delete', [string, string, string, string]>;
 };
-type ViewName = 'list' | 'topic' | 'add' | 'group' | 'image' | 'symbol' | 'sets' | 'preset';
+type ViewName = 'list' | 'topic' | 'add' | 'group' | 'image' | 'symbol' | 'sets';
 interface View {
   name: ViewName;
   title: string;
@@ -85,8 +85,6 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
   let opened: string | undefined;
   let selected: string[] = [];
   let group = '';
-  let preset = '';
-  let chosen: string[] = [];
   /** Counts the chosen photos: one that is still being prepared must not appear after another choice. */
   let photoNr = 0;
   let photoLoading = false;
@@ -235,21 +233,18 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     el('[data-topic-delete]').hidden = !topic.own || isNew;
   };
 
-  const chooseRow = (label: string, below: string, image: Node, on: boolean, present: boolean) => {
-    const box = make('input');
-    box.type = 'checkbox';
-    box.checked = on || present;
-    box.disabled = present;
-    const text = make('span', 'app-choose-text', label);
-    if (below && plain(below) !== plain(label)) text.append(make('small', '', below));
-    if (present) text.append(make('strong', '', t.present));
-    return { box, li: make('li', '', make('label', '', box, image, text)) };
-  };
   const tileChoice = (uid: string) => {
     const tile = tileOf(uid)!;
-    const row = chooseRow(tile.word, tile.sentence, tile.image(), selected.includes(uid), Boolean(topicOf(draft, open)?.tiles.includes(uid)));
-    row.box.dataset.choose = uid;
-    return row.li;
+    const present = Boolean(topicOf(draft, open)?.tiles.includes(uid));
+    const box = make('input');
+    box.type = 'checkbox';
+    box.checked = present || selected.includes(uid);
+    box.disabled = present;
+    box.dataset.choose = uid;
+    const text = make('span', 'app-choose-text', tile.word);
+    if (tile.sentence && plain(tile.sentence) !== plain(tile.word)) text.append(make('small', '', tile.sentence));
+    if (present) text.append(make('strong', '', t.present));
+    return make('li', '', make('label', '', box, tile.image(), text));
   };
   const drawAdd = () => {
     const query = plain(search.value.trim());
@@ -264,17 +259,6 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     const uids = allTiles().filter((uid) => (group === 'own' ? isCustomUid(uid) : categories[uid]?.includes(group)));
     el('[data-group-list]').replaceChildren(...uids.map(tileChoice));
     el('[data-no-own]').hidden = group !== 'own' || uids.length > 0;
-  };
-  const drawPreset = () => {
-    // The order of “Topics”; ticking does not move a row.
-    el('[data-preset-list]').replaceChildren(
-      ...allTopics(draft).filter((x) => !x.own).map((topic) => {
-        const id = topic.id as TemplateId;
-        const row = chooseRow(t.names[id], '', picture(symbolPicture(t.symbols[id])), chosen.includes(id), false);
-        row.box.dataset.chooseTopic = id;
-        return row.li;
-      }),
-    );
   };
   const drawImage = () => {
     const box = el('[data-image-sources]');
@@ -320,9 +304,9 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     main.textContent = adds ? `${t.addTiles} (${selected.length})` : name === 'list' ? t.done : t.apply;
     main.setAttribute('aria-disabled', String((adds && selected.length === 0) || (name === 'topic' && photoLoading)));
   };
-  const drawers: Record<ViewName, () => void> = { list: drawList, topic: drawTopic, add: drawAdd, group: drawGroup, image: drawImage, symbol: drawSymbols, sets: () => undefined, preset: drawPreset };
+  const drawers: Record<ViewName, () => void> = { list: drawList, topic: drawTopic, add: drawAdd, group: drawGroup, image: drawImage, symbol: drawSymbols, sets: () => undefined };
   /** Rebuilding must not take the focus away from the control that was just used. */
-  const focusKeys = ['topic', 'topicSwitch', 'swap', 'tile', 'tileSwitch', 'remove', 'choose', 'chooseTopic', 'group', 'preset', 'openSets', 'openAdd', 'openImage', 'openSymbol', 'create'];
+  const focusKeys = ['topic', 'topicSwitch', 'swap', 'tile', 'tileSwitch', 'remove', 'choose', 'group', 'openSets', 'openAdd', 'openImage', 'openSymbol', 'create'];
   const markOf = (node: Element | null) => {
     const data = node instanceof HTMLElement ? node.dataset : {};
     const k = focusKeys.find((x) => data[x] !== undefined);
@@ -482,12 +466,6 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     return true;
   };
 
-  /** Opens a view whose changes are taken over or dropped as a whole. */
-  const enter = () => {
-    listSteps = steps;
-    steps = [];
-    entered = began = draft;
-  };
   /** Back to the list with what the open view has changed; there it is one step. */
   const takeOver = (focus: string) => {
     steps = sameTopics(draft, entered) ? listSteps : [...listSteps, entered];
@@ -497,7 +475,9 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
   const topicRow = (id?: string) => (id ? `[data-topic="${CSS.escape(id)}"]` : '[data-create]');
 
   const openTopicView = (id: string, fresh = false) => {
-    enter();
+    listSteps = steps;
+    steps = [];
+    entered = began = draft;
     open = id;
     isNew = fresh;
     opened = undefined;
@@ -566,13 +546,6 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
       return exit();
     }
     if (name === 'add' || name === 'group') return addSelected();
-    if (name === 'preset') {
-      enter();
-      draft = applySelection(draft, chosen);
-      haptics('leicht');
-      takeOver('[data-open-sets]');
-      return announce(fill(t.setApplied, { set: t.presets[preset].name }));
-    }
     if (name !== 'topic') return;
     const topic = topicOf(draft, open)!;
     if (topic.own && !topic.name) {
@@ -605,9 +578,10 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
       if (at('[data-open-sets]')) return push('sets', t.sets);
       const set = at('[data-preset]');
       if (set) {
-        preset = set.dataset.preset!;
-        chosen = [...t.presets[preset].topics];
-        return push('preset', t.presets[preset].name);
+        const { name, topics } = t.presets[set.dataset.preset!];
+        step(applySelection(draft, topics));
+        pop();
+        return announce(fill(t.setApplied, { set: name }));
       }
       const edit = at('[data-topic]');
       if (edit) return openTopicView(edit.dataset.topic!);
@@ -685,10 +659,9 @@ export function topicsPage(root: HTMLElement, signal: AbortSignal): void {
     'change',
     (e) => {
       const box = e.target as HTMLInputElement;
-      const { choose, chooseTopic } = box.dataset;
-      if (choose) selected = box.checked ? [...selected, choose] : selected.filter((k) => k !== choose);
-      else if (chooseTopic) chosen = box.checked ? [...chosen, chooseTopic] : chosen.filter((k) => k !== chooseTopic);
-      else return;
+      const { choose } = box.dataset;
+      if (!choose) return;
+      selected = box.checked ? [...selected, choose] : selected.filter((k) => k !== choose);
       drawFooter();
     },
     { signal },
