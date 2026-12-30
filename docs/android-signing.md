@@ -37,7 +37,7 @@ scripts/android-signing.sh create
 scripts/android-signing.sh run npm run native:release:android
 ```
 
-The script sets `TFW_KEYSTORE`, `TFW_KEYSTORE_PASSWORD`, `TFW_KEY_ALIAS` and `TFW_KEY_PASSWORD` for that one command; variables already set take precedence. Nothing is uploaded. Result: `android/app/build/outputs/bundle/release/app-release.aab`. Check the signer with `keytool -printcert -jarfile <file>.aab`: it must show the upload key fingerprint.
+The script sets `TFW_KEYSTORE`, `TFW_KEYSTORE_PASSWORD`, `TFW_KEY_ALIAS` and `TFW_KEY_PASSWORD` for that one command; variables already set take precedence. Nothing is uploaded. The command compares the signer with `upload-certificate.pem`, checks the bundle and keeps a copy in `~/.tapforwords/releases/`; upload that copy. Details: `native-apps.md`, “Releases”.
 
 ## Backup
 
@@ -45,6 +45,8 @@ Directly after creating the key, keep two copies outside this Mac and the reposi
 
 1. Password manager: one entry with the password, the alias, the keystore file and the certificate as attachments.
 2. An encrypted offline medium with the keystore file and the certificate.
+
+A Time Machine backup made after creating the key contains the keystore file too, but does not replace these two copies.
 
 ## Restore
 

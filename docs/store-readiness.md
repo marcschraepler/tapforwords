@@ -1,6 +1,6 @@
 # Store readiness
 
-Official pages read on 2026-12-17; microphone, deadlines and D7 on 2026-12-22. No legal or regulatory assessment. Status: Done, In plan, Open, Marc, External. "Account" = needs an active account.
+Official pages read on 2026-12-17; microphone, deadlines and D7 on 2026-12-22; D2 on 2026-12-29. No legal or regulatory assessment. Status: Done, In plan, Open, Marc, External. "Account" = needs an active account.
 
 Before the first store release: the privacy policy (German, English, French) says that the app versions are not yet in the stores. Remove that sentence.
 
@@ -32,19 +32,19 @@ Before the first store release: the privacy policy (German, English, French) say
 
 | Requirement | Applies | Status and evidence | Remaining | Who / account / decision |
 |---|---|---|---|---|
-| [Registration](https://support.google.com/googleplay/android-developer/answer/6112435) 25 USD once | yes | Open | – | Marc / – / yes |
-| [Organisation account](https://support.google.com/googleplay/android-developer/answer/13634885) for health apps | unclear | External | Question 4 before paying | Marc / no / yes |
-| [12 testers, 14 days](https://support.google.com/googleplay/android-developer/answer/14151465) | personal accounts created after 13 Nov 2023 | Open | Recruit testers | Marc / yes / no |
-| [Trader status](https://support.google.com/googleplay/android-developer/answer/18100766) | yes, declaration required since November 2026 | Open, legal | Declare | Marc / yes / yes |
-| [Package name registration](https://developer.android.com/developer-verification/guides/faq) | yes | Normally automatic with Play signing; name never distributed | Check | Marc / yes / no |
-| [Health declaration](https://support.google.com/googleplay/android-developer/answer/14738291) | every app, from the closed test on | No category for AAC. Closest: "Physical Therapy and Rehabilitation"; alternative: no health features | Questions 4 and 5 | Marc / yes / yes |
+| [Registration](https://support.google.com/googleplay/android-developer/answer/6112435) 25 USD once | yes | Done: organisation account, identity and website verified | – | – |
+| [Organisation account](https://support.google.com/googleplay/android-developer/answer/13634885) for health apps | yes, listed for health apps | Done: the account is one | – | – |
+| [12 testers, 14 days](https://support.google.com/googleplay/android-developer/answer/14151465) | no, only personal accounts created after 13 Nov 2023 | Not needed | – | – |
+| [Trader status](https://support.google.com/googleplay/android-developer/answer/18100766) | yes, declaration required since November 2026 | Done | – | – |
+| [Package name registration](https://developer.android.com/developer-verification/guides/faq) | yes | Normally automatic with Play signing | Look at the status in the Play Console | Marc / yes / no |
+| [Health declaration](https://support.google.com/googleplay/android-developer/answer/14738291) | every app, from the closed test on | No category for AAC. Closest: "Physical Therapy and Rehabilitation"; alternative: no health features | Question 5 | Marc / yes / yes |
 | [Health policy](https://support.google.com/googleplay/android-developer/answer/16679511): "not a medical device" sentence | if declared as health app | Not added | Decide wording | Marc / no / yes |
 | [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) | yes | Recommendation: nothing collected, nothing shared; proof C3 N1. Auto Backup is not mentioned there | Question 6 | Marc / yes / yes |
 | [Privacy policy](https://support.google.com/googleplay/android-developer/answer/10144311) in app and console | yes | Published 17.12.2026 | – | Marc / yes / yes |
 | [Target API 36](https://developer.android.com/google/play/requirements/target-sdk); API 37 from [August 2027](https://developer.android.com/blog/posts/prepare-your-app-for-the-resizability-and-orientation-changes-in-android-17) | yes | Done | Plan for 2027 | – |
-| [App bundle and Play signing](https://support.google.com/googleplay/android-developer/answer/9842756) | yes | Release command ready | Upload key | Marc / yes / no |
-| [16 KB pages](https://developer.android.com/guide/practices/page-sizes) | yes, updates without it are blocked from 1 Feb 2027 | Done: no `.so` in the debug APK | Recheck in the AAB | – |
-| [Memory and DEX](https://support.google.com/googleplay/android-developer/answer/18852573) from 15 Feb 2027 | yes | Debug DEX about 9.1 MB, limit 10 MB | Measure release | – |
+| [App bundle and Play signing](https://support.google.com/googleplay/android-developer/answer/9842756) | yes | Done: Play signing active, bundle 1.23.3 (1230300) accepted without errors | That draft is outdated: upload the next release instead | Marc / yes / no |
+| [16 KB pages](https://developer.android.com/guide/practices/page-sizes) | yes, updates without it are blocked from 1 Feb 2027 | Done: no `.so` in the bundle; every release build checks it | – | – |
+| [Memory and DEX](https://support.google.com/googleplay/android-developer/answer/18852573) from 15 Feb 2027 | yes | Done: release DEX 7.4 MB, rules start above 10 MB; every release build checks it | – | – |
 | [Large screens](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards) from April 2027 | yes | Not tested | C3 T1, T2; three foldable screenshots | Marc |
 | [Photo permissions](https://support.google.com/googleplay/android-developer/answer/16935362) | no, none used | Checked in the manifest | – | – |
 | Microphone | yes, own recordings | `RECORD_AUDIO` asked only on „Aufnehmen“, microphone not required; no declaration form found | Play Console decides | Marc / yes / no |
@@ -78,16 +78,16 @@ Before the first store release: the privacy policy (German, English, French) say
 1. Apple: does a local-only AAC app fall under 5.1.1(ix), or may an individual submit it? (Apple offers appointments with App Review.)
 2. Apple: is the notice before opening ChatGPT enough for 5.1.2(i)?
 3. Apple: does a device backup of the aphasia card or of recorded voices conflict with 5.1.3(ii)? If yes: one constant in `native/web/bridge.ts`.
-4. Google: does this app need an organisation account?
+4. Google: does this app need an organisation account? Settled: the account is one.
 5. Google: which health declaration is right, and is the disclaimer needed without one?
 6. Google: does Android backup count as collection?
 7. Legal: EU trader status, medical-device classification, privacy text, CC BY-SA.
 
 ## D6. Activation, later and with authorisation
 
-1. Settle questions 1 and 4, then create the accounts.
+1. Settle question 1, then create the Apple account. Google: done.
 2. Apple: register `app.tapforwords` with Associated Domains, note the Team ID, create the app entry.
-3. Google: create the app with the package name `app.tapforwords`, accept Play signing, create and back up the upload key (`android-signing.md`). Copy **all three** SHA-256 values from the signing page.
+3. Google: app, Play signing and upload key exist. Open: back up the key (`android-signing.md`), copy **all** SHA-256 values of the app signing key from the signing page (three with hybrid signing).
 4. Deploy the website: privacy text and `/app/*` redirect.
 5. Publish the association files.
 6. Marc cuts the release (`npm run release`). Then `npm run native:release:ios` and `npm run native:release:android`. For another upload of the same version raise `TFW_BUILD`.
@@ -107,16 +107,15 @@ Settle this **before** choosing categories, health declarations or a disclaimer.
 - Google's sentence "not a medical device" is for unregulated health apps. It must not be used if the app is one.
 - The question concerns the website too, not only the store apps.
 
-## D8. What is still missing (2026-12-22)
+## D8. What is still missing (2026-12-29)
 
 In this order within each group. Details in the sections named.
 
 **Accounts and people outside (Marc)**
 
-- [ ] Answers to questions 1 and 4 (D5): who may publish the app at each store.
-- [ ] Apple membership paid; Google account usable again.
-- [ ] Trader status declared in both stores.
-- [ ] 12 testers for 14 days, only for a new personal Google account.
+- [ ] Answer to question 1 (D5): who may publish the app at Apple.
+- [ ] Apple membership paid.
+- [ ] Trader status declared at Apple.
 
 **Legal questions, before category and declarations**
 
@@ -127,10 +126,12 @@ In this order within each group. Details in the sections named.
 
 **Technical**
 
-- [ ] Xcode and Android SDK on the building Mac; native builds with the microphone (built last before that change).
 - [ ] Device tests: `device-test-checklist.md`, sections 9 and 10 first.
-- [ ] Upload key, signing, association files (D6).
-- [ ] Release bundle: 16 KB pages, DEX size, privacy report.
+- [ ] New release, then build and upload the Android bundle from it; discard the draft 1230300.
+- [ ] Two backups of the Android upload key outside the Mac.
+- [ ] Google's automatic protection with the internal test: does the app still start after days without internet?
+- [ ] Android association file (D6); Apple signing and association file.
+- [ ] Apple privacy report.
 - [ ] Screenshots on devices or simulators, including iPhone 1206 × 2622, Android tablets, foldables; Google graphic 1024 × 500.
 
 **Texts**

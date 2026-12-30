@@ -2,9 +2,10 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { build } from 'vite';
 import { isWebsite } from '../native/web/pages.ts';
+import { archiveBundle, archiveFolder, bundleProblems, certificateFingerprint, readBundle } from './lib/android-bundle.mjs';
 import { asInstalled, forApp, versionsNumber } from './lib/native.mjs';
 import { checkNative } from './lib/native-validation.mjs';
 
@@ -58,8 +59,8 @@ async function sync() {
 }
 
 // Gradle runs with JDK 21; newer JDKs (including Android Studio's current one) make it abort.
+const jdk21 = ['/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home', '/Library/Java/JavaVirtualMachines/openjdk-21.jdk/Contents/Home'].find((p) => existsSync(p));
 function gradle(...tasks) {
-  const jdk21 = ['/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home', '/Library/Java/JavaVirtualMachines/openjdk-21.jdk/Contents/Home'].find((p) => existsSync(p));
   const env = { ...process.env };
   if (jdk21) env.JAVA_HOME = jdk21;
   env.ANDROID_HOME ??= join(homedir(), 'Library/Android/sdk');
@@ -69,11 +70,10 @@ function gradle(...tasks) {
 const PROJECT = ['-project', 'ios/App/App.xcodeproj', '-scheme', 'App'];
 
 /** Before every release: only committed state, and the app's return links must not lead nowhere. */
-async function releaseReady(...needed) {
+async function releaseReady(needed, except = []) {
   const missing = needed.filter((name) => !process.env[name]);
   if (missing.length) throw new Error(`Missing: ${missing.join(', ')}`);
-  // `sync` writes the version numbers in the Xcode project itself.
-  const open = execFileSync('git', ['status', '--porcelain', '--', '.', ':!ios/App/App.xcodeproj/project.pbxproj'], { encoding: 'utf8' });
+  const open = execFileSync('git', ['status', '--porcelain', '--', '.', ...except.map((path) => `:!${path}`)], { encoding: 'utf8' });
   if (open) throw new Error(`Uncommitted changes:\n${open}`);
   const response = await fetch('https://tapforwords.app/app/de/write/', { redirect: 'manual' });
   if (response.status !== 302) throw new Error(`https://tapforwords.app/app/de/write/ responds with ${response.status} instead of 302: deploy the website first.`);
@@ -93,14 +93,30 @@ const steps = {
     gradle('testDebugUnitTest', 'assembleDebug');
   },
   async 'release-android'() {
-    await releaseReady('TFW_KEYSTORE', 'TFW_KEYSTORE_PASSWORD', 'TFW_KEY_ALIAS', 'TFW_KEY_PASSWORD');
+    await releaseReady(['TFW_KEYSTORE', 'TFW_KEYSTORE_PASSWORD', 'TFW_KEY_ALIAS', 'TFW_KEY_PASSWORD']);
     if (!existsSync(process.env.TFW_KEYSTORE)) throw new Error('The key file from TFW_KEYSTORE does not exist.');
-    await sync();
+    if (!jdk21) throw new Error('JDK 21 is missing: brew install openjdk@21');
+    const certificate = certificateFingerprint(join(dirname(process.env.TFW_KEYSTORE), 'upload-certificate.pem'));
+    const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+    const code = versionsNumber(version, process.env.TFW_BUILD);
+    const archive = archiveFolder(version, code);
+    if (existsSync(archive)) throw new Error(`${archive} already exists. For another upload of this version raise TFW_BUILD (docs/native-apps.md).`);
+    const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
+
+    await web();
+    // Android only: a full sync would also change the Xcode project.
+    run('npx', ['cap', 'sync', 'android']);
     gradle('testReleaseUnitTest', 'bundleRelease');
-    console.log(`Version ${version()}: android/app/build/outputs/bundle/release/app-release.aab`);
+
+    const bundle = 'android/app/build/outputs/bundle/release/app-release.aab';
+    const problems = bundleProblems(readBundle(bundle, join(jdk21, 'bin')), { version, code, commit, certificate });
+    if (problems.length) throw new Error(`The bundle must not be uploaded:\n${problems.join('\n')}`);
+    const sha256 = archiveBundle(bundle, archive, { version, code, commit, certificate });
+    console.log(`Version ${version} (${code}), commit ${commit}: checked and archived, not uploaded.\n${join(archive, 'app-release.aab')}\nSHA-256 ${sha256}`);
   },
   async 'release-ios'() {
-    await releaseReady('TFW_APPLE_TEAM');
+    // `sync` writes the version numbers in the Xcode project itself.
+    await releaseReady(['TFW_APPLE_TEAM'], ['ios/App/App.xcodeproj/project.pbxproj']);
     await sync();
     const archive = '.tmp/release/App.xcarchive';
     const optionen = '.tmp/release/ExportOptions.plist';

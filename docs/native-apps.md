@@ -1,6 +1,6 @@
 # Native apps (iOS and Android)
 
-Status: 17.12.2026, version 1.1.1. Debug builds only; nothing is signed, uploaded or registered.
+Status: 29.12.2026, version 1.23.3. Android: signed bundle uploaded to Google Play as a draft for the internal test, not activated. That bundle was built from `bffe024` with uncommitted files, before the check below existed, and lacks everything since: do not activate it, replace it with a build of the next release. iOS: simulator builds only, no Apple account yet.
 
 ## Architecture
 
@@ -82,7 +82,13 @@ Never change the WebView origin (scheme or hostname) after release: all user dat
 | `npm run native:release:android` | `TFW_KEYSTORE`, `TFW_KEYSTORE_PASSWORD`, `TFW_KEY_ALIAS`, `TFW_KEY_PASSWORD` |
 | `npm run native:release:ios` | `TFW_APPLE_TEAM`, Xcode signed in |
 
-Both require a clean working tree and the live redirect, and neither uploads. No team or profile exists yet. The Android upload key and how to build with it: `android-signing.md`. Keys must not be committed.
+Both require a clean working tree and the live redirect, and neither uploads. No Apple team or profile exists yet. The Android upload key and how to build with it: `android-signing.md`. Keys must not be committed.
+
+The Android command then checks the finished bundle (`scripts/lib/android-bundle.mjs`) and stops if anything differs from what is expected: application ID, version, version code, commit of the web part, upload certificate, list of permissions, not debuggable, no native libraries, at most 10 MB of program code. A new permission has to be added to the list there on purpose, because the store page and the privacy policy depend on it.
+
+A bundle that passes is copied to `~/.tapforwords/releases/android-<version>-<code>/` together with `release.json` (commit, time, SHA-256, certificate). **Upload the file from this folder.** The folder is never overwritten: Google Play accepts each version code once. If it exists, raise `TFW_BUILD`; if that bundle was never uploaded, the folder can be deleted instead. `TFW_ARCHIVE` sets another place.
+
+R8 is off (`minifyEnabled false`), so stack traces are readable and Google's note about a missing deobfuscation file can be ignored.
 
 ## Tests
 
@@ -99,11 +105,11 @@ Both require a clean working tree and the live redirect, and neither uploads. No
 | Android emulator: backup with local transport, uninstall, reinstall | passed (files and tiles back) |
 | Android emulator at 2560 × 1600: start board | passed |
 
-Not checked: anything on a physical device (audible speech, silent switch, camera, printer, real iCloud or Google backup), settings and card screens and landscape on simulators, VoiceOver and TalkBack, iOS below 27, Android below 17, pinch zoom by hand, signed builds. See `device-test-checklist.md`.
+## Verification (29.12.2026, version 1.23.3)
 
-## Status of the changes after 1.5.0 (22.12.2026)
+Release variant, signed with the debug key, on an Android 17 emulator in flight mode: fresh start, tile with sound, 200 % text on the board, dark mode, typing in “Write”. No crash. A second build from the same commit had the same content as the uploaded bundle apart from build ID and signature.
 
-The web part of the native build contains all changes and passes the build check and the native browser tests. No simulator, emulator or device run was made with them: Xcode and the Android SDK are not installed on the machine used. The Xcode project still carries 1.4.0; `native:sync` writes the current version with the next release.
+Not checked: 1.23.3 on a physical device, the version delivered by Google Play (changed by its automatic protection), an update with saved data, real Google or iCloud backup, printing, TalkBack and VoiceOver, tablets and foldables, Android below 17, iOS below 27. Earlier runs on a real phone: `device-test-checklist.md`, “Findings”.
 
 ## Store readiness
 
