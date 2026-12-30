@@ -111,6 +111,12 @@ Release variant, signed with the debug key, on an Android 17 emulator in flight 
 
 Not checked: 1.23.3 on a physical device, the version delivered by Google Play (changed by its automatic protection), an update with saved data, real Google or iCloud backup, printing, TalkBack and VoiceOver, tablets and foldables, Android below 17, iOS below 27. Earlier runs on a real phone: `device-test-checklist.md`, “Findings”.
 
+## Verification (30.12.2026, version 1.24.0)
+
+Release variants of both apps build without signing: Android bundle 1.24.0 (1240000) with Java unit tests, iOS archive 1.24.0 (1240000). Neither can be uploaded; the signed builds are still to be made. Debug builds: on the iPhone simulator the card editor was used, and the lowest field stays visible above the keyboard. On the Android 17 emulator the app was installed over an older version, and name, contact person and phone number were still there.
+
+Not checked on Android: keyboard and finished card (the drive with the Android SDK was disconnected during the test).
+
 ## Store readiness
 
 See `store-readiness.md`.
