@@ -1,6 +1,6 @@
 # Store listing texts
 
-Status: 2026-12-30. Drafts, not approved by Marc and not entered anywhere. All 13 languages. Portuguese is Brazilian. Names of functions and the form of address are those of the app.
+Status: 2026-12-30. German and English approved by Marc (2026-12-30); the other eleven languages are translations of them. Not entered in any store. All 13 languages. Portuguese is Brazilian. Names of functions and the form of address are those of the app.
 
 Rules: D4 in `store-readiness.md`. No prices, no other platforms, no therapy or effectiveness claims. The wording follows the approved website texts (`src/lib/public-texts.ts`) and the glossary in `AGENTS.md`. The lengths are checked by `src/lib/__tests__/store-listing.test.ts`.
 

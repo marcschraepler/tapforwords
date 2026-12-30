@@ -147,4 +147,4 @@ In this order within each group. Details in the sections named.
 
 - [x] Descriptions in all 13 languages (drafts, 2026-12-30).
 - [ ] Native-speaker check of names, short texts and descriptions.
-- [ ] Marc's approval of names and texts.
+- [x] Marc's approval of the German and English store texts (2026-12-30).
