@@ -12,7 +12,7 @@ import { writePage } from './write';
 import { drawingSurface } from './draw';
 import { haptics } from './haptics';
 import { copyText } from './share';
-import { adjustWordSize } from './word-size';
+import { adjustWordSize, keepWordSize } from './word-size';
 import { keepAwake } from './wakelock';
 import { SPEAK_EVENT, SOUND_ERROR_EVENT, SOUND_START_EVENT, activeGender, initVoice, canSpeakFreely, canSpeak, speak, speakRecording, speaksCurrent, voicesState, stop, soundRunning, showPlayback, stopMeant } from './speak';
 import { recordingUrl } from './recordings';
@@ -128,6 +128,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   showFirstUse(root, signal);
   const dialog = root.querySelector<HTMLDialogElement>('[data-app-large]');
   const largeText = root.querySelector<HTMLElement>('[data-app-large-text]');
+  if (largeText) keepWordSize(largeText, signal);
   const largeImage = root.querySelector<HTMLImageElement>('[data-app-large-image]');
   const largeSign = root.querySelector<HTMLElement>('[data-app-large-sign]');
   const largeEdit = root.querySelector<HTMLElement>('[data-app-large-edit]');

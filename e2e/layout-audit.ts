@@ -44,8 +44,8 @@ export const layoutFaults = (page: Page): Promise<string[]> =>
 
     const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
-    /** At 200 % some rows with a picture or a button still break words, see “Automated layout check” in docs/ios-hig-audit-and-design-system.md. */
-    const strict = parseFloat(getComputedStyle(document.documentElement).fontSize) <= 24;
+    /** Longest word that must stay whole: docs/ios-hig-audit-and-design-system.md, section 43. */
+    const whole = parseFloat(getComputedStyle(document.documentElement).fontSize) <= 24 ? 15 : document.documentElement.hasAttribute('data-wide-font') ? 0 : 10;
     const pen = document.createElement('canvas').getContext('2d')!;
     const screenWidth = (document.querySelector('.app')?.clientWidth ?? innerWidth) - 48;
     /** The run without spaces around this place, for example “https://tapforwords.app/de”. */
@@ -63,14 +63,14 @@ export const layoutFaults = (page: Page): Promise<string[]> =>
       const bottom = Math.max(...lines.map((r) => r.bottom));
       // Hyphenation needs two lines for a word; three mean that only single letters fit side by side.
       // Chinese has no spaces: a run of characters is not a word and may break anywhere.
-      for (const word of node.nodeValue!.matchAll(/(?:(?!\p{Script=Han})[\p{L}\u00ad]){3,}/gu)) {
+      for (const word of node.nodeValue!.matchAll(/(?:(?!\p{Script=Han})[\p{L}\u00ad]|(?<=\p{Script=Cyrillic})[’ʼ](?=\p{Script=Cyrillic})){3,}/gu)) {
         range.setStart(node, word.index);
         range.setEnd(node, word.index + word[0].length);
         const pieces = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size;
         if (word[0].length < 15 && pieces > 2) faults.add(`word torn apart: ${name(holder)}`);
-        // Only words of more than 15 letters may be hyphenated. A marked place (\u00ad) and an address may break, and so may a
+        // Only longer words may be hyphenated. A marked place (\u00ad) and an address may break, and so may a
         // word that is wider than the whole screen at enlarged text.
-        else if (strict && pieces > 1 && word[0].length <= 15 && !word[0].includes('\u00ad') && !inAddress(node.nodeValue!, word.index)) {
+        else if (pieces > 1 && word[0].length <= whole && !word[0].includes('\u00ad') && !inAddress(node.nodeValue!, word.index)) {
           pen.font = getComputedStyle(holder).font;
           if (pen.measureText(word[0]).width < screenWidth) faults.add(`word broken: “${word[0]}” in ${name(holder)}`);
         }
@@ -139,6 +139,7 @@ export async function show(page: Page, { width, height, text = 100, dark = false
   await page.waitForFunction((px) => parseFloat(getComputedStyle(document.documentElement).fontSize) === px, (16 * text) / 100, { timeout: 5000 });
   await page.evaluate(async ([night, broad, own, wideWidth]) => {
     document.documentElement.classList.toggle('dark', night);
+    document.documentElement.toggleAttribute('data-wide-font', broad);
     const sheet = new CSSStyleSheet();
     if (broad) {
       // Every machine has other fonts. The spacing brings them to one width, so that the result is the same everywhere.

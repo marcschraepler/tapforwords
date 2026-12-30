@@ -1,5 +1,7 @@
-/** Below this size (in rem), an overlong single word should rather wrap than become unreadably small. */
+/** Below this size, an overlong single word should rather wrap than become unreadably small. */
 const MIN_REM = 1.5;
+/** With enlarged text the limit in rem would break words that still fit at a very large size. */
+const MIN_PX = 32;
 
 /** Shrinks the font until the longest word fits on one line: whoever is looking for a word must see it in one piece. */
 export function adjustWordSize(el: HTMLElement): void {
@@ -7,7 +9,7 @@ export function adjustWordSize(el: HTMLElement): void {
   el.removeAttribute('data-wrap');
   const width = el.clientWidth;
   if (!width || el.scrollWidth <= width) return;
-  const min = MIN_REM * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const min = Math.min(MIN_PX, MIN_REM * parseFloat(getComputedStyle(document.documentElement).fontSize));
   let size = parseFloat(getComputedStyle(el).fontSize);
   while (size > min && el.scrollWidth > width) {
     size = Math.max(min, Math.min(size - 1, Math.floor((size * width) / el.scrollWidth)));
@@ -19,10 +21,12 @@ export function adjustWordSize(el: HTMLElement): void {
 export function keepWordSize(el: HTMLElement, signal: AbortSignal): void {
   void document.fonts?.ready.then(() => !signal.aborted && adjustWordSize(el));
   if (typeof ResizeObserver === 'undefined') return;
-  let width = 0;
+  let last = '';
   const observer = new ResizeObserver(() => {
-    if (el.clientWidth === width) return;
-    width = el.clientWidth;
+    const now = `${el.clientWidth} ${getComputedStyle(document.documentElement).fontSize}`;
+    // The own font can arrive after the first fit and is wider than the fallback.
+    if (now === last && el.scrollWidth <= el.clientWidth) return;
+    last = now;
     adjustWordSize(el);
   });
   observer.observe(el);

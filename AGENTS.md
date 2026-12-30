@@ -96,8 +96,8 @@ Binding (Marc, 30.12.2026). Pattern, reasons and the audit of all views: `docs/i
 
 Binding (Marc, 30.12.2026). Reasons, pattern and check: `docs/ios-hig-audit-and-design-system.md`, section 43.
 
-- Words stay whole. Lines break between words; a word of up to 15 letters is never broken, from 320 px to the desktop frame and up to 150 % text size.
-- If a word does not fit, the layout gives way: less empty space first, then the neighbour moves to another line. Do not shrink text or tap targets for it.
+- Words stay whole. Lines break between words; a word of up to 15 letters is never broken, from 320 px to the desktop frame and up to 150 % text size. At 200 % on a phone this holds for words of up to 10 letters; longer ones may get a hyphen.
+- If a word does not fit, the layout gives way: less empty space first, then the neighbour moves to another line. Do not shrink text or tap targets for it; only at 200 % text on a phone may headings and button labels be capped at the width of the screen.
 - Text beside a symbol, switch or button uses `flex: 1 1 min-content` and `overflow-wrap: break-word` in a row that may wrap, not `overflow-wrap: anywhere`.
 - Hyphenation limits stand only in `src/styles/global.css`. No fixes for single words.
 

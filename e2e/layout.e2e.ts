@@ -21,10 +21,12 @@ const VIEWS: View[] = [
   { width: 667, height: 375 },
   { width: 768, height: 1024 },
   { width: 1280, height: 800 },
+  { width: 320, height: 568, text: 200, inter: true },
+  { width: 390, height: 844, text: 200, inter: true },
 ];
 
 /** For the other languages: the sizes at which a longer word runs out of space first. */
-const BRIEF = [0, 1, 2, 3, 6, 8].map((i) => VIEWS[i]!);
+const BRIEF = [0, 1, 2, 3, 6, 8, 9].map((i) => VIEWS[i]!);
 
 /** Long words and a long sentence, as people write them; nothing about them can be shortened by the app. */
 const LONG = 'Donaudampfschifffahrtsgesellschaft: Ich möchte heute Nachmittag mit meiner Tochter in die Stadt fahren und dort in Ruhe einen Kaffee trinken.';
@@ -116,9 +118,8 @@ async function look(page: Page, where: string, views = VIEWS, ignore?: RegExp): 
   const found = new Map<string, string[]>();
   for (const view of views) {
     await show(page, view);
-    // Known and open, see “Automated layout check” in docs/ios-hig-audit-and-design-system.md.
-    // On the first visit only the note itself has to stay in one piece.
-    const torn = view.text !== 200 ? undefined : /^word torn/;
+    // The widest font of all at 200 %: everything must be readable and reachable, but long words may break.
+    const torn = view.wide ? /^word torn/ : undefined;
     for (const fault of await layoutFaults(page)) if (!ignore?.test(fault) && !torn?.test(fault)) found.set(fault, [...(found.get(fault) ?? []), `${view.width}×${view.height} ${view.text ?? 100} %`]);
   }
   expect.soft([...found].map(([fault, at]) => `${fault} [${at.join(', ')}]`), where).toEqual([]);

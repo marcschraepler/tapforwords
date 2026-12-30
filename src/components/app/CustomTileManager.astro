@@ -189,15 +189,13 @@ const questions = JSON.stringify({
   /* The title receives focus on opening only as a starting point for screen reader and Tab; a ring there would look like a selection. */
   .app-sheet-header h2:focus { outline: none; }
   .app-image-change { display: flex; gap: .75rem; text-align: start; }
-  /* With very large text even short words do not fit; better to split with a hyphen than break mid-word. */
-  .app-image-change > span:nth-of-type(1) { flex: 1; min-width: 0; }
-  @media (max-width: 13em) { .app-image-change > span:nth-of-type(1) { hyphenate-limit-chars: 6 3 3; } }
+  .app-image-change > span:nth-of-type(1) { flex: 1 1 min-content; min-width: 0; overflow-wrap: break-word; }
   .app-image-change, .app-listen-button { width: 100%; min-height: 3.25rem; }
   .app-listen-button { justify-self: stretch; margin-top: .75rem; }
   .app-listen-button:not([hidden]) + .app-sheet-footer { padding-top: .25rem; }
   .app-sheet:not([data-new]) .app-new-tile-hint { display: none; }
   .app-image-change[hidden] { display: none; }
-  .app-suggestion-list { display: grid; gap: 0.5rem; margin: 0; padding: 0 0 1rem; list-style: none; }
+  .app-suggestion-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; margin: 0; padding: 0 0 1rem; list-style: none; }
   .app-suggestion-list :global(button) { width: 100%; min-height: 3.75rem; overflow-wrap: anywhere; }
   .app-sheet:not([data-view]:not([data-view='blatt'])) :global(.app-close-back),
   .app-sheet[data-view]:not([data-view='blatt']) :global(.app-close-cross) { display: none; }

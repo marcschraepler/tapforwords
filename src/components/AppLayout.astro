@@ -1207,6 +1207,9 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
   html.app-large-font .app .app-yn { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   html.app-large-font .app .app-yn-button { flex-flow: column nowrap; min-height: 56px; padding: 4px 2px; gap: 2px; font-size: min(1.0625rem, 7vw); }
   html.app-large-font .app .app-yn-button svg { width: 24px; height: 24px; }
+  /* „Bilmiyorum“ in one piece. */
+  html.app-large-font .app .app-yn:has(:lang(tr)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr); }
+  html.app-large-font .app .app-yn-button:lang(tr) { font-size: min(1.0625rem, 5.6vw); }
   @media (max-width: 599px) {
     html.app-large-font .app .app-tiles { grid-template-columns: minmax(0, 1fr); }
   }
@@ -1242,8 +1245,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
     .app-action { padding-inline: 0.0625rem; }
     .app-action svg { width: 1.5rem; height: 1.5rem; }
   }
-  /* Only the Ukrainian row does not fit the narrowest phones: its long word may break at the marked place instead of shrinking. */
-  @container (max-width: 20rem) { .app-action:lang(uk) { gap: 0; padding-block: 0.0625rem; hyphens: manual; } }
+  /* Only the Ukrainian row does not fit the narrowest phones: slightly smaller letters keep its long word in one piece. */
+  @container (max-width: 20rem) { .app-action:lang(uk) { font-size: 0.9375rem; } }
   @media (hover: hover) and (pointer: fine) {
     .app-action:hover { background: var(--app-blue-light); }
   }
@@ -1453,7 +1456,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
       min-height: 3.25rem;
       font-size: 0.8125rem;
     }
-    .app-action:lang(uk) { hyphens: manual; }
+    .app-actions:lang(uk) { padding-inline: calc(env(safe-area-inset-left, 0px) + 0.125rem) 0.125rem; }
+    .app-actions:lang(uk) .app-action { padding-inline: 0; font-size: 0.8125rem; }
     .app-action svg { width: 1.5rem; height: 1.5rem; }
     .app-dock { gap: 0.25rem; padding-block: 0.375rem calc(0.375rem + env(safe-area-inset-bottom, 0px)); }
     .app-yn { grid-template-columns: repeat(3, minmax(0, 1fr)); }

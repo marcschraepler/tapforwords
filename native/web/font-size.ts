@@ -15,19 +15,44 @@ export function iosFontPx(): number {
 /** Android by itself only enlarges the text, not the dimensions; `MainActivity` turns that off and reports the factor. */
 export const androidFontPx = (): number => 17 * ((window as Window & { TfwFont?: { factor(): number } }).TfwFont?.factor() ?? 1);
 
+/** `em` in media queries means the setting of the browser, not the size on <html>: the limits for narrow screens become pixels. */
+export const scaledQuery = (query: string, factor: number): string =>
+  query.replace(/((?:max-width\s*:|width\s*<=)\s*)([\d.]+)em\b/g, (_, start: string, em: string) => `${start}${(Number(em) * 16 * factor) / 100}px`);
+
+const queries = new WeakMap<CSSMediaRule, string>();
+
+function scaleQueries(factor: number): void {
+  const visit = (rules: CSSRuleList) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSMediaRule) {
+        const original = queries.get(rule) ?? rule.media.mediaText;
+        queries.set(rule, original);
+        const scaled = scaledQuery(original, factor);
+        if (scaled !== rule.media.mediaText) rule.media.mediaText = scaled;
+      }
+      if ('cssRules' in rule) visit(rule.cssRules as CSSRuleList);
+    }
+  };
+  for (const sheet of document.styleSheets) visit(sheet.cssRules);
+}
+
 /** Scales all rem values of the app with the system text size. */
 export function followFontSize(readPx: () => number): void {
   const place = () => {
     const factor = fontFactor(readPx());
     const root = document.documentElement;
     root.style.fontSize = `${factor}%`;
-    // `em` in media queries does not notice this; the layouts for very large text therefore depend on this class.
+    // For the layouts that only the native apps have with very large text.
     root.classList.toggle('app-large-font', factor >= 150);
+    scaleQueries(factor);
   };
   place();
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && place());
   // Android reports a new text size from `MainActivity` without reloading the page.
   document.addEventListener('tfw:font', place);
+  // The style sheets come after this script.
+  document.addEventListener('DOMContentLoaded', place);
   // On page changes Astro replaces the attributes of <html>.
   document.addEventListener('astro:after-swap', place);
+  document.addEventListener('astro:page-load', place);
 }

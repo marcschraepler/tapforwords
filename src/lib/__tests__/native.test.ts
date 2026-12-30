@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { asInstalled, forApp, POLICY, versionsNumber } from '../../../scripts/lib/native.mjs';
+import { scaledQuery } from '../../../native/web/font-size';
 import { isWebsite } from '../../../native/web/pages';
 import { speechOutput, type SpeechPlugin } from '../../../native/web/speech';
 
@@ -19,6 +20,12 @@ describe('Post-processing for the native app', () => {
 
   it('applies the layouts of the installed app', () => {
     expect(asInstalled('@media ( display-mode : standalone ){}')).toBe('@media (min-width:0px){}');
+  });
+
+  it('turns the limits for narrow screens into pixels of the system text size', () => {
+    expect(scaledQuery('screen and (max-width: 13.5em)', 200)).toBe('screen and (max-width: 432px)');
+    expect(scaledQuery('screen and (width <= 17em)', 150)).toBe('screen and (width <= 408px)');
+    expect(scaledQuery('(max-width: 48rem) and (min-width: 35em)', 200)).toBe('(max-width: 48rem) and (min-width: 35em)');
   });
 
   it('derives an ascending build number from the version', () => {

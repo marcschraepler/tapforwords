@@ -808,11 +808,12 @@ Binding (Marc, 30.12.2026). People with aphasia read a word as a shape; “Krank
 
 **The rule**
 
-1. Lines break between words. A word of up to 15 letters is never broken, up to 150 % text size, from 320 px to the desktop frame, in all 13 languages.
+1. Lines break between words. A word of up to 15 letters is never broken, up to 150 % text size, from 320 px to the desktop frame, in all 13 languages. At 200 % on a phone about 16 letters fit into a line: there the rule holds for words of up to 10 letters.
 2. If a word does not fit, the layout gives way, in this order: less empty space, a slightly smaller picture, then a neighbour (symbol, switch, button) moves to another line. The text size stays; only words on tiles and in “My Home” are capped at the width of the tile.
-3. Longer words may be hyphenated, with at least six letters on both sides. The limits stand once, in `src/styles/global.css` (`hyphenate-limit-chars`, and the two `-webkit-` lengths for older versions of Safari; checked in Safari on iOS 27.3). Components do not set limits of their own. The one exception is the picture choice in the tile editor, only at 200 % text.
-4. Breaking anywhere is the last resort for what fits nowhere: addresses, very long own words, text at 200 %.
-5. No fixes for single words and no soft hyphens for new texts. The marked place in the Ukrainian “Налаштування” in the bottom bar stays the exception.
+3. Longer words may be hyphenated, with at least six letters on both sides. The limits stand once, in `src/styles/global.css` (`hyphenate-limit-chars`, and the two `-webkit-` lengths for older versions of Safari; checked in Safari on iOS 27.3). Components do not set limits of their own.
+4. Breaking anywhere is the last resort for what fits nowhere: addresses and very long own words.
+5. No fixes for single words and no soft hyphens for new texts. The Ukrainian “Налаштування” in the bottom bar is whole: on screens 320 px wide that row has 15 px letters, in the side bar of a phone in landscape 13 px like all others.
+6. Text at 200 % on a phone has one block of rules at the end of `src/styles/global.css` (`max-width: 13.5em`): symbols move above the words, side margins shrink, headings and button labels are capped at the width of the screen. The native apps set the text size on `<html>`, which media queries do not see; there `native/web/font-size.ts` turns every `max-width` limit in `em` into pixels. The large view shrinks its text until the longest word fits, down to 32 px.
 
 **The pattern for rows with several parts.** The text gets `flex: 1 1 min-content; min-width: 0; overflow-wrap: break-word`, the row `flex-wrap: wrap`. The longest word then decides whether the neighbour still fits. Not `overflow-wrap: anywhere` here: it tells the browser that a single letter is enough, so the row never wraps and the word breaks instead. That was the cause of the broken topic names. Examples: `.app-topic-row`, `.app-arrange-word`.
 
@@ -826,7 +827,7 @@ Binding (Marc, 30.12.2026). People with aphasia read a word as a shape; “Krank
 - A fault that is intended is an exception in the check, with the reason beside it.
 - It cannot judge whether something looks good, and it runs in Chromium only. Safari and real devices stay on the list in `device-test-checklist.md`.
 
-Open finding (22.12.2026): with text at 200 % on a screen 320 px wide, long words still break into three or more pieces in rows that put an icon or a button beside the text: tile sheet, picture choice, voice choice, card editor. Everything can be read and reached, but broken words are hard on readers with aphasia. Up to 150 % the check rejects every broken word of up to 15 letters (section 43).
+The finding of 22.12.2026 (long words broke at 200 % text and 320 px) is resolved: the check now rejects broken words there too, in Inter, for words of up to 10 letters (section 43). Only the view with the widest font of all leaves words out.
 
 **Version line (26.12.2026, replaced on 27.12.2026).** See section 36: the long press on the version is gone.
 

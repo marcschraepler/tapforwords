@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { test, expect, restore } from './helpers';
-import { layoutFaults } from './layout-audit';
+import { layoutFaults, show } from './layout-audit';
 
 const LANGUAGES = ['de', 'en', 'fr', 'it', 'es', 'pt', 'nl', 'sv', 'pl', 'tr', 'uk', 'ru', 'zh'];
 const KEY = 'navigator-sprechhilfe-karte';
@@ -292,24 +292,25 @@ test('a swap that cannot be saved says so and stays on the page', async ({ page 
 
 // Zooming a desktop browser to 200 % halves its window; enlarged text on phones and tablets scales the letters instead.
 const VIEWS = [
-  ['phone', 390, 844, '100%'],
-  ['phone', 390, 844, '200%'],
-  ['small phone', 320, 640, '100%'],
-  ['small phone', 320, 640, '200%'],
-  ['tablet', 820, 1180, '100%'],
-  ['tablet', 820, 1180, '200%'],
-  ['desktop', 1280, 800, '100%'],
-  ['desktop at 200 %', 640, 400, '100%'],
+  ['phone', 390, 844, 100],
+  ['phone', 390, 844, 200],
+  ['small phone', 320, 640, 100],
+  ['small phone', 320, 640, 200],
+  ['tablet', 820, 1180, 100],
+  ['tablet', 820, 1180, 200],
+  ['desktop', 1280, 800, 100],
+  ['desktop at 200 %', 640, 400, 100],
 ] as const;
-for (const [name, width, height, size] of VIEWS)
+for (const [name, width, height, text] of VIEWS)
   for (const half of [0, 1])
-    test(`all languages, light and dark: nothing overlaps while arranging (${name}, ${size}, ${half + 1} of 2)`, async ({ page }) => {
+    test(`all languages, light and dark: nothing overlaps while arranging (${name}, ${text} %, ${half + 1} of 2)`, async ({ page }) => {
       test.slow();
       await page.setViewportSize({ width, height });
       for (const language of LANGUAGES.filter((_, i) => i % 2 === half)) {
-        await page.emulateMedia({ colorScheme: LANGUAGES.indexOf(language) % 4 > 1 ? 'dark' : 'light' });
+        const dark = LANGUAGES.indexOf(language) % 4 > 1;
+        await page.emulateMedia({ colorScheme: dark ? 'dark' : 'light' });
         await page.goto(`${language === 'en' ? '' : `/${language}`}/my-card/edit/`);
-        await page.evaluate((s) => (document.documentElement.style.fontSize = s), size);
+        await show(page, { width, height, text, dark });
         await grip(page, 'zeit').click();
         const small = await page.locator('[data-swap]:visible').evaluateAll((all) => all.filter((el) => el.clientWidth < 44 || el.clientHeight < 44).length);
         expect(small, language).toBe(0);
