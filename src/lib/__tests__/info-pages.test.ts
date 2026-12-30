@@ -54,8 +54,8 @@ describe('Public website: editorial quality (Marc, 27.12.2026)', () => {
   const APPROVED = {
     en: [
       ['Communicate when words are hard to find.', 'Free communication aid for adults with aphasia.', '← Tap a picture. The app shows the phrase and reads it aloud.', 'Write or draw.', 'Adapt tiles and topics to your everyday life.', 'Ad-free', 'No sign-up', 'In 13 languages', 'Use it on your phone', 'Scan the code or copy the link.', 'Copy link', 'Topics', 'Draw what you mean', 'Aphasia card', 'For professionals and researchers'],
-      ['About the app', 'Everyone deserves to be heard.', 'Tap for Words helps adults with aphasia communicate in everyday life.', 'Express a need. Make a choice. Take part in a conversation.', 'Speak', 'Tap pictures. Show phrases and hear them aloud.', 'Express yourself', 'Write or draw what you want to say.', 'Make it yours', 'Choose and arrange topics. Use your own words, phrases and photos.', 'Free. No ads. No sign-up.', 'Try Tap for Words', 'About the creator', 'All features', 'Technology and privacy', 'For families and associations', 'Our story and purpose', 'A personal beginning', 'Marc Schraepler von Gerlach created Tap for Words after experiencing a stroke himself. It is an independent project informed by lived experience and research.'],
-      ['Tap for Words is a free, browser-based augmentative and alternative communication (AAC) tool for adults with aphasia.', 'It is designed to complement existing communication strategies and speech-language pathology services.', 'Intended use', 'Limitations', 'Try Tap for Words', 'Individually selectable topics', 'Personal topics, words, photos and phrases', 'Pictures, speech, writing and drawing', 'Large, clearly labeled controls', 'Support for communication partners', 'Everyday communication', 'Expressing needs and preferences', 'Supported conversations', 'Not a therapy tool', 'Not yet evaluated in a clinical study', 'Not for emergencies, medical decisions or consent', 'Scientific documentation', 'Research informs individual design decisions. This does not establish the clinical effectiveness of Tap for Words.', 'Feedback from speech-language pathologists, rehabilitation professionals and researchers is welcome, as is independent evaluation.', 'Get in touch', 'Ready-made aphasia card (PDF)', 'Design decisions and supporting evidence', 'Studies on pictures and symbols', 'Professional guidelines', 'Use, evaluation and open questions', 'Design and evidence', 'Practical resources', 'Topics', 'Printable communication boards for aphasia', 'Information for families', 'Scientific references', 'Research and collaboration'],
+      ['About the app', 'Everyone deserves to be heard.', 'Tap for Words helps adults with aphasia communicate in everyday life.', 'Express a need. Make a choice. Take part in a conversation.', 'Speak', 'Tap pictures. Show phrases and hear them aloud.', 'Express yourself', 'Write or draw what you want to say.', 'Make it yours', 'Choose and arrange topics. Use your own words, phrases and photos.', 'Free. No ads. No sign-up.', 'About the creator', 'All features', 'Technology and privacy', 'For families and associations', 'Our story and purpose', 'A personal beginning', 'Marc Schraepler von Gerlach created Tap for Words after experiencing a stroke himself. It is an independent project informed by lived experience and research.'],
+      ['Tap for Words is a free, browser-based augmentative and alternative communication (AAC) tool for adults with aphasia.', 'It is designed to complement existing communication strategies and speech-language pathology services.', 'Intended use', 'Limitations', 'Individually selectable topics', 'Personal topics, words, photos and phrases', 'Pictures, speech, writing and drawing', 'Large, clearly labeled controls', 'Support for communication partners', 'Everyday communication', 'Expressing needs and preferences', 'Supported conversations', 'Not a therapy tool', 'Not yet evaluated in a clinical study', 'Not for emergencies, medical decisions or consent', 'Scientific documentation', 'Research informs individual design decisions. This does not establish the clinical effectiveness of Tap for Words.', 'Feedback from speech-language pathologists, rehabilitation professionals and researchers is welcome, as is independent evaluation.', 'Get in touch', 'Ready-made aphasia card (PDF)', 'Design decisions and supporting evidence', 'Studies on pictures and symbols', 'Professional guidelines', 'Use, evaluation and open questions', 'Design and evidence', 'Practical resources', 'Topics', 'Printable communication boards for aphasia', 'Information for families', 'Scientific references', 'Research and collaboration'],
     ],
     de: [
       ['Sich mitteilen, wenn Worte fehlen.', 'Kostenlose Kommunikationshilfe für Erwachsene mit Aphasie.', '← Tippen Sie auf ein Bild. Die App zeigt den Satz und liest ihn vor.', 'Schreiben oder zeichnen Sie.', 'Passen Sie Kacheln und Themen an Ihren Alltag an.', 'Werbefrei', 'Ohne Anmeldung', 'In 13 Sprachen', 'Auf dem Handy nutzen', 'QR-Code scannen oder Link kopieren.', 'Themen', 'Zeichnen', 'Aphasie-Ausweis', 'Für Fachpersonen und Forschende'],
@@ -92,16 +92,19 @@ describe('Public website: editorial quality (Marc, 27.12.2026)', () => {
     }
   });
 
-  it.each(LANGUAGES)('offers the app once per page, before origin and evidence, and leads to the scientific documentation (%s)', (language) => {
+  it.each(LANGUAGES)('offers the app once per page, in the header after the language, and leads from the design decisions to the documentation (%s)', (language) => {
     const w = siteTexts(language).pfade;
     const about = site(w.ueber, 'article');
     const professionals = site(w.forschung, 'article');
-    for (const [article, next] of [[about, '.us-welt-hinter'], [professionals, '.uh-kurz']] as const) {
-      const buttons = [...article.querySelectorAll('.app-site-button')];
-      expect(buttons.map((x) => [x.getAttribute('href'), x.textContent])).toEqual([[w.anwendung, WEB_TEXTS[language].ueber.tryOut]]);
-      expect(buttons[0]!.compareDocumentPosition(article.querySelector(next)!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const article of [about, professionals]) expect(article.querySelectorAll('.app-site-button')).toHaveLength(0);
+    for (const [path, current] of [[w.ueber, null], [w.forschung, null], [w.anwendung, 'page']] as const) {
+      const header = site(path, '.app-site-header');
+      expect([...header.querySelectorAll('.app-site-brand, .app-site-nav a, .app-site-language-button, .app-site-try')].map((x) => x.getAttribute('href')), path).toEqual([w.anwendung, w.ueber, w.forschung, null, w.anwendung]);
+      const button = header.querySelector('.app-site-try')!;
+      expect(button.textContent!.trim()).toBe(siteTexts(language).nav.anwendung);
+      expect(button.getAttribute('aria-current')).toBe(current);
     }
-    const link = professionals.querySelector('.uh-aktionen a[href^="#"]')!;
+    const link = professionals.querySelector('.uh-kurz + p a[href^="#"]')!;
     expect(link.textContent).toBe(professionals.querySelector(link.getAttribute('href')!)!.textContent);
     expect([...professionals.querySelectorAll('.uh-kurz li')].map((x) => x.textContent!.trim())).toEqual(PUBLIC_TEXTS[language].professionals.principles);
   });
@@ -309,8 +312,8 @@ describe('Tap for Words: information pages in the app', () => {
     expect(about.querySelector(`#us-geschichte a[href="${w.kontakt}"]`)).not.toBeNull();
     // One name per page: heading and navigation of the website, row and title in the app.
     const header = [...new DOMParser().parseFromString(page(w.ueber), 'text/html').querySelectorAll('.app-site-nav a')].map((x) => x.textContent!.trim());
-    expect(header.slice(1)).toEqual([appContent(language).helpPage.areas.info.titel, n.fachkraefte]);
-    expect([about, professionals].map((x) => x.querySelector('h1')!.textContent)).toEqual(header.slice(1));
+    expect(header).toEqual([appContent(language).helpPage.areas.info.titel, n.fachkraefte]);
+    expect([about, professionals].map((x) => x.querySelector('h1')!.textContent)).toEqual(header);
   });
 
   it.each(LANGUAGES)('has the whole story in every language, the maker named once, and claims no effect (%s)', (language) => {

@@ -19,7 +19,6 @@ export interface WebTexts {
     /** Follows the sentence on the word search from about.ts. */
     dataWord: string;
     therapie: Entry;
-    tryOut: string;
     sourceCode: string;
   };
   forschung: {
@@ -47,7 +46,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       begleitung: ['Für Angehörige, Fachpersonen und Verbände', 'Erfahren Sie, für wen Tap for Words geeignet sein kann, wie Sie die App gemeinsam einrichten und welche Grenzen zu beachten sind.', 'Hinweise für Angehörige'],
       gruppen: ['Angehörige können gemeinsam mit der Person Kacheln gestalten: mit vertrauten Worten, eigenen Fotos und wichtigen Sätzen aus dem Alltag.', 'Verbände und Selbsthilfegruppen können den Link und die Tafeln zum Ausdrucken frei weitergeben.'],
       therapie: ['Ist Tap for Words eine Therapie?', 'Nein. Tap for Words hilft bei Gesprächen. Die App ersetzt keine Therapie und stellt keine Diagnose.'],
-      tryOut: 'Tap for Words ausprobieren',
       sourceCode: 'Quellcode ansehen',
     },
     forschung: {
@@ -73,7 +71,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       begleitung: ['For families, professionals and associations', 'Find out who Tap for Words may suit, how to set it up together and which limits to keep in mind.', 'Information for family and friends'],
       gruppen: ['Families can create tiles together with the person, using familiar words, personal photos and important everyday phrases.', 'Associations and self-help groups are free to share the link and the printable boards.'],
       therapie: ['Is Tap for Words a therapy?', 'No. Tap for Words helps you in conversations. It does not replace therapy and does not diagnose anything.'],
-      tryOut: 'Try Tap for Words',
       sourceCode: 'View source code',
     },
     forschung: {
@@ -99,7 +96,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       begleitung: ['Pour les proches, les professionnels et les associations', 'Découvrez à qui Tap for Words peut convenir, comment configurer l’application ensemble et quelles limites prendre en compte.', 'Informations pour les proches'],
       gruppen: ['Les proches peuvent créer des cases avec la personne : des mots familiers, des photos personnelles et des phrases importantes du quotidien.', 'Les associations et les groupes d’entraide peuvent partager librement le lien et les tableaux à imprimer.'],
       therapie: ['Tap for Words est-il une thérapie ?', 'Non. Tap for Words aide à converser. L’application ne remplace pas une thérapie et ne pose aucun diagnostic.'],
-      tryOut: 'Essayer Tap for Words',
       sourceCode: 'Voir le code source',
     },
     forschung: {
@@ -125,7 +121,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       begleitung: ['Per familiari, professionisti e associazioni', 'Scopra a chi può essere adatta Tap for Words, come configurare l’app insieme e quali limiti considerare.', 'Indicazioni per i familiari'],
       gruppen: ['I familiari possono creare caselle insieme alla persona, con parole conosciute, foto personali e frasi importanti di ogni giorno.', 'Associazioni e gruppi di auto-aiuto possono condividere liberamente il link e le tavole da stampare.'],
       therapie: ['Tap for Words è una terapia?', 'No. Tap for Words aiuta a conversare. Non sostituisce una terapia e non fa diagnosi.'],
-      tryOut: 'Prova Tap for Words',
       sourceCode: 'Vedi il codice sorgente',
     },
     forschung: {
@@ -151,7 +146,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       begleitung: ['För närstående, yrkesverksamma och föreningar', 'Läs om vem Tap for Words kan passa för, hur ni ställer in appen tillsammans och vilka gränser som finns.', 'Information för närstående'],
       gruppen: ['Närstående kan skapa rutor tillsammans med personen, med välkända ord, egna foton och viktiga fraser från vardagen.', 'Föreningar och självhjälpsgrupper får gärna dela länken och tavlorna för utskrift.'],
       therapie: ['Är Tap for Words en behandling?', 'Nej. Tap for Words är ett stöd i samtal. Appen ersätter inte behandling och ställer ingen diagnos.'],
-      tryOut: 'Prova Tap for Words',
       sourceCode: 'Visa källkoden',
     },
     forschung: {
@@ -177,7 +171,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       begleitung: ['Para familiares, profesionales y asociaciones', 'Descubra para quién puede ser adecuada Tap for Words, cómo configurarla en compañía y qué límites hay que tener en cuenta.', 'Información para familiares'],
       gruppen: ['La familia puede crear casillas junto con la persona, con palabras conocidas, fotos propias y frases importantes del día a día.', 'Las asociaciones y los grupos de ayuda mutua pueden compartir libremente el enlace y los tableros para imprimir.'],
       therapie: ['¿Es Tap for Words una terapia?', 'No. Tap for Words ayuda a conversar. No sustituye una terapia ni hace diagnósticos.'],
-      tryOut: 'Probar Tap for Words',
       sourceCode: 'Ver el código fuente',
     },
     forschung: {
@@ -203,7 +196,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       begleitung: ['Para familiares, profissionais e associações', 'Saiba para quem o Tap for Words pode ser adequado, como configurar o aplicativo em conjunto e quais limites considerar.', 'Informações para familiares'],
       gruppen: ['A família pode criar blocos junto com a pessoa, com palavras conhecidas, fotos próprias e frases importantes do dia a dia.', 'Associações e grupos de apoio podem compartilhar livremente o link e as pranchas para imprimir.'],
       therapie: ['O Tap for Words é uma terapia?', 'Não. O Tap for Words ajuda a conversar. Ele não substitui uma terapia nem faz diagnóstico.'],
-      tryOut: 'Experimentar o Tap for Words',
       sourceCode: 'Ver o código-fonte',
     },
     forschung: {
@@ -229,7 +221,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       begleitung: ['Voor naasten, professionals en verenigingen', 'Lees voor wie Tap for Words geschikt kan zijn, hoe u de app samen instelt en met welke grenzen u rekening houdt.', 'Informatie voor naasten'],
       gruppen: ['Naasten kunnen samen met de persoon tegels maken, met vertrouwde woorden, eigen foto’s en belangrijke zinnen uit het dagelijks leven.', 'Verenigingen en zelfhulpgroepen mogen de link en de borden om te printen vrij doorgeven.'],
       therapie: ['Is Tap for Words een therapie?', 'Nee. Tap for Words helpt bij gesprekken. De app vervangt geen therapie en stelt geen diagnose.'],
-      tryOut: 'Tap for Words uitproberen',
       sourceCode: 'Broncode bekijken',
     },
     forschung: {
@@ -255,7 +246,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       begleitung: ['Dla bliskich, specjalistów i stowarzyszeń', 'Dowiedz się, dla kogo Tap for Words może być odpowiednie, jak wspólnie przygotować aplikację i jakie ma ograniczenia.', 'Informacje dla bliskich'],
       gruppen: ['Bliscy mogą tworzyć kafelki razem z osobą z afazją: ze znanymi słowami, własnymi zdjęciami i ważnymi zdaniami z życia codziennego.', 'Stowarzyszenia i grupy samopomocy mogą swobodnie przekazywać link i tablice do druku.'],
       therapie: ['Czy Tap for Words to terapia?', 'Nie. Tap for Words pomaga w rozmowie. Nie zastępuje terapii i nie stawia diagnozy.'],
-      tryOut: 'Wypróbuj Tap for Words',
       sourceCode: 'Zobacz kod źródłowy',
     },
     forschung: {
@@ -281,7 +271,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       begleitung: ['Yakınlar, uzmanlar ve dernekler için', 'Tap for Words kimler için uygun olabilir, birlikte nasıl hazırlanır ve sınırları nelerdir, öğrenin.', 'Yakınlar için bilgi'],
       gruppen: ['Yakınlar, kişiyle birlikte tanıdık kelimeler, kendi fotoğrafları ve günlük hayattan önemli cümlelerle kutucuklar hazırlayabilir.', 'Dernekler ve öz yardım grupları bağlantıyı ve yazdırılabilir panoları serbestçe paylaşabilir.'],
       therapie: ['Tap for Words bir terapi mi?', 'Hayır. Tap for Words konuşmalarda size yardım eder. Terapinin yerini tutmaz ve tanı koymaz.'],
-      tryOut: 'Tap for Words uygulamasını dene',
       sourceCode: 'Kaynak kodunu gör',
     },
     forschung: {
@@ -307,7 +296,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       begleitung: ['Для близьких, фахівців і спільнот', 'Дізнайтеся, кому може підійти Tap for Words, як налаштувати його разом і які є обмеження.', 'Інформація для близьких'],
       gruppen: ['Близькі можуть створювати плитки разом із людиною: зі знайомими словами, власними фото й важливими щоденними фразами.', 'Об’єднання та групи взаємодопомоги можуть вільно поширювати посилання й дошки для друку.'],
       therapie: ['Чи Tap for Words є терапією?', 'Ні. Tap for Words допомагає у розмовах. Він не замінює терапії та не ставить діагнозів.'],
-      tryOut: 'Спробувати Tap for Words',
       sourceCode: 'Переглянути вихідний код',
     },
     forschung: {
@@ -333,7 +321,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       begleitung: ['Для близких, специалистов и объединений', 'Узнайте, кому может подойти Tap for Words, как настроить его вместе и какие есть ограничения.', 'Информация для близких'],
       gruppen: ['Близкие могут создавать плитки вместе с человеком: со знакомыми словами, своими фото и важными повседневными фразами.', 'Объединения и группы взаимопомощи могут свободно делиться ссылкой и досками для печати.'],
       therapie: ['Является ли Tap for Words терапией?', 'Нет. Tap for Words помогает в разговорах. Приложение не заменяет терапию и не ставит диагнозов.'],
-      tryOut: 'Попробовать Tap for Words',
       sourceCode: 'Посмотреть исходный код',
     },
     forschung: {
@@ -359,7 +346,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       begleitung: ['给家人、专业人员和协会', '了解 Tap for Words 适合谁，怎样一起设置，有哪些限制。', '给家人的信息'],
       gruppen: ['家人可以和本人一起制作图卡，用熟悉的词、自己的照片和日常生活中重要的句子。', '协会和互助小组可以自由分享链接和可打印的沟通板。'],
       therapie: ['Tap for Words 是治疗吗？', '不是。Tap for Words 帮助谈话，不能代替治疗，也不做诊断。'],
-      tryOut: '试用 Tap for Words',
       sourceCode: '查看源代码',
     },
     forschung: {

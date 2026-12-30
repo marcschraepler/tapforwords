@@ -14,8 +14,8 @@ test('on a computer the column shows headline, description, try instruction and 
 /** What a visitor has to see before scrolling, on the two smallest common computer screens. */
 const FIRST_SCREEN: [path: string, parts: string[]][] = [
   ['', ['.app-column-title', '.app-column-description', '.app-column-try', '.app-column-capabilities', '.app-column-features', '.app-column-qr']],
-  ['about/', ['.us-welt-anliegen', '.us-welt-prinzipien', '.us-welt-start p', '.us-welt-start .app-site-button']],
-  ['background/', ['.uh-oben', '.uh-rahmen section:nth-child(1)', '.uh-rahmen section:nth-child(2)', '.uh-aktionen .app-site-button', '.uh-aktionen .app-site-link']],
+  ['about/', ['.us-welt-anliegen', '.us-welt-prinzipien', '.us-welt-start p', '.app-site-try']],
+  ['background/', ['.uh-oben', '.uh-rahmen section:nth-child(1)', '.uh-rahmen section:nth-child(2)', '.app-site-try']],
 ];
 for (const [width, height] of [[1280, 720], [1366, 768]] as const)
   test(`${width} × ${height}: purpose, limits and the way to the app are visible at once in every language`, async ({ page }) => {
@@ -28,18 +28,56 @@ for (const [width, height] of [[1280, 720], [1366, 768]] as const)
       }
   });
 
-test('the button on both pages opens the app, the link beside it the scientific documentation', async ({ page }) => {
+test('the button in the header opens the app and shows there that it is open; the link below the design decisions opens the documentation', async ({ page }) => {
   for (const path of ['/about/', '/background/', '/de/about/', '/de/background/']) {
     await page.goto(path);
-    await page.locator('.app-site-main .app-site-button').click();
+    await page.locator('.app-site-try').focus();
+    await page.keyboard.press('Enter');
     await expect(page).toHaveURL(new RegExp(`^http://[^/]+${path.startsWith('/de/') ? '/de/' : '/'}$`));
     await expect(page.locator('[data-app-start] .app-tile').first()).toBeVisible();
+    await expect(page.locator('.app-site-try')).toHaveAttribute('aria-current', 'page');
   }
   await page.goto('/background/');
-  await page.locator('.uh-aktionen .app-site-link').focus();
+  await page.locator('.uh-belege .app-site-link').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#uh-doku-h')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('details[open]')).toHaveCount(0);
+});
+
+test('on a computer the header is one row in every language, in the order name, pages, language, button', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  for (const language of LANGUAGES)
+    for (const path of ['', 'about/', 'background/']) {
+      await page.goto(`/${language}${path}`);
+      const boxes = await page.locator('.app-site-header :is(.app-site-brand, .app-site-nav a, .app-site-language-button, .app-site-try)').evaluateAll((all) => all.map((e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, middle: r.top + r.height / 2, height: r.height }; }));
+      expect(boxes).toHaveLength(5);
+      for (const [i, box] of boxes.entries()) {
+        expect(box.height, `/${language}${path}`).toBeGreaterThanOrEqual(44);
+        expect(Math.abs(box.middle - boxes[0]!.middle), `/${language}${path}`).toBeLessThanOrEqual(2);
+        if (i) expect(box.left, `/${language}${path}`).toBeGreaterThan(boxes[i - 1]!.right);
+      }
+    }
+});
+
+test('on “About the app” and “For professionals” words of up to 20 letters stay whole in paragraphs', async ({ page }) => {
+  for (const path of ['/de/about/', '/de/background/', '/de/help/about/'])
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+      const broken = await page.locator('main :is(p, dd)').evaluateAll((all) => all.flatMap((e) => {
+        const range = document.createRange();
+        const words: string[] = [];
+        const walker = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode())
+          for (const word of walker.currentNode.nodeValue!.matchAll(/(?<!\p{L})\p{L}{9,20}(?!\p{L})/gu)) {
+            range.setStart(walker.currentNode, word.index);
+            range.setEnd(walker.currentNode, word.index + word[0].length);
+            if (new Set([...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top))).size > 1) words.push(word[0]);
+          }
+        return words;
+      }));
+      expect(broken, `${path} ${width} px`).toEqual([]);
+    }
 });
 
 test('beside the column the app still works and its rows lead to boards, drawing, card and research', async ({ page }) => {

@@ -135,8 +135,6 @@ export async function show(page: Page, { width, height, text = 100, dark = false
   // The setting of the browser, not a style: only then do media queries in `em` see the enlarged text as well.
   const browser = sessions.get(page) ?? (await page.context().newCDPSession(page));
   sessions.set(page, browser);
-  await browser.send('Page.setFontSizes', { fontSizes: { standard: (16 * text) / 100, fixed: Math.round((13 * text) / 100) } });
-  await page.waitForFunction((px) => parseFloat(getComputedStyle(document.documentElement).fontSize) === px, (16 * text) / 100, { timeout: 5000 });
   await page.evaluate(async ([night, broad, own, wideWidth]) => {
     document.documentElement.classList.toggle('dark', night);
     document.documentElement.toggleAttribute('data-wide-font', broad);
@@ -153,7 +151,13 @@ export async function show(page: Page, { width, height, text = 100, dark = false
     if (own) sheet.replaceSync('* { font-family: Inter, sans-serif !important; }');
     document.adoptedStyleSheets = [sheet];
     await document.fonts.ready;
+  }, [dark, wide, inter, WIDE_WIDTH] as const);
+  // After the font: a person changes the text size of an app that already has its font.
+  await browser.send('Page.setFontSizes', { fontSizes: { standard: (16 * text) / 100, fixed: Math.round((13 * text) / 100) } });
+  await page.waitForFunction((px) => parseFloat(getComputedStyle(document.documentElement).fontSize) === px, (16 * text) / 100, { timeout: 5000 });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
     await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
     await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined)));
-  }, [dark, wide, inter, WIDE_WIDTH] as const);
+  });
 }

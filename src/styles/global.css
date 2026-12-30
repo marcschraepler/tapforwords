@@ -216,6 +216,10 @@
     -webkit-hyphenate-limit-before: 8;
     -webkit-hyphenate-limit-after: 6;
   }
+  /* A paragraph has the whole line to itself, so there is room for “Kommunikationshilfe”. */
+  @media (min-width: 17.01em) {
+    :is(main, dialog) :is(p, dd) { hyphenate-limit-chars: 22 8 8; -webkit-hyphenate-limit-after: 8; }
+  }
   main h1,
   main h2 {
     hyphenate-limit-chars: 20 8 8;
@@ -441,6 +445,7 @@
 
   :root:root :is(.app-article, .site-disclosure-content) ul:not([role], [class]) { padding-left: 18px; }
   :root:root .app-overview ul { gap: 6px; }
+  :root:root .app-size-levels { gap: 6px; }
   :root:root .app-overview section { padding: 4px; }
   :root:root .app-overview .app-arrange-tile { padding-inline: 20px 2px; }
   :root:root .app-yn:has(:lang(tr)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr); }

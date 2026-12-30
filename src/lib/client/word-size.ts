@@ -20,11 +20,12 @@ export function adjustWordSize(el: HTMLElement): void {
 
 export function keepWordSize(el: HTMLElement, signal: AbortSignal): void {
   void document.fonts?.ready.then(() => !signal.aborted && adjustWordSize(el));
+  // The letters of a script load only when they are first shown.
+  document.fonts?.addEventListener('loadingdone', () => adjustWordSize(el), { signal });
   if (typeof ResizeObserver === 'undefined') return;
   let last = '';
   const observer = new ResizeObserver(() => {
     const now = `${el.clientWidth} ${getComputedStyle(document.documentElement).fontSize}`;
-    // The own font can arrive after the first fit and is wider than the fallback.
     if (now === last && el.scrollWidth <= el.clientWidth) return;
     last = now;
     adjustWordSize(el);

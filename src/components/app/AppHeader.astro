@@ -1,7 +1,8 @@
 ---
 /**
  * Uniform, flat product header for all areas of the speech aid product world:
- * product name on the left, 3 area links in the middle, scalable language switcher on the right.
+ * product name on the left, 2 information pages in the middle, language switcher and the button to the app on the right.
+ * This button is the only one on the website that leads to the app (docs/ios-hig-audit-and-design-system.md, section 14).
  * On application pages visible only on desktop (the mobile app stays unchanged).
  */
 import { Icon } from 'astro-icon/components';
@@ -37,9 +38,6 @@ const languages = languagePaths
 
     {!ownName && (
       <nav class="app-site-nav" aria-label={w.navLabel}>
-        <a href={w.pfade.anwendung} aria-current={area === 'anwendung' ? 'page' : undefined}>
-          {w.nav.anwendung}
-        </a>
         <a href={w.pfade.ueber} aria-current={area === 'ueber' ? 'page' : undefined}>
           {appContent(language).helpPage.areas.info.titel}
         </a>
@@ -97,6 +95,12 @@ const languages = languagePaths
         </ul>
       </div>
     </div>
+
+    {!ownName && (
+      <a class="app-site-button app-site-try" href={w.pfade.anwendung} aria-current={area === 'anwendung' ? 'page' : undefined}>
+        {w.nav.anwendung}
+      </a>
+    )}
   </div>
 </header>
 
@@ -147,11 +151,12 @@ const languages = languagePaths
     flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem 1.75rem;
+    margin-inline: auto;
   }
   .app-site-nav a {
     min-width: 44px;
     max-width: 100%;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -170,6 +175,20 @@ const languages = languagePaths
     color: var(--color-brand-blue-dark, #004a94);
     font-weight: 600;
     border-bottom-color: var(--color-brand-blue-dark, #004a94);
+  }
+
+  .app-site-header .app-site-try {
+    min-height: 44px;
+    padding: 0 1.125rem;
+    border-radius: 0.625rem;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .app-site-header .app-site-try[aria-current='page'] {
+    background: var(--tfw-soft-blue);
+    border-color: var(--color-brand-blue-dark, #004a94);
+    color: var(--color-brand-blue-dark, #004a94);
   }
 
   .app-site-language-button {
@@ -277,12 +296,18 @@ const languages = languagePaths
   }
   .app-site-language-link svg { width: 1rem; height: 1rem; flex-shrink: 0; }
 
+  /* Too narrow for one row: pages and button move below name and language. */
+  @media (max-width: 60rem) {
+    .app-site-header-inner { row-gap: 0.25rem; }
+    .app-site-header-inner::after { content: ''; order: 2; flex-basis: 100%; height: 1px; background: var(--tfw-divider); }
+    .app-site-nav { order: 3; flex: 1 1 min-content; gap: 0 1.25rem; margin: 0; }
+    .app-site-header .app-site-try { order: 4; }
+  }
   @media (max-width: 48rem) {
     .app-site-header-inner { padding: 0.625rem min(1rem, 18px); gap: 0.25rem 1rem; }
     /* At strongly enlarged text the name would be wider than the screen. */
     .app-site-brand { font-size: min(1.375rem, 8vw); }
-    .app-site-language-button { font-size: min(1rem, 8vw); }
-    .app-site-nav { order: 3; width: 100%; gap: 0.25rem 1.25rem; border-top: 1px solid #eceef1; padding-top: 0.25rem; }
+    .app-site-header :is(.app-site-language-button, .app-site-nav a, .app-site-try) { font-size: min(1rem, 8vw); }
   }
   @media screen and (max-width: 17em) { .app-site-header-inner { padding-inline: 0.5rem; } }
   @media print {

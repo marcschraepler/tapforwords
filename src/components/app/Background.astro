@@ -77,16 +77,12 @@ const decisions = [
           ))}
         </div>
 
-        <p class="uh-aktionen">
-          <a class="app-site-button" href={w.pfade.anwendung}>{WEB_TEXTS[language].ueber.tryOut}</a>
-          <a class="app-site-link" href="#uh-doku-h">{design.link}</a>
-        </p>
-
         <section class="uh-abschnitt" aria-labelledby="uh-prinzipien-h">
           <h2 class="app-site-h2" id="uh-prinzipien-h">{n.design}</h2>
           <ul class="uh-kurz" role="list">
             {t.principles.map((title, i) => <li><Icon name={symbols[i]!} class="uh-symbol" aria-hidden="true" /><span>{title}</span></li>)}
           </ul>
+          <p class="uh-belege"><a class="app-site-link" href="#uh-doku-h">{design.link}</a></p>
         </section>
 
         <section class="uh-abschnitt" aria-labelledby="uh-material-h">
@@ -174,8 +170,6 @@ const decisions = [
   @media (min-width: 48rem) { .uh-seite { padding-top: 2rem; } }
   .uh-oben { margin-bottom: 1.25rem; }
   .uh-oben .app-site-lede { margin-bottom: 0.5rem; text-wrap: pretty; }
-  .uh-aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin: 0 0 1.5rem; }
-  @media (max-width: 48rem) { .uh-aktionen .app-site-button { width: 100%; box-sizing: border-box; } }
   #uh-doku-h { scroll-margin-top: 1.5rem; }
   @media (min-width: 48rem) {
     .uh-welt .app-site-h1 { font-size: 2.75rem; }
@@ -184,7 +178,7 @@ const decisions = [
     .uh-oben .app-site-lede { font-size: 1.25rem; }
     :is(.uh-rahmen, .uh-kurz) li, .uh-abschnitt > p, .uh-austausch p { font-size: 1.125rem; }
   }
-  .uh-rahmen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+  .uh-rahmen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
   @media (min-width: 48rem) { .uh-rahmen { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; } }
   /* vw limits: at strongly enlarged text the padding must not take the room of the words. */
   .uh-rahmen section { padding: 1rem min(1.5rem, 4vw); border: 1px solid var(--tfw-control-border); border-radius: 0.75rem; background: var(--tfw-surface); }
@@ -193,6 +187,7 @@ const decisions = [
   .uh-abschnitt { margin-bottom: 1.5rem; }
   .uh-welt .app-site-h2 { margin-bottom: 0.5rem; }
   .uh-abschnitt > p { max-width: 52rem; margin: 0 0 1rem; }
+  .uh-abschnitt > .uh-belege { margin: 0.5rem 0 0; }
   .uh-austausch p { margin: 0; }
   .uh-kurz, .uh-material { margin: 0; padding: 0; list-style: none; }
   .uh-kurz li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: 1.25rem; min-height: 3rem; border-bottom: 1px solid var(--tfw-divider); }
