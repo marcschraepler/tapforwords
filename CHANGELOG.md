@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.26.0] - 2026-12-31
+
 - **New:** “Read” in the bar at the bottom: photograph a letter or another text, or paste it. The app shows the text large and reads it aloud, paragraph by paragraph or all of it. The text is recognised on your device; photo and text are not sent or saved. “Explain more simply” copies the text and opens ChatGPT, only when you tap it.
 - **Improved:** The bar at the bottom now has four entries in this order: Write, Draw, Read, Settings. “Draw” and “Settings” have changed places.
 
@@ -585,7 +587,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.25.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.26.0...HEAD
+[1.26.0]: https://github.com/marcschraepler/tapforwords/compare/v1.25.0...v1.26.0
 [1.25.0]: https://github.com/marcschraepler/tapforwords/compare/v1.24.1...v1.25.0
 [1.24.1]: https://github.com/marcschraepler/tapforwords/compare/v1.24.0...v1.24.1
 [1.24.0]: https://github.com/marcschraepler/tapforwords/compare/v1.23.3...v1.24.0
