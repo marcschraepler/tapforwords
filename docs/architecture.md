@@ -26,8 +26,9 @@ A service worker per language stores the pages and pictures after the first visi
 
 `DictationControl.astro` stands beside eight text fields: writing, “Find a word”, sentence and word of a tile, name and search of a topic, own title and own request of the aphasia card. Not beside names, telephone numbers and the library of statements. `client/dictation.ts` runs one session at a time and puts the words into the field with an ordinary `input` event, so drafts, limits and buttons behave as when typing. Unfinished words never reach the field, storage or a screen reader.
 
-- Recognition happens on the device or not at all: `DictationPlugin.swift` (`requiresOnDeviceRecognition`), `DictationPlugin.java` (`createOnDeviceSpeechRecognizer`, Android 12 and later), `dictation-web.ts` (`processLocally`). There is no fallback to a server and no download of language packs. Without it the control stays hidden.
-- Browsers hide installed language packs until a site asks to install them. On the website the button is therefore practically never offered for now.
+- Recognition happens on the device or not at all: `DictationPlugin.swift` (`requiresOnDeviceRecognition`), `DictationPlugin.java` (`createOnDeviceSpeechRecognizer`, Android 12 and later), `dictation-web.ts` (`processLocally`). There is no fallback to a server. Without it the control stays hidden.
+- In the browser the first tap fetches the language pack (`install()`, approved by Marc 31.12.2026): about 200 MB, by the browser from its provider. Chrome allows it only right in a tap and reports even an existing pack as “downloadable” until the site has asked once. It is not offered on a mobile connection or with data saving on. Listening then waits for a second tap, so the microphone never opens unexpectedly.
+- Measured in Chrome 159 on a Mac, 31.12.2026: German loaded in 18.5 s and recognised three recorded sentences of the app without a server, almost without mistakes. Dutch, Swedish and Ukrainian are not available there; the button stays hidden.
 - Recording and dictation share the microphone through `audio-session.ts`; whoever starts ends the other.
 
 ## Speech

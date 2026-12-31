@@ -10,7 +10,7 @@ import { SPEAK_EVENT, speaksCurrent, stop as silence } from './speak';
 import { pageTexts } from './texts';
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
-type State = 'idle' | 'requesting' | 'listening' | 'stopping' | 'error';
+type State = 'idle' | 'loading' | 'requesting' | 'listening' | 'stopping' | 'error';
 
 interface Session {
   id: string;
@@ -75,6 +75,8 @@ export function dictation(root: HTMLElement, signal: AbortSignal, adapter: Dicta
   const part = <T extends HTMLElement = HTMLElement>(control: HTMLElement, name: string) => control.querySelector<T>(`[data-dictation-${name}]`)!;
   const fieldOf = (control: HTMLElement) => control.closest('[data-dictation-field]')!.querySelector<Field>('textarea, input')!;
   let locale = '';
+  let installable = false;
+  let loading: Promise<boolean> | null = null;
   let active: Session | null = null;
   const composing = new WeakSet<Field>();
   const visited = new WeakSet<Field>();
@@ -83,7 +85,7 @@ export function dictation(root: HTMLElement, signal: AbortSignal, adapter: Dicta
     const runs = state === 'requesting' || state === 'listening' || state === 'stopping';
     control.dataset.state = state;
     part(control, 'text').textContent = runs ? t.stop : t.dictate;
-    part(control, 'toggle').setAttribute('aria-disabled', String(state === 'stopping'));
+    part(control, 'toggle').setAttribute('aria-disabled', String(state === 'stopping' || state === 'loading'));
     part(control, 'cancel').hidden = !runs;
     part(control, 'status').hidden = !message;
     part(control, 'message').textContent = message;
@@ -178,13 +180,31 @@ export function dictation(root: HTMLElement, signal: AbortSignal, adapter: Dicta
     draw(session.control, session.state, session.state === 'stopping' ? t.moment : t.speak, e.text);
   };
 
+  /** No session: the person can go on typing meanwhile. Listening waits for another tap, so the microphone never opens unexpectedly. */
+  const load = async (control: HTMLElement) => {
+    if (control.dataset.state === 'loading') return;
+    haptics('leicht');
+    draw(control, 'loading', t.loading);
+    announce(t.loading);
+    loading ??= adapter.install!(locale).catch(() => false);
+    const loaded = await loading;
+    loading = null;
+    if (loaded) installable = false;
+    if (signal.aborted) return;
+    const message = loaded ? t.ready : t.notLoaded;
+    draw(control, loaded ? 'idle' : 'error', message);
+    announce(message);
+    haptics(loaded ? 'erfolg' : 'warnung');
+  };
+
   const begin = async (control: HTMLElement) => {
     const field = fieldOf(control);
     // An unfinished word of the keyboard (Chinese, for example) is taken over by leaving the field.
     if (composing.has(field)) field.blur();
     if (composing.has(field) || !usable(field)) return;
     void cancel();
-    controls.forEach((c) => c !== control && c.dataset.state === 'error' && !part(c, 'buttons').hidden && draw(c, 'idle'));
+    if (installable) return load(control);
+    controls.forEach((c) => c !== control && ['error', 'idle'].includes(c.dataset.state!) && !part(c, 'buttons').hidden && draw(c, 'idle'));
     silence();
     const { value } = field;
     const known = visited.has(field);
@@ -241,7 +261,7 @@ export function dictation(root: HTMLElement, signal: AbortSignal, adapter: Dicta
       'input',
       () => {
         if (active?.field === field) void cancel();
-        else if (control.dataset.state === 'error' && !part(control, 'buttons').hidden) draw(control, 'idle');
+        else if (['error', 'idle'].includes(control.dataset.state!) && !part(control, 'buttons').hidden) draw(control, 'idle');
       },
       { signal },
     );
@@ -273,19 +293,26 @@ export function dictation(root: HTMLElement, signal: AbortSignal, adapter: Dicta
   for (const name of ['pagehide', 'hashchange', 'popstate']) window.addEventListener(name, () => void cancel(), { signal });
   signal.addEventListener('abort', () => void cancel());
 
+  const show = (offered: string) => {
+    locale = offered;
+    for (const control of controls) {
+      control.hidden = false;
+      control.closest('[data-dictation-field]')!.toggleAttribute('data-ready', true);
+    }
+  };
   const offer = async () => {
+    let toInstall = '';
     for (const candidate of dictationLocales(language, navigator.languages)) {
       const state = isMissing(candidate) ? 'missing-language' : await adapter.availability(candidate).catch(() => 'unavailable' as const);
       if (signal.aborted) return;
       // Refused earlier: the button stays, because a tap explains where the microphone can be allowed again.
+      if (state === 'installable') toInstall ||= candidate;
       if (state !== 'available' && state !== 'permission-denied') continue;
-      locale = candidate;
-      for (const control of controls) {
-        control.hidden = false;
-        control.closest('[data-dictation-field]')!.toggleAttribute('data-ready', true);
-      }
-      return;
+      return show(candidate);
     }
+    if (!toInstall) return;
+    installable = true;
+    show(toInstall);
   };
   document.addEventListener(
     'visibilitychange',

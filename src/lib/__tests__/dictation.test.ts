@@ -97,13 +97,30 @@ describe('dictation in the browser', () => {
     return { made, Service, w: { webkitSpeechRecognition: Service, isSecureContext: true } as unknown as Window & typeof globalThis };
   };
 
-  it('is offered only if the browser confirms the language on the device, and installs nothing', async () => {
-    for (const [state, expected] of [['available', 'available'], ['downloadable', 'missing-language'], ['downloading', 'missing-language'], ['unavailable', 'unavailable']] as const) {
+  it('is offered only if the browser confirms the language on the device, or can fetch it, and installs nothing by itself', async () => {
+    for (const [state, expected] of [['available', 'available'], ['downloadable', 'installable'], ['downloading', 'installable'], ['unavailable', 'unavailable']] as const) {
       const { w, Service } = windowWith(state);
       expect(await webDictation(w).availability('de-DE')).toBe(expected);
       expect(Service.available).toHaveBeenCalledWith(expect.objectContaining({ langs: ['de-DE'], processLocally: true }));
       expect(Service.install).not.toHaveBeenCalled();
     }
+  });
+
+  it('does not offer 200 MB over a mobile connection or with data saving on', async () => {
+    for (const connection of [{ saveData: true }, { type: 'cellular' }]) {
+      const { w } = windowWith('downloadable');
+      Object.assign(w, { navigator: { userAgent: '', connection } });
+      expect(await webDictation(w).availability('de-DE')).toBe('missing-language');
+    }
+  });
+
+  it('fetches the language for the device only and reports a failure as such', async () => {
+    const { w, Service } = windowWith('downloadable');
+    Service.install.mockResolvedValueOnce(true).mockResolvedValueOnce(false).mockRejectedValueOnce(new Error('x'));
+    const answers = [];
+    for (let i = 0; i < 3; i++) answers.push(await webDictation(w).install!('de-DE'));
+    expect(answers).toEqual([true, false, false]);
+    expect(Service.install).toHaveBeenCalledWith({ langs: ['de-DE'], processLocally: true });
   });
 
   it('never starts a recogniser that may use a server', async () => {

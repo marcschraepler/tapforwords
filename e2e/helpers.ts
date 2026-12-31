@@ -150,16 +150,19 @@ export const PRIVATE_TAB = 'Im privaten Modus kann der Browser keine Fotos und A
  * A browser that recognises speech on the device; Chromium in the tests has none. Nothing is heard: the test says what was
  * “spoken”. `asked` holds what the page wanted, so that a test can show that it never asked for a server.
  */
-export async function recogniser(page: Page): Promise<void> {
-  await page.addInitScript(() => {
+/** `pack: false`: as in a browser that still has to fetch the language. */
+export async function recogniser(page: Page, { pack = true } = {}): Promise<void> {
+  await page.addInitScript((pack) => {
     type Service = { processLocally: boolean; lang: string; onstart?: () => void; onresult?: (e: object) => void; onerror?: (e: object) => void; onend?: () => void };
     const w = window as unknown as { dictation: object; SpeechRecognition: unknown };
     let running: Service | null = null;
     const listen = (service: Service) => (running = service);
     const asked: { local: boolean; lang: string }[] = [];
+    let fetched: (ok: boolean) => void = () => undefined;
     class Recognition {
       lang = '';
-      static available = async () => 'available';
+      static available = async () => (pack || sessionStorage.getItem('test-pack') ? 'available' : 'downloadable');
+      static install = () => new Promise<boolean>((done) => (fetched = done));
       start(this: Service) {
         asked.push({ local: this.processLocally, lang: this.lang });
         listen(this);
@@ -182,16 +185,18 @@ export async function recogniser(page: Page): Promise<void> {
       say: (transcript: string, isFinal: boolean) => running?.onresult?.({ results: [Object.assign([{ transcript }], { isFinal })] }),
       fail: (error: string) => (running?.onerror?.({ error }), running?.onend?.()),
       listens: () => running !== null,
+      fetched: (ok: boolean) => (ok && sessionStorage.setItem('test-pack', '1'), fetched(ok)),
     };
-  });
+  }, pack);
 }
-type Dictation = { asked: { local: boolean; lang: string }[]; say: (text: string, final: boolean) => void; fail: (error: string) => void; listens: () => boolean };
+type Dictation = { asked: { local: boolean; lang: string }[]; say: (text: string, final: boolean) => void; fail: (error: string) => void; listens: () => boolean; fetched: (ok: boolean) => void };
 const inDictation = <T>(page: Page, f: (d: Dictation, x: string) => T, x = '') =>
   page.evaluate(([code, value]) => (0, eval)(`(${code})`)((window as unknown as { dictation: Dictation }).dictation, value), [f.toString(), x] as const) as Promise<T>;
 
 export const asked = (page: Page) => inDictation(page, (d) => d.asked);
 export const listens = (page: Page) => inDictation(page, (d) => d.listens());
 export const say = (page: Page, text: string) => inDictation(page, (d, x) => d.say(x, false), text);
+export const fetched = (page: Page, ok: boolean) => inDictation(page, (d, x) => d.fetched(x === 'yes'), ok ? 'yes' : 'no');
 export const misheard = (page: Page) => inDictation(page, (d) => d.fail('no-speech'));
 
 /** The control that belongs to a field. */

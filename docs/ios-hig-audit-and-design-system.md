@@ -854,4 +854,5 @@ Ordered by Marc. For people who can say something more easily than spell it.
 - **“Stop” stands where “Dictate” stood.** The preview always takes two lines (one with the large keys), so nothing moves while words arrive. With the large keys or the keyboard open, “Show and speak” stays visible.
 - **The words are a suggestion.** They reach the field only after “Stop” and can be changed. Nothing is saved, sent, spoken or opened by dictating. “Cancel”, typing or leaving discards them.
 - **Hidden instead of disabled** where the device cannot recognise the language by itself: no dead button, no hint about something the person cannot change.
+- **In the browser** the first tap fetches the language once. The strip says so, typing goes on, and “Ready” asks for a second tap: the microphone never opens by itself.
 - No own setting, no page, no entry in the navigation.

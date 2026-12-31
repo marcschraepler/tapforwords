@@ -18,6 +18,7 @@ class Fake implements DictationAdapter {
   stop = vi.fn(async () => undefined);
   cancel = vi.fn(async () => undefined);
   asked: string[] = [];
+  install = vi.fn(async (_locale: string) => true);
   async availability(locale: string) {
     this.asked.push(locale);
     return this.state;
@@ -86,6 +87,32 @@ describe('dictation: controller', () => {
     }
     expect(fake.started).toHaveLength(0);
     expect(fake.asked.every((l) => l === 'de-DE')).toBe(true);
+  });
+
+  it('fetches a language with the first tap, right inside it, and listens only after another', async () => {
+    page.abort();
+    fake.state = 'installable';
+    let done: (ok: boolean) => void = () => undefined;
+    fake.install.mockImplementation(() => new Promise((ok) => (done = ok)));
+    await open();
+    expect(box().hidden).toBe(false);
+    // Without waiting: browsers refuse the download outside of the tap.
+    el('[data-dictation-toggle]').click();
+    expect(fake.install).toHaveBeenCalledWith('de-DE');
+    expect(message()).toBe(t.loading);
+    await tap();
+    await tap(1);
+    expect(fake.install).toHaveBeenCalledOnce();
+    done(false);
+    await flush();
+    expect([message(), box().dataset.state]).toEqual([t.notLoaded, 'error']);
+    await tap();
+    done(true);
+    await flush();
+    expect(message()).toBe(t.ready);
+    expect(fake.started).toHaveLength(0);
+    await listen();
+    expect(box().dataset.state).toBe('listening');
   });
 
   it('puts what was said into the field once, with one input event, and nothing before', async () => {

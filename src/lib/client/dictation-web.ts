@@ -18,6 +18,7 @@ interface RecognitionClass {
   new (): Recognition;
   prototype: Recognition;
   available?(options: { langs: string[]; processLocally: boolean }): Promise<string>;
+  install?(options: { langs: string[]; processLocally: boolean }): Promise<boolean>;
 }
 
 const ERRORS: Record<string, DictationError> = {
@@ -30,8 +31,8 @@ const ERRORS: Record<string, DictationError> = {
 
 /**
  * Only browsers that promise recognition on the device (`processLocally`) and confirm the language for it. The mere presence of
- * `webkitSpeechRecognition` usually means a server. Language packs are not installed from here: browsers hide even existing
- * ones until a site asks to install them, so dictation is rarely offered in the browser for now.
+ * `webkitSpeechRecognition` usually means a server. Browsers report even an existing language pack as “downloadable” until the
+ * site has asked for it once, so the first tap always goes through `install`.
  */
 export function webDictation(target: Window & typeof globalThis = window): DictationAdapter {
   const names = target as unknown as { SpeechRecognition?: RecognitionClass; webkitSpeechRecognition?: RecognitionClass };
@@ -46,7 +47,14 @@ export function webDictation(target: Window & typeof globalThis = window): Dicta
     async availability(locale) {
       if (!local) return 'unavailable';
       const state = await Service!.available!({ langs: [locale], processLocally: true }).catch(() => 'unavailable');
-      return state === 'available' ? 'available' : state === 'downloadable' || state === 'downloading' ? 'missing-language' : 'unavailable';
+      if (state === 'available') return 'available';
+      if (state !== 'downloadable' && state !== 'downloading') return 'unavailable';
+      // A pack takes about 200 MB: not over a mobile connection or against the wish to save data.
+      const { connection } = (target.navigator ?? {}) as { connection?: { saveData?: boolean; type?: string } };
+      return Service!.install && !connection?.saveData && connection?.type !== 'cellular' ? 'installable' : 'missing-language';
+    },
+    async install(locale) {
+      return (await Service?.install?.({ langs: [locale], processLocally: true }).catch(() => false)) === true;
     },
     async start({ sessionId, locale }, notify: (e: DictationEvent) => void) {
       if (!local) throw new DictationFailure('unavailable');

@@ -2,7 +2,7 @@
 /**
  * “Dictate” at a text field (client/dictation.ts). Stands inside `[data-dictation-field]`, right after the field it belongs to:
  * a strip in the frame of a text area, a button beside a single line (`data-dictation-field="single"`). It is hidden until the
- * device has confirmed that it recognises speech by itself.
+ * device has confirmed that it recognises speech by itself, or can once the browser has fetched the language.
  */
 import { Icon } from 'astro-icon/components';
 import { appContent, type Language } from '../../lib/app';
@@ -70,11 +70,11 @@ const texts: DictationTexts = { ...DICTATION_TEXTS[language], stop: f.frame.stop
   .app-dictation-buttons > .app-button { flex: 1 1 min-content; min-width: 0; padding-inline: 0.5rem; line-height: 1.2; }
   .app-dictation-buttons > .app-button > span { min-width: 0; overflow-wrap: break-word; }
   .app-dictation-buttons > .app-dictation-toggle { color: var(--app-blue); }
-  .app-dictation-field:not([data-dictation-field='single']) .app-dictation:is([data-state='idle'], [data-state='error']) .app-dictation-toggle { border-color: transparent; background: transparent; box-shadow: none; }
+  .app-dictation-field:not([data-dictation-field='single']) .app-dictation:is([data-state='idle'], [data-state='loading'], [data-state='error']) .app-dictation-toggle { border-color: transparent; background: transparent; box-shadow: none; }
   .app-dictation:is([data-state='requesting'], [data-state='listening'], [data-state='stopping']) .app-dictation-buttons > .app-dictation-toggle { border-color: var(--color-danger); background: var(--color-danger-bg); color: var(--color-danger); }
   .app-dictation-toggle[aria-disabled='true'] { opacity: 0.42; }
-  .app-dictation:is([data-state='idle'], [data-state='error']) .app-dictation-stop,
-  .app-dictation:not([data-state='idle'], [data-state='error']) .app-dictation-start { display: none; }
+  .app-dictation:is([data-state='idle'], [data-state='loading'], [data-state='error']) .app-dictation-stop,
+  .app-dictation:not([data-state='idle'], [data-state='loading'], [data-state='error']) .app-dictation-start { display: none; }
 
   .app-dictation-status { padding: 0.25rem 0.375rem 0; color: var(--app-quiet); font-size: 1rem; font-weight: 500; line-height: 1.35; overflow-wrap: break-word; }
   .app-dictation-status:focus { outline: none; }

@@ -1,7 +1,8 @@
 /** Contracts and pure helpers of dictation: speech on the device becomes text in a field. Nothing here touches the page or a microphone. */
 import type { Language } from './bases';
 
-export type DictationAvailability = 'available' | 'unavailable' | 'missing-language' | 'permission-denied';
+/** `installable`: the browser recognises the language itself once it has fetched the language pack. */
+export type DictationAvailability = 'available' | 'installable' | 'unavailable' | 'missing-language' | 'permission-denied';
 export type DictationError = 'nothing' | 'denied' | 'busy' | 'unavailable' | 'language';
 
 /** `text` is always the whole transcript of the session so far, never a piece of it. */
@@ -13,6 +14,8 @@ export type DictationEvent =
 /** Every adapter recognises on the device only and reports “unavailable” rather than falling back to a server. */
 export interface DictationAdapter {
   availability(locale: string): Promise<DictationAvailability>;
+  /** Fetches the language pack; false if that did not work. Must be called right in the tap, browsers insist on it. */
+  install?(locale: string): Promise<boolean>;
   /** Rejects with a `DictationFailure` if listening cannot begin. */
   start(options: { sessionId: string; locale: string }, notify: (event: DictationEvent) => void): Promise<void>;
   stop(sessionId: string): Promise<void>;

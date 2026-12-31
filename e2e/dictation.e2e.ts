@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { asked, dictate, dictationOf, expect, listens, misheard, newTile, pageUntil, recogniser, say, startDictation, test } from './helpers';
+import { asked, dictate, dictationOf, expect, fetched, listens, misheard, newTile, pageUntil, recogniser, say, startDictation, test } from './helpers';
 import { layoutFaults, show } from './layout-audit';
 
 const WRITE = '#app-writefield';
@@ -22,6 +22,28 @@ test('without recognition on the device nothing of dictation is visible, also no
     await page.waitForTimeout(200);
     await expect(page.locator('[data-dictation]:visible')).toHaveCount(0);
   }
+});
+
+test('the first tap fetches the language, typing goes on, and only another tap listens', async ({ page }) => {
+  await recogniser(page, { pack: false });
+  await page.goto('/de/write/');
+  const strip = dictationOf(page, WRITE);
+  const button = strip.locator('[data-dictation-toggle]');
+  await button.click();
+  await expect(strip.locator('[data-dictation-message]')).toHaveText('Sprache wird geladen. Das kann einige Minuten dauern.');
+  await expect(button).toHaveText('Diktieren');
+  await page.locator(WRITE).fill('Tee');
+  await expect(strip).toHaveAttribute('data-state', 'loading');
+  await fetched(page, false);
+  await expect(strip.locator('[data-dictation-message]')).toContainText('nicht geklappt');
+  await page.waitForTimeout(1100);
+  await button.click();
+  await fetched(page, true);
+  await expect(strip.locator('[data-dictation-message]')).toHaveText('Fertig. Sie können jetzt diktieren.');
+  expect(await listens(page)).toBe(false);
+  await page.waitForTimeout(1100);
+  await dictate(page, WRITE, 'bitte');
+  await expect(page.locator(WRITE)).toHaveValue('Tee bitte');
 });
 
 test.describe('with recognition on the device', () => {
@@ -257,6 +279,35 @@ for (const language of ['de', 'en', 'fr', 'it', 'es', 'pt', 'nl', 'sv', 'pl', 't
     await page.locator('[data-app-card-open-more]').click();
     await page.locator('[aria-controls="skb-mehr"]').click();
     await states('card', '[name="eigeneBitte"]');
+    expect(faults).toEqual([]);
+  });
+
+  test(`${language}: fetching the language fits on the screen at every text size`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await recogniser(page, { pack: false });
+    const base = language === 'en' ? '' : `/${language}`;
+    const faults: string[] = [];
+    for (const [path, field] of [['write/', WRITE], ['help/my-topics/', '#app-topic-name']] as const) {
+      await page.goto(`${base}/${path}`);
+      if (field !== WRITE) await page.locator('[data-create]').click();
+      const look = async (where: string) => {
+        for (const v of VIEWS) {
+          await show(page, v);
+          faults.push(...(await layoutFaults(page)).map((f) => `${path}, ${where}, ${v.width} px, ${v.text} %: ${f}`));
+        }
+        await show(page, { width: 390, height: 844 });
+      };
+      const button = dictationOf(page, field).locator('[data-dictation-toggle]');
+      await button.click();
+      await look('loading');
+      await fetched(page, false);
+      await look('not loaded');
+      await page.waitForTimeout(1000);
+      await button.click();
+      await fetched(page, true);
+      await look('loaded');
+      await page.evaluate(() => sessionStorage.removeItem('test-pack'));
+    }
     expect(faults).toEqual([]);
   });
 }
