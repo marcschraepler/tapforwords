@@ -219,12 +219,10 @@ for (const language of ['de', 'en', 'fr', 'it', 'es', 'pt', 'nl', 'sv', 'pl', 't
     await recogniser(page);
     const base = language === 'en' ? '' : `/${language}`;
     const faults: string[] = [];
-    // “Back” breaks in “Find a word” at large text with and without dictation.
-    let back = '';
     const look = async (where: string) => {
       for (const v of VIEWS) {
         await show(page, v);
-        faults.push(...(await layoutFaults(page)).filter((f) => !f.endsWith(`“${back}”`)).map((f) => `${where}, ${v.width} px, ${v.text} %: ${f}`));
+        faults.push(...(await layoutFaults(page)).map((f) => `${where}, ${v.width} px, ${v.text} %: ${f}`));
         const small = await page.locator('[data-dictation] button:visible').evaluateAll((all) => all.map((b) => Math.round(b.getBoundingClientRect().height)).filter((h) => h < 48));
         if (small.length) faults.push(`${where}, ${v.width} px: ${small.join()} px high`);
       }
@@ -251,9 +249,7 @@ for (const language of ['de', 'en', 'fr', 'it', 'es', 'pt', 'nl', 'sv', 'pl', 't
     await page.goto(`${base}/write/`);
     await states('write', WRITE);
     await page.goto(`${base}/write/#wort-finden`);
-    back = (await page.locator('[data-app-write-back]').innerText()).replace(/\s+/g, '');
     await states('find a word', WORD);
-    back = '';
     await page.goto(`${base}/help/my-topics/`);
     await page.locator('[data-create]').click();
     await states('topic', '#app-topic-name');
