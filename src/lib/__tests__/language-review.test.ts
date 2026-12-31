@@ -8,6 +8,7 @@ import { BOARD_TEXTS } from '../board-texts';
 import { DATA_TEXTS } from '../data-texts';
 import { DRAW_TEXTS } from '../draw-texts';
 import { helpTexts } from '../help-texts';
+import { DICTATION_TEXTS } from '../dictation-texts';
 import { RECORDING_TEXTS } from '../recording-texts';
 import { PROFESSIONAL_TEXTS } from '../professional-texts';
 import { SCOPE_TEXTS } from '../scope-texts';
@@ -46,6 +47,7 @@ const PARTS: [part: string, context: string, texts: (language: Language) => unkn
   ['2 App', 'My data', (l) => DATA_TEXTS[l]],
   ['2 App', 'passing on tiles', (l) => TILE_SHARE_TEXTS[l]],
   ['2 App', 'own recordings', (l) => RECORDING_TEXTS[l]],
+  ['2 App', 'dictation', (l) => DICTATION_TEXTS[l]],
   ['2 App', 'drawing', (l) => DRAW_TEXTS[l]],
   ['2 App', 'light and dark', (l) => APPEARANCE_TEXTS[l]],
   ['3 Help', 'help pages', helpTexts],
@@ -56,7 +58,7 @@ const PARTS: [part: string, context: string, texts: (language: Language) => unkn
   ['4 Website', 'short texts for professionals', aboutAppTexts],
   ['3 Help', 'pages for professionals', (l) => PROFESSIONAL_TEXTS[l]],
 ];
-const NAMES = ['texts', 'boards', 'data', 'share', 'recording', 'draw', 'appearance', 'help', 'scope', 'web', 'background', 'studies', 'about', 'professional'];
+const NAMES = ['texts', 'boards', 'data', 'share', 'recording', 'dictation', 'draw', 'appearance', 'help', 'scope', 'web', 'background', 'studies', 'about', 'professional'];
 /** Addresses and source keys, nothing to translate. */
 const TECHNICAL = /(^|\.)(path|id|evidence(\.\d+)?)$/;
 

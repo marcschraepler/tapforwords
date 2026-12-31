@@ -88,79 +88,79 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Record a voice for a tile. We do not receive the recording."
+            "value": "Record a voice for a tile or dictate text. We do not receive the audio."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stimme für eine Kachel aufnehmen. Wir erhalten die Aufnahme nicht."
+            "value": "Eine Stimme für eine Kachel aufnehmen oder Text diktieren. Wir erhalten den Ton nicht."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enregistrer une voix pour une case. Nous ne recevons pas l’enregistrement."
+            "value": "Enregistrer une voix pour une case ou dicter du texte. Nous ne recevons pas le son."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registrare una voce per una casella. Noi non riceviamo la registrazione."
+            "value": "Registrare una voce per una casella o dettare un testo. Noi non riceviamo l’audio."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spela in en röst till en ruta. Vi får inte inspelningen."
+            "value": "Spela in en röst till en ruta eller diktera text. Vi får inte ljudet."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grabar una voz para una casilla. Nosotros no recibimos la grabación."
+            "value": "Grabar una voz para una casilla o dictar texto. No recibimos el audio."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gravar uma voz para um bloco. Nós não recebemos a gravação."
+            "value": "Gravar uma voz para um bloco ou ditar texto. Não recebemos o áudio."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Een stem opnemen voor een tegel. Wij ontvangen de opname niet."
+            "value": "Een stem opnemen voor een tegel of tekst dicteren. Wij ontvangen het geluid niet."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nagranie głosu do kafelka. My nie otrzymujemy nagrania."
+            "value": "Nagranie głosu do kafelka lub dyktowanie tekstu. Nie otrzymujemy dźwięku."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir kutucuk için ses kaydetmek. Kayıt bize ulaşmaz."
+            "value": "Bir kutucuk için ses kaydetmek ya da metin dikte etmek. Ses bize ulaşmaz."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Записати голос для плитки. Ми не отримуємо цей запис."
+            "value": "Записати голос для плитки або диктувати текст. Ми не отримуємо звук."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Записать голос для плитки. Мы не получаем эту запись."
+            "value": "Записать голос для плитки или диктовать текст. Мы не получаем звук."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "为图卡录音。我们不会收到这段录音。"
+            "value": "为图卡录音或听写文字。我们不会收到声音。"
           }
         }
       }
@@ -243,6 +243,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "把锁屏图片保存到“照片”。"
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn what you say into text. This happens on your device."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was Sie sagen, wird zu Text. Das geschieht auf Ihrem Gerät."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transformer vos paroles en texte. Cela se fait sur votre appareil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trasformare in testo ciò che dice. Avviene sul suo dispositivo."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Göra text av det du säger. Det sker på din enhet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convertir en texto lo que dice. Se hace en su dispositivo."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transformar em texto o que você diz. Isso acontece no seu aparelho."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat u zegt wordt tekst. Dat gebeurt op uw apparaat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamiana wypowiedzi na tekst. Odbywa się to na urządzeniu."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söylediklerinizi metne dönüştürmek. Bu, cihazınızda yapılır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетворити сказане на текст. Це відбувається на вашому пристрої."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Превратить сказанное в текст. Это происходит на вашем устройстве."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把您说的话变成文字。这在您的设备上完成。"
           }
         }
       }

@@ -145,3 +145,67 @@ export const refuseFiles = (page: Page): Promise<void> =>
     };
   });
 export const PRIVATE_TAB = 'Im privaten Modus kann der Browser keine Fotos und Aufnahmen speichern. Öffnen Sie Tap for Words in einem normalen Tab.';
+
+/**
+ * A browser that recognises speech on the device; Chromium in the tests has none. Nothing is heard: the test says what was
+ * “spoken”. `asked` holds what the page wanted, so that a test can show that it never asked for a server.
+ */
+export async function recogniser(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    type Service = { processLocally: boolean; lang: string; onstart?: () => void; onresult?: (e: object) => void; onerror?: (e: object) => void; onend?: () => void };
+    const w = window as unknown as { dictation: object; SpeechRecognition: unknown };
+    let running: Service | null = null;
+    const listen = (service: Service) => (running = service);
+    const asked: { local: boolean; lang: string }[] = [];
+    class Recognition {
+      lang = '';
+      static available = async () => 'available';
+      start(this: Service) {
+        asked.push({ local: this.processLocally, lang: this.lang });
+        listen(this);
+        setTimeout(() => this.onstart?.(), 0);
+      }
+      stop(this: Service) {
+        setTimeout(() => (this.onend?.(), (running = null)), 0);
+      }
+      abort() {
+        running = null;
+      }
+    }
+    Object.defineProperty(Recognition.prototype, 'processLocally', { value: false, writable: true });
+    w.SpeechRecognition = Recognition;
+    // The app never asks a headless browser, because a real one crashes.
+    const agent = navigator.userAgent.replace('HeadlessChrome', 'Chrome');
+    Object.defineProperty(navigator, 'userAgent', { configurable: true, get: () => agent });
+    w.dictation = {
+      asked,
+      say: (transcript: string, isFinal: boolean) => running?.onresult?.({ results: [Object.assign([{ transcript }], { isFinal })] }),
+      fail: (error: string) => (running?.onerror?.({ error }), running?.onend?.()),
+      listens: () => running !== null,
+    };
+  });
+}
+type Dictation = { asked: { local: boolean; lang: string }[]; say: (text: string, final: boolean) => void; fail: (error: string) => void; listens: () => boolean };
+const inDictation = <T>(page: Page, f: (d: Dictation, x: string) => T, x = '') =>
+  page.evaluate(([code, value]) => (0, eval)(`(${code})`)((window as unknown as { dictation: Dictation }).dictation, value), [f.toString(), x] as const) as Promise<T>;
+
+export const asked = (page: Page) => inDictation(page, (d) => d.asked);
+export const listens = (page: Page) => inDictation(page, (d) => d.listens());
+export const say = (page: Page, text: string) => inDictation(page, (d, x) => d.say(x, false), text);
+export const misheard = (page: Page) => inDictation(page, (d) => d.fail('no-speech'));
+
+/** The control that belongs to a field. */
+export const dictationOf = (page: Page, field: string) => page.locator('[data-dictation-field]').filter({ has: page.locator(field) }).locator('[data-dictation]');
+
+export async function startDictation(page: Page, field: string): Promise<void> {
+  await dictationOf(page, field).locator('[data-dictation-toggle]').click();
+  await expect(dictationOf(page, field)).toHaveAttribute('data-state', 'listening');
+}
+/** Speaks and stops with the finger, after the moment in which a second tap does not count. */
+export async function dictate(page: Page, field: string, text: string): Promise<void> {
+  await startDictation(page, field);
+  await say(page, text);
+  await page.waitForTimeout(850);
+  await dictationOf(page, field).locator('[data-dictation-toggle]').click();
+  await expect(dictationOf(page, field)).toHaveAttribute('data-state', 'idle');
+}

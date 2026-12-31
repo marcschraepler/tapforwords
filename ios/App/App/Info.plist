@@ -29,7 +29,9 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Take a photo for a tile or to draw on. Photos stay on your device.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Record a voice for a tile. We do not receive the recording.</string>
+	<string>Record a voice for a tile or dictate text. We do not receive the audio.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Turn what you say into text. This happens on your device.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save your lock screen picture to Photos.</string>
 	<key>CFBundleName</key>

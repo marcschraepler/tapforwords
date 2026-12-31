@@ -7,6 +7,7 @@ import { Icon } from 'astro-icon/components';
 import { imageChoice, CUSTOM_MAX_LENGTH, appContent, type Language } from '../../lib/app';
 import { WORD_MAX_LENGTH } from '../../lib/limits';
 import { tileImage } from '../../lib/images';
+import DictationControl from './DictationControl.astro';
 import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 import { RECORDING_TEXTS } from '../../lib/recording-texts';
 interface Props { language: Language }
@@ -58,10 +59,16 @@ const questions = JSON.stringify({
     <form data-app-new novalidate>
       <p class="app-text app-new-tile-hint">{SETTINGS_TEXTS[language].newHint}</p>
       <label for="app-new-sentence">{t.whatToSay}</label>
-      <textarea id="app-new-sentence" rows="3" maxlength={CUSTOM_MAX_LENGTH} autocomplete="off" placeholder={t.sentencePlaceholder}></textarea>
+      <div class="app-dictation-field" data-dictation-field>
+        <textarea id="app-new-sentence" rows="3" maxlength={CUSTOM_MAX_LENGTH} autocomplete="off" placeholder={t.sentencePlaceholder}></textarea>
+        <DictationControl language={language} />
+      </div>
       <div class="app-tilefields" data-app-tilefields hidden>
         <label for="app-word">{t.wordField}</label>
-        <input id="app-word" type="text" maxlength={WORD_MAX_LENGTH} autocomplete="off" enterkeyhint="done" />
+        <div class="app-dictation-field" data-dictation-field="single">
+          <input id="app-word" type="text" maxlength={WORD_MAX_LENGTH} autocomplete="off" enterkeyhint="done" />
+          <DictationControl language={language} />
+        </div>
       </div>
       <div class="app-imagepart" data-app-imagepart>
         <button type="button" class="app-button app-image-change" data-app-image-add>
@@ -276,6 +283,9 @@ const questions = JSON.stringify({
   .app-sheet-actions button { width: 100%; min-height: 3.5rem; }
   .app-imagepart { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.375rem; }
   .app-sheet textarea { padding: .75rem; resize: vertical; }
+  .app-sheet .app-dictation-field { margin-bottom: .5rem; }
+  .app-sheet .app-dictation-field:where(:not([data-dictation-field='single'])) { display: grid; }
+  .app-sheet .app-dictation-field > :is(textarea, input[type='text']) { margin-bottom: 0; }
   .app-sheet [hidden] { display: none !important; }
   .app-tilefields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
 

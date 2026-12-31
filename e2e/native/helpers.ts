@@ -13,6 +13,7 @@ const PLUGINS: Record<string, string[]> = {
   Share: ['share'],
   Filesystem: ['writeFile', 'readFile', 'deleteFile', 'mkdir', 'rmdir', 'readdir'],
   SpeechOutput: ['voices', 'speak', 'stop'],
+  Dictation: ['availability', 'start', 'stop', 'cancel'],
 };
 
 function plattform({ name, plugins }: { name: string; plugins: Record<string, string[]> }): void {
@@ -58,6 +59,7 @@ function plattform({ name, plugins }: { name: string; plugins: Record<string, st
       const reason = fail[`${plugin}.${method}`];
       if (reason) throw new Error(reason);
       if (plugin === 'Filesystem') return fileSystem(method, optionen);
+      if (plugin === 'Dictation' && method === 'availability') return { state: w.dictation ?? 'unavailable' };
       if (plugin === 'SpeechOutput') {
         if (method === 'voices') return { ready: true, voices };
         if (method === 'speak') {

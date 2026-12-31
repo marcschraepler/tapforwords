@@ -1,6 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
+import DictationControl from './DictationControl.astro';
 import { appContent, type Language } from '../../lib/app';
 import { WORD_PROVIDER, WORD_SEARCH_INTERN } from '../../lib/word-provider';
 import { siteOriginFrom } from '../../lib/site';
@@ -42,7 +43,8 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
     <div class="app-board app-write-view" data-app-board="schreiben" role="region" aria-label={t.messageWrite} tabindex="-1" data-app-not-print>
       <div class="app-message-desk">
         <label class="sr-only" for="app-writefield">{t.nachricht}</label>
-        <div class="app-writefield-frame" data-app-writefield-frame>
+        <div class="app-writefield-frame app-dictation-field" data-app-writefield-frame data-dictation-field>
+          <div class="app-writefield-edit">
           <textarea
             id="app-writefield"
             class="app-writefield"
@@ -60,6 +62,8 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
               <button type="button" class="app-small" data-app-write-return-button>{t.undo}</button>
             </div>
           </div>
+          </div>
+          <DictationControl language={language} />
         </div>
         <button type="button" class="app-button-main app-show-button" data-app-show data-speaking="false" data-app-area="geschrieben">
           <Icon name="ph:speaker-high-bold" class="app-show-icon-sound" aria-hidden="true" />
@@ -147,6 +151,7 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
       >
         <div class="app-message-desk app-word-desk">
           <label class="app-write-label" for="app-wordfield">{w.label}</label>
+          <div class="app-dictation-field" data-dictation-field>
           <textarea
             id="app-wordfield"
             class="app-writefield"
@@ -158,6 +163,8 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
             enterkeyhint="done"
             aria-describedby="app-word-datanotice"
             data-app-word-field></textarea>
+          <DictationControl language={language} />
+          </div>
           <p class="app-word-text app-word-hint" id="app-word-datanotice">{intern ? w.intern.hinweis : fillProvider(w.hinweis)}</p>
           <button type="button" class="app-button-main app-word-button" data-app-word-go aria-disabled="true" aria-describedby={intern ? undefined : 'app-word-after'}>
             {intern ? (
@@ -293,11 +300,20 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
   .app-write-view[data-app-board='schreiben'],
   .app-write-view[data-app-board='schreiben'] > .app-message-desk { flex: 1; min-height: 0; }
   .app-writefield-frame {
-    position: relative;
     display: flex;
     flex: 1 1 9rem;
     min-height: 9rem;
   }
+  .app-writefield-edit {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+  /* The strip needs its own height; the text area above it never gets lower than two lines. */
+  .app-write[data-keys] .app-writefield-frame[data-ready] { flex: 1 0 auto; border-radius: var(--app-radius); }
+  .app-writefield-frame[data-ready] .app-writefield-edit { min-height: 4.5rem; }
+  .app-writefield-frame[data-ready] .app-writefield { position: absolute; inset: 0; height: 100%; }
   .app-writefield-frame .app-writefield {
     flex: 1;
     height: auto;
@@ -312,6 +328,8 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
   .app-write[data-keys='abc'] .app-writefield-frame,
   .app-write[data-keys='123'] .app-writefield-frame { flex-basis: 4.5rem; min-height: 4.5rem; }
   .app-write[data-keys] .app-writefield-frame .app-writefield { height: auto; }
+  .app-write[data-keys] .app-writefield-frame[data-ready] .app-writefield { height: 100%; }
+  .app-write:is([data-keys='abc'], [data-keys='123']) :global(.app-dictation-partial) { height: 1.35em; }
   /* Both messages appear only when the field is empty: they sit inside the field so buttons and large keys do not jump. */
   .app-write-message {
     position: absolute;

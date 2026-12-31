@@ -22,6 +22,14 @@ Deleting the browser data deletes everything. The backup is the only protection 
 
 A service worker per language stores the pages and pictures after the first visit. The recordings of a chosen voice are fetched completely, so that single requests do not reveal which sentence was tapped. “Find a word” needs the internet. Turkish and Chinese have no recordings and depend on the voices of the device.
 
+## Dictation
+
+`DictationControl.astro` stands beside eight text fields: writing, “Find a word”, sentence and word of a tile, name and search of a topic, own title and own request of the aphasia card. Not beside names, telephone numbers and the library of statements. `client/dictation.ts` runs one session at a time and puts the words into the field with an ordinary `input` event, so drafts, limits and buttons behave as when typing. Unfinished words never reach the field, storage or a screen reader.
+
+- Recognition happens on the device or not at all: `DictationPlugin.swift` (`requiresOnDeviceRecognition`), `DictationPlugin.java` (`createOnDeviceSpeechRecognizer`, Android 12 and later), `dictation-web.ts` (`processLocally`). There is no fallback to a server and no download of language packs. Without it the control stays hidden.
+- Browsers hide installed language packs until a site asks to install them. On the website the button is therefore practically never offered for now.
+- Recording and dictation share the microphone through `audio-session.ts`; whoever starts ends the other.
+
 ## Speech
 
 In this order: own recording, chosen device voice or bundled recording, then the other of the two. If nothing can speak, the sentence stays on screen and the app says so. Device voices that need the network are not used. Which languages have recordings: [speech-audio.md](speech-audio.md).

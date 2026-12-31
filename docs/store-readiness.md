@@ -13,7 +13,7 @@ Before the first store release: the privacy policy (German, English, French) say
 | 4.2 more than a repackaged website | yes | Arguments: bundled, offline, speech, camera, print, card | Review notes (D4) | Marc / yes / no |
 | 2.5.19 no hidden features | yes | Done | – | – |
 | 5.1.1(i) privacy policy in the app and in App Store Connect | yes | Link exists; app section approved by Marc and published on 17.12.2026 | Enter the address in App Store Connect | Marc / yes / yes |
-| 5.1.1(ii) purpose texts, localised | yes | Done, microphone included | – | – |
+| 5.1.1(ii) purpose texts, localised | yes | Done, microphone and speech recognition included | – | – |
 | [2.5.14](https://developer.apple.com/app-store/review/guidelines/) consent and clear sign while recording | yes, own recordings | Starts only with „Aufnehmen“; red text and changed button while recording; the system shows its own indicator | See it on a device | Marc |
 | 5.1.2(i) tell people before sending data to third-party AI | treat as yes | The page names ChatGPT and OpenAI and sends only after a tap | Question 2 | Marc / no / no |
 | 5.1.3 no personal health data in iCloud | unclear for device backups | Copy is in the device backup (Marc's decision) | Question 3 | Marc |
@@ -47,7 +47,7 @@ Before the first store release: the privacy policy (German, English, French) say
 | [Memory and DEX](https://support.google.com/googleplay/android-developer/answer/18852573) from 15 Feb 2027 | yes | Done: release DEX 7.4 MB, rules start above 10 MB; every release build checks it | – | – |
 | [Large screens](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards) from April 2027 | yes | Not tested | C3 T1, T2; three foldable screenshots | Marc |
 | [Photo permissions](https://support.google.com/googleplay/android-developer/answer/16935362) | no, none used | Checked in the manifest | – | – |
-| Microphone | yes, own recordings | `RECORD_AUDIO` asked only on „Aufnehmen“, microphone not required; no declaration form found | Play Console decides | Marc / yes / no |
+| Microphone | yes, own recordings and dictation on the device | `RECORD_AUDIO` asked only on „Aufnehmen“ or „Diktieren“, microphone not required; no declaration form found | Play Console decides | Marc / yes / no |
 | [Listing](https://support.google.com/googleplay/android-developer/answer/9866151) | yes | Icon 512 present; phone and tablet drafts as for Apple | Feature graphic 1024 × 500, 4 phone and 4 tablet screenshots per language | Prepare, Marc |
 | [App content](https://support.google.com/googleplay/android-developer/answer/9859455) | yes | Suggested: no ads, no login, adults, no finance, no government; rating questionnaire | Enter | Marc / yes / no |
 
@@ -66,7 +66,7 @@ Before the first store release: the privacy policy (German, English, French) say
 
 13 languages in the app; check which of them each store offers for its listing. Apple: name 30 characters, subtitle 30, description 4000, keywords 100 bytes, support address `/contact/`, privacy address. Google: name 30, short text 80, full text 4000. Portuguese as Portuguese (Brazil), because the texts are Brazilian. No prices, no other platforms, no therapy claims. Drafts in all 13 languages: `store-listing.md`.
 
-**Draft review note:** "Tap for Words is a communication aid (AAC) for adults with aphasia. All content is bundled and works offline. No account is needed. Try: tap a tile, write a sentence, add a photo tile, record your own voice for it (the only use of the microphone; recordings are not sent to us), open the aphasia card, print it, save a backup. 'Find a word' opens ChatGPT only after the user taps; the text to be sent is the user's own description."
+**Draft review note:** "Tap for Words is a communication aid (AAC) for adults with aphasia. All content is bundled and works offline. No account is needed. Try: tap a tile, write a sentence, add a photo tile, record your own voice for it (recordings are not sent to us), tap 'Dictate' at a text field (shown only if the device recognises the language by itself; audio is neither sent nor stored; these are the only two uses of the microphone), open the aphasia card, print it, save a backup. 'Find a word' opens ChatGPT only after the user taps; the text to be sent is the user's own description."
 
 ## D5. Questions for outside
 

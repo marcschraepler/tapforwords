@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		7F1A0001000000000000A001 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F1A0001000000000000A002 /* ViewController.swift */; };
+		7F1A0001000000000000A007 /* DictationPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F1A0001000000000000A008 /* DictationPlugin.swift */; };
 		7F1A0001000000000000A003 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7F1A0001000000000000A004 /* PrivacyInfo.xcprivacy */; };
 		7F1A0001000000000000A005 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 7F1A0001000000000000A006 /* InfoPlist.xcstrings */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
@@ -23,6 +24,7 @@
 
 /* Begin PBXFileReference section */
 		7F1A0001000000000000A002 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+		7F1A0001000000000000A008 /* DictationPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationPlugin.swift; sourceTree = "<group>"; };
 		7F1A0001000000000000A006 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		7F1A0001000000000000A004 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
@@ -72,6 +74,7 @@
 			children = (
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				7F1A0001000000000000A002 /* ViewController.swift */,
+				7F1A0001000000000000A008 /* DictationPlugin.swift */,
 				7F1A0001000000000000A004 /* PrivacyInfo.xcprivacy */,
 				7F1A0001000000000000A006 /* InfoPlist.xcstrings */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
@@ -184,6 +187,7 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				7F1A0001000000000000A001 /* ViewController.swift in Sources */,
+				7F1A0001000000000000A007 /* DictationPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

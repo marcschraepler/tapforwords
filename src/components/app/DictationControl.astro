@@ -1,0 +1,92 @@
+---
+/**
+ * “Dictate” at a text field (client/dictation.ts). Stands inside `[data-dictation-field]`, right after the field it belongs to:
+ * a strip in the frame of a text area, a button beside a single line (`data-dictation-field="single"`). It is hidden until the
+ * device has confirmed that it recognises speech by itself.
+ */
+import { Icon } from 'astro-icon/components';
+import { appContent, type Language } from '../../lib/app';
+import { DICTATION_TEXTS, type DictationTexts } from '../../lib/dictation-texts';
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const f = appContent(language);
+const texts: DictationTexts = { ...DICTATION_TEXTS[language], stop: f.frame.stopp };
+---
+
+<div class="app-dictation" data-dictation data-state="idle" data-dictation-texts={JSON.stringify(texts)} data-app-not-print data-pagefind-ignore hidden>
+  <div class="app-dictation-status" data-dictation-status tabindex="-1" hidden>
+    <span data-dictation-message></span>
+    <span class="app-dictation-partial" data-dictation-partial hidden></span>
+  </div>
+  <div class="app-dictation-buttons" data-dictation-buttons>
+    <button type="button" class="app-button app-dictation-toggle" data-dictation-toggle>
+      <Icon name="ph:microphone-bold" class="app-dictation-start" aria-hidden="true" />
+      <Icon name="ph:stop-bold" class="app-dictation-stop" aria-hidden="true" />
+      <span data-dictation-text>{texts.dictate}</span>
+    </button>
+    <button type="button" class="app-button app-dictation-cancel" data-dictation-cancel hidden><span>{f.myPage.abbrechen}</span></button>
+  </div>
+</div>
+
+<style is:global>
+  .app-dictation[hidden], .app-dictation [hidden] { display: none !important; }
+  /* A tile that comes with the app has no sentence field; its frame goes with it. */
+  .app-dictation-field:has(> :is(textarea, input)[hidden]) { display: none; }
+
+  /* Text area: one frame around the field and the strip, so that the button never covers text. */
+  .app-dictation-field[data-ready]:not([data-dictation-field='single']) {
+    display: flex;
+    flex-direction: column;
+    border: 1.5px solid var(--app-line-button);
+    border-radius: var(--app-radius-group);
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow-card);
+  }
+  .app-dictation-field.app-dictation-field[data-ready]:not([data-dictation-field='single']) textarea {
+    margin: 0;
+    border: 0;
+    border-radius: inherit;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+  }
+  .app-dictation-field[data-ready]:not([data-dictation-field='single']):has(textarea:focus) {
+    outline: 3px solid var(--tfw-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--tfw-focus-gap);
+  }
+  .app-dictation-field:not([data-dictation-field='single']) > .app-dictation {
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    border-top: 1px solid var(--app-divider);
+  }
+  .app-dictation-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .app-dictation-buttons > .app-button { flex: 1 1 min-content; min-width: 0; padding-inline: 0.5rem; line-height: 1.2; }
+  .app-dictation-buttons > .app-button > span { min-width: 0; overflow-wrap: break-word; }
+  .app-dictation-buttons > .app-dictation-toggle { color: var(--app-blue); }
+  .app-dictation-field:not([data-dictation-field='single']) .app-dictation:is([data-state='idle'], [data-state='error']) .app-dictation-toggle { border-color: transparent; background: transparent; box-shadow: none; }
+  .app-dictation:is([data-state='requesting'], [data-state='listening'], [data-state='stopping']) .app-dictation-buttons > .app-dictation-toggle { border-color: var(--color-danger); background: var(--color-danger-bg); color: var(--color-danger); }
+  .app-dictation-toggle[aria-disabled='true'] { opacity: 0.42; }
+  .app-dictation:is([data-state='idle'], [data-state='error']) .app-dictation-stop,
+  .app-dictation:not([data-state='idle'], [data-state='error']) .app-dictation-start { display: none; }
+
+  .app-dictation-status { padding: 0.25rem 0.375rem 0; color: var(--app-quiet); font-size: 1rem; font-weight: 500; line-height: 1.35; overflow-wrap: break-word; }
+  .app-dictation-status:focus { outline: none; }
+  .app-dictation[data-state='error'] .app-dictation-status { color: var(--color-danger); font-weight: 700; }
+  /* Always as high as two lines: “Stop” must not move while the words come in. */
+  .app-dictation-partial { display: block; height: 2.7em; overflow-y: auto; color: var(--app-ink); font-weight: 700; }
+
+  /* Single line: the button stands beside the field and stays there while listening; the rest follows below. */
+  .app-dictation-field[data-dictation-field='single'] { display: flex; flex-wrap: wrap; gap: 0.5rem; min-width: 0; }
+  .app-dictation-field.app-dictation-field[data-dictation-field='single'] > input { flex: 1 1 9rem; min-width: 0; width: auto; margin: 0; }
+  .app-dictation-field[data-dictation-field='single'] :is(.app-dictation, .app-dictation-buttons) { display: contents; }
+  .app-dictation-field[data-dictation-field='single'] .app-dictation-toggle { order: 1; flex: 0 1 auto; padding-inline: 0.75rem; }
+  .app-dictation-field[data-dictation-field='single'] .app-dictation-status { order: 2; flex: 1 1 10rem; min-width: 0; padding: 0.25rem 0.125rem; }
+  .app-dictation-field[data-dictation-field='single'] .app-dictation-cancel { order: 3; flex: 0 1 auto; align-self: start; }
+</style>

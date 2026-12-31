@@ -13,6 +13,7 @@ import type { FullResetEvent } from '../../src/lib/client/full-reset';
 import { backTarget } from './return-link';
 import { androidFontPx, followFontSize, iosFontPx } from './font-size';
 import { WEBSITE, isWebsite } from './pages';
+import { nativeDictation, type DictationPlugin } from '../../src/lib/client/dictation-native';
 import { speechOutput, type SpeechPlugin } from './speech';
 import { text } from './texts';
 
@@ -23,6 +24,7 @@ const Save = registerPlugin<{ save(d: { name: string; type: string; source: stri
 
 const Appearance = registerPlugin<{ set(d: { choice: string }): Promise<void> }>('Appearance');
 const SpeechOutput = registerPlugin<SpeechPlugin>('SpeechOutput');
+const Dictation = registerPlugin<DictationPlugin>('Dictation');
 
 const OUTPUT = 'ausgabe';
 
@@ -180,6 +182,7 @@ function start(): void {
     void cleanUp();
   }
 
+  window.tfwDictation = nativeDictation(Dictation);
   if (Capacitor.getPlatform() === 'android') {
     speechOutput(SpeechOutput);
     // Android WebView has no sharing; backup and lock screen picture thus use the same way as on the iPhone.

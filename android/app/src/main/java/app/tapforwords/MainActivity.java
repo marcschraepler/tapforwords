@@ -18,6 +18,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         AppearancePlugin.applySaved(this);
         registerPlugin(AppearancePlugin.class);
+        registerPlugin(DictationPlugin.class);
         registerPlugin(PrintPlugin.class);
         registerPlugin(SavePlugin.class);
         registerPlugin(SpeechPlugin.class);

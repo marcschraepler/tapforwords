@@ -201,6 +201,20 @@ Once each: Safari and Home Screen app on iPhone, Chrome and installed app on And
 
 **Accepted by Marc on his Android phone, 23.12.2026:** recording your own voice works, the recording is saved, and it plays from the personal tile. This covers the core of step 1 only (browser or installed app not recorded). Still open: iPhone and Safari, playback offline, backup and restore, microphone permission in every setup, keeping recordings over a long time, screen readers.
 
+## 11. Dictation on the device (unreleased)
+
+Once each on an iPhone and an Android phone, only in the store apps. A simulator proves nothing about recognition.
+
+1. “Schreiben”: „Diktieren“ stands below the text. First tap: questions about microphone and speech recognition, allow. Speak, „Stopp“: the words stand in the field, nothing is spoken, sent or shown large.
+2. Airplane mode: works the same.
+3. Pause for five seconds while speaking: it goes on listening. Note where the system ends it by itself.
+4. Refuse the microphone: the message is understood, typing works. Allow it in the settings of the device: dictation works.
+5. A language without a pack on the device: no button, or one clear explanation after the tap.
+6. While dictating: lock the phone, take a call, switch the app, record your own voice for a tile. Nothing goes on listening.
+7. Afterwards tap a tile: volume and loudspeaker as before.
+8. VoiceOver and TalkBack: start, end and result are announced, unfinished words are not.
+9. Compare with the microphone of the keyboard: number of taps, speed, mistakes. This decides whether the button is worth its place.
+
 ## Native apps
 
 Setups E to H add to those above. S = simulator or emulator is enough for a first result, D = real device, X = signed app.

@@ -194,6 +194,7 @@ export function writePage(
   const FIELD_MIN = 96;
   const writeActions = area.querySelector<HTMLElement>('.app-write-actions');
   const fieldFrame = area.querySelector<HTMLElement>('[data-app-writefield-frame]');
+  const dictationStrip = fieldFrame?.querySelector<HTMLElement>('[data-dictation]');
   const fitFieldToKeyboard = () => {
     const v = window.visualViewport;
     if (!fieldFrame) return;
@@ -209,13 +210,19 @@ export function writePage(
     const box = fieldFrame.getBoundingClientRect();
     const heightAbove = (last: HTMLElement) => v.offsetTop + v.height - box.top - (last.getBoundingClientRect().bottom - box.bottom) - 12;
     const withActions = writeActions ? heightAbove(writeActions) : 0;
-    const height = withActions >= FIELD_MIN ? withActions : heightAbove(showButton);
+    const strip = dictationStrip?.offsetHeight ?? 0;
+    const height = withActions >= FIELD_MIN + strip ? withActions : heightAbove(showButton);
     fieldFrame.style.flex = 'none';
     fieldFrame.style.minHeight = '0';
-    fieldFrame.style.height = `${Math.max(height, 72)}px`;
+    fieldFrame.style.height = `${Math.max(height, 72 + strip)}px`;
   };
   window.visualViewport?.addEventListener('resize', fitFieldToKeyboard, { signal });
   field.addEventListener('focus', fitFieldToKeyboard, { signal });
+  if (dictationStrip && typeof ResizeObserver !== 'undefined') {
+    const watch = new ResizeObserver(fitFieldToKeyboard);
+    watch.observe(dictationStrip);
+    signal.addEventListener('abort', () => watch.disconnect());
+  }
   field.addEventListener('blur', fitFieldToKeyboard, { signal });
   const normalizeHash = (rawHash: string): { mode: Area; autoAbc?: boolean } => {
     if (rawHash === 'schreiben' || rawHash === '') return { mode: 'schreiben' };

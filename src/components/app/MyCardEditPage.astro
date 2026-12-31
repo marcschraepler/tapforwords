@@ -10,6 +10,7 @@ import { NATIVE } from '../../lib/native';
 import { STORAGE_ERROR_APP } from '../../lib/native-texts';
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
+import DictationControl from './DictationControl.astro';
 import CardSortList from './CardSortList.astro';
 import { appContent, type Language } from '../../lib/app';
 import { CARD_TEXTS } from '../../lib/card-texts';
@@ -105,10 +106,13 @@ const person = [
           {g.id === 'mehr' && (
             <div class="skb-liste">
               <CardSortList language={language} name="bitten" label={t.moreRequests} items={requests(MORE_REQUESTS)} />
-              <label class="skb-feld">
-                <span>{t.eigeneBitte}</span>
-                <input type="text" name="eigeneBitte" maxlength={CARD_MAX.eigeneBitte} autocomplete="off" />
-              </label>
+              <div class="skb-feld">
+                <label for="skb-own-request">{t.eigeneBitte}</label>
+                <div class="app-dictation-field" data-dictation-field="single">
+                  <input id="skb-own-request" type="text" name="eigeneBitte" maxlength={CARD_MAX.eigeneBitte} autocomplete="off" />
+                  <DictationControl language={language} />
+                </div>
+              </div>
             </div>
           )}
 
@@ -136,10 +140,13 @@ const person = [
                       <span>{o.text}</span>
                     </label>
                   ))}
-                  <label class="skb-feld" data-app-card-own hidden>
-                    <span>{t.ownLabel}</span>
-                    <input type="text" name="eigen" maxlength={CARD_MAX.eigen} autocomplete="off" />
-                  </label>
+                  <div class="skb-feld" data-app-card-own hidden>
+                    <label for="skb-own-title">{t.ownLabel}</label>
+                    <div class="app-dictation-field" data-dictation-field="single">
+                      <input id="skb-own-title" type="text" name="eigen" maxlength={CARD_MAX.eigen} autocomplete="off" />
+                      <DictationControl language={language} />
+                    </div>
+                  </div>
                 </div>
               </fieldset>
           )}
@@ -323,6 +330,8 @@ const person = [
     font: inherit;
     font-weight: 400;
   }
+  .skb-feld > .app-dictation-field { margin-top: 0.375rem; }
+  .skb-feld > .app-dictation-field > input[type='text'] { margin-top: 0; }
   .skb-person {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

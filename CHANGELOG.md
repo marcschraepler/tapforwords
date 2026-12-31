@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** Dictate text in supported communication fields when on-device speech recognition is available.
+
 ## [1.24.1] - 2026-12-30
 
 - **Improved:** The help page “Write” now mentions “Find a word”, the button below the text field for when you cannot think of a word.

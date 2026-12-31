@@ -7,6 +7,7 @@
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import AppIcon from '../AppIcon.astro';
+import DictationControl from './DictationControl.astro';
 import CustomTileManager from './CustomTileManager.astro';
 import Grid from './Grid.astro';
 import { INTRO_TEXTS } from '../../lib/intro-texts';
@@ -82,7 +83,10 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
     <section data-view="topic" hidden>
       <div class="app-topic-fields" data-own-fields>
         <label for="app-topic-name">{t.name}</label>
-        <input id="app-topic-name" type="text" maxlength={TOPIC_NAME_MAX} autocomplete="off" enterkeyhint="done" aria-describedby="app-topic-name-error" />
+        <div class="app-dictation-field" data-dictation-field="single">
+          <input id="app-topic-name" type="text" maxlength={TOPIC_NAME_MAX} autocomplete="off" enterkeyhint="done" aria-describedby="app-topic-name-error" />
+          <DictationControl language={language} />
+        </div>
         <p class="app-error" id="app-topic-name-error" data-name-error role="alert" hidden></p>
         <button type="button" class="app-button app-topic-picture" data-open-image>
           <span class="app-topic-image" data-topic-image></span>
@@ -105,7 +109,10 @@ const inCategory = Object.fromEntries(f.library.phrases.map((p) => [p.id, p.cate
     <section data-view="add" hidden>
       <div class="app-topic-fields">
         <label for="app-topic-search">{t.search}</label>
-        <input id="app-topic-search" type="search" autocomplete="off" enterkeyhint="search" />
+        <div class="app-dictation-field" data-dictation-field="single">
+          <input id="app-topic-search" type="search" autocomplete="off" enterkeyhint="search" />
+          <DictationControl language={language} />
+        </div>
       </div>
       <p class="sr-only" role="status" data-found></p>
       <ul class="app-choose-list" role="list" data-results hidden></ul>

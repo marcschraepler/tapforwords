@@ -1,3 +1,4 @@
+import { takeMicrophone } from './audio-session';
 import { RECORDING_MAX_MS, RECORDING_RATE, encodeWav } from '../recording';
 
 export interface Running {
@@ -49,9 +50,15 @@ function meter(stream: MediaStream): { level: () => number | null; close: () => 
 
 /** Opens the microphone; only ever called directly from a tap. The microphone is released as soon as recording ends. */
 export async function startRecording(): Promise<Running> {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: true, autoGainControl: true } });
+  let stopNow = () => undefined as void;
+  const giveBack = await takeMicrophone(() => stopNow());
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: true, autoGainControl: true } }).catch((e: unknown) => {
+    giveBack();
+    throw e;
+  });
   let closeMeter = () => undefined as void;
   const release = () => {
+    giveBack();
     closeMeter();
     stream.getTracks().forEach((track) => track.stop());
   };
@@ -70,6 +77,7 @@ export async function startRecording(): Promise<Running> {
       if (recorder.state !== 'inactive') recorder.stop();
       setTimeout(() => giveUp(new Error('no end')), PATIENCE);
     };
+    stopNow = stop;
     // A call or another app can take the microphone away: what was recorded up to then counts.
     stream.getTracks().forEach((track) => track.addEventListener('ended', stop));
     recorder.start();

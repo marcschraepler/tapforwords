@@ -9,6 +9,7 @@ import { voicesChoice, tempoChoice } from './mine';
 import { homePage } from './home';
 import { topicsPage } from './topics-page';
 import { writePage } from './write';
+import { dictation } from './dictation';
 import { drawingSurface } from './draw';
 import { haptics } from './haptics';
 import { copyText } from './share';
@@ -547,6 +548,8 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   window.addEventListener('pageshow', (e) => e.persisted && (values(), voiceChanged()), { signal });
   homePage(root, signal, showLarge);
   topicsPage(root, signal);
+  // After the pages: their handlers for clicks change a field first, then dictation notices it.
+  dictation(root, signal);
   const notice = document.querySelector<HTMLElement>('[data-app-try]');
   const showNotice = () => notice?.toggleAttribute('data-empty', root.dataset.appMode === 'anordnen');
   root.addEventListener('app-mode', showNotice, { signal });

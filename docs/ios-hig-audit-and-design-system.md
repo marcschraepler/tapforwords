@@ -844,3 +844,14 @@ Ordered by Marc before the first store release, because help and website had fal
 - **The stable order is a design principle.** The professional page says that positions stay until the person changes them, and does not claim an effect.
 - **“All features”** on *About* is the complete inventory in nine entries; the visible page has no list of features.
 - `editorial.test.ts` compares screen, help, website and professional page in all languages.
+
+## 45. Dictation at the text field (31.12.2026)
+
+Ordered by Marc. For people who can say something more easily than spell it.
+
+- **One labelled button at the field**, never a symbol alone. A tap starts, a tap stops; no holding, no automatic end by the app before 60 seconds.
+- **Text area:** a strip inside the frame, below the text, so the button never covers words. **Single line:** the button stands beside the field; at large text it moves below.
+- **“Stop” stands where “Dictate” stood.** The preview always takes two lines (one with the large keys), so nothing moves while words arrive. With the large keys or the keyboard open, “Show and speak” stays visible.
+- **The words are a suggestion.** They reach the field only after “Stop” and can be changed. Nothing is saved, sent, spoken or opened by dictating. “Cancel”, typing or leaving discards them.
+- **Hidden instead of disabled** where the device cannot recognise the language by itself: no dead button, no hint about something the person cannot change.
+- No own setting, no page, no entry in the navigation.

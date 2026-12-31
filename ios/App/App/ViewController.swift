@@ -10,6 +10,7 @@ class ViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(PrintPlugin())
         bridge?.registerPluginInstance(AppearancePlugin())
+        bridge?.registerPluginInstance(DictationPlugin())
         bridge?.webView?.backgroundColor = AppearanceSetting.background
         bridge?.webView?.scrollView.backgroundColor = AppearanceSetting.background
         // As in the installed web app: swiping from the edge goes back.
