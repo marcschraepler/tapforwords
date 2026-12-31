@@ -43,6 +43,8 @@
 
 /** Icons from @iconify-json/ph (Phosphor). */
 export const ICON_PH = [
+  // Experiment “Read” (31.12.2026)
+  'scan-bold', 'clipboard-text-bold',
   // App update (27.12.2026)
   'check-circle-bold',
   // Ready-made boards (25.12.2026)

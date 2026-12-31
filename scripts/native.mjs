@@ -15,7 +15,7 @@ const files = (folder) => readdirSync(folder, { withFileTypes: true, recursive: 
 
 async function web() {
   rmSync(TARGET, { recursive: true, force: true });
-  run('npx', ['astro', 'build', '--outDir', TARGET], { env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', PUBLIC_TFW_NATIVE: '1' } });
+  run('npx', ['astro', 'build', '--outDir', TARGET], { env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', PUBLIC_TFW_NATIVE: '1', PUBLIC_TFW_READING_EXPERIMENT: '' } });
 
   for (const route of ['sprechhilfe-stimmen', 'og', 'forschung', 'pdf', '_headers', '_redirects', '_routes.json', 'robots.txt', 'sitemap-0.xml', 'sitemap-index.xml']) {
     rmSync(join(TARGET, route), { recursive: true, force: true });

@@ -1,0 +1,33 @@
+---
+/** Help topic of the experiment “Lesen” / “Read”; built like the other topics (TopicPage.astro), but only with the flag. */
+import ArticlePage from './ArticlePage.astro';
+import { appContent, type Language } from '../../lib/app';
+import { pageTitle } from '../../lib/bases';
+import { readingPaths } from '../../lib/reading-experiment';
+import { readingTexts } from '../../lib/reading-texts';
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const f = appContent(language);
+const r = readingTexts(language);
+---
+
+<ArticlePage
+  language={language}
+  seite="vorlage"
+  pathOf={(l) => readingPaths(l).help}
+  title={pageTitle(language, r.read)}
+  description={r.description}
+  heading={r.read}
+  intro={r.intro}
+  backHref={f.pfade.anleitung}
+  noindex
+>
+  {r.help.map((a) => (
+    <>
+      {a.titel && <h2>{a.titel}</h2>}
+      {a.steps && <ol class="app-article-steps">{a.steps.map((s) => <li>{s}</li>)}</ol>}
+      {a.saetze?.map((sentence) => <p>{sentence}</p>)}
+    </>
+  ))}
+</ArticlePage>

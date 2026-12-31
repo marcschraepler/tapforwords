@@ -1,0 +1,256 @@
+---
+/**
+ * Experiment “Lesen” / “Read” (src/lib/reading-experiment.ts): a foreign text from a photo or from the clipboard, shown large
+ * in paragraphs and read aloud piece by piece. One page with four views; photo and text only live in this page (docs/reading.md).
+ */
+import { Icon } from 'astro-icon/components';
+import AppLayout from '../AppLayout.astro';
+import { appContent, LANGUAGES, type Language } from '../../lib/app';
+import { APP_NAMES, languageTag, pageTitle } from '../../lib/bases';
+import { readingPaths } from '../../lib/reading-experiment';
+import { readingTexts } from '../../lib/reading-texts';
+import { WORD_PROVIDER } from '../../lib/word-provider';
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const f = appContent(language);
+const r = readingTexts(language);
+const client = {
+  recognising: r.recognising,
+  loadingOnce: r.loadingOnce,
+  found: r.found,
+  empty: r.empty,
+  noText: r.noText,
+  failed: r.failed,
+  offlineFirst: r.offlineFirst,
+  noVoice: r.noVoice,
+  pasteFailed: r.pasteFailed,
+  photoLoads: f.myPage.photoLoads,
+  explainCopied: r.explainCopied,
+  explainNotCopied: r.explainNotCopied,
+  explainOffline: r.explainOffline,
+  prompts: Object.fromEntries(LANGUAGES.map((l) => [l, readingTexts(l).prompt])),
+};
+---
+
+<AppLayout
+  language={language}
+  seite="vorlage"
+  pathOf={(l) => readingPaths(l).read}
+  title={pageTitle(language, r.read)}
+  description={r.description}
+  heading={r.read}
+  backHref={f.pfade.tafel}
+  vonTafeln
+  noindex
+>
+  <div class="app-read" data-app-read data-view="start" data-app-read-texts={JSON.stringify(client)}>
+    <section class="app-read-view" data-app-read-start>
+      <p class="app-intro">{r.intro}</p>
+      <ul class="app-read-sources" role="list">
+        <li data-app-read-camera-row hidden>
+          <button type="button" class="app-button app-read-source" data-app-read-camera>
+            <Icon name="ph:camera-bold" aria-hidden="true" /><span>{f.myPage.photoRecord}</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="app-button app-read-source" data-app-read-choose>
+            <Icon name="ph:image-bold" aria-hidden="true" /><span>{f.myPage.photoChoose}</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="app-button app-read-source" data-app-read-paste>
+            <Icon name="ph:clipboard-text-bold" aria-hidden="true" /><span>{r.pasteText}</span>
+          </button>
+        </li>
+      </ul>
+      <input type="file" accept="image/*" capture="environment" data-app-read-camera-input hidden />
+      <input type="file" accept="image/*" data-app-read-file hidden />
+      <div class="app-read-problem" data-app-read-problem hidden>
+        <p class="app-read-note" role="alert" data-app-read-problem-text></p>
+        <button type="button" class="app-button" data-app-read-again hidden>
+          <Icon name="ph:arrow-counter-clockwise-bold" aria-hidden="true" /><span>{r.again}</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="app-read-view" data-app-read-busy hidden>
+      <img class="app-read-preview" data-app-read-preview alt={r.originalAlt} />
+      <p class="app-read-status" role="status" data-app-read-status>{r.recognising}</p>
+      <progress class="app-read-progress" data-app-read-progress max="1" value="0" aria-label={r.loadingOnce} hidden></progress>
+      <button type="button" class="app-button" data-app-read-cancel>
+        <Icon name="ph:x-bold" aria-hidden="true" /><span>{f.myPage.abbrechen}</span>
+      </button>
+    </section>
+
+    <section class="app-read-view" data-app-read-result hidden>
+      <p class="app-read-note" data-app-read-unsure hidden>{r.unsure}</p>
+      <p class="app-read-note" data-app-read-cut hidden>{r.tooLong}</p>
+      <ol class="app-read-text" role="list" data-app-read-text tabindex="-1" aria-label={r.field}></ol>
+      <template data-app-read-paragraph>
+        <li class="app-read-paragraph" data-speaking="false">
+          <p class="app-read-words" data-app-read-words></p>
+          <button type="button" class="app-button app-listen-button app-read-say" data-app-read-say data-stop="false">
+            <Icon name="ph:speaker-high-bold" class="app-n-say" aria-hidden="true" />
+            <span class="app-wave" aria-hidden="true"><span></span><span></span><span></span></span>
+            <Icon name="ph:stop-bold" class="app-n-stop" aria-hidden="true" />
+            <span class="app-n-say">{f.frame.readAloud}</span>
+            <span class="app-n-stop">{f.frame.stopp}</span>
+          </button>
+        </li>
+      </template>
+      <p class="app-read-note" role="status" data-app-read-voice hidden></p>
+      <div class="app-read-all">
+        <button type="button" class="app-button-main app-listen-button" data-app-read-all data-stop="false">
+          <Icon name="ph:speaker-high-bold" class="app-n-say" aria-hidden="true" />
+          <span class="app-wave" aria-hidden="true"><span></span><span></span><span></span></span>
+          <Icon name="ph:stop-bold" class="app-n-stop" aria-hidden="true" />
+          <span class="app-n-say">{r.readAll}</span>
+          <span class="app-n-stop">{f.frame.stopp}</span>
+        </button>
+      </div>
+      <div class="app-read-actions">
+        <button type="button" class="app-button" data-app-read-explain>
+          <Icon name="ph:chat-teardrop-text-bold" aria-hidden="true" /><span>{r.explain}</span>
+        </button>
+        <button type="button" class="app-button" data-app-read-original hidden>
+          <Icon name="ph:image-bold" aria-hidden="true" /><span>{r.original}</span>
+        </button>
+        <button type="button" class="app-button" data-app-read-change>
+          <Icon name="ph:pencil-simple-line-bold" aria-hidden="true" /><span>{r.change}</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="app-read-view" data-app-read-edit hidden>
+      <label class="app-fieldtitle" for="app-readfield">{r.field}</label>
+      <textarea
+        id="app-readfield"
+        class="app-read-field"
+        rows="9"
+        placeholder={r.fieldHint}
+        autocomplete="off"
+        autocapitalize="sentences"
+        spellcheck="false"
+        data-app-read-field></textarea>
+      <p class="app-read-note" role="status" data-app-read-edit-note hidden></p>
+      <div class="app-read-actions">
+        <button type="button" class="app-button" data-app-read-clipboard hidden>
+          <Icon name="ph:clipboard-text-bold" aria-hidden="true" /><span>{r.paste}</span>
+        </button>
+        <button type="button" class="app-button-main" data-app-read-done>
+          <Icon name="ph:check-bold" aria-hidden="true" /><span>{f.client.fertig}</span>
+        </button>
+      </div>
+    </section>
+
+    <label class="app-read-language" data-app-read-language-row>
+      <span>{r.textLanguage}</span>
+      <span class="app-read-select">
+        <select data-app-read-language autocomplete="off">
+          {LANGUAGES.map((l) => <option value={l} lang={languageTag(l)} selected={l === language}>{APP_NAMES[l]}</option>)}
+        </select>
+        <Icon name="ph:caret-down-bold" aria-hidden="true" />
+      </span>
+    </label>
+  </div>
+
+  <dialog class="app-read-original" data-app-read-original-view aria-label={r.original}>
+    <div class="app-read-original-bar">
+      <button type="button" class="app-back" data-app-read-original-close autofocus>
+        <Icon name="ph:caret-left-bold" aria-hidden="true" /><span>{f.frame.zurueck}</span>
+      </button>
+    </div>
+    <div class="app-read-original-stage">
+      <img data-app-read-original-image alt={r.originalAlt} />
+    </div>
+  </dialog>
+
+  <dialog class="app-sheet" data-app-read-explain-sheet aria-labelledby="app-read-explain-title">
+    <div class="app-sheet-header">
+      <button type="button" class="app-back" data-app-read-explain-close>
+        <Icon name="ph:x-bold" aria-hidden="true" /><span>{f.myPage.abbrechen}</span>
+      </button>
+      <h2 id="app-read-explain-title" tabindex="-1">{r.explain}</h2>
+    </div>
+    <ol class="app-read-steps">
+      {r.explainSteps.map((step) => <li>{step}</li>)}
+    </ol>
+    <p class="app-text">{r.explainPrivacy}</p>
+    <p class="app-text">{r.explainCaution}</p>
+    <div class="app-sheet-footer">
+      <p class="app-read-note" role="status" data-app-read-explain-note hidden></p>
+      <a class="app-button-main" href={WORD_PROVIDER.address} target="_blank" rel="noopener noreferrer" data-app-read-explain-go>
+        <Icon name="ph:arrow-square-out-bold" aria-hidden="true" /><span>{r.explainGo}</span><span class="sr-only">({f.frame.newWindow})</span>
+      </a>
+    </div>
+  </dialog>
+</AppLayout>
+
+<style>
+  .app-read { display: flex; flex-direction: column; gap: 1rem; padding-bottom: 1.5rem; }
+  .app-read-view { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+  .app-read-view[hidden] { display: none; }
+  .app-read-view > :global(.app-intro) { margin: 0.5rem 0 0.25rem; }
+
+  .app-read-sources { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+  .app-read-sources > li[hidden] { display: none; }
+  .app-read-source { justify-content: flex-start; gap: 1rem; width: 100%; min-height: 4.5rem; padding: 0.75rem 1.25rem; font-size: 1.25rem; text-align: start; }
+  .app-read-source :global(svg) { width: 2rem; height: 2rem; color: var(--app-blue); }
+  .app-read-source > span { flex: 1 1 min-content; min-width: 0; overflow-wrap: break-word; }
+
+  .app-read-note { margin: 0; padding: 0.75rem 1rem; border-radius: var(--app-radius-small); background: var(--app-blue-light); color: var(--app-ink); font-size: 1.0625rem; line-height: 1.5; }
+  .app-read-note[hidden] { display: none; }
+  .app-read-problem { display: grid; gap: 0.75rem; }
+  .app-read-problem[hidden], .app-read-problem > button[hidden] { display: none; }
+
+  .app-read-preview { align-self: center; max-width: 100%; max-height: 40dvh; border-radius: var(--app-radius-small); box-shadow: 0 0 0 1px var(--app-divider); object-fit: contain; }
+  .app-read-preview:not([src]) { display: none; }
+  .app-read-status { margin: 0.5rem 0 0; font-size: 1.25rem; font-weight: 700; line-height: 1.4; text-align: center; }
+  .app-read-progress { width: 100%; height: 0.5rem; accent-color: var(--app-blue); }
+  .app-read-progress[hidden] { display: none; }
+
+  .app-read-text { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+  .app-read-text:focus { outline: none; }
+  /* A heading or a short line has its button beside it; a longer paragraph has it below, at the end of what it reads. */
+  .app-read-text :global(.app-read-paragraph) { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem 0.75rem; padding: 0.75rem 0.75rem 0.75rem 1rem; border-radius: var(--app-radius-small); background: var(--app-surface); box-shadow: inset 0 0 0 1px var(--app-divider); }
+  .app-read-text :global(.app-read-paragraph[data-speaking='true']) { background: var(--app-blue-light); box-shadow: inset 0 0 0 3px var(--app-blue); }
+  /* The size people read letters and menus at arm's length; it grows with the text size of the device and of the app. */
+  .app-read-text :global(.app-read-words) { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.375rem; line-height: 1.5; white-space: pre-line; overflow-wrap: break-word; user-select: text; }
+  .app-read-text :global(.app-read-say) { flex: none; min-height: var(--tap-min); padding-block: 0.375rem; }
+  .app-read[data-silent] .app-read-all, .app-read[data-silent] :global(.app-read-say) { display: none; }
+  .app-read-all { position: sticky; z-index: 2; bottom: max(0.5rem, env(safe-area-inset-bottom, 0px)); }
+  .app-read-all > button { width: 100%; min-height: var(--tap-primary); box-shadow: 0 0.25rem 1rem rgb(15 20 25 / 0.25); }
+  .app-read-actions { display: grid; gap: 0.625rem; }
+  .app-read-actions > :is(button, a) { justify-content: flex-start; width: 100%; text-align: start; }
+  .app-read-actions > [hidden] { display: none; }
+  .app-read-actions > :is(button, a) > span { flex: 1 1 min-content; min-width: 0; overflow-wrap: break-word; }
+  .app-read-actions > .app-button-main { justify-content: center; }
+  .app-read-actions > .app-button-main > span { flex: 0 1 auto; }
+
+  .app-read-field { box-sizing: border-box; width: 100%; min-height: 12rem; padding: 0.875rem 1rem; border: 1.5px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-ink); font: inherit; font-size: 1.25rem; line-height: 1.5; resize: vertical; }
+  .app-read-view > :global(.app-fieldtitle) { margin: 0.5rem 0 0; }
+
+  .app-read-language { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; margin-top: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--app-divider); color: var(--app-quiet); font-size: 1.0625rem; }
+  .app-read-language[hidden] { display: none; }
+  .app-read-language > span:first-child { flex: 1 1 min-content; min-width: 0; overflow-wrap: break-word; }
+  .app-read-select { display: inline-flex; flex: none; align-items: center; gap: 0.25rem; max-width: 100%; padding-inline: 0.75rem 0.5rem; border: 1.5px solid var(--app-line-button); border-radius: 999px; background: var(--app-surface); color: var(--app-ink); }
+  .app-read-select:has(select:focus-visible) { outline: 3px solid var(--app-ink); outline-offset: 2px; }
+  .app-read-select select { appearance: none; min-width: 0; min-height: var(--tap-min); border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  .app-read-select select:focus-visible { outline: none; }
+  .app-read-select :global(svg) { flex: none; width: 1.25rem; height: 1.25rem; pointer-events: none; }
+
+  .app-read-original { box-sizing: border-box; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--app-background); color: var(--app-ink); }
+  .app-read-original:not([open]) { display: none; }
+  .app-read-original[open] { display: flex; flex-direction: column; }
+  .app-read-original-bar { flex: none; padding: max(0.25rem, env(safe-area-inset-top, 0px)) var(--app-inset) 0.25rem; }
+  .app-read-original-stage { flex: 1 1 0; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 var(--app-inset) max(1rem, env(safe-area-inset-bottom, 0px)); }
+  .app-read-original-stage img { display: block; width: 100%; height: auto; border-radius: var(--app-radius-small); }
+
+  .app-read-steps { display: grid; gap: 0.5rem; margin: 0.25rem 0 1rem; padding-inline-start: 1.75rem; list-style: decimal; font-size: 1.125rem; line-height: 1.5; }
+  .app-read-steps > li::marker { font-weight: 700; color: var(--app-blue); }
+  .app-sheet-header h2:focus { outline: none; }
+  .app-sheet-footer { position: sticky; bottom: 0; display: grid; gap: 0.5rem; margin: 0.75rem calc(-1 * var(--app-inset)) 0; padding: 0.75rem var(--app-inset) max(0.75rem, env(safe-area-inset-bottom, 0px)); background: var(--app-background); }
+  .app-sheet-footer > a { min-height: 3.5rem; text-align: center; }
+  .app-sheet-footer > a > span:not(.sr-only) { flex: 0 1 auto; min-width: 0; overflow-wrap: break-word; }
+</style>

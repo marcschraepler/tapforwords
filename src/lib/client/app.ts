@@ -555,6 +555,10 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   root.addEventListener('app-mode', showNotice, { signal });
   showNotice();
   again.fokus();
+  // The condition is written out here, not imported: only then the bundler sees that it is false and leaves the page script out of the other builds.
+  if (import.meta.env.PUBLIC_TFW_READING_EXPERIMENT === '1' && root.querySelector('[data-app-read]')) {
+    void import('./read').then(({ readPage }) => !signal.aborted && readPage(root, signal));
+  }
   if (root.querySelector('[data-app-backup], [data-app-image-save]')) {
     void import('./backup').then(
       ({ backup, imageSave }) => {

@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { isWebsite } from '../../native/web/pages.ts';
 import { BOARD_IDS } from '../../src/lib/board-ids.ts';
+import { experimentsInBuild } from './deploy-ready.mjs';
 import { POLICY } from './native.mjs';
 
 const LANGUAGES = ['', 'de/', 'fr/', 'it/', 'sv/', 'es/', 'pt/', 'nl/', 'pl/', 'tr/', 'uk/', 'ru/', 'zh/'];
@@ -15,7 +16,7 @@ const HEAD = `<head>${POLICY}${BRIDGE}`;
 const HIDDEN = /data-app-word-internal=|data-app-update(?:-note)?(?=[ >=])|\/api\/wort/;
 
 export function checkNative(folder) {
-  const probleme = [];
+  const probleme = experimentsInBuild(folder).map((problem) => `build.json: ${problem}`);
   let size = 0;
   let backPages = 0;
   const files = readdirSync(folder, { withFileTypes: true, recursive: true })
@@ -29,7 +30,7 @@ export function checkNative(folder) {
 
   for (const path of files) {
     size += statSync(join(folder, path)).size;
-    if (/(^|\/)(sw\.js|manifest\.webmanifest)$|\.wasm$|tts-worker|sprechhilfe-stimmen|^pdf\//.test(path)) probleme.push(`${path}: does not belong in the app`);
+    if (/(^|\/)(sw\.js|manifest\.webmanifest)$|\.wasm$|tts-worker|sprechhilfe-stimmen|^pdf\/|^read-models\/|(^|\/)(read|help\/guide-read)\/index\.html$/.test(path)) probleme.push(`${path}: does not belong in the app`);
     if (/\.js$/.test(path) && readFileSync(join(folder, path), 'utf8').includes('/api/wort')) probleme.push(`${path}: disabled word search in the package`);
     if (!/\.(html|css)$/.test(path)) continue;
     const text = readFileSync(join(folder, path), 'utf8');

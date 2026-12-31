@@ -12,6 +12,8 @@ export interface WordProvider {
   name: string;
   betreiber: string;
   privacy: string;
+  /** Where the service opens without a request in the address. */
+  address: string;
   urlErstellen(prompt: string): string;
 }
 
@@ -22,9 +24,10 @@ export const WORD_PROVIDER: WordProvider = {
   name: 'ChatGPT',
   betreiber: 'OpenAI',
   privacy: 'https://openai.com/policies/eu-privacy-policy/',
+  address: 'https://chatgpt.com/',
 
   urlErstellen(prompt: string): string {
-    const url = new URL('https://chatgpt.com/');
+    const url = new URL(this.address);
     url.searchParams.set('q', prompt);
     return url.toString();
   },

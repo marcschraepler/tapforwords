@@ -1,0 +1,21 @@
+---
+/**
+ * Experiment “Lesen” / “Read”. Not under src/pages on purpose: a route there is part of every build and changed how the
+ * styles of all pages are divided, even without a page of its own. The flagged build adds it (scripts/lib/reading-models.mjs).
+ */
+import ReadPage from '../components/app/ReadPage.astro';
+import ReadHelpPage from '../components/app/ReadHelpPage.astro';
+import { LANGUAGES, type Language } from '../lib/app';
+import { READING, readingPaths } from '../lib/reading-experiment';
+
+export function getStaticPaths() {
+  if (!READING) return [];
+  return LANGUAGES.flatMap((language) =>
+    (['read', 'help'] as const).map((page) => ({ params: { read: readingPaths(language)[page].slice(1, -1) }, props: { language, page } })),
+  );
+}
+
+const { language, page } = Astro.props as { language: Language; page: 'read' | 'help' };
+---
+
+{page === 'read' ? <ReadPage language={language} /> : <ReadHelpPage language={language} />}

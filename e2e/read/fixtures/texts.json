@@ -1,0 +1,114 @@
+{
+ "letter-de-photo": {
+  "file": "letter-de-photo.jpg",
+  "language": "de",
+  "text": "Praxis am Lindenhof\n\nDr. med. Carla Winterfeld\nFachärztin für Neurologie\nLindenhof 7, 12345 Musterstadt\nTelefon 01234 56 78 90\n\nHerrn\nJonas Bergmann\nAhornweg 14\n12345 Musterstadt\n\nMusterstadt, 3. März 2027\n\nIhr Termin am Dienstag, 16. März 2027, um 8:45 Uhr\n\nSehr geehrter Herr Bergmann,\n\nhiermit bestätigen wir Ihren Termin zur Kontrolluntersuchung am Dienstag, 16. März 2027, um 8:45 Uhr in unserer Praxis im 2. Stock.\n\nBitte kommen Sie nicht nüchtern. Sie dürfen vorher normal frühstücken und Ihre Medikamente wie gewohnt einnehmen. Bringen Sie bitte Ihre Versichertenkarte, den Überweisungsschein und Ihren aktuellen Medikamentenplan mit.\n\nDie Untersuchung dauert etwa 40 Minuten. Bitte fahren Sie danach nicht selbst mit dem Auto. Eine Begleitperson ist willkommen.\n\nWenn Sie den Termin nicht wahrnehmen können, sagen Sie bitte bis spätestens Freitag, 12. März, ab: Telefon 01234 56 78 90, montags bis freitags von 8:00 bis 12:30 Uhr.\n\nMit freundlichen Grüßen\n\nDr. med. Carla Winterfeld",
+  "critical": [
+   "Dienstag, 16. März 2027",
+   "8:45 Uhr",
+   "nicht nüchtern",
+   "nicht selbst mit dem Auto",
+   "2. Stock",
+   "40 Minuten",
+   "Freitag, 12. März",
+   "01234 56 78 90",
+   "8:00 bis 12:30 Uhr",
+   "Lindenhof 7, 12345 Musterstadt",
+   "Jonas Bergmann",
+   "Dr. med. Carla Winterfeld"
+  ]
+ },
+ "menu-de": {
+  "file": "menu-de.png",
+  "language": "de",
+  "text": "Gasthaus Sonnenwinkel\n\nVorspeisen und Suppen\n\nKartoffelsuppe mit Majoran 6,50 €\nGemischter Salat mit Kürbiskernen 7,80 €\nGeräucherte Forelle mit Meerrettich 11,90 €\nKürbiscremesuppe 6,90 €\n\nHauptgerichte\n\nWiener Schnitzel vom Kalb mit Bratkartoffeln 22,50 €\nKäsespätzle mit Röstzwiebeln 13,80 €\nRinderroulade mit Rotkohl und Klößen 19,90 €\nGebratenes Zanderfilet mit Petersilienkartoffeln 21,40 €\nGemüsestrudel mit Kräutersoße 14,50 €\nLinsen mit Spätzle und Saitenwürstchen 12,50 €\n\nAlle Preise in Euro inklusive Mehrwertsteuer. Montag Ruhetag.",
+  "critical": [
+   "6,50 €",
+   "7,80 €",
+   "11,90 €",
+   "6,90 €",
+   "22,50 €",
+   "13,80 €",
+   "19,90 €",
+   "21,40 €",
+   "14,50 €",
+   "12,50 €",
+   "Käsespätzle mit Röstzwiebeln",
+   "Montag Ruhetag"
+  ]
+ },
+ "columns-de": {
+  "file": "columns-de.png",
+  "language": "de",
+  "text": "Blick ins Viertel\n\nNachrichten aus dem Quartier Sonnenhang · Ausgabe 3 · Juni 2027\n\nNeue Buslinie 14 fährt ab 1. Juli alle 20 Minuten\n\nAb Donnerstag, 1. Juli 2027, verbindet die neue Buslinie 14 den Sonnenhang direkt mit dem Bahnhof und dem Klinikum. Die Busse fahren montags bis samstags von 5:30 bis 22:00 Uhr alle 20 Minuten, sonntags alle 40 Minuten.\n\nAlle Fahrzeuge haben einen niedrigen Einstieg und zwei Plätze für Rollstühle oder Kinderwagen. Die Haltestellen werden laut angesagt und zusätzlich auf einem Bildschirm angezeigt.\n\nDie Haltestelle Marktplatz wird wegen Bauarbeiten bis Ende August nicht angefahren. Bitte steigen Sie in dieser Zeit an der Haltestelle Rathaus ein.\n\nFahrkarten\n\nEine Einzelfahrt kostet 2,90 €, die Tageskarte 6,40 €. Menschen mit Schwerbehindertenausweis und Wertmarke fahren kostenlos. Fahrkarten gibt es beim Fahrpersonal, am Automaten und im Bürgerbüro.\n\nFragen und Anregungen\n\nDas Bürgerbüro beantwortet Ihre Fragen dienstags und donnerstags von 9:00 bis 12:00 Uhr, Telefon 01234 20 30 40. Am Mittwoch, 23. Juni, um 18:00 Uhr stellt der Verkehrsbetrieb die Linie im Gemeindesaal vor.",
+  "critical": [
+   "Donnerstag, 1. Juli 2027",
+   "Buslinie 14",
+   "5:30 bis 22:00 Uhr",
+   "alle 20 Minuten",
+   "sonntags alle 40 Minuten",
+   "nicht angefahren",
+   "Haltestelle Rathaus",
+   "2,90 €",
+   "6,40 €",
+   "9:00 bis 12:00 Uhr",
+   "01234 20 30 40",
+   "Mittwoch, 23. Juni, um 18:00 Uhr"
+  ]
+ },
+ "lang-ru": {
+  "file": "lang-ru.png",
+  "language": "ru",
+  "text": "Объявление для жильцов\n\nУважаемые соседи!\n\nВ пятницу, 21 мая 2027 года, с 9:00 до 14:00 в нашем подъезде будут менять почтовые ящики. Пожалуйста, заберите всю почту до четверга и не оставляйте в старых ящиках ключи.\n\nНовые ключи можно получить у консьержа в этот же день после 15:00. При себе нужно иметь паспорт или другой документ. Ещё один комплект хранится у председателя совета дома.\n\nЕсли у вас есть вопросы, звоните Эльвире Фёдоровне Крыловой по телефону 495 123-45-67. Спасибо за понимание!\n\nСовет дома, улица Берёзовая, 9",
+  "critical": [
+   "В пятницу, 21 мая 2027 года",
+   "с 9:00 до 14:00",
+   "до четверга",
+   "не оставляйте",
+   "после 15:00",
+   "Эльвире Фёдоровне Крыловой",
+   "495 123-45-67",
+   "улица Берёзовая, 9"
+  ]
+ },
+ "lang-zh": {
+  "file": "lang-zh.png",
+  "language": "zh",
+  "text": "停水通知\n\n各位住户：\n\n因小区地下水管需要维修，本楼将于2027年5月18日（星期二）上午8:30至下午4:00停水。\n\n请大家提前储备好生活用水，停水期间不要打开水龙头，也不要使用洗衣机和热水器。\n\n如有疑问，请拨打物业服务中心电话 010-1234 5678，联系人：王丽华。感谢您的理解与配合！\n\n幸福里小区物业管理处\n2027年5月10日",
+  "critical": [
+   "2027年5月18日",
+   "星期二",
+   "上午8:30至下午4:00",
+   "不要打开水龙头",
+   "不要使用洗衣机和热水器",
+   "010-1234 5678",
+   "王丽华",
+   "2027年5月10日"
+  ]
+ },
+ "exif-de": {
+  "file": "exif-de.jpg",
+  "language": "de",
+  "text": "Praxis am Lindenhof\n\nDr. med. Carla Winterfeld\nFachärztin für Neurologie\nLindenhof 7, 12345 Musterstadt\nTelefon 01234 56 78 90\n\nHerrn\nJonas Bergmann\nAhornweg 14\n12345 Musterstadt\n\nMusterstadt, 3. März 2027\n\nIhr Termin am Dienstag, 16. März 2027, um 8:45 Uhr\n\nSehr geehrter Herr Bergmann,\n\nhiermit bestätigen wir Ihren Termin zur Kontrolluntersuchung am Dienstag, 16. März 2027, um 8:45 Uhr in unserer Praxis im 2. Stock.\n\nBitte kommen Sie nicht nüchtern. Sie dürfen vorher normal frühstücken und Ihre Medikamente wie gewohnt einnehmen. Bringen Sie bitte Ihre Versichertenkarte, den Überweisungsschein und Ihren aktuellen Medikamentenplan mit.\n\nDie Untersuchung dauert etwa 40 Minuten. Bitte fahren Sie danach nicht selbst mit dem Auto. Eine Begleitperson ist willkommen.\n\nWenn Sie den Termin nicht wahrnehmen können, sagen Sie bitte bis spätestens Freitag, 12. März, ab: Telefon 01234 56 78 90, montags bis freitags von 8:00 bis 12:30 Uhr.\n\nMit freundlichen Grüßen\n\nDr. med. Carla Winterfeld",
+  "critical": [
+   "Dienstag, 16. März 2027",
+   "8:45 Uhr",
+   "nicht nüchtern",
+   "nicht selbst mit dem Auto",
+   "2. Stock",
+   "40 Minuten",
+   "Freitag, 12. März",
+   "01234 56 78 90",
+   "8:00 bis 12:30 Uhr",
+   "Lindenhof 7, 12345 Musterstadt",
+   "Jonas Bergmann",
+   "Dr. med. Carla Winterfeld"
+  ]
+ },
+ "empty": {
+  "file": "empty.jpg",
+  "language": "de",
+  "text": "",
+  "critical": []
+ }
+}

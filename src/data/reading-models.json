@@ -1,0 +1,10 @@
+{
+  "set": "ppocr-1",
+  "source": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/",
+  "models": {
+    "det": { "name": "PP-OCRv6_tiny_det", "archive": "ff6ab415b0a6e0c488550f2fb5d5046f1719848df220b2dc21b56402a65bc05d", "sha256": "193bab7a04fca699a6c82e6abb5b81bdb28177f0abd4062552b04908dafb19f8", "bytes": 1780590 },
+    "latin": { "name": "latin_PP-OCRv5_mobile_rec", "archive": "0fd8634124d871d25492311da077517ba3b4277ea67a0dec9e46ce537978c7cb", "sha256": "7888113072263cb471b93f66dd5e2ad70548dc526fa1ace760d0d973dd121498", "bytes": 8042023 },
+    "eslav": { "name": "eslav_PP-OCRv5_mobile_rec", "archive": "49e3d48598e6aed05eaa7c9b0a759ab4261d9021dff2d71849d4f1c95b79d30b", "sha256": "b3018ef2b09a0250b6e0c8e871c927098363e5fd4df890cc68e8358eb0aaf1bd", "bytes": 7887627 },
+    "han": { "name": "PP-OCRv6_tiny_rec", "archive": "1e13b22717b1edd89d4cde4fda272b6c17d5b505c97c2baea99da1a3a2d54b29", "sha256": "9ef676d6ed3c88256a2d92c640c44f25b0c40947e111b14b8be8f594091563e6", "bytes": 4462639 }
+  }
+}

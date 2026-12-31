@@ -28,6 +28,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
+      # The build with the preview experiment “Read” fetches its recognition models once (docs/reading.md).
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/tfw-read-models
+          key: read-models-${{ hashFiles('src/data/reading-models.json') }}
+
       - run: npm ci
       # The build prints the boards as PDF.
       - run: npx playwright install --with-deps --only-shell chromium
@@ -48,6 +54,12 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+
+      # The build with the preview experiment “Read” fetches its recognition models once (docs/reading.md).
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/tfw-read-models
+          key: read-models-${{ hashFiles('src/data/reading-models.json') }}
 
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium

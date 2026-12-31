@@ -5,6 +5,7 @@ import icon from 'astro-icon';
 import { execSync } from 'node:child_process';
 import { ICON_INCLUDE } from './icon.config.mjs';
 import { APP_SCREENS } from './seo.config.mjs';
+import { readingModels } from './scripts/lib/reading-models.mjs';
 
 // The version number does not change with every deployment; the commit does, and a dirty state additionally gets the build time.
 function buildId() {
@@ -34,5 +35,7 @@ export default defineConfig({
       filter: (page) => !page.includes('/404') && !page.endsWith('/legal-notice/') && !/\/(?!de\/|fr\/)[a-z]{2}\/privacy\/$/.test(page) && !APP_SCREENS.test(page),
     }),
     icon({ include: ICON_INCLUDE }),
+    // Preview experiment “Read”: only its own build gets the recognition models (docs/reading.md).
+    ...(process.env.PUBLIC_TFW_READING_EXPERIMENT === '1' && process.env.PUBLIC_TFW_NATIVE !== '1' ? [readingModels()] : []),
   ],
 });

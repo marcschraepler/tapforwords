@@ -857,3 +857,15 @@ Ordered by Marc. For people who can say something more easily than spell it.
 - **In the browser** the first tap fetches the language once. The strip says so, typing goes on, and “Ready” asks for a second tap: the microphone never opens by itself.
 - **Speech in and speech out are told apart by their words** (Marc, 31.12.2026): “Dictate” is only what the person says, “read aloud” only what the app says. The main button of “Write” is therefore called “Show and read aloud”, no longer “Show and speak”; without a voice it stays “Show large”.
 - No own setting, no page, no entry in the navigation.
+
+## 46. “Read”: preview experiment (31.12.2026)
+
+Photograph, choose or paste a text, see it large and have it read aloud. Built behind a build flag for the preview only;
+production and the native apps contain nothing of it. Concept, isolation, the text recognition with its measurements and
+limits, the bar with four entries and what is open before production: `docs/reading.md`.
+
+- The bar of the experiment has four entries in two pairs. Where one row is too narrow, the second pair moves below the
+  first as a whole; letters and tap targets keep their size (“Word breaks”, section 43).
+- The order Schreiben, Zeichnen, Lesen, Einstellungen moves two learned places and is approved for the preview only.
+- Every text from a photo says that a word may be wrong and offers the original: the recognition's own confidence does
+  not tell a wrong number from a right one.

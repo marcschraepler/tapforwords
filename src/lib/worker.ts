@@ -20,6 +20,7 @@ import { BOARD_TEXTS } from './board-texts';
 import { TERMS } from './terms';
 import { DRAW_TEXTS } from './draw-texts';
 import { WORD_FIND_ACTIVE } from './word-provider';
+import { READING, readingPaths } from './reading-experiment';
 import { REQUEST_IMAGE, CUSTOM_REQUEST_IMAGE } from './card';
 import { tileImage } from './images';
 
@@ -57,7 +58,7 @@ const boardPages = (language: Language) => [boardsPath(language), ...BOARD_IDS.m
 
 export function offlinePages(language: Language): string[] {
   const f = appContent(language);
-  return [f.pfade.tafel, f.pfade.schreiben, f.pfade.zeichnen, f.pfade.hilfe, f.pfade.sprache, f.pfade.darstellung, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.sicherung, f.pfade.tafelDrucken, f.pfade.themen, ...(WORD_FIND_ACTIVE ? [f.pfade.wortFinden] : []), f.pfade.info, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.zuruecksetzen, f.pfade.anleitung, f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeThemen, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.hilfeKarte, f.pfade.angehoerige, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.datenschutz, f.pfade.impressum, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken, f.pfade.karteSpeichern, f.pfade.karteVerwalten, `${f.basis}background/`, ...boardPages(language)];
+  return [f.pfade.tafel, f.pfade.schreiben, f.pfade.zeichnen, f.pfade.hilfe, f.pfade.sprache, f.pfade.darstellung, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.sicherung, f.pfade.tafelDrucken, f.pfade.themen, ...(WORD_FIND_ACTIVE ? [f.pfade.wortFinden] : []), ...(READING ? Object.values(readingPaths(language)) : []), f.pfade.info, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.zuruecksetzen, f.pfade.anleitung, f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeThemen, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.hilfeKarte, f.pfade.angehoerige, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.datenschutz, f.pfade.impressum, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken, f.pfade.karteSpeichern, f.pfade.karteVerwalten, `${f.basis}background/`, ...boardPages(language)];
 }
 
 /** Without these there is no offline use; everything else may fail and is added later. */

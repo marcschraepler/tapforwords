@@ -5,7 +5,9 @@ import AppLayout from '../AppLayout.astro';
 import type { PageKey, Language } from '../../lib/app';
 interface Props {
   language: Language;
-  seite: PageKey;
+  seite: PageKey | 'vorlage';
+  /** With `vorlage`: the address of the page in every language. */
+  pathOf?: (language: Language) => string;
   title: string;
   description: string;
   heading: string;
@@ -17,12 +19,13 @@ interface Props {
   alternates?: { hreflang: string; href: string }[];
   noindex?: boolean;
 }
-const { language, seite: page, title, description, heading, intro, backHref, zurueckAuch: backToo, textLanguage, alternates, noindex } = Astro.props;
+const { language, seite: page, pathOf, title, description, heading, intro, backHref, zurueckAuch: backToo, textLanguage, alternates, noindex } = Astro.props;
 ---
 
 <AppLayout
   language={language}
   seite={page}
+  pathOf={pathOf}
   title={title}
   description={description}
   heading={heading}

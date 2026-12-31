@@ -91,6 +91,7 @@ describe('Find a word: provider', () => {
     active: true,
     ruecklinks: false,
     name: 'Beispiel-KI',
+    address: 'https://ki.example/',
     betreiber: 'Beispiel AG',
     privacy: 'https://example.org/datenschutz',
     urlErstellen: (p) => `https://ki.example.org/suche?text=${encodeURIComponent(p)}`,

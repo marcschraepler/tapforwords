@@ -16,6 +16,7 @@ export default tseslint.config(
     ignores: [
       'dist/**',
       'dist-native/**',
+      'dist-read/**',
       'ios/**',
       'android/**',
       'dist-stimme/**',
