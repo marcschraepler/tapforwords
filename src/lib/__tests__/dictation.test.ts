@@ -81,7 +81,7 @@ describe('dictation: transcript', () => {
 });
 
 describe('dictation in the browser', () => {
-  const windowWith = (state: string | undefined, prototype: object = { processLocally: false }) => {
+  const windowWith = (state: string | undefined, prototype: object = { processLocally: false }, used = true) => {
     const made: Record<string, unknown>[] = [];
     class Service {
       constructor() {
@@ -94,7 +94,17 @@ describe('dictation in the browser', () => {
       static install = vi.fn();
     }
     Object.assign(Service.prototype, prototype);
-    return { made, Service, w: { webkitSpeechRecognition: Service, isSecureContext: true } as unknown as Window & typeof globalThis };
+    const listeners: Record<string, (e: { isTrusted: boolean }) => void> = {};
+    const w = {
+      webkitSpeechRecognition: Service,
+      isSecureContext: true,
+      navigator: { userActivation: { hasBeenActive: used } },
+      addEventListener: (name: string, f: (e: { isTrusted: boolean }) => void, options: { signal: AbortSignal }) => {
+        listeners[name] = f;
+        options.signal.addEventListener('abort', () => delete listeners[name]);
+      },
+    };
+    return { made, Service, listeners, w: w as unknown as Window & typeof globalThis };
   };
 
   it('is offered only if the browser confirms the language on the device, or can fetch it, and installs nothing by itself', async () => {
@@ -109,7 +119,7 @@ describe('dictation in the browser', () => {
   it('does not offer 200 MB over a mobile connection or with data saving on', async () => {
     for (const connection of [{ saveData: true }, { type: 'cellular' }]) {
       const { w } = windowWith('downloadable');
-      Object.assign(w, { navigator: { userAgent: '', connection } });
+      Object.assign(w, { navigator: { userAgent: '', connection, userActivation: { hasBeenActive: true } } });
       expect(await webDictation(w).availability('de-DE')).toBe('missing-language');
     }
   });
@@ -181,6 +191,23 @@ describe('dictation in the browser', () => {
     Object.assign(w, { navigator: { userAgent: 'Mozilla/5.0 HeadlessChrome/159.0.0.0' } });
     expect(await webDictation(w).availability('de-DE')).toBe('unavailable');
     expect(Service.available).not.toHaveBeenCalled();
+  });
+
+  it('asks only once a person has used the page: a page that is only loaded is never asked', async () => {
+    const { w, Service, listeners } = windowWith('available', undefined, false);
+    let answer = '';
+    void webDictation(w).availability('de-DE').then((a) => (answer = a));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(Service.available).not.toHaveBeenCalled();
+    expect(Object.keys(listeners).sort()).toEqual(['keydown', 'pointerdown', 'pointermove', 'touchstart', 'wheel']);
+    // A script of the page is not a person.
+    listeners.pointermove!({ isTrusted: false });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(Service.available).not.toHaveBeenCalled();
+    listeners.pointermove!({ isTrusted: true });
+    await expect.poll(() => answer).toBe('available');
+    expect(Service.available).toHaveBeenCalledTimes(1);
+    expect(listeners).toEqual({});
   });
 
   it('reports the whole transcript each time', async () => {

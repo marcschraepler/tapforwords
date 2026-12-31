@@ -150,9 +150,9 @@ export const PRIVATE_TAB = 'Im privaten Modus kann der Browser keine Fotos und A
  * A browser that recognises speech on the device; Chromium in the tests has none. Nothing is heard: the test says what was
  * “spoken”. `asked` holds what the page wanted, so that a test can show that it never asked for a server.
  */
-/** `pack: false`: as in a browser that still has to fetch the language. */
-export async function recogniser(page: Page, { pack = true } = {}): Promise<void> {
-  await page.addInitScript((pack) => {
+/** `pack: false`: as in a browser that still has to fetch the language. `used: false`: nobody has touched the page yet. */
+export async function recogniser(page: Page, { pack = true, used = true } = {}): Promise<void> {
+  await page.addInitScript(([pack, used]) => {
     type Service = { processLocally: boolean; lang: string; onstart?: () => void; onresult?: (e: object) => void; onerror?: (e: object) => void; onend?: () => void };
     const w = window as unknown as { dictation: object; SpeechRecognition: unknown };
     let running: Service | null = null;
@@ -180,6 +180,8 @@ export async function recogniser(page: Page, { pack = true } = {}): Promise<void
     // The app never asks a headless browser, because a real one crashes.
     const agent = navigator.userAgent.replace('HeadlessChrome', 'Chrome');
     Object.defineProperty(navigator, 'userAgent', { configurable: true, get: () => agent });
+    // It asks only once a person has used the page; these tests begin after that moment. The moment itself: dictation.e2e.ts.
+    if (used) Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: true, isActive: true } });
     w.dictation = {
       asked,
       say: (transcript: string, isFinal: boolean) => running?.onresult?.({ results: [Object.assign([{ transcript }], { isFinal })] }),
@@ -187,7 +189,7 @@ export async function recogniser(page: Page, { pack = true } = {}): Promise<void
       listens: () => running !== null,
       fetched: (ok: boolean) => (ok && sessionStorage.setItem('test-pack', '1'), fetched(ok)),
     };
-  }, pack);
+  }, [pack, used] as const);
 }
 type Dictation = { asked: { local: boolean; lang: string }[]; say: (text: string, final: boolean) => void; fail: (error: string) => void; listens: () => boolean; fetched: (ok: boolean) => void };
 const inDictation = <T>(page: Page, f: (d: Dictation, x: string) => T, x = '') =>

@@ -24,6 +24,20 @@ test('without recognition on the device nothing of dictation is visible, also no
   }
 });
 
+test('a page that is only loaded never asks the browser; the control appears when a person moves, touches or types', async ({ page }) => {
+  await recogniser(page, { used: false });
+  for (const act of [() => page.mouse.move(120, 300), () => page.keyboard.press('Tab'), () => page.mouse.wheel(0, 40)]) {
+    await page.goto('/de/write/');
+    await expect(page.locator('[data-app-root]')).toBeVisible();
+    // Scrolling by a program is not a person.
+    await page.evaluate(() => scrollTo(0, 50));
+    await page.waitForTimeout(400);
+    await expect(page.locator('[data-dictation]:visible')).toHaveCount(0);
+    await act();
+    await expect(dictationOf(page, WRITE)).toBeVisible();
+  }
+});
+
 test('the first tap fetches the language, typing goes on, and only another tap listens', async ({ page }) => {
   await recogniser(page, { pack: false });
   await page.goto('/de/write/');

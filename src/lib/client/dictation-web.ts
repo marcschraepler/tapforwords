@@ -30,6 +30,26 @@ const ERRORS: Record<string, DictationError> = {
   'language-not-supported': 'language',
 };
 
+/** What only a person at the page causes. Not `scroll`: programs that take pictures of pages scroll too. */
+const SIGNS = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel'] as const;
+
+/**
+ * Resolves once a person has used the page. Chromium without a speech service crashes the whole page on `available()`
+ * (Chromium 159, the headless shell), and such browsers load pages for search engines and link previews under any name.
+ * They do not move a pointer or press a key, so the question waits for that. The control appears a moment later for it.
+ */
+const personAt = (target: Window & typeof globalThis): Promise<void> =>
+  new Promise((done) => {
+    if ((target.navigator as Navigator | undefined)?.userActivation?.hasBeenActive) return done();
+    const waiting = new AbortController();
+    const seen = (e: Event) => {
+      if (!e.isTrusted) return;
+      waiting.abort();
+      done();
+    };
+    for (const name of SIGNS) target.addEventListener(name, seen, { capture: true, passive: true, signal: waiting.signal });
+  });
+
 /**
  * Only browsers that promise recognition on the device (`processLocally`) and confirm the language for it. The mere presence of
  * `webkitSpeechRecognition` usually means a server. Browsers report even an existing language pack as “downloadable” until the
@@ -38,15 +58,17 @@ const ERRORS: Record<string, DictationError> = {
 export function webDictation(target: Window & typeof globalThis = window): DictationAdapter {
   const names = target as unknown as { SpeechRecognition?: RecognitionClass; webkitSpeechRecognition?: RecognitionClass };
   const Service = names.SpeechRecognition ?? names.webkitSpeechRecognition;
-  // Chromium without a speech service (crawlers, page tests) does not answer `available()`, the whole page crashes (Chromium 159).
+  // The browser tests use the page like a person, so `personAt` does not cover them: their browser says what it is.
   const headless = /HeadlessChrome/.test(target.navigator?.userAgent ?? '');
   const local = Boolean(Service && !headless && target.isSecureContext && 'processLocally' in Service.prototype && typeof Service.available === 'function');
   let running: { id: string; service: Recognition } | null = null;
   const of = (id: string) => (running?.id === id ? running.service : null);
+  let person: Promise<void> | null = null;
 
   return {
     async availability(locale) {
       if (!local) return 'unavailable';
+      await (person ??= personAt(target));
       const state = await Service!.available!({ langs: [locale], processLocally: true }).catch(() => 'unavailable');
       if (state === 'available') return 'available';
       if (state !== 'downloadable' && state !== 'downloading') return 'unavailable';
