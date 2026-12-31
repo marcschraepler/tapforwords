@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.25.0] - 2026-12-31
+
 - **New:** Dictate text in supported communication fields when on-device speech recognition is available. In Chrome on a computer, the first tap on “Dictate” downloads the language once; what you say stays on the device.
 - **Fixed:** With large text, “Back” in “Find a word” was split in the middle of the word. It now stays whole.
 - **Improved:** On “Write”, the main button is now called “Show and read aloud” instead of “Show and speak”. The app reads your text; you do not have to speak. The wording is just as clear in the other languages.
@@ -580,7 +582,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.24.1...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.25.0...HEAD
+[1.25.0]: https://github.com/marcschraepler/tapforwords/compare/v1.24.1...v1.25.0
 [1.24.1]: https://github.com/marcschraepler/tapforwords/compare/v1.24.0...v1.24.1
 [1.24.0]: https://github.com/marcschraepler/tapforwords/compare/v1.23.3...v1.24.0
 [1.23.3]: https://github.com/marcschraepler/tapforwords/compare/v1.23.2...v1.23.3

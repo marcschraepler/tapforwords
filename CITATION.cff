@@ -9,8 +9,8 @@ abstract: >-
 authors:
   - given-names: Marc
     family-names: Schraepler von Gerlach
-version: 1.24.1
-date-released: 2026-12-30
+version: 1.25.0
+date-released: 2026-12-31
 url: https://tapforwords.app
 repository-code: https://github.com/marcschraepler/tapforwords
 keywords:
