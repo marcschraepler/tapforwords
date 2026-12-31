@@ -84,7 +84,9 @@ export function webDictation(target: Window & typeof globalThis = window): Dicta
       };
       service.onend = () => {
         if (running?.service === service) running = null;
-        if (!heard && level?.silent()) notify({ sessionId, kind: 'error', code: 'silent' });
+        // Chrome ends without starting and without an error when its speech service is gone (seen in Chrome 159).
+        if (!level) notify({ sessionId, kind: 'error', code: 'unavailable' });
+        else if (!heard && level.silent()) notify({ sessionId, kind: 'error', code: 'silent' });
         level?.close();
         notify({ sessionId, kind: 'ended' });
       };

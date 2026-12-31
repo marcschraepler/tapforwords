@@ -168,6 +168,14 @@ describe('dictation in the browser', () => {
     vi.useRealTimers();
   });
 
+  it('does not call it “not understood” when the browser never began to listen', async () => {
+    const { w, made } = windowWith('available');
+    const events: unknown[] = [];
+    await webDictation(w).start({ sessionId: 'a', locale: 'de-DE' }, (e) => events.push(e));
+    (made[0] as unknown as { onend(): void }).onend();
+    expect(events[0]).toEqual({ sessionId: 'a', kind: 'error', code: 'unavailable' });
+  });
+
   it('never asks a headless browser, whose page would crash', async () => {
     const { w, Service } = windowWith('available');
     Object.assign(w, { navigator: { userAgent: 'Mozilla/5.0 HeadlessChrome/159.0.0.0' } });

@@ -214,6 +214,7 @@ Once each on an iPhone and an Android phone, only in the store apps. A simulator
 7. Afterwards tap a tile: volume and loudspeaker as before.
 8. VoiceOver and TalkBack: start, end and result are announced, unfinished words are not.
 9. Compare with the microphone of the keyboard: number of taps, speed, mistakes. This decides whether the button is worth its place.
+10. Chrome on a computer: the first tap fetches the language, the second listens. Choose a virtual microphone (for example of Microsoft Teams) under `chrome://settings/content/microphone`: the message says that no sound arrives. Dictate twenty times in a row: it goes on working. If not, restart Chrome and note whether that helps.
 
 ## Native apps
 
