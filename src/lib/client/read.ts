@@ -128,9 +128,18 @@ export function readPage(appRoot: HTMLElement, signal: AbortSignal): void {
     quiet();
     if (was) stop();
   };
+  /** Nothing on the page may offer what cannot be done: without a voice the read-aloud controls go, and the reason stays. */
+  const setSilent = (silent: boolean, note = t.noVoice) => {
+    voiceNote.textContent = note;
+    voiceNote.hidden = !silent;
+    root.toggleAttribute('data-silent', silent);
+    all.disabled = silent;
+    for (const button of list.querySelectorAll<HTMLButtonElement>('[data-app-read-say]')) button.disabled = silent;
+  };
   const cannotSpeak = () => {
     quiet();
-    voiceNote.textContent = voicesState() === 'laedt' ? pageTexts().t.voiceChecks : t.noVoice;
+    if (voicesState() !== 'laedt') return setSilent(true);
+    voiceNote.textContent = pageTexts().t.voiceChecks;
     voiceNote.hidden = false;
   };
   const sayNext = () => {
@@ -164,8 +173,8 @@ export function readPage(appRoot: HTMLElement, signal: AbortSignal): void {
     () => {
       if (!speaking()) return;
       quiet();
-      voiceNote.textContent = pageTexts().t.soundError;
-      voiceNote.hidden = false;
+      // Until the text is opened again or its language changes (showVoice): a second tap would fail the same way.
+      setSilent(true, pageTexts().t.soundError);
     },
     { signal },
   );
@@ -177,9 +186,7 @@ export function readPage(appRoot: HTMLElement, signal: AbortSignal): void {
     const state = voicesState();
     if (state === 'laedt') voiceCheck = window.setTimeout(showVoice, 1000);
     const silent = state === 'keine' || (state === 'bereit' && !canRead());
-    voiceNote.textContent = t.noVoice;
-    voiceNote.hidden = !silent;
-    root.toggleAttribute('data-silent', silent);
+    setSilent(silent);
   };
 
   /* Views. */

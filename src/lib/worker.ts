@@ -20,7 +20,7 @@ import { BOARD_TEXTS } from './board-texts';
 import { TERMS } from './terms';
 import { DRAW_TEXTS } from './draw-texts';
 import { WORD_FIND_ACTIVE } from './word-provider';
-import { READING, readingPaths } from './reading-experiment';
+import { readingPaths } from './reading-paths';
 import { REQUEST_IMAGE, CUSTOM_REQUEST_IMAGE } from './card';
 import { tileImage } from './images';
 
@@ -56,9 +56,10 @@ const BUILD_ID = typeof __BUILD_ID__ === 'undefined' ? 'test' : __BUILD_ID__;
 /** Selection, six boards, the page for personal topics and the PDF list; the PDF files themselves are only fetched on request. */
 const boardPages = (language: Language) => [boardsPath(language), ...BOARD_IDS.map((id) => boardPath(language, id)), myTopicPath(language), boardsPrintPath(language)];
 
-export function offlinePages(language: Language): string[] {
+/** `reading` comes from the caller: the flag reads `import.meta.env`, which the browser tests that import this file do not have. */
+export function offlinePages(language: Language, reading = false): string[] {
   const f = appContent(language);
-  return [f.pfade.tafel, f.pfade.schreiben, f.pfade.zeichnen, f.pfade.hilfe, f.pfade.sprache, f.pfade.darstellung, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.sicherung, f.pfade.tafelDrucken, f.pfade.themen, ...(WORD_FIND_ACTIVE ? [f.pfade.wortFinden] : []), ...(READING ? Object.values(readingPaths(language)) : []), f.pfade.info, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.zuruecksetzen, f.pfade.anleitung, f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeThemen, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.hilfeKarte, f.pfade.angehoerige, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.datenschutz, f.pfade.impressum, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken, f.pfade.karteSpeichern, f.pfade.karteVerwalten, `${f.basis}background/`, ...boardPages(language)];
+  return [f.pfade.tafel, f.pfade.schreiben, f.pfade.zeichnen, f.pfade.hilfe, f.pfade.sprache, f.pfade.darstellung, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.sicherung, f.pfade.tafelDrucken, f.pfade.themen, ...(WORD_FIND_ACTIVE ? [f.pfade.wortFinden] : []), ...(reading ? Object.values(readingPaths(language)) : []), f.pfade.info, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.zuruecksetzen, f.pfade.anleitung, f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeThemen, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.hilfeKarte, f.pfade.angehoerige, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.datenschutz, f.pfade.impressum, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken, f.pfade.karteSpeichern, f.pfade.karteVerwalten, `${f.basis}background/`, ...boardPages(language)];
 }
 
 /** Without these there is no offline use; everything else may fail and is added later. */
@@ -386,8 +387,8 @@ function boardMissing(language: Language): string {
   return `<!doctype html><html lang="${languageTag(language)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t.boards}</title><style>:root{color-scheme:light dark}body{margin:0;padding:1.5rem;font:1.25rem/1.5 system-ui,sans-serif;background:#f2f2f7;color:#0f1419}a{display:inline-flex;align-items:center;min-height:3.5rem;padding:0 1.25rem;border-radius:.75rem;background:#0b5394;color:#fff;font-weight:700;text-decoration:none}@media(prefers-color-scheme:dark){body{background:#000;color:#fff}}</style></head><body><main><p>${t.offline}</p><a href="${f.pfade.tafel}">${TERMS[language].home}</a></main></body></html>`;
 }
 
-export function workerSource(language: Language): string {
-  return buildWorker({ basis: appContent(language).basis, prefix: PREFIXES[language], version: BUILD_ID, pages: offlinePages(language), core: offlineCore(language), bilder: offlineImages(language), imageFolder: IMAGE_FOLDER, boards: boardsPath(language), boardMissing: boardMissing(language) });
+export function workerSource(language: Language, reading = false): string {
+  return buildWorker({ basis: appContent(language).basis, prefix: PREFIXES[language], version: BUILD_ID, pages: offlinePages(language, reading), core: offlineCore(language), bilder: offlineImages(language), imageFolder: IMAGE_FOLDER, boards: boardsPath(language), boardMissing: boardMissing(language) });
 }
 
 export function manifest(language: Language) {

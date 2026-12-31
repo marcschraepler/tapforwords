@@ -59,6 +59,10 @@ Picture and text live in memory only. Leaving the page, the back step to the sta
 them is written to storage, history, the address, logs, statistics or backups; only the chosen language of the text is
 remembered for the open tab. The clipboard is read only on “Einfügen”. Text is put on the screen with `textContent`.
 
+One copy leaves the page: “Einfacher erklären” writes the request with the text to the system clipboard, and it stays
+there after “Lesen” is left, until something else is copied. A web page cannot empty the clipboard later without a tap,
+and emptying it at once would take away the text before it is pasted. The help page says so (“Internet und Ihre Daten”).
+
 ## 3. Text recognition
 
 ### Decision
@@ -189,18 +193,21 @@ Proposal for the privacy pages, as a section after the word search (the names co
 
 - de: „Lesen: Die App erkennt den Text eines Fotos auf Ihrem Gerät. Dafür lädt sie einmal Dateien vom Server von Tap for
   Words. Foto und Text werden nicht gesendet und nicht gespeichert. Nur wenn Sie auf „Einfacher erklären“ tippen, kopiert
-  die App den Text und öffnet {anbieter}. Erst wenn Sie den Text dort einfügen, erhält ihn {betreiber}.“
+  die App den Text in die Zwischenablage Ihres Geräts und öffnet {anbieter}. Dort bleibt er, bis Sie etwas anderes
+  kopieren. Erst wenn Sie den Text in {anbieter} einfügen, erhält ihn {betreiber}.“
 - en: “Read: The app recognises the text of a photo on your device. For this it loads files once from the server of Tap
   for Words. Photo and text are neither sent nor stored. Only when you tap “Explain more simply” does the app copy the
-  text and open {anbieter}. {betreiber} receives the text only when you paste it there.”
+  text to the clipboard of your device and open {anbieter}. It stays there until you copy something else. {betreiber}
+  receives the text only when you paste it into {anbieter}.”
 - fr: « Lire : l’application reconnaît le texte d’une photo sur votre appareil. Pour cela, elle charge une fois des
   fichiers depuis le serveur de Tap for Words. La photo et le texte ne sont ni envoyés ni conservés. C’est seulement si
-  vous touchez « Expliquer plus simplement » que l’application copie le texte et ouvre {anbieter}. {betreiber} ne reçoit
-  le texte que lorsque vous le collez là-bas. »
+  vous touchez « Expliquer plus simplement » que l’application copie le texte dans le presse-papiers de votre appareil et
+  ouvre {anbieter}. Il y reste jusqu’à ce que vous copiiez autre chose. {betreiber} ne reçoit le texte que lorsque vous
+  le collez dans {anbieter}. »
 
 ## 8. Tests
 
-- `npm run build:read`, then `npm run test:e2e:read`: 50 browser tests (bar, typed text, speech, correction, hand-over,
+- `npm run build:read`, then `npm run test:e2e:read`: 51 browser tests (bar, typed text, speech, a missing voice and a failed reading, correction, hand-over,
   privacy, and the real recognition on seven synthetic pictures including offline, cancelling, a damaged download and a
   failed first download).
 - `npm run test`: `reading.test.ts` (structure, speech pieces, texts of all 13 languages), `reading-isolation.test.ts`,
@@ -209,6 +216,8 @@ Proposal for the privacy pages, as a section after the word search (the names co
 - “Einfacher erklären” can appear where “Fertig” was a moment ago. The app ignores a tap on another control at the same
   spot for a second (`src/lib/client/stray-tap.ts`), so the tests wait that long before they tap it.
 - `npm run verify` and CI build the test variant and run its browser tests. CI keeps the models in a cache.
+- Playwright loads the test files without Vite, so nothing they import may read `import.meta.env`: `worker.ts` gets the
+  flag from its caller, and `e2e-imports.test.ts` checks every import of the browser tests.
 - The test browser does not ask the service worker for a worker's script, unlike the browsers people use. The offline
   test hands the stored script over itself; everything else in it is real.
 
@@ -223,6 +232,7 @@ combination.
 Needs a device test before any decision: memory and time on older iPhones and Android phones (a tab that runs out of
 memory cannot be caught by the app), camera capture and orientation on iOS and Android, speech with the system voices,
 recognition without internet in Safari and Chrome on a phone, real letters with consent of the people who try it.
+The steps to run on each phone stand in `docs/reading-device-checklist.md`; none of them has been run yet.
 
 ## 10. Before production
 
@@ -237,6 +247,8 @@ recognition without internet in Safari and Chrome on a phone, real letters with 
    and memory, or use the platform's own text recognition through a plugin.
 7. Translations of the texts checked by native speakers where Marc does not cover the language.
 8. `CHANGELOG.md` entry under “New”.
+9. Public copy that lists what the app does and leaves “Lesen” out on purpose today: the page descriptions for search
+   and sharing, About, For professionals, and the column beside every screen but the start page.
 
 ## 11. Deliberately not built
 

@@ -1,5 +1,7 @@
 import { LETTER, expect, spoken, test, typed, view } from './helpers';
 
+const SOUND_ERROR = 'Vorlesen ist gerade nicht möglich. Bitte lesen Sie den Text.';
+
 const paragraphs = (page: import('@playwright/test').Page) => page.locator('.app-read-paragraph [data-app-read-words]').allTextContents();
 
 test('typed text is shown in paragraphs, unchanged', async ({ page }) => {
@@ -133,13 +135,36 @@ test('a language without a voice on the device: the text stays readable and says
   await expect(page.locator('[data-app-read-voice]')).toHaveText('Ihr Gerät hat keine Stimme für diese Sprache. Sie können den Text lesen.');
   await expect(page.locator('[data-app-read-all]')).toBeHidden();
   await expect(page.locator('.app-read-symbol').first()).toBeHidden();
-  await page.locator('[data-app-read-words]').first().click();
+  // No control offers what cannot be done, also not to a screen reader.
+  await expect(page.locator('[data-app-read-say]').first()).toBeDisabled();
+  await expect(page.locator('[data-app-read-say]').first()).toHaveAccessibleName('Einladung');
+  await page.locator('[data-app-read-words]').first().click({ force: true });
   await page.waitForTimeout(300);
   expect(await spoken(page)).toEqual([]);
   await expect(page.locator('[data-app-read-text]')).toHaveAttribute('lang', 'tr');
   expect(await paragraphs(page)).toHaveLength(3);
   await page.locator('[data-app-read-language]').selectOption('de');
   await expect(page.locator('[data-app-read-all]')).toBeVisible();
+  await expect(page.locator('[data-app-read-say]').first()).toBeEnabled();
+});
+
+test('when reading aloud fails, the page says so and offers no reading until the text is opened again', async ({ page }) => {
+  await typed(page);
+  const all = page.locator('[data-app-read-all]');
+  await all.click();
+  await expect(all).toHaveAttribute('data-stop', 'true');
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('sprechhilfe-tonfehler')));
+  await expect(page.locator('[data-app-read-voice]')).toHaveText(SOUND_ERROR);
+  await expect(all).toBeHidden();
+  await expect(page.locator('.app-read-symbol').first()).toBeHidden();
+  await expect(page.locator('[data-app-read-say]').first()).toBeDisabled();
+  expect(await paragraphs(page)).toHaveLength(3);
+
+  await page.locator('[data-app-read-change]').click();
+  await page.locator('[data-app-read-done]').click();
+  await expect(all).toBeVisible();
+  await expect(page.locator('[data-app-read-voice]')).toBeHidden();
+  await expect(page.locator('[data-app-read-say]').first()).toBeEnabled();
 });
 
 /** “Einfacher erklären” can appear where “Fertig” was: the app ignores a tap there for a second (src/lib/client/stray-tap.ts), so a tap arriving twice opens nothing. */

@@ -68,6 +68,8 @@ describe.skipIf(!built('dist-read'))('Preview build with the experiment â€œReadâ
       expect(html, page).toMatch(new RegExp(`<html[^>]* lang="${language === 'zh' ? 'zh' : language}`));
     }
     expect(text('dist-read', `${base}help/guide/index.html`)).toContain(`${APP_BASES[language]}help/guide-read/`);
+    // The flag reaches the service worker from its page (src/pages/[...appBase]/sw.js.ts), not from worker.ts.
+    for (const page of ['read/', 'help/guide-read/']) expect(text('dist-read', `${base}sw.js`), page).toContain(`"${APP_BASES[language]}${page}"`);
   });
 
   it('has the pinned recognition models, and nothing loads them before a photo is read', () => {

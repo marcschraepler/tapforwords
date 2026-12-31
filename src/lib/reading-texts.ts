@@ -55,7 +55,7 @@ const RAW: Record<Language, ReadingTexts> = {
   de: {
     read: 'Lesen',
     description: 'Einen Text fotografieren oder einfügen, groß anzeigen und vorlesen lassen. Kostenlos, ohne Anmeldung.',
-    capability: 'Fotografieren Sie Texte und lassen Sie sie vorlesen.',
+    capability: 'Fotografieren Sie einen Text und lassen Sie ihn vorlesen.',
     intro: 'Fotografieren Sie einen Text oder fügen Sie ihn ein. Die App zeigt ihn groß und liest ihn vor.',
     pasteText: 'Text einfügen',
     recognising: 'Text wird erkannt …',
@@ -88,7 +88,7 @@ const RAW: Record<Language, ReadingTexts> = {
       { steps: ['Tippen Sie unten auf „{read}“.', 'Tippen Sie auf „{takePhoto}“ und fotografieren Sie den Text. Oder wählen Sie mit „{choosePhoto}“ ein Foto aus.', 'Die App zeigt den Text groß. Tippen Sie auf einen Absatz oder auf „{readAll}“.'], saetze: ['Haben Sie den Text schon auf dem Gerät, zum Beispiel in einer Nachricht? Kopieren Sie ihn und tippen Sie auf „{pasteText}“.'] },
       { titel: 'Wenn der Text nicht stimmt', saetze: ['Die App kann Wörter und Zahlen falsch erkennen. „{original}“ zeigt Ihr Foto.', 'Mit „{change}“ verbessern Sie den Text. Oder machen Sie ein neues Foto: näher, heller und gerade.', 'Ist der Text in einer anderen Sprache? Wählen Sie sie unter „{textLanguage}“.'] },
       { titel: '{explain}', saetze: ['„{explain}“ kopiert den Text und öffnet {anbieter}. Dort fügen Sie den Text ein. {anbieter} erklärt ihn in einfacher Sprache.', '{anbieter} kann Fehler machen. Fragen Sie bei wichtigen Briefen einen Menschen, dem Sie vertrauen.'] },
-      { titel: 'Internet und Ihre Daten', saetze: ['Die Texterkennung braucht einmal Internet, für jede Schrift einmal. Danach geht sie auch ohne.', 'Foto und Text bleiben auf Ihrem Gerät. Die App speichert sie nicht: Wenn Sie „{read}“ verlassen, sind sie weg.', 'Nur bei „{explain}“ geht der Text an {anbieter}, und nur, wenn Sie ihn dort einfügen.', 'Der Text geht dann an {anbieter} von {betreiber}. Tap for Words bekommt die Antwort nicht.'] },
+      { titel: 'Internet und Ihre Daten', saetze: ['Die Texterkennung braucht einmal Internet, für jede Schrift einmal. Danach geht sie auch ohne.', 'Foto und Text bleiben auf Ihrem Gerät. Die App speichert sie nicht: Wenn Sie „{read}“ verlassen, sind sie weg.', '„{explain}“ kopiert den Text in die Zwischenablage Ihres Geräts. Dort bleibt er auch nach dem Verlassen von „{read}“, bis Sie etwas anderes kopieren.', 'Erst wenn Sie ihn in {anbieter} einfügen, geht er an {betreiber}. Tap for Words bekommt die Antwort nicht.'] },
     ],
   },
   en: {
@@ -127,7 +127,7 @@ const RAW: Record<Language, ReadingTexts> = {
       { steps: ['Tap “{read}” at the bottom.', 'Tap “{takePhoto}” and photograph the text. Or pick a photo with “{choosePhoto}”.', 'The app shows the text large. Tap a paragraph or “{readAll}”.'], saetze: ['Is the text already on your device, for example in a message? Copy it and tap “{pasteText}”.'] },
       { titel: 'If the text is not right', saetze: ['The app can get words and numbers wrong. “{original}” shows your photo.', 'Correct the text with “{change}”. Or take a new photo: closer, brighter and straight.', 'Is the text in another language? Choose it under “{textLanguage}”.'] },
       { titel: '{explain}', saetze: ['“{explain}” copies the text and opens {anbieter}. Paste the text there. {anbieter} explains it in plain language.', '{anbieter} can make mistakes. For important letters, ask a person you trust.'] },
-      { titel: 'Internet and your data', saetze: ['Text recognition needs the internet once, once for every script. After that it works without.', 'Photo and text stay on your device. The app does not save them: when you leave “{read}”, they are gone.', 'Only with “{explain}” does the text go to {anbieter}, and only if you paste it there.', 'The text then goes to {anbieter} by {betreiber}. Tap for Words does not receive the answer.'] },
+      { titel: 'Internet and your data', saetze: ['Text recognition needs the internet once, once for every script. After that it works without.', 'Photo and text stay on your device. The app does not save them: when you leave “{read}”, they are gone.', '“{explain}” copies the text to the clipboard of your device. It stays there after you leave “{read}”, until you copy something else.', 'Only when you paste it into {anbieter} does it go to {betreiber}. Tap for Words does not receive the answer.'] },
     ],
   },
   fr: {
@@ -166,7 +166,7 @@ const RAW: Record<Language, ReadingTexts> = {
       { steps: ['Touchez « {read} » en bas.', 'Touchez « {takePhoto} » et photographiez le texte. Ou choisissez une photo avec « {choosePhoto} ».', 'L’application affiche le texte en grand. Touchez un paragraphe ou « {readAll} ».'], saetze: ['Le texte est déjà sur votre appareil, par exemple dans un message ? Copiez-le et touchez « {pasteText} ».'] },
       { titel: 'Si le texte n’est pas juste', saetze: ['L’application peut se tromper sur des mots et des chiffres. « {original} » montre votre photo.', 'Corrigez le texte avec « {change} ». Ou prenez une nouvelle photo : plus près, plus claire et bien droite.', 'Le texte est dans une autre langue ? Choisissez-la sous « {textLanguage} ».'] },
       { titel: '{explain}', saetze: ['« {explain} » copie le texte et ouvre {anbieter}. Collez-y le texte. {anbieter} l’explique en langage simple.', '{anbieter} peut se tromper. Pour un courrier important, demandez à une personne de confiance.'] },
-      { titel: 'Internet et vos données', saetze: ['La reconnaissance de texte a besoin d’Internet une fois, une fois pour chaque écriture. Ensuite, elle fonctionne sans.', 'La photo et le texte restent sur votre appareil. L’application ne les enregistre pas : quand vous quittez « {read} », ils disparaissent.', 'Le texte n’est transmis à {anbieter} qu’avec « {explain} », et seulement si vous l’y collez.', 'Le texte est alors transmis à {anbieter} de {betreiber}. Tap for Words ne reçoit pas la réponse.'] },
+      { titel: 'Internet et vos données', saetze: ['La reconnaissance de texte a besoin d’Internet une fois, une fois pour chaque écriture. Ensuite, elle fonctionne sans.', 'La photo et le texte restent sur votre appareil. L’application ne les enregistre pas : quand vous quittez « {read} », ils disparaissent.', '« {explain} » copie le texte dans le presse-papiers de votre appareil. Il y reste après avoir quitté « {read} », jusqu’à ce que vous copiiez autre chose.', 'Le texte n’est transmis à {betreiber} que si vous le collez dans {anbieter}. Tap for Words ne reçoit pas la réponse.'] },
     ],
   },
   it: {
@@ -205,7 +205,7 @@ const RAW: Record<Language, ReadingTexts> = {
       { steps: ['Tocchi «{read}» in basso.', 'Tocchi «{takePhoto}» e fotografi il testo. Oppure scelga una foto con «{choosePhoto}».', 'L’app mostra il testo in grande. Tocchi un paragrafo o «{readAll}».'], saetze: ['Il testo è già sul dispositivo, per esempio in un messaggio? Lo copi e tocchi «{pasteText}».'] },
       { titel: 'Se il testo non è giusto', saetze: ['L’app può sbagliare parole e numeri. «{original}» mostra la Sua foto.', 'Corregga il testo con «{change}». Oppure scatti una nuova foto: più vicina, più luminosa e dritta.', 'Il testo è in un’altra lingua? La scelga sotto «{textLanguage}».'] },
       { titel: '{explain}', saetze: ['«{explain}» copia il testo e apre {anbieter}. Incolli lì il testo. {anbieter} lo spiega in un linguaggio semplice.', '{anbieter} può sbagliare. Per le lettere importanti chieda a una persona di fiducia.'] },
-      { titel: 'Internet e i Suoi dati', saetze: ['Il riconoscimento del testo ha bisogno di internet una volta, una volta per ogni scrittura. Poi funziona anche senza.', 'Foto e testo restano sul Suo dispositivo. L’app non li salva: quando lascia «{read}», non ci sono più.', 'Il testo viene trasmesso a {anbieter} solo con «{explain}», e solo se lo incolla lì.', 'Il testo viene allora trasmesso a {anbieter} di {betreiber}. Tap for Words non riceve la risposta.'] },
+      { titel: 'Internet e i Suoi dati', saetze: ['Il riconoscimento del testo ha bisogno di internet una volta, una volta per ogni scrittura. Poi funziona anche senza.', 'Foto e testo restano sul Suo dispositivo. L’app non li salva: quando lascia «{read}», non ci sono più.', '«{explain}» copia il testo negli appunti del Suo dispositivo. Resta lì anche dopo aver lasciato «{read}», finché non copia qualcos’altro.', 'Solo se lo incolla in {anbieter}, il testo viene trasmesso a {betreiber}. Tap for Words non riceve la risposta.'] },
     ],
   },
   es: {
@@ -244,7 +244,7 @@ const RAW: Record<Language, ReadingTexts> = {
       { steps: ['Toque «{read}» abajo.', 'Toque «{takePhoto}» y fotografíe el texto. O elija una foto con «{choosePhoto}».', 'La app muestra el texto en grande. Toque un párrafo o «{readAll}».'], saetze: ['¿Ya tiene el texto en el dispositivo, por ejemplo en un mensaje? Cópielo y toque «{pasteText}».'] },
       { titel: 'Si el texto no está bien', saetze: ['La app puede equivocarse con palabras y números. «{original}» muestra su foto.', 'Corrija el texto con «{change}». O haga una foto nueva: más cerca, con más luz y recta.', '¿El texto está en otro idioma? Elíjalo en «{textLanguage}».'] },
       { titel: '{explain}', saetze: ['«{explain}» copia el texto y abre {anbieter}. Pegue allí el texto. {anbieter} lo explica en lenguaje sencillo.', '{anbieter} puede equivocarse. Para cartas importantes, pregunte a una persona de confianza.'] },
-      { titel: 'Internet y sus datos', saetze: ['El reconocimiento de texto necesita internet una vez, una vez por cada escritura. Después funciona sin internet.', 'La foto y el texto se quedan en su dispositivo. La app no los guarda: cuando sale de «{read}», desaparecen.', 'El texto solo pasa a {anbieter} con «{explain}», y solo si usted lo pega allí.', 'El texto pasa entonces a {anbieter} de {betreiber}. Tap for Words no recibe la respuesta.'] },
+      { titel: 'Internet y sus datos', saetze: ['El reconocimiento de texto necesita internet una vez, una vez por cada escritura. Después funciona sin internet.', 'La foto y el texto se quedan en su dispositivo. La app no los guarda: cuando sale de «{read}», desaparecen.', '«{explain}» copia el texto en el portapapeles de su dispositivo. Se queda allí también después de salir de «{read}», hasta que copie otra cosa.', 'Solo si usted lo pega en {anbieter}, el texto pasa a {betreiber}. Tap for Words no recibe la respuesta.'] },
     ],
   },
   pt: {
@@ -283,7 +283,7 @@ const RAW: Record<Language, ReadingTexts> = {
       { steps: ['Toque em «{read}» embaixo.', 'Toque em «{takePhoto}» e fotografe o texto. Ou escolha uma foto com «{choosePhoto}».', 'O app mostra o texto grande. Toque num parágrafo ou em «{readAll}».'], saetze: ['O texto já está no aparelho, por exemplo em uma mensagem? Copie e toque em «{pasteText}».'] },
       { titel: 'Se o texto não estiver certo', saetze: ['O app pode errar palavras e números. «{original}» mostra a sua foto.', 'Corrija o texto com «{change}». Ou tire uma nova foto: mais perto, mais clara e reta.', 'O texto está em outro idioma? Escolha em «{textLanguage}».'] },
       { titel: '{explain}', saetze: ['«{explain}» copia o texto e abre o {anbieter}. Cole o texto lá. O {anbieter} explica em linguagem simples.', 'O {anbieter} pode errar. Em cartas importantes, pergunte a uma pessoa de confiança.'] },
-      { titel: 'Internet e seus dados', saetze: ['O reconhecimento de texto precisa de internet uma vez, uma vez para cada escrita. Depois funciona sem internet.', 'A foto e o texto ficam no seu aparelho. O app não guarda: quando você sai de «{read}», eles somem.', 'O texto só vai para o {anbieter} com «{explain}», e só se você colar lá.', 'O texto vai então para o {anbieter}, da {betreiber}. O Tap for Words não recebe a resposta.'] },
+      { titel: 'Internet e seus dados', saetze: ['O reconhecimento de texto precisa de internet uma vez, uma vez para cada escrita. Depois funciona sem internet.', 'A foto e o texto ficam no seu aparelho. O app não guarda: quando você sai de «{read}», eles somem.', '«{explain}» copia o texto para a área de transferência do seu aparelho. Ele fica lá mesmo depois de sair de «{read}», até você copiar outra coisa.', 'Só se você colar no {anbieter}, o texto vai para a {betreiber}. O Tap for Words não recebe a resposta.'] },
     ],
   },
   nl: {
@@ -322,7 +322,7 @@ const RAW: Record<Language, ReadingTexts> = {
       { steps: ['Tik onderaan op ‘{read}’.', 'Tik op ‘{takePhoto}’ en fotografeer de tekst. Of kies een foto met ‘{choosePhoto}’.', 'De app toont de tekst groot. Tik op een alinea of op ‘{readAll}’.'], saetze: ['Staat de tekst al op uw apparaat, bijvoorbeeld in een bericht? Kopieer hem en tik op ‘{pasteText}’.'] },
       { titel: 'Als de tekst niet klopt', saetze: ['De app kan woorden en getallen verkeerd herkennen. ‘{original}’ toont uw foto.', 'Met ‘{change}’ verbetert u de tekst. Of maak een nieuwe foto: dichterbij, lichter en recht.', 'Is de tekst in een andere taal? Kies die onder ‘{textLanguage}’.'] },
       { titel: '{explain}', saetze: ['‘{explain}’ kopieert de tekst en opent {anbieter}. Plak de tekst daar. {anbieter} legt hem uit in eenvoudige taal.', '{anbieter} kan fouten maken. Vraag bij belangrijke brieven iemand die u vertrouwt.'] },
-      { titel: 'Internet en uw gegevens', saetze: ['De tekstherkenning heeft één keer internet nodig, één keer voor elk schrift. Daarna werkt ze ook zonder.', 'Foto en tekst blijven op uw apparaat. De app bewaart ze niet: als u ‘{read}’ verlaat, zijn ze weg.', 'Alleen bij ‘{explain}’ gaat de tekst naar {anbieter}, en alleen als u hem daar plakt.', 'De tekst gaat dan naar {anbieter} van {betreiber}. Tap for Words krijgt het antwoord niet.'] },
+      { titel: 'Internet en uw gegevens', saetze: ['De tekstherkenning heeft één keer internet nodig, één keer voor elk schrift. Daarna werkt ze ook zonder.', 'Foto en tekst blijven op uw apparaat. De app bewaart ze niet: als u ‘{read}’ verlaat, zijn ze weg.', '‘{explain}’ kopieert de tekst naar het klembord van uw apparaat. Daar blijft hij ook nadat u ‘{read}’ verlaat, tot u iets anders kopieert.', 'Pas als u hem in {anbieter} plakt, gaat de tekst naar {betreiber}. Tap for Words krijgt het antwoord niet.'] },
     ],
   },
   sv: {
@@ -361,7 +361,7 @@ const RAW: Record<Language, ReadingTexts> = {
       { steps: ['Tryck på ”{read}” längst ner.', 'Tryck på ”{takePhoto}” och fotografera texten. Eller välj ett foto med ”{choosePhoto}”.', 'Appen visar texten stort. Tryck på ett stycke eller på ”{readAll}”.'], saetze: ['Finns texten redan på enheten, till exempel i ett meddelande? Kopiera den och tryck på ”{pasteText}”.'] },
       { titel: 'Om texten inte stämmer', saetze: ['Appen kan uppfatta ord och siffror fel. ”{original}” visar ditt foto.', 'Rätta texten med ”{change}”. Eller ta ett nytt foto: närmare, ljusare och rakt.', 'Är texten på ett annat språk? Välj det under ”{textLanguage}”.'] },
       { titel: '{explain}', saetze: ['”{explain}” kopierar texten och öppnar {anbieter}. Klistra in texten där. {anbieter} förklarar den på enkelt språk.', '{anbieter} kan göra fel. Fråga en person du litar på när det gäller viktiga brev.'] },
-      { titel: 'Internet och dina uppgifter', saetze: ['Textigenkänningen behöver internet en gång, en gång för varje skrift. Sedan fungerar den även utan.', 'Foto och text stannar på din enhet. Appen sparar dem inte: när du lämnar ”{read}” är de borta.', 'Bara med ”{explain}” går texten till {anbieter}, och bara om du klistrar in den där.', 'Texten går då till {anbieter} från {betreiber}. Tap for Words får inte svaret.'] },
+      { titel: 'Internet och dina uppgifter', saetze: ['Textigenkänningen behöver internet en gång, en gång för varje skrift. Sedan fungerar den även utan.', 'Foto och text stannar på din enhet. Appen sparar dem inte: när du lämnar ”{read}” är de borta.', '”{explain}” kopierar texten till urklipp på din enhet. Där finns den kvar även när du lämnar ”{read}”, tills du kopierar något annat.', 'Först när du klistrar in den i {anbieter} går texten till {betreiber}. Tap for Words får inte svaret.'] },
     ],
   },
   pl: {
@@ -400,7 +400,7 @@ const RAW: Record<Language, ReadingTexts> = {
       { steps: ['Dotknij „{read}” na dole.', 'Dotknij „{takePhoto}” i sfotografuj tekst. Albo wybierz zdjęcie przyciskiem „{choosePhoto}”.', 'Aplikacja pokaże tekst w dużym rozmiarze. Dotknij akapitu lub „{readAll}”.'], saetze: ['Masz już tekst na urządzeniu, na przykład w wiadomości? Skopiuj go i dotknij „{pasteText}”.'] },
       { titel: 'Gdy tekst się nie zgadza', saetze: ['Aplikacja może źle rozpoznać słowa i liczby. „{original}” pokazuje Twoje zdjęcie.', 'Popraw tekst przyciskiem „{change}”. Albo zrób nowe zdjęcie: bliżej, jaśniej i prosto.', 'Tekst jest w innym języku? Wybierz go w polu „{textLanguage}”.'] },
       { titel: '{explain}', saetze: ['„{explain}” kopiuje tekst i otwiera {anbieter}. Wklej tam tekst. {anbieter} wyjaśni go prostym językiem.', '{anbieter} może się mylić. Przy ważnych pismach zapytaj osobę, której ufasz.'] },
-      { titel: 'Internet i Twoje dane', saetze: ['Rozpoznawanie tekstu potrzebuje internetu jeden raz, raz dla każdego pisma. Potem działa także bez niego.', 'Zdjęcie i tekst zostają na Twoim urządzeniu. Aplikacja ich nie zapisuje: gdy opuścisz „{read}”, znikają.', 'Tekst trafia do {anbieter} tylko przy „{explain}” i tylko wtedy, gdy go tam wkleisz.', 'Tekst trafia wtedy do {anbieter} firmy {betreiber}. Tap for Words nie otrzymuje odpowiedzi.'] },
+      { titel: 'Internet i Twoje dane', saetze: ['Rozpoznawanie tekstu potrzebuje internetu jeden raz, raz dla każdego pisma. Potem działa także bez niego.', 'Zdjęcie i tekst zostają na Twoim urządzeniu. Aplikacja ich nie zapisuje: gdy opuścisz „{read}”, znikają.', '„{explain}” kopiuje tekst do schowka Twojego urządzenia. Zostaje tam także po opuszczeniu „{read}”, dopóki nie skopiujesz czegoś innego.', 'Dopiero gdy wkleisz go do {anbieter}, tekst trafia do firmy {betreiber}. Tap for Words nie otrzymuje odpowiedzi.'] },
     ],
   },
   tr: {
@@ -439,7 +439,7 @@ const RAW: Record<Language, ReadingTexts> = {
       { steps: ['Aşağıdaki “{read}” düğmesine dokunun.', '“{takePhoto}” düğmesine dokunun ve yazının fotoğrafını çekin. Ya da “{choosePhoto}” ile bir fotoğraf seçin.', 'Uygulama yazıyı büyük gösterir. Bir paragrafa veya “{readAll}” düğmesine dokunun.'], saetze: ['Yazı zaten cihazınızda mı, örneğin bir mesajda? Kopyalayın ve “{pasteText}” düğmesine dokunun.'] },
       { titel: 'Yazı doğru değilse', saetze: ['Uygulama kelimeleri ve sayıları yanlış tanıyabilir. “{original}” fotoğrafınızı gösterir.', 'Metni “{change}” ile düzeltin. Ya da yeni bir fotoğraf çekin: daha yakından, daha aydınlık ve düz.', 'Yazı başka bir dilde mi? “{textLanguage}” altında o dili seçin.'] },
       { titel: '{explain}', saetze: ['“{explain}” metni kopyalar ve {anbieter} hizmetini açar. Metni oraya yapıştırın. {anbieter} onu sade bir dille açıklar.', '{anbieter} hata yapabilir. Önemli mektuplarda güvendiğiniz birine sorun.'] },
-      { titel: 'İnternet ve verileriniz', saetze: ['Yazı tanıma için bir kez internet gerekir, her yazı için bir kez. Sonra internetsiz de çalışır.', 'Fotoğraf ve metin cihazınızda kalır. Uygulama onları kaydetmez: “{read}” sayfasından çıkınca silinir.', 'Metin yalnızca “{explain}” ile {anbieter} hizmetine gider, o da siz oraya yapıştırırsanız.', 'Metin o zaman {betreiber} şirketinin {anbieter} hizmetine gider. Tap for Words yanıtı almaz.'] },
+      { titel: 'İnternet ve verileriniz', saetze: ['Yazı tanıma için bir kez internet gerekir, her yazı için bir kez. Sonra internetsiz de çalışır.', 'Fotoğraf ve metin cihazınızda kalır. Uygulama onları kaydetmez: “{read}” sayfasından çıkınca silinir.', '“{explain}” metni cihazınızın panosuna kopyalar. “{read}” sayfasından çıktıktan sonra da, siz başka bir şey kopyalayana kadar orada kalır.', 'Metin ancak siz onu {anbieter} hizmetine yapıştırırsanız {betreiber} şirketine gider. Tap for Words yanıtı almaz.'] },
     ],
   },
   uk: {
@@ -478,7 +478,7 @@ const RAW: Record<Language, ReadingTexts> = {
       { steps: ['Торкніться «{read}» унизу.', 'Торкніться «{takePhoto}» і сфотографуйте текст. Або виберіть фото кнопкою «{choosePhoto}».', 'Застосунок покаже текст великим. Торкніться абзацу або «{readAll}».'], saetze: ['Текст уже є на пристрої, наприклад у повідомленні? Скопіюйте його й торкніться «{pasteText}».'] },
       { titel: 'Якщо текст неправильний', saetze: ['Застосунок може неправильно розпізнати слова й числа. «{original}» показує Ваше фото.', 'Виправте текст кнопкою «{change}». Або зробіть нове фото: ближче, світліше й рівно.', 'Текст іншою мовою? Виберіть її в полі «{textLanguage}».'] },
       { titel: '{explain}', saetze: ['«{explain}» копіює текст і відкриває {anbieter}. Вставте там текст. {anbieter} пояснить його простою мовою.', '{anbieter} може помилятися. Щодо важливих листів запитайте людину, якій довіряєте.'] },
-      { titel: 'Інтернет і Ваші дані', saetze: ['Для розпізнавання тексту один раз потрібен інтернет, один раз для кожного письма. Потім воно працює і без нього.', 'Фото й текст залишаються на Вашому пристрої. Застосунок їх не зберігає: коли Ви виходите з «{read}», вони зникають.', 'Текст потрапляє до {anbieter} лише через «{explain}» і лише тоді, коли Ви його там вставите.', 'Тоді текст потрапляє до {anbieter} від {betreiber}. Tap for Words не отримує відповіді.'] },
+      { titel: 'Інтернет і Ваші дані', saetze: ['Для розпізнавання тексту один раз потрібен інтернет, один раз для кожного письма. Потім воно працює і без нього.', 'Фото й текст залишаються на Вашому пристрої. Застосунок їх не зберігає: коли Ви виходите з «{read}», вони зникають.', '«{explain}» копіює текст у буфер обміну Вашого пристрою. Він залишається там і після виходу з «{read}», доки Ви не скопіюєте щось інше.', 'Лише коли Ви вставите його в {anbieter}, текст потрапляє до {betreiber}. Tap for Words не отримує відповіді.'] },
     ],
   },
   ru: {
@@ -517,7 +517,7 @@ const RAW: Record<Language, ReadingTexts> = {
       { steps: ['Коснитесь «{read}» внизу.', 'Коснитесь «{takePhoto}» и сфотографируйте текст. Или выберите фото кнопкой «{choosePhoto}».', 'Приложение покажет текст крупно. Коснитесь абзаца или «{readAll}».'], saetze: ['Текст уже есть на устройстве, например в сообщении? Скопируйте его и коснитесь «{pasteText}».'] },
       { titel: 'Если текст неверный', saetze: ['Приложение может неверно распознать слова и числа. «{original}» показывает ваше фото.', 'Исправьте текст кнопкой «{change}». Или сделайте новое фото: ближе, светлее и ровно.', 'Текст на другом языке? Выберите его в поле «{textLanguage}».'] },
       { titel: '{explain}', saetze: ['«{explain}» копирует текст и открывает {anbieter}. Вставьте там текст. {anbieter} объяснит его простым языком.', '{anbieter} может ошибаться. По поводу важных писем спросите человека, которому доверяете.'] },
-      { titel: 'Интернет и ваши данные', saetze: ['Для распознавания текста один раз нужен интернет, один раз для каждой письменности. Потом оно работает и без него.', 'Фото и текст остаются на вашем устройстве. Приложение их не сохраняет: когда вы выходите из «{read}», они исчезают.', 'Текст попадает в {anbieter} только через «{explain}» и только если вы его там вставите.', 'Тогда текст попадает в {anbieter} от {betreiber}. Tap for Words не получает ответа.'] },
+      { titel: 'Интернет и ваши данные', saetze: ['Для распознавания текста один раз нужен интернет, один раз для каждой письменности. Потом оно работает и без него.', 'Фото и текст остаются на вашем устройстве. Приложение их не сохраняет: когда вы выходите из «{read}», они исчезают.', '«{explain}» копирует текст в буфер обмена вашего устройства. Он остаётся там и после выхода из «{read}», пока вы не скопируете что-то другое.', 'Только когда вы вставите его в {anbieter}, текст попадает в {betreiber}. Tap for Words не получает ответа.'] },
     ],
   },
   zh: {
@@ -556,7 +556,7 @@ const RAW: Record<Language, ReadingTexts> = {
       { steps: ['点下面的“{read}”。', '点“{takePhoto}”，给文字拍照。也可以点“{choosePhoto}”选一张照片。', '应用会把文字放大显示。点一段文字或“{readAll}”。'], saetze: ['文字已经在设备里了，比如在一条消息里？请复制它，再点“{pasteText}”。'] },
       { titel: '如果文字不对', saetze: ['应用可能认错字和数字。“{original}”会显示您的照片。', '点“{change}”可以改正文字。也可以重新拍一张：近一些，亮一些，拍正。', '文字是另一种语言？请在“{textLanguage}”里选择。'] },
       { titel: '{explain}', saetze: ['“{explain}”会复制文字并打开 {anbieter}。请在那里粘贴文字。{anbieter} 会用简单的语言解释。', '{anbieter} 可能出错。重要的信件请问一位您信任的人。'] },
-      { titel: '网络和您的数据', saetze: ['文字识别需要联网一次，每种文字一次。之后不联网也能用。', '照片和文字留在您的设备上。应用不保存它们：离开“{read}”后就没有了。', '只有使用“{explain}”时，文字才会发给 {anbieter}，而且要您在那里粘贴才会发出。', '这样文字会发给 {betreiber} 的 {anbieter}。Tap for Words 收不到回答。'] },
+      { titel: '网络和您的数据', saetze: ['文字识别需要联网一次，每种文字一次。之后不联网也能用。', '照片和文字留在您的设备上。应用不保存它们：离开“{read}”后就没有了。', '“{explain}”会把文字复制到您设备的剪贴板。离开“{read}”后它还在那里，直到您复制别的内容。', '只有您把它粘贴到 {anbieter}，文字才会发给 {betreiber}。Tap for Words 收不到回答。'] },
     ],
   },
 };
