@@ -1,5 +1,5 @@
 /**
- * Preview experiment “Read” (docs/reading.md): text recognition on the device. Fetches the recognition files of a script
+ * “Read” (docs/reading.md): text recognition on the device. Fetches the recognition files of a script
  * once, keeps them for use without internet, and reads a picture in a worker. Nothing of the picture leaves the device.
  */
 import workerAddress from './read-ocr-worker?worker&url';

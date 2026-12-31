@@ -24,13 +24,12 @@ if (unknown.length || (shard && noBrowser) || (shard && !(part >= 1 && part <= p
 }
 
 const npm = (gate) => ['npm', 'run', gate];
-// `dist-read` is the build with the preview experiment “Read”: tested like the others, uploaded only to the preview.
-const BASE = [npm('check'), npm('lint'), npm('build'), npm('native:web'), npm('build:read'), npm('test')];
-const PROJECTS = ['--project=web', '--project=native', '--project=read'];
+const BASE = [npm('check'), npm('lint'), npm('build'), npm('native:web'), npm('test')];
+const PROJECTS = ['--project=web', '--project=native'];
 const testList = shard && join(mkdtempSync(join(tmpdir(), 'tests-')), 'group.txt');
 const gates = shard
-  ? [npm('build:web'), npm('native:web'), npm('build:read'), ['npx', 'playwright', 'test', ...PROJECTS, `--test-list=${testList}`]]
-  : noBrowser ? BASE : [...BASE, npm('test:e2e'), npm('test:e2e:native'), npm('test:e2e:read')];
+  ? [npm('build:web'), npm('native:web'), ['npx', 'playwright', 'test', ...PROJECTS, `--test-list=${testList}`]]
+  : noBrowser ? BASE : [...BASE, npm('test:e2e'), npm('test:e2e:native')];
 
 function writeTestList() {
   const list = (...more) => listedTests(execFileSync('npx', ['playwright', 'test', ...PROJECTS, '--list', ...more], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));

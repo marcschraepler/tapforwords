@@ -12,7 +12,7 @@ import { boardPdfPath, boardPhrases, boardsPath, type BoardId } from '../../lib/
 import { CARD_TEXTS } from '../../lib/card-texts';
 import { BOARD_TEXTS, fillBoardText } from '../../lib/board-texts';
 import { PUBLIC_TEXTS } from '../../lib/public-texts';
-import { READING } from '../../lib/reading-experiment';
+import { READING } from '../../lib/reading-flag';
 import { readingTexts } from '../../lib/reading-texts';
 
 interface Props {
@@ -31,7 +31,7 @@ const t = PUBLIC_TEXTS[language].tryIt;
 /** Only the start page introduces the product; every other screen keeps the notice that fits it. */
 const home = notice === 'tafel' ? PUBLIC_TEXTS[language].home : undefined;
 const features = [...t.benefits, d.languages];
-// Preview experiment: reading joins writing and drawing in the same line, so the column grows by one sentence and no entry.
+// Reading joins writing and drawing in the same line, so the column grows by one sentence and no entry.
 const capabilities = home && READING ? [`${home.capabilities[0]} ${readingTexts(language).capability}`, home.capabilities[1]] : (home?.capabilities ?? []);
 /** The last sentence starts a new line. */
 const [, first, last] = t.description.match(/^(.*[.。]\s*)([^.。]+[.。])$/)!;

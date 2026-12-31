@@ -9,6 +9,8 @@ import { SETTINGS_TEXTS } from '../settings-texts';
 import { TERMS } from '../terms';
 import { manifest, offlinePages } from '../worker';
 import { WORD_PROVIDER } from '../word-provider';
+import { readingPaths } from '../reading-paths';
+import { readLabel } from '../reading-texts';
 
 /** Settings > Help: nine topics, each with its own page. Sound additionally under “Stimme”. */
 const page = (path: string) => readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8');
@@ -36,7 +38,7 @@ describe('Sprechhilfe: help', () => {
     expect([...dok.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([s.groupSay, s.groupSetup, s.groupDaily]);
     expect(dok.querySelectorAll('p:not(.einschub, .app-intro), details, input')).toHaveLength(0);
     expect([...dok.querySelectorAll('.app-paths')].map((u) => [...u.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent!.trim()]))).toEqual([
-      [[f.pfade.hilfeKacheln, n.kacheln], [f.pfade.hilfeSchreiben, n.schreiben], [f.pfade.hilfeZeichnen, n.zeichnen], [f.pfade.wortFinden, n.wort], [f.pfade.hilfeKarte, n.karte]],
+      [[f.pfade.hilfeKacheln, n.kacheln], [f.pfade.hilfeSchreiben, n.schreiben], [f.pfade.hilfeZeichnen, n.zeichnen], [readingPaths(language).help, readLabel(language)], [f.pfade.wortFinden, n.wort], [f.pfade.hilfeKarte, n.karte]],
       [[f.pfade.hilfeEigene, TERMS[language].myHome], [f.pfade.hilfeThemen, TERMS[language].myTopics], [f.pfade.install, n.install]],
       [[f.pfade.tonhilfe, n.ton], [f.pfade.angehoerige, n.angehoerige]],
     ]);

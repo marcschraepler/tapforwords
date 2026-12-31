@@ -1,5 +1,5 @@
 /**
- * Preview experiment “Read” (docs/reading.md): finds and reads the lines of a picture on the device. PaddleOCR models
+ * “Read” (docs/reading.md): finds and reads the lines of a picture on the device. PaddleOCR models
  * (Apache-2.0) on the ONNX runtime the Sprechhilfe already uses, driven by esearch-ocr (Apache-2.0).
  * One worker reads one picture and is closed afterwards: that is the only way to give its memory back.
  */

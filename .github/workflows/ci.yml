@@ -28,7 +28,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      # The build with the preview experiment “Read” fetches its recognition models once (docs/reading.md).
+      # The web build fetches the recognition models of “Read” once (docs/reading.md).
       - uses: actions/cache@v4
         with:
           path: ~/.cache/tfw-read-models
@@ -55,7 +55,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      # The build with the preview experiment “Read” fetches its recognition models once (docs/reading.md).
+      # The web build fetches the recognition models of “Read” once (docs/reading.md).
       - uses: actions/cache@v4
         with:
           path: ~/.cache/tfw-read-models

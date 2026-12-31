@@ -368,14 +368,14 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
     const startHtml = readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8');
     const startDok = new DOMParser().parseFromString(startHtml, 'text/html');
     // Reading and focus order are the visible order.
-    const zones = ['.app-bar .app-title', '.app-bar .app-idcard-banner', '.app-bar [data-app-boards-link]', '.app-content [data-app-tiles]', '.app-content [data-app-paging]', '.app-dock .app-yn', '.app-dock [data-app-write-link]', '.app-dock [data-app-settings-link]', '.app-dock [data-app-draw-link]'].map((s) => startDok.querySelector(s)!);
+    const zones = ['.app-bar .app-title', '.app-bar .app-idcard-banner', '.app-bar [data-app-boards-link]', '.app-content [data-app-tiles]', '.app-content [data-app-paging]', '.app-dock .app-yn', '.app-dock [data-app-write-link]', '.app-dock [data-app-draw-link]', '.app-dock [data-app-read-link]', '.app-dock [data-app-settings-link]'].map((s) => startDok.querySelector(s)!);
     for (const [i, zone] of zones.entries()) {
       expect(zone, String(i)).not.toBeNull();
       if (i) expect(Boolean(zones[i - 1]!.compareDocumentPosition(zone) & Node.DOCUMENT_POSITION_FOLLOWING), String(i)).toBe(true);
     }
-    // Writing, settings and drawing are ways out of the board, not tabs: no entry for the board itself and no selected state.
+    // Writing, drawing, reading and the settings are ways out of the board, not tabs: no entry for the board itself and no selected state.
     const tools = startDok.querySelector('[data-app-actions]')!;
-    expect(tools.querySelectorAll('a, button')).toHaveLength(3);
+    expect(tools.querySelectorAll('a, button')).toHaveLength(4);
     expect(tools.querySelector('[aria-current], [role="tab"], [aria-selected]')).toBeNull();
 
     const frameCss = readFileSync(resolve(process.cwd(), 'src/components/AppLayout.astro'), 'utf8');

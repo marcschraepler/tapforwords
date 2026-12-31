@@ -1,12 +1,13 @@
 ---
 /**
  * “Schreiben”, settings and “Zeichnen” at the bottom of every board, in the same fixed places everywhere (Marc, 21.12.2026 and 27.12.2026).
- * With the experiment “Lesen” the order is write, draw, read, settings: approved for the preview only (docs/reading.md).
+ * With “Lesen” the web app has write, draw, read, settings (Marc, 31.12.2026); the apps for the stores have no “Lesen”
+ * and keep the three entries (docs/reading.md).
  */
 import { Icon } from 'astro-icon/components';
 import { appContent, type Language } from '../../lib/app';
 import { DRAW_TEXTS } from '../../lib/draw-texts';
-import { READING, READING_SYMBOL, readingPaths } from '../../lib/reading-experiment';
+import { READING, READING_SYMBOL, readingPaths } from '../../lib/reading-flag';
 import { readLabel } from '../../lib/reading-texts';
 import dockStyles from '../../styles/reading-dock.css?raw';
 interface Props { language: Language }

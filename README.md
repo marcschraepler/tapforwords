@@ -59,7 +59,7 @@ npm run deploy
 
 `npm run preview:upload` builds the current state, committed or not, and uploads it to <https://vorschau.tapforwords.pages.dev>. It needs no version, release or CI run, and it cannot overwrite production: the branch name is fixed in the script. The preview has its own storage, so tiles and photos from the live app do not appear there; the contact form does not send, and the statistics do not count it. Anyone who knows the address can open it.
 
-The preview experiment “Read” (photograph a text and have it read aloud) is not part of these builds. `PUBLIC_TFW_READING_EXPERIMENT=1 npm run preview:upload` shows it on the preview, `npm run build:read` builds it for its browser tests; production and the native apps refuse a build that contains it. See [docs/reading.md](docs/reading.md).
+“Read” (photograph a text and have it read aloud) is part of the web build and not of the apps for the stores; the build fetches its recognition models once. See [docs/reading.md](docs/reading.md).
 
 Recordings are made only for new or changed sentences, with `npm run voices:audio`; models, versions and licences are in [docs/speech-audio.md](docs/speech-audio.md).
 

@@ -11,6 +11,7 @@ import { TERMS } from '../terms';
 import { BOARD_TEXTS } from '../board-texts';
 import { SETTINGS_TEXTS } from '../settings-texts';
 import { offlineCore, offlinePages, workerSource } from '../worker';
+import { readingPaths } from '../reading-paths';
 
 const html = (path: string) => readFileSync(join('dist', path, 'index.html'), 'utf8');
 const read = (path: string) => new DOMParser().parseFromString(html(path), 'text/html');
@@ -87,8 +88,8 @@ describe.each(LANGUAGES)('Ready-made boards: pages in %s', (language: Language) 
     expect(d.documentElement.lang).toBe(languageTag(language));
     expect(d.querySelector('[data-app-back]')!.getAttribute('href')).toBe(boardsPath(language));
     const f = appContent(language);
-    // The same three places at the bottom as on the personal board.
-    expect([...d.querySelectorAll('.app-dock [data-app-actions] a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.schreiben, f.pfade.hilfe, f.pfade.zeichnen]);
+    // The same four places at the bottom as on the personal board.
+    expect([...d.querySelectorAll('.app-dock [data-app-actions] a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.schreiben, f.pfade.zeichnen, readingPaths(language).read, f.pfade.hilfe]);
     expect(d.querySelector('[data-app-tile-new]')).toBeNull();
     for (const image of grid.querySelectorAll('image')) expect(existsSync(join('dist', image.getAttribute('href')!))).toBe(true);
   });

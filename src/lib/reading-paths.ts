@@ -1,8 +1,8 @@
 import { APP_BASES, type Language } from './bases';
 
 /**
- * Apart from the flag in reading-experiment.ts: the browser tests import worker.ts, and Playwright has no `import.meta.env`.
- * Outside `pfade` in app.ts: every address there is built, kept offline and listed in every build.
+ * Outside `pfade` in app.ts: every address there is built in every build, and the apps for the stores have no “Lesen”.
+ * Apart from the flag in reading-flag.ts: the browser tests import worker.ts, and Playwright has no `import.meta.env`.
  */
 export const readingPaths = (language: Language): { read: string; help: string } => ({
   read: `${APP_BASES[language]}read/`,

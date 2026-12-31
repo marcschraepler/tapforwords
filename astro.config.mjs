@@ -35,7 +35,7 @@ export default defineConfig({
       filter: (page) => !page.includes('/404') && !page.endsWith('/legal-notice/') && !/\/(?!de\/|fr\/)[a-z]{2}\/privacy\/$/.test(page) && !APP_SCREENS.test(page),
     }),
     icon({ include: ICON_INCLUDE }),
-    // Preview experiment “Read”: only its own build gets the recognition models (docs/reading.md).
-    ...(process.env.PUBLIC_TFW_READING_EXPERIMENT === '1' && process.env.PUBLIC_TFW_NATIVE !== '1' ? [readingModels()] : []),
+    // “Read”: the pages and the recognition models, in the web build only (docs/reading.md).
+    ...(process.env.PUBLIC_TFW_NATIVE !== '1' ? [readingModels()] : []),
   ],
 });

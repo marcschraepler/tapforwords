@@ -1,15 +1,7 @@
-/** The build with the preview experiment “Read” (`npm run build:read`), served beside the others. */
+/** Helpers for the tests of “Lesen” / “Read”. */
 import type { Page } from '@playwright/test';
-import { test as base } from '../helpers';
-import { readPort } from '../ports';
 
-export { expect, spoken } from '../helpers';
-
-export const test = base.extend({
-  // Playwright requires an object pattern here, even without dependencies.
-  // eslint-disable-next-line no-empty-pattern
-  baseURL: async ({}, use, info) => use(`http://localhost:${readPort(info.parallelIndex)}`),
-});
+export { expect, spoken, test } from '../helpers';
 
 export const LETTER = 'Einladung\n\nLiebe Frau Beispiel,\nwir treffen uns am 14. März um 14 Uhr.\n\nBitte bringen Sie keine Geschenke mit. Der Eintritt kostet 3,50 €.';
 

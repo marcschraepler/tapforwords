@@ -1,5 +1,5 @@
 /**
- * Texts of the experiment “Lesen” / “Read” (src/lib/reading-experiment.ts): the screen, its help topic and the request to the
+ * Texts of “Lesen” / “Read” (src/lib/reading-flag.ts): the screen, its help topic and the request to the
  * external service. Camera, photo choice, “Vorlesen”, “Stoppen”, “Abbrechen” and “Fertig” are the existing words of the app.
  * `{anbieter}` and `{betreiber}` are the service chosen for 'text-simplification' in src/lib/ai.ts; the names of buttons in the help come from the labels here.
  */

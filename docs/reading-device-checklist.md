@@ -1,12 +1,12 @@
 # “Lesen” / “Read”: manual acceptance on real phones
 
-For the preview experiment (`docs/reading.md`). None of this can be measured in a test browser. Run it once on each
+For “Read” (`docs/reading.md`). None of this can be measured in a test browser. Run it once on each
 device and note device, system version, browser and build (`/build.json`). Use printed test texts without personal data.
 
 Devices: one older iPhone (4 GB memory or less, Safari), one current iPhone, one older Android phone (4 GB or less,
 Chrome), one current Android phone. Where the app is installed to the home screen, repeat steps 1 to 3 there.
 
-Start: https://vorschau.tapforwords.pages.dev/de/ , then “Lesen” in the bar.
+Start: https://tapforwords.app/de/ (or the preview), then “Lesen” in the bar.
 
 | # | Step | Expected | Fails when |
 |---|---|---|---|

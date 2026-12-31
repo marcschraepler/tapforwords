@@ -1,5 +1,5 @@
 /**
- * Preview experiment “Read” (docs/reading.md): puts the text recognition models into a build that has the experiment.
+ * “Read” (docs/reading.md): puts the text recognition models into the web build.
  * They are not in the repository and not in `public/`, so no other build can carry them. The archives are PaddleOCR's own
  * ONNX exports (Apache-2.0), pinned by checksum in src/data/reading-models.json and kept in ~/.cache between builds.
  */
@@ -53,11 +53,11 @@ export async function placeReadingModels(dist) {
   }
 }
 
-/** Everything a build needs for the experiment and no other build may contain: its route and its models. */
+/** Everything the web build needs for “Read” and the app build must not contain: its route and its models. */
 export const readingModels = () => ({
   name: 'tfw-reading',
   hooks: {
-    'astro:config:setup': ({ injectRoute }) => injectRoute({ pattern: '/[...read]', entrypoint: './src/experiments/read.astro' }),
+    'astro:config:setup': ({ injectRoute }) => injectRoute({ pattern: '/[...read]', entrypoint: './src/routes-web/read.astro' }),
     'astro:build:done': ({ dir }) => placeReadingModels(fileURLToPath(dir)),
   },
 });

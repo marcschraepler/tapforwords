@@ -33,6 +33,7 @@ import {
 import { TEMPO, localVoices, tempoName, chooseVoice } from '../voice';
 import { PHOTO_MAX_COUNT, PHOTO_MAX_EDGE, cleanPhotoText, scale } from '../photos';
 import { append, prepareForShow, FIELD_MAX_LENGTH, deleteLast } from '../write';
+import { readingPaths } from '../reading-paths';
 
 /**
  * Sprechhilfe (/sprechhilfe/, 02.12.2026): full-screen tool for people
@@ -599,7 +600,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
       const actions = html.match(/<nav\b[^>]*class="[^"]*\bapp-actions\b[^"]*"[\s\S]*?<\/nav>/)?.[0] ?? '';
       expect(html, path).not.toContain('class="app-tab"');
       if (path === f.pfade.tafel) {
-        expect([...actions.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), path).toEqual([f.pfade.schreiben, f.pfade.hilfe, f.pfade.zeichnen]);
+        expect([...actions.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), path).toEqual([f.pfade.schreiben, f.pfade.zeichnen, readingPaths(language).read, f.pfade.hilfe]);
         expect(html.match(/data-app-settings-link/g), path).toHaveLength(1);
         // Only tile management shows “Zurück” to the settings in the header, never the board itself.
         const settingsLinks = html.match(/<header[^>]*app-bar[\s\S]*?<\/header>/)![0].match(new RegExp(`<a[^>]*href="${f.pfade.hilfe}"[^>]*>`, 'g'));
@@ -792,7 +793,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     expect(infoRoutes.slice(0, 4)).toEqual([f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.rueckmeldung, f.pfade.technik]);
     for (const path of infoRoutes.slice(0, 4)) expect(page(path), path).toContain(`href="${f.pfade.info}" class="app-back"`);
     const helpRoutes = [...page(f.pfade.anleitung).matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
-    expect(helpRoutes).toEqual([f.pfade.hilfeKacheln, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.wortFinden, f.pfade.hilfeKarte, f.pfade.hilfeEigene, f.pfade.hilfeThemen, f.pfade.install, f.pfade.tonhilfe, f.pfade.angehoerige]);
+    expect(helpRoutes).toEqual([f.pfade.hilfeKacheln, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, readingPaths(language).help, f.pfade.wortFinden, f.pfade.hilfeKarte, f.pfade.hilfeEigene, f.pfade.hilfeThemen, f.pfade.install, f.pfade.tonhilfe, f.pfade.angehoerige]);
     for (const path of helpRoutes.filter((w) => w !== f.pfade.tonhilfe)) expect(page(path), path).toContain(`href="${f.pfade.anleitung}" class="app-back"`);
     // “Kein Ton?” has three origins: without history to the sound page, otherwise back to where one came from.
     const soundBack = page(f.pfade.tonhilfe).match(/<a href="([^"]+)" class="app-back"[^>]*data-app-back-too="([^"]*)"/)!;

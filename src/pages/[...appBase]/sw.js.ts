@@ -1,6 +1,6 @@
 import { basePaths, workerSource } from '../../lib/worker';
 import type { Language } from '../../lib/app';
-import { READING } from '../../lib/reading-experiment';
+import { READING } from '../../lib/reading-flag';
 
 export const getStaticPaths = basePaths;
 

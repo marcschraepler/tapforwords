@@ -1,44 +1,38 @@
-# “Read” (“Lesen”): preview experiment
+# “Read” (“Lesen”)
 
-Status 31.12.2026: built for the preview only, behind a build flag. Not released, not in production, not in the native
-apps. Marc decides after trying it on devices whether and how it goes on.
+Status 31.12.2026: part of the web app since version 1.26.0, on Marc's word, without tests on real phones. Not in the
+apps for the stores. What is still open stands in section 10.
 
 “Read” lets a person photograph a text, choose a photo or paste a text. The app shows the text large, in paragraphs, and
 reads single paragraphs or all of it aloud with the voice of the app. The original photo can be looked at, the text can be
 corrected, and “Einfacher erklären” copies the text and opens the service chosen in `src/lib/ai.ts` (today ChatGPT), only on
 an explicit tap. Text is never changed, translated or summarised by the app.
 
-## 1. Isolation
+## 1. Where it exists
 
-The experiment exists only in a build made with `PUBLIC_TFW_READING_EXPERIMENT=1`.
-
-| Build | Command | Experiment |
+| Build | Command | “Read” |
 |---|---|---|
-| Production | `npm run build`, upload from `README.md` | absent |
-| Native apps | `npm run native:web` | absent, also if the flag is set by mistake |
-| Test build | `npm run build:read` → `dist-read` | present |
-| Preview | `PUBLIC_TFW_READING_EXPERIMENT=1 npm run preview:upload` | present |
+| Web (production, preview, browser tests) | `npm run build` | present |
+| Apps for the stores | `npm run native:web` | absent |
 
-- `src/lib/reading-experiment.ts` holds the flag (`READING`), the two addresses and the symbol. The pages are not part of
-  `PAGE_KEYS` or `pfade` in `src/lib/app.ts`: everything listed there is built, kept offline and counted in every build.
-- The route is `src/experiments/read.astro`, outside `src/pages`: only a flagged build adds it (`injectRoute` in
-  `scripts/lib/reading-models.mjs`). A route file under `src/pages` is part of every build; it changed how the styles of
-  all pages are divided and made every production page 3 kB larger, without a page of its own. Its pages are `noindex`
-  and stay out of the sitemap (`seo.config.mjs`).
-- The bar with four entries, the help row, the sentence in the desktop column and the two offline pages are each behind
-  `READING`. The styles of the bar are in `src/styles/reading-dock.css`, which only a flagged build puts into the page.
+- `src/lib/reading-flag.ts` holds the switch (`READING`, true outside the apps), the two addresses and the symbol. The
+  pages are not part of `PAGE_KEYS` or `pfade` in `src/lib/app.ts`: everything listed there is built in every build, and
+  the apps must not have them.
+- The route is `src/routes-web/read.astro`, outside `src/pages`: only the web build adds it (`injectRoute` in
+  `scripts/lib/reading-models.mjs`). Its pages are app screens like “Schreiben”: `noindex` and not in the sitemap
+  (`seo.config.mjs`).
+- The bar with four entries, the help row, the sentence in the desktop column, the privacy section and the two offline
+  pages are each behind `READING`. The styles of the bar are in `src/styles/reading-dock.css`, which only the web build
+  puts into the page.
 - `src/lib/client/app.ts` writes the condition out instead of importing it, so the bundler drops the page script from
-  other builds.
+  the apps.
 - The recognition models are not in the repository and not in `public/`. `scripts/lib/reading-models.mjs` puts them into
-  the output of a flagged build only (`astro.config.mjs`).
-- A flagged build names the experiment in `build.json` (`experiments: ['reading']`). `scripts/deploy-check.mjs` refuses to
-  upload such a build to production, and `scripts/lib/native-validation.mjs` refuses it in an app package, together with
-  any `read-models/`, `read/` page or `.wasm` file.
-- `src/lib/__tests__/reading-isolation.test.ts` checks the built folders: `dist` and `dist-native` have no page, script,
-  style, model or mark of the experiment and keep the approved bar; `dist-read` has all of it.
+  the output of the web build (`astro.config.mjs`).
+- `scripts/lib/native-validation.mjs` refuses an app package with a `read/` page, `read-models/` or a `.wasm` file.
+- `src/lib/__tests__/reading-builds.test.ts` checks the built folders: `dist` has the pages, the bar and the models in
+  all 13 languages; `dist-native` has no page, script, style or model of it and keeps its three entries.
 
-The experiment pages are not counted by the statistics: their paths are not in the allow-list of
-`src/lib/umami-track.ts`.
+The statistics count a visit of the two pages like any other page (`src/lib/umami-track.ts`); nothing of photo or text.
 
 ## 2. Parts
 
@@ -53,7 +47,7 @@ The experiment pages are not counted by the statistics: their paths are not in t
 | `src/lib/client/read-ocr-worker.ts` | The recognition itself |
 | `src/data/reading-models.json` | The models, pinned by checksum |
 | `scripts/lib/reading-models.mjs`, `scripts/reading-build.mjs` | Models into the build; the test build |
-| `e2e/read/` | Browser tests against `dist-read`, with synthetic pictures in `fixtures/` |
+| `e2e/read/` | Browser tests, with synthetic pictures in `fixtures/` |
 
 Picture and text live in memory only. Leaving the page, the back step to the start and a new photo drop them. Nothing of
 them is written to storage, history, the address, logs, statistics or backups; only the chosen language of the text is
@@ -172,9 +166,9 @@ within a line; names, numbers, prices, dates, times and negations stay as recogn
 
 ## 6. The bar with four entries
 
-Order in the experiment: Schreiben, Zeichnen, Lesen, Einstellungen. The approved order of production (Schreiben,
-Einstellungen, Zeichnen) moves two learned places; this is approved for the preview only and needs Marc's decision before
-production.
+Order in the web app: Schreiben, Zeichnen, Lesen, Einstellungen. The order before it (Schreiben,
+Einstellungen, Zeichnen) moves two learned places; Marc approved it for the web app on 31.12.2026. The apps for the
+stores have no “Lesen” and keep the three entries in the old order, so the two differ until that is decided.
 
 Four words do not fit one row on every phone at 17 px. The entries are two pairs; where the row is too narrow, the second
 pair as a whole moves below the first. Letters and tap targets keep their size, no entry stands alone. Measured in
@@ -184,38 +178,22 @@ everywhere else. `e2e/read/dock.e2e.ts` checks order, one line per word, 17 px a
 
 ## 7. Editorial surfaces
 
-Behind the flag: the help page “Lesen” with its row in the help overview, and one sentence in the desktop column.
-Unchanged on purpose: About, For professionals, the landing pages and the help for “Schreiben”. The privacy pages say
-nothing about “Lesen” yet: they are legal text of the released app, and the wording below is a proposal for Marc.
-Until then the help page “Lesen” carries what happens to photo and text (“Internet und Ihre Daten”).
-
-Proposal for the privacy pages, as a section after the word search (the names come from `src/lib/ai.ts`):
-
-- de: „Lesen: Die App erkennt den Text eines Fotos auf Ihrem Gerät. Dafür lädt sie einmal Dateien vom Server von Tap for
-  Words. Foto und Text werden nicht gesendet und nicht gespeichert. Nur wenn Sie auf „Einfacher erklären“ tippen, kopiert
-  die App den Text in die Zwischenablage Ihres Geräts und öffnet {anbieter}. Dort bleibt er, bis Sie etwas anderes
-  kopieren. Erst wenn Sie den Text in {anbieter} einfügen, erhält ihn {betreiber}.“
-- en: “Read: The app recognises the text of a photo on your device. For this it loads files once from the server of Tap
-  for Words. Photo and text are neither sent nor stored. Only when you tap “Explain more simply” does the app copy the
-  text to the clipboard of your device and open {anbieter}. It stays there until you copy something else. {betreiber}
-  receives the text only when you paste it into {anbieter}.”
-- fr: « Lire : l’application reconnaît le texte d’une photo sur votre appareil. Pour cela, elle charge une fois des
-  fichiers depuis le serveur de Tap for Words. La photo et le texte ne sont ni envoyés ni conservés. C’est seulement si
-  vous touchez « Expliquer plus simplement » que l’application copie le texte dans le presse-papiers de votre appareil et
-  ouvre {anbieter}. Il y reste jusqu’à ce que vous copiiez autre chose. {betreiber} ne reçoit le texte que lorsque vous
-  le collez dans {anbieter}. »
+With “Lesen”: the help page with its row in the help overview, one sentence in the desktop column of the start page, a
+section in the privacy pages (de, en, fr, after the word search; the names come from `src/lib/ai.ts`) and the glossary
+entry in `AGENTS.md`. Unchanged on purpose: About, For professionals, the page descriptions for search and sharing, and
+the help for “Schreiben”.
 
 ## 8. Tests
 
-- `npm run build:read`, then `npm run test:e2e:read`: 51 browser tests (bar, typed text, speech, a missing voice and a failed reading, correction, hand-over,
+- `npm run test:e2e -- read/`: 51 browser tests (bar, typed text, speech, a missing voice and a failed reading, correction, hand-over,
   privacy, and the real recognition on seven synthetic pictures including offline, cancelling, a damaged download and a
   failed first download).
-- `npm run test`: `reading.test.ts` (structure, speech pieces, texts of all 13 languages), `reading-isolation.test.ts`,
+- `npm run test`: `reading.test.ts` (structure, speech pieces, texts of all 13 languages), `reading-builds.test.ts`,
   `reading-without-ai.test.ts` (the help without a service), `ai.test.ts` (services, ways, privacy rules) and
   `ai-eval.test.ts` (the tasks for comparing services).
 - “Einfacher erklären” can appear where “Fertig” was a moment ago. The app ignores a tap on another control at the same
   spot for a second (`src/lib/client/stray-tap.ts`), so the tests wait that long before they tap it.
-- `npm run verify` and CI build the test variant and run its browser tests. CI keeps the models in a cache.
+- The tests run with the web tests against `dist`. CI keeps the models in a cache.
 - Playwright loads the test files without Vite, so nothing they import may read `import.meta.env`: `worker.ts` gets the
   flag from its caller, and `e2e-imports.test.ts` checks every import of the browser tests.
 - The test browser does not ask the service worker for a worker's script, unlike the browsers people use. The offline
@@ -234,21 +212,16 @@ memory cannot be caught by the app), camera capture and orientation on iOS and A
 recognition without internet in Safari and Chrome on a phone, real letters with consent of the people who try it.
 The steps to run on each phone stand in `docs/reading-device-checklist.md`; none of them has been run yet.
 
-## 10. Before production
+## 10. Open after the release
 
-1. Device tests from section 9, and feedback from people with aphasia and therapists.
-2. Marc's decision on the bar: order, four entries, and whether “Lesen” replaces or joins an entry.
-3. Privacy pages (de, en, fr): local recognition, the model download from the app's own server, the hand-over. A
-   proposal stands in section 7.
-4. Glossary entry and symbol for “Lesen” in `AGENTS.md` and `src/lib/terms.ts`.
-5. Move the pages into `PAGE_KEYS`/`pfade`, remove the flag, add the pages to the statistics allow-list, the sitemap
-   rules and the offline list for good.
-6. Native apps: the app check forbids WASM files today. Either lift that for this feature after measuring package size
-   and memory, or use the platform's own text recognition through a plugin.
-7. Translations of the texts checked by native speakers where Marc does not cover the language.
-8. `CHANGELOG.md` entry under “New”.
-9. Public copy that lists what the app does and leaves “Lesen” out on purpose today: the page descriptions for search
-   and sharing, About, For professionals, and the column beside every screen but the start page.
+1. Device tests from section 9 and `docs/reading-device-checklist.md`, and feedback from people with aphasia and
+   therapists. If phones run out of memory, the picture size for the recognition has to go down.
+2. Apps for the stores: the app check forbids WASM files. Either lift that for this feature after measuring package
+   size and memory, or use the platform's own text recognition through a plugin. Until then the bar differs between
+   web and apps.
+3. Translations of the texts checked by native speakers where Marc does not cover the language.
+4. Public copy that lists what the app does and leaves “Lesen” out: the page descriptions for search and sharing,
+   About, For professionals, and the column beside every screen but the start page. A change needs Marc's approval.
 
 ## 11. Deliberately not built
 

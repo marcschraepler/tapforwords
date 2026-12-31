@@ -1,12 +1,12 @@
 ---
 /**
- * Experiment “Lesen” / “Read”. Not under src/pages on purpose: a route there is part of every build and changed how the
- * styles of all pages are divided, even without a page of its own. The flagged build adds it (scripts/lib/reading-models.mjs).
+ * “Lesen” / “Read” and its help page. Not under src/pages on purpose: a route there is part of every build, and the apps
+ * for the stores must not contain it. The web build adds it (scripts/lib/reading-models.mjs).
  */
 import ReadPage from '../components/app/ReadPage.astro';
 import ReadHelpPage from '../components/app/ReadHelpPage.astro';
 import { LANGUAGES, type Language } from '../lib/app';
-import { READING, readingPaths } from '../lib/reading-experiment';
+import { READING, readingPaths } from '../lib/reading-flag';
 
 export function getStaticPaths() {
   if (!READING) return [];

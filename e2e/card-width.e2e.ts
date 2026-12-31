@@ -32,7 +32,7 @@ const measure = (page: Page) =>
   });
 
 for (const [width, height] of [[320, 568], [360, 740], [390, 844], [430, 932], [667, 375], [768, 1024], [1024, 768], [1280, 800]] as const)
-  test(`${width}×${height}: two equal header buttons on the edges of the tiles, three tools in one row, in every language`, async ({ page }) => {
+  test(`${width}×${height}: two equal header buttons on the edges of the tiles, four tools in one row or in two rows of two, in every language`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     for (const path of PATHS) {
       await page.goto(path);
@@ -51,10 +51,14 @@ for (const [width, height] of [[320, 568], [360, 740], [390, 844], [430, 932], [
         expect(Math.abs(card!.right - tiles[0]!.right), path).toBeLessThan(0.6);
         expect(Math.abs(words!.left - tiles[1]!.left), path).toBeLessThan(0.6);
       }
-      expect(tools, path).toHaveLength(3);
+      expect(tools, path).toHaveLength(4);
       for (const t of tools) expect(Math.min(t.width, t.height), path).toBeGreaterThanOrEqual(48);
-      // On low landscape screens the tools are the rail on the left.
-      if (height > 500) expect(new Set(tools.map((t) => Math.round(t.top))).size, path).toBe(1);
+      // On low landscape screens the tools are the rail on the left. Elsewhere no entry stands alone (e2e/read/dock.e2e.ts).
+      if (height > 500) {
+        const rows = [...new Set(tools.map((t) => Math.round(t.top)))];
+        expect(rows.length, path).toBeLessThanOrEqual(2);
+        if (rows.length === 2) expect(rows.map((top) => tools.filter((t) => Math.round(t.top) === top).length), path).toEqual([2, 2]);
+      }
       expect(outside, path).toEqual([]);
       expect(symbols, path).toBe(0);
       expect(tooWide, path).toBeLessThanOrEqual(0);
@@ -75,9 +79,9 @@ for (const size of ['gross', 'sehr-gross'])
     }
   });
 
-test('the settings open from the middle of the footer, and “Zurück” leads to the same page of tiles', async ({ page }) => {
+test('the settings open from the end of the footer, and “Zurück” leads to the same page of tiles', async ({ page }) => {
   await page.goto('/de/');
-  await expect(page.locator('.app-actions a')).toHaveText(['Schreiben', 'Einstellungen', 'Zeichnen']);
+  await expect(page.locator('.app-actions a')).toHaveText(['Schreiben', 'Zeichnen', 'Lesen', 'Einstellungen']);
   // Only tile management shows “Zurück” to the settings up there.
   await expect(page.locator('.app-bar a[href="/de/help/"]')).toBeHidden();
   await page.locator('[data-app-page="1"]').click();
@@ -106,5 +110,5 @@ test('while arranging, neither the header buttons nor the tools are there; after
   await expect(page).toHaveURL(/\/de\/help\/$/);
   await page.locator('[data-app-back]').click();
   await expect(page).toHaveURL(/\/de\/$/);
-  await expect(both).toHaveCount(5);
+  await expect(both).toHaveCount(6);
 });

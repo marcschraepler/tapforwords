@@ -1,11 +1,12 @@
 /*
- * Preview experiment “Read”: the bar with four entries. Not part of the common styles: CommunicationActions.astro puts
- * this file into the page only in a build with the experiment, so the other builds carry no rule of it (docs/reading.md).
+ * The bar with four entries, for the web app with “Read”. Not part of the common styles: CommunicationActions.astro puts
+ * this file into the page only there, so the apps for the stores carry no rule of it (docs/reading.md).
  *
  * Four entries in two pairs. Where they do not fit one row, the second pair as a whole moves below the first, so letters
- * and tap targets keep their size and no entry stands alone.
+ * and tap targets keep their size and no entry stands alone. Only where not even a pair fits, at strongly enlarged
+ * text on a narrow phone, every entry gets its own row, as in the bar with three entries.
  */
-.app-action-pair { display: flex; flex: 1 1 auto; min-width: min-content; }
+.app-action-pair { display: flex; flex: 1 1 auto; flex-wrap: wrap; min-width: min-content; }
 /* A short word beside a long one (“Läs”, “Inställningar”) keeps the smallest tap width. */
 .app-action-pair .app-action > span { min-width: calc(var(--tap-min) - 0.25rem); }
 /* The words reach nearer to the edges of a phone than the answers above them: “Einstellungen” and three more fit one row from 360 px. */
@@ -20,4 +21,12 @@
 @media screen and (orientation: landscape) and (max-height: 500px) and (min-width: 35em) {
   .app-action-pair { display: contents; }
   .app-action-pair .app-action:lang(uk) { font-size: 0.8125rem; }
+}
+/* A very low window that is too narrow for the column: two rows of entries and the answers would cover the tiles. As
+   with large text, only the answers stay fixed and the entries follow after the tiles (AppLayout.astro). */
+@media screen and (max-height: 20em) and (max-width: 34.99em) {
+  .app-dock:has([data-app-reading]) { display: contents; }
+  .app-dock:has([data-app-reading]) > * { flex: none; margin: 0; padding: 8px 12px; }
+  .app-dock:has([data-app-reading]) > .app-yn { position: sticky; bottom: 0; z-index: 20; border-top: 1px solid var(--app-line-strong); background: var(--app-surface-secondary); padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .app:has([data-app-reading]) { --app-paging-bottom: 8rem; }
 }

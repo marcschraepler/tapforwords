@@ -12,6 +12,6 @@ export default defineConfig({
     environment: 'node',
     // On the loaded runner, data-heavy tests exceed the 5 s and stop the deploy.
     testTimeout: 30_000,
-    exclude: ['**/node_modules/**', '**/dist/**', '**/dist-read/**', '**/.claude/**'],
+    exclude: ['**/node_modules/**', '**/dist/**', '**/.claude/**'],
   },
 });

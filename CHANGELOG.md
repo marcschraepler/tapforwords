@@ -4,6 +4,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** “Read” in the bar at the bottom: photograph a letter or another text, or paste it. The app shows the text large and reads it aloud, paragraph by paragraph or all of it. The text is recognised on your device; photo and text are not sent or saved. “Explain more simply” copies the text and opens ChatGPT, only when you tap it.
+- **Improved:** The bar at the bottom now has four entries in this order: Write, Draw, Read, Settings. “Draw” and “Settings” have changed places.
+
 ## [1.25.0] - 2026-12-31
 
 - **New:** Dictate text in supported communication fields when on-device speech recognition is available. In Chrome on a computer, the first tap on “Dictate” downloads the language once; what you say stays on the device.

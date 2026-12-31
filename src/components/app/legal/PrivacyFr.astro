@@ -3,10 +3,15 @@ import type { Language } from '../../../lib/bases';
 import { WORD_PROVIDER, WORD_SEARCH_INTERN } from '../../../lib/word-provider';
 import { fillProvider } from '../../../lib/find-word';
 import LegalLayout from './LegalLayout.astro';
+import { READING } from '../../../lib/reading-flag';
+import { aiFor } from '../../../lib/ai';
 import { LEGAL_PROVIDER, LEGAL_COUNTRY } from '../../../lib/legal';
 const intern = WORD_SEARCH_INTERN.active;
 const wordActive = WORD_PROVIDER.active || intern;
 const wordNr = wordActive ? 1 : 0;
+const readNr = READING ? 1 : 0;
+const explain = aiFor('text-simplification');
+const named = (text: string) => text.replaceAll('{name}', explain.provider.name).replaceAll('{betreiber}', explain.provider.betreiber);
 interface Props { language: Language }
 ---
 
@@ -122,8 +127,18 @@ interface Props { language: Language }
     </section>
   )}
 
+  {READING && (
+    <section aria-labelledby="ds-fr-lire">
+      <h2 id="ds-fr-lire">{5 + wordNr}. Lire</h2>
+      <p>La fonction « Lire » n’existe que dans le navigateur. L’application reconnaît le texte d’une photo sur votre appareil. Pour cela, elle charge une fois des fichiers depuis le serveur de Tap for Words. La photo et le texte ne sont ni envoyés ni conservés : quand vous quittez « Lire », ils disparaissent.</p>
+      {explain.active && <p>{named('C’est seulement si vous touchez « Expliquer plus simplement » que l’application copie le texte dans le presse-papiers de votre appareil et ouvre le service externe {name} ({betreiber}). Le texte reste dans le presse-papiers jusqu’à ce que vous copiiez autre chose. {betreiber} ne le reçoit que lorsque vous le collez dans {name}. Tap for Words ne reçoit pas la réponse.')}</p>}
+      {explain.active && <p>Merci de ne pas y coller de textes que personne d’autre ne doit lire. Le traitement par le prestataire externe est soumis à sa politique de confidentialité.</p>}
+      {explain.active && <p><a href={explain.provider.privacy} target="_blank" rel="noopener noreferrer">{named('Confidentialité chez {betreiber}')}</a></p>}
+    </section>
+  )}
+
   <section aria-labelledby="ds-fr-applications">
-    <h2 id="ds-fr-applications">{5 + wordNr}. Applications pour iPhone, iPad et Android</h2>
+    <h2 id="ds-fr-applications">{5 + wordNr + readNr}. Applications pour iPhone, iPad et Android</h2>
     <p>Cette section concerne uniquement les versions sous forme d’application, et non l’utilisation dans le navigateur. Elles ne sont pas encore disponibles dans les boutiques d’applications.</p>
     <p>Les applications contiennent tous les contenus et fonctionnent sans Internet. Elles n’envoient aucune statistique d’utilisation.</p>
     <p>Vos phrases, photos, enregistrements de voix, votre carte d’aphasie et vos réglages sont enregistrés sur l’appareil, avec en plus une copie de récupération dans la zone protégée de l’application. Si vous utilisez la sauvegarde de votre système, cette copie peut en faire partie : sur iPhone et iPad dans la sauvegarde de l’appareil, sur Android dans la sauvegarde Google uniquement avec un chiffrement de bout en bout, ainsi que lors d’un transfert direct vers un nouvel appareil. Nous n’y avons pas accès.</p>
@@ -131,7 +146,7 @@ interface Props { language: Language }
   </section>
 
   <section aria-labelledby="ds-fr-contact">
-    <h2 id="ds-fr-contact">{6 + wordNr}. Contact et formulaire de retour</h2>
+    <h2 id="ds-fr-contact">{6 + wordNr + readNr}. Contact et formulaire de retour</h2>
     <p>
       Lorsque vous nous contactez par le <a href="/fr/help/feedback/">formulaire de retour</a> ou par courriel, nous traitons les informations fournies (type de retour, message, nom et adresse électronique facultatifs, dernière page de l’application consultée) uniquement pour traiter votre demande et y donner suite. Les messages envoyés par le formulaire sont transmis à l’exploitant par le service d’envoi de courriels de Cloudflare. Pour bloquer le spam automatisé, Cloudflare Turnstile vérifie que l’envoi provient d’une personne. Un script de Cloudflare n’est chargé que lorsque vous utilisez le formulaire ; il traite des données techniques telles que l’adresse IP et les caractéristiques du navigateur (art. 6, par. 1, point f, du RGPD).
     </p>
@@ -141,7 +156,7 @@ interface Props { language: Language }
   </section>
 
   <section aria-labelledby="ds-fr-droits">
-    <h2 id="ds-fr-droits">{7 + wordNr}. Vos droits</h2>
+    <h2 id="ds-fr-droits">{7 + wordNr + readNr}. Vos droits</h2>
     <p>
       En vertu du RGPD, vous disposez d’un droit d’accès (art. 15), de rectification (art. 16), d’effacement (art. 17), de limitation du traitement (art. 18), de portabilité (art. 20) et d’opposition (art. 21).
     </p>

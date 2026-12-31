@@ -8,6 +8,7 @@ import { DEFAULT_START_IDS } from '../library';
 import { sentenceUid } from '../order';
 import { appContent } from '../app';
 import { DRAW_TEXTS } from '../draw-texts';
+import { readLabel } from '../reading-texts';
 
 vi.mock('../client/turnstile', () => ({ botProtection: () => async () => {} }));
 
@@ -224,13 +225,13 @@ describe.skipIf(!existsSync(page))('Board: follow-up in the DOM', () => {
   });
 
   describe('header and bar of the board', () => {
-    it('shows name, aphasia card and the way to the topics at the top, and write, settings and draw at the bottom', () => {
+    it('shows name, aphasia card and the way to the topics at the top, and write, draw, read and settings at the bottom', () => {
       start();
       expect(q('.app-bar').querySelectorAll(':is(a, button):not([hidden])')).toHaveLength(2);
       expect(q('.app-bar .app-title').textContent!.trim()).toBe(f.name);
       expect(q('.app-bar .app-idcard-banner').textContent!.trim()).toBe(f.boardPage.cardShort);
-      const bar = [...q('[data-app-actions]').children].map((e) => e.textContent!.trim());
-      expect(bar).toEqual([DRAW_TEXTS.de.schreiben, f.tabs.hilfe, DRAW_TEXTS.de.zeichnen]);
+      const bar = [...q('[data-app-actions]').querySelectorAll('a')].map((e) => e.textContent!.trim());
+      expect(bar).toEqual([DRAW_TEXTS.de.schreiben, DRAW_TEXTS.de.zeichnen, readLabel('de'), f.tabs.hilfe]);
       const boards = q('.app-bar [data-app-boards-link]');
       expect(boards.getAttribute('href')).toBe('/de/boards/');
       expect(boards.textContent!.trim()).toBe('Themen');

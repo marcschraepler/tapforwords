@@ -4,10 +4,15 @@ import { WORD_PROVIDER, WORD_SEARCH_INTERN } from '../../../lib/word-provider';
 import { fillProvider } from '../../../lib/find-word';
 import { appContent } from '../../../lib/app';
 import LegalLayout from './LegalLayout.astro';
+import { READING } from '../../../lib/reading-flag';
+import { aiFor } from '../../../lib/ai';
 import { LEGAL_PROVIDER, LEGAL_COUNTRY } from '../../../lib/legal';
 const intern = WORD_SEARCH_INTERN.active;
 const wordActive = WORD_PROVIDER.active || intern;
 const wordNr = wordActive ? 1 : 0;
+const readNr = READING ? 1 : 0;
+const explain = aiFor('text-simplification');
+const named = (text: string) => text.replaceAll('{name}', explain.provider.name).replaceAll('{betreiber}', explain.provider.betreiber);
 interface Props { language: Language }
 /** Also shown inside the apps of the languages without a text of their own: links stay in that app. */
 const links = { feedback: appContent(Astro.props.language).pfade.rueckmeldung };
@@ -125,8 +130,18 @@ const links = { feedback: appContent(Astro.props.language).pfade.rueckmeldung };
     </section>
   )}
 
+  {READING && (
+    <section aria-labelledby="ds-en-read">
+      <h2 id="ds-en-read">{5 + wordNr}. Read</h2>
+      <p>“Read” exists only in the browser. The app recognises the text of a photo on your device. For this it loads files once from the server of Tap for Words. Photo and text are neither sent nor stored: when you leave “Read”, they are gone.</p>
+      {explain.active && <p>{named('Only when you tap “Explain more simply” does the app copy the text to the clipboard of your device and open the external service {name} by {betreiber}. The text stays in the clipboard until you copy something else. {betreiber} receives it only when you paste it into {name}. Tap for Words does not receive the answer.')}</p>}
+      {explain.active && <p>Please do not paste texts there that nobody else should read. Processing by the external provider is subject to its privacy policy.</p>}
+      {explain.active && <p><a href={explain.provider.privacy} target="_blank" rel="noopener noreferrer">{named('Privacy at {betreiber}')}</a></p>}
+    </section>
+  )}
+
   <section aria-labelledby="ds-en-apps">
-    <h2 id="ds-en-apps">{5 + wordNr}. Apps for iPhone, iPad and Android</h2>
+    <h2 id="ds-en-apps">{5 + wordNr + readNr}. Apps for iPhone, iPad and Android</h2>
     <p>This section applies only to the separate app versions, not to use in the browser. They are not yet available in the app stores.</p>
     <p>The apps contain all content and work without internet. They send no usage statistics.</p>
     <p>Your own phrases, photos, voice recordings, aphasia card and settings are stored on your device, plus a recovery copy in the app’s protected area. If you use your system’s device backup, this copy may be part of it: on iPhone and iPad in the device backup, on Android in the Google backup only with end-to-end encryption, and when you transfer directly to a new device. We have no access to it.</p>
@@ -134,7 +149,7 @@ const links = { feedback: appContent(Astro.props.language).pfade.rueckmeldung };
   </section>
 
   <section aria-labelledby="ds-en-contact">
-    <h2 id="ds-en-contact">{6 + wordNr}. Contact and feedback form</h2>
+    <h2 id="ds-en-contact">{6 + wordNr + readNr}. Contact and feedback form</h2>
     <p>
       When you contact us via the <a href={links.feedback}>feedback form</a> or by email, we process the information you provide (such as feedback type, message, optional name and email address, and the path of the last visited app page) solely to handle your inquiry and any follow-up questions. Messages sent via the form are delivered to the operator by Cloudflare's email sending service. To block automated spam, Cloudflare Turnstile checks that the submission comes from a person. A Cloudflare script is loaded only when you use the form; it processes technical data such as your IP address and browser characteristics (Art. 6(1)(f) GDPR).
     </p>
@@ -144,7 +159,7 @@ const links = { feedback: appContent(Astro.props.language).pfade.rueckmeldung };
   </section>
 
   <section aria-labelledby="ds-en-rights">
-    <h2 id="ds-en-rights">{7 + wordNr}. Your rights</h2>
+    <h2 id="ds-en-rights">{7 + wordNr + readNr}. Your rights</h2>
     <p>
       Under the GDPR, you have the right to access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20), and objection (Art. 21 GDPR).
     </p>

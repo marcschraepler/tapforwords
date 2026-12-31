@@ -1,9 +1,9 @@
 ---
-/** Help topic of the experiment “Lesen” / “Read”; built like the other topics (TopicPage.astro), but only with the flag. */
+/** Help topic of “Lesen” / “Read”; built like the other topics (TopicPage.astro), but only in the web build. */
 import ArticlePage from './ArticlePage.astro';
 import { appContent, type Language } from '../../lib/app';
 import { pageTitle } from '../../lib/bases';
-import { readingPaths } from '../../lib/reading-experiment';
+import { readingPaths } from '../../lib/reading-flag';
 import { readingTexts } from '../../lib/reading-texts';
 
 interface Props { language: Language }
@@ -21,7 +21,6 @@ const r = readingTexts(language);
   heading={r.read}
   intro={r.intro}
   backHref={f.pfade.anleitung}
-  noindex
 >
   {r.help.map((a) => (
     <>

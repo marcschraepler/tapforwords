@@ -1,7 +1,6 @@
 # build output
 dist/
 dist-native/
-dist-read/
 dist-partners/
 
 # Signing keys never belong in the repository

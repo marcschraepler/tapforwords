@@ -610,18 +610,25 @@ for (const [width, height, font] of [[320, 568, 16], [375, 812, 16], [390, 844, 
   });
 
 for (const [width, height] of [[320, 568], [390, 844], [768, 1024]])
-  test(`${width}×${height}: writing and drawing keep to the outer edges of the tiles, the settings lie between them`, async ({ page }) => {
+  test(`${width}×${height}: writing and the settings keep to the outer edges, drawing and reading lie between them`, async ({ page }) => {
     await page.setViewportSize({ width: width, height: height });
     for (const path of ['/de/', '/', '/fr/', '/pl/']) {
       await page.goto(path);
       const edges = (s: string) => page.locator(s).evaluateAll((l) => l.filter((e) => (e as HTMLElement).offsetParent).slice(0, 2).flatMap((e) => [e.getBoundingClientRect().left, e.getBoundingClientRect().right].map(Math.round)));
       const tiles = await edges('[data-app-start] .app-tile');
-      const [writeLeft, writeRight] = await edges('[data-app-write-link]');
-      const [gearLeft, gearRight] = await edges('.app-dock [data-app-settings-link]');
+      const [writeLeft] = await edges('[data-app-write-link]');
+      const [, gearRight] = await edges('.app-dock [data-app-settings-link]');
       const [drawLeft, drawRight] = await edges('[data-app-draw-link]');
-      expect([writeLeft, drawRight], path).toEqual([tiles[0], tiles[3]]);
-      expect(gearLeft, path).toBeGreaterThanOrEqual(writeRight!);
-      expect(gearRight, path).toBeLessThanOrEqual(drawLeft!);
+      const [readLeft, readRight] = await edges('[data-app-read-link]');
+      // On a phone the four words reach nearer to the edges than the tiles, by the same amount on both sides.
+      if (width < 600) {
+        expect(writeLeft, path).toBeLessThanOrEqual(tiles[0]!);
+        expect(Math.abs(tiles[0]! - writeLeft! - (gearRight! - tiles[3]!)), path).toBeLessThanOrEqual(1);
+      } else expect([writeLeft, gearRight], path).toEqual([tiles[0], tiles[3]]);
+      for (const edge of [drawLeft, drawRight, readLeft, readRight]) {
+        expect(edge, path).toBeGreaterThanOrEqual(writeLeft!);
+        expect(edge, path).toBeLessThanOrEqual(gearRight!);
+      }
       const gear = (await page.locator('.app-dock [data-app-settings-link]').boundingBox())!;
       expect(Math.min(gear.width, gear.height), path).toBeGreaterThanOrEqual(48);
     }

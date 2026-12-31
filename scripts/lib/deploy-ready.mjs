@@ -27,16 +27,11 @@ export function missingInBuild(dist, voices) {
 }
 
 /**
- * Preview experiments found in a build. They are switched on by an environment variable at build time, so a shell that
- * still carries the variable would put them into a release unnoticed.
+ * “Read” in a build for the stores, where it must not be: its text recognition needs WASM files, which the package check
+ * forbids (docs/reading.md).
  * @param {string} dist folder of the build
  * @returns {string[]}
  */
-export function experimentsInBuild(dist) {
-  const problems = [];
-  const file = join(dist, 'build.json');
-  const named = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')).experiments ?? []) : [];
-  for (const name of named) problems.push(`the build contains the preview experiment "${name}"`);
-  if (!named.includes('reading') && existsSync(join(dist, 'read', 'index.html'))) problems.push('the build contains the pages of the preview experiment "reading"');
-  return problems;
+export function readingInBuild(dist) {
+  return ['read/index.html', 'read-models'].filter((name) => existsSync(join(dist, name))).map((name) => `the build contains “Read” (${name})`);
 }

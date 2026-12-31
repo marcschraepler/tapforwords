@@ -1,13 +1,13 @@
 ---
 /**
- * Experiment “Lesen” / “Read” (src/lib/reading-experiment.ts): a foreign text from a photo or from the clipboard, shown large
+ * “Lesen” / “Read” (src/lib/reading-flag.ts): a foreign text from a photo or from the clipboard, shown large
  * in paragraphs and read aloud piece by piece. One page with four views; photo and text only live in this page (docs/reading.md).
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import { appContent, LANGUAGES, type Language } from '../../lib/app';
 import { APP_NAMES, languageTag, pageTitle } from '../../lib/bases';
-import { readingPaths } from '../../lib/reading-experiment';
+import { readingPaths } from '../../lib/reading-flag';
 import { readingTexts } from '../../lib/reading-texts';
 import { aiFor } from '../../lib/ai';
 
@@ -44,7 +44,6 @@ const client = {
   heading={r.read}
   backHref={f.pfade.tafel}
   vonTafeln
-  noindex
 >
   <div class="app-read" data-app-read data-view="start" data-app-read-texts={JSON.stringify(client)}>
     <section class="app-read-view" data-app-read-start>

@@ -36,12 +36,14 @@ Binding (Marc, 30.12.2026). One concept has one name and one symbol, in the navi
 | Prepared selection of topics | Vorlage | Template | – |
 | Public, printable boards | Kommunikationstafeln | Communication boards | – |
 | Aphasia card | Aphasie-Ausweis | Aphasia card | `ph:identification-card-bold` |
+| A foreign text from a photo, shown large and read aloud | Lesen | Read | `ph:scan-bold` |
 
 - Navigation and settings use the same vocabulary. The settings add “Meine/My” because they personalize.
 - The same destination has the same symbol everywhere, and one symbol never stands for two destinations.
 - “Mehr Wörter” / “More words” is no longer a navigation term. “Meine Kacheln”, “Meine Tafel”, “Themenbereiche” and “Kommunikationssets” are not used in the interface either.
 - “Tafeln drucken” / “Print boards” stays the name of the entry that holds “Startseite drucken” and the public boards.
 - Public communication boards stay technically separate from personal topics.
+- “Lesen” / “Read” is the fourth entry of the bar in the web app: Schreiben, Zeichnen, Lesen, Einstellungen (Marc, 31.12.2026). Its names in all 13 languages stand in `src/lib/reading-texts.ts`. The apps for the stores do not have it (`docs/reading.md`).
 - New synonyms and changes to approved names need Marc's approval first.
 
 ## Settings information architecture
