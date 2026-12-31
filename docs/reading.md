@@ -5,8 +5,8 @@ apps. Marc decides after trying it on devices whether and how it goes on.
 
 “Read” lets a person photograph a text, choose a photo or paste a text. The app shows the text large, in paragraphs, and
 reads single paragraphs or all of it aloud with the voice of the app. The original photo can be looked at, the text can be
-corrected, and “Einfacher erklären” hands the text to ChatGPT, only on an explicit tap. Text is never changed, translated
-or summarised by the app.
+corrected, and “Einfacher erklären” copies the text and opens the service chosen in `src/lib/ai.ts` (today ChatGPT), only on
+an explicit tap. Text is never changed, translated or summarised by the app.
 
 ## 1. Isolation
 
@@ -45,7 +45,8 @@ The experiment pages are not counted by the statistics: their paths are not in t
 | File | Purpose |
 |---|---|
 | `src/lib/reading.ts` | Pure functions: paragraphs from typed text and from recognised lines, pieces for the voice |
-| `src/lib/reading-texts.ts` | All texts in 13 languages, the help page and the request for ChatGPT |
+| `src/lib/reading-texts.ts` | All texts in 13 languages, the help page and the request for “Einfacher erklären” |
+| `src/lib/ai.ts` | Which service explains, by which way, under which privacy rule (`docs/ai-providers.md`) |
 | `src/components/app/ReadPage.astro`, `ReadHelpPage.astro` | The page and its help page |
 | `src/lib/client/read.ts` | The page's behaviour: views, photo, speech, correction, hand-over, back steps |
 | `src/lib/client/read-ocr.ts` | Fetches and keeps the recognition files, runs one worker per picture |
@@ -144,11 +145,26 @@ within a line; names, numbers, prices, dates, times and negations stay as recogn
 ## 5. Reading aloud and explaining
 
 - Speech uses `speak()` of the app with the language of the text, sentence by sentence (pieces of at most 220 characters).
-  Nothing is read without a tap. The paragraph being read is marked; a second tap stops.
-- A language without a voice on the device: the text stays, the listen buttons go, a note says why.
-- “Einfacher erklären” opens a sheet that says what will happen. Its button is a real link to `https://chatgpt.com/`;
-  the same tap copies the request and the text. Nothing is put into the address, and the answer does not come back into
-  the app. The request is written in the language of the text and asks to keep names, numbers, dates, times and negations.
+  Nothing is read without a tap.
+- A paragraph is its own button, like a tile: a tap anywhere on it reads it, a second tap stops. The symbol at its start
+  says so; the words “Vorlesen” and “Stopp” are there for screen readers. A button of its own under every paragraph took
+  about a fifth of the screen (first version, 31.12.2026).
+- “Alles vorlesen” is a bar across the screen that stays at the lower edge while the text scrolls and stands in its place
+  after the last paragraph. The text ends above it; the first version floated over the text and covered half a line.
+  While everything is read, the paragraph being read shows “stop” too: a tap on it ends the reading.
+  On a screen lower than 30 rem (a phone held sideways, very large text) the bar is not fixed: it would leave a few
+  lines for the text.
+- A language without a voice on the device: the text stays, the symbols and the bar go, a note says why.
+- “Einfacher erklären” is one tap (Marc, 31.12.2026: as few actions as possible). The control is a real link to the
+  service's own page; the same tap copies the request and the text, a line below the control says so and names the
+  service, and a status line confirms the copy. The first version asked on a sheet first: two taps, and three sentences
+  to read. Privacy is the same, because the tap itself sends nothing: the text reaches the service only when the person
+  pastes it there. Nothing is put into the address, and the answer does not come back into the app.
+- The request is written in the language of the text and asks to keep names, numbers, dates, times and negations.
+- Service, operator and privacy notice in every text come from `src/lib/ai.ts`. Without a service for this use
+  (`active: false`) the control and its section of the help are absent and the rest works.
+- Not possible from a web page without the text in an address, a clipboard or a backend of our own: handing the text
+  straight into the service. Ways to fewer actions that were looked at and not built: `docs/ai-providers.md`, section 6.
 
 ## 6. The bar with four entries
 
@@ -165,15 +181,33 @@ everywhere else. `e2e/read/dock.e2e.ts` checks order, one line per word, 17 px a
 ## 7. Editorial surfaces
 
 Behind the flag: the help page “Lesen” with its row in the help overview, and one sentence in the desktop column.
-Unchanged on purpose: About, For professionals, the privacy pages, the landing pages and the help for “Schreiben”.
+Unchanged on purpose: About, For professionals, the landing pages and the help for “Schreiben”. The privacy pages say
+nothing about “Lesen” yet: they are legal text of the released app, and the wording below is a proposal for Marc.
+Until then the help page “Lesen” carries what happens to photo and text (“Internet und Ihre Daten”).
+
+Proposal for the privacy pages, as a section after the word search (the names come from `src/lib/ai.ts`):
+
+- de: „Lesen: Die App erkennt den Text eines Fotos auf Ihrem Gerät. Dafür lädt sie einmal Dateien vom Server von Tap for
+  Words. Foto und Text werden nicht gesendet und nicht gespeichert. Nur wenn Sie auf „Einfacher erklären“ tippen, kopiert
+  die App den Text und öffnet {anbieter}. Erst wenn Sie den Text dort einfügen, erhält ihn {betreiber}.“
+- en: “Read: The app recognises the text of a photo on your device. For this it loads files once from the server of Tap
+  for Words. Photo and text are neither sent nor stored. Only when you tap “Explain more simply” does the app copy the
+  text and open {anbieter}. {betreiber} receives the text only when you paste it there.”
+- fr: « Lire : l’application reconnaît le texte d’une photo sur votre appareil. Pour cela, elle charge une fois des
+  fichiers depuis le serveur de Tap for Words. La photo et le texte ne sont ni envoyés ni conservés. C’est seulement si
+  vous touchez « Expliquer plus simplement » que l’application copie le texte et ouvre {anbieter}. {betreiber} ne reçoit
+  le texte que lorsque vous le collez là-bas. »
 
 ## 8. Tests
 
-- `npm run build:read`, then `npm run test:e2e:read`: 46 browser tests (bar, typed text, speech, correction, hand-over,
+- `npm run build:read`, then `npm run test:e2e:read`: 50 browser tests (bar, typed text, speech, correction, hand-over,
   privacy, and the real recognition on seven synthetic pictures including offline, cancelling, a damaged download and a
   failed first download).
-- `npm run test`: `reading.test.ts` (structure, speech pieces, texts of all 13 languages) and
-  `reading-isolation.test.ts`.
+- `npm run test`: `reading.test.ts` (structure, speech pieces, texts of all 13 languages), `reading-isolation.test.ts`,
+  `reading-without-ai.test.ts` (the help without a service), `ai.test.ts` (services, ways, privacy rules) and
+  `ai-eval.test.ts` (the tasks for comparing services).
+- “Einfacher erklären” can appear where “Fertig” was a moment ago. The app ignores a tap on another control at the same
+  spot for a second (`src/lib/client/stray-tap.ts`), so the tests wait that long before they tap it.
 - `npm run verify` and CI build the test variant and run its browser tests. CI keeps the models in a cache.
 - The test browser does not ask the service worker for a worker's script, unlike the browsers people use. The offline
   test hands the stored script over itself; everything else in it is real.
@@ -194,8 +228,8 @@ recognition without internet in Safari and Chrome on a phone, real letters with 
 
 1. Device tests from section 9, and feedback from people with aphasia and therapists.
 2. Marc's decision on the bar: order, four entries, and whether “Lesen” replaces or joins an entry.
-3. Privacy pages (de, fr and the others): local recognition, the model download from the app's own server, the hand-over
-   to ChatGPT.
+3. Privacy pages (de, en, fr): local recognition, the model download from the app's own server, the hand-over. A
+   proposal stands in section 7.
 4. Glossary entry and symbol for “Lesen” in `AGENTS.md` and `src/lib/terms.ts`.
 5. Move the pages into `PAGE_KEYS`/`pfade`, remove the flag, add the pages to the statistics allow-list, the sitemap
    rules and the offline list for good.
@@ -206,7 +240,8 @@ recognition without internet in Safari and Chrome on a phone, real letters with 
 
 ## 11. Deliberately not built
 
-- No translation, no summary, no own AI explanation, no API or backend.
+- No translation, no summary, no own AI explanation, no API or backend. What an explanation inside the app would need:
+  `docs/ai-providers.md`.
 - No correction of recognised words by a dictionary: it could turn a wrong number into a plausible one.
 - No history of read texts and no saving.
 - No automatic reading, no automatic language detection.

@@ -11,12 +11,13 @@ test('typed text is shown in paragraphs, unchanged', async ({ page }) => {
   await expect(page.locator('[data-app-read-unsure]')).toBeHidden();
 });
 
-test('nothing is read aloud before a tap; one paragraph is read on its button', async ({ page }) => {
+test('nothing is read aloud before a tap; a tap on a paragraph reads it', async ({ page }) => {
   await typed(page);
   await page.waitForTimeout(600);
   expect(await spoken(page)).toEqual([]);
   const second = page.locator('.app-read-paragraph').nth(1);
-  await second.locator('[data-app-read-say]').click();
+  await expect(second.getByRole('button')).toHaveAccessibleName('Liebe Frau Beispiel, wir treffen uns am 14. März um 14 Uhr. Vorlesen');
+  await second.locator('[data-app-read-words]').click();
   await expect.poll(() => spoken(page)).toEqual(['Liebe Frau Beispiel,', 'wir treffen uns am 14. März um 14 Uhr.']);
   await expect(second).toHaveAttribute('data-speaking', 'false');
   await second.locator('[data-app-read-say]').click();
@@ -131,14 +132,20 @@ test('a language without a voice on the device: the text stays readable and says
   await page.locator('[data-app-read-language]').selectOption('tr');
   await expect(page.locator('[data-app-read-voice]')).toHaveText('Ihr Gerät hat keine Stimme für diese Sprache. Sie können den Text lesen.');
   await expect(page.locator('[data-app-read-all]')).toBeHidden();
-  await expect(page.locator('[data-app-read-say]').first()).toBeHidden();
+  await expect(page.locator('.app-read-symbol').first()).toBeHidden();
+  await page.locator('[data-app-read-words]').first().click();
+  await page.waitForTimeout(300);
+  expect(await spoken(page)).toEqual([]);
   await expect(page.locator('[data-app-read-text]')).toHaveAttribute('lang', 'tr');
   expect(await paragraphs(page)).toHaveLength(3);
   await page.locator('[data-app-read-language]').selectOption('de');
   await expect(page.locator('[data-app-read-all]')).toBeVisible();
 });
 
-test('“Einfacher erklären” sends nothing by itself: the tap copies the request and opens ChatGPT without the text in the address', async ({ page, context }) => {
+/** “Einfacher erklären” can appear where “Fertig” was: the app ignores a tap there for a second (src/lib/client/stray-tap.ts), so a tap arriving twice opens nothing. */
+const settled = (page: import('@playwright/test').Page) => page.waitForTimeout(1100);
+
+test('“Einfacher erklären” takes one tap: it copies the request and opens ChatGPT without the text in the address', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const outside: string[] = [];
   const sent: string[] = [];
@@ -148,24 +155,24 @@ test('“Einfacher erklären” sends nothing by itself: the tap copies the requ
     if (!request.url().startsWith('http://localhost') && request.url() !== 'https://stats.msvg.eu/script.js') outside.push(request.url());
   });
   await typed(page);
-  await page.locator('[data-app-read-explain]').click();
-  const sheet = page.locator('[data-app-read-explain-sheet]');
-  await expect(sheet).toBeVisible();
-  await expect(sheet).toContainText('Der Text geht dann an ChatGPT von OpenAI.');
-  await expect(sheet).toContainText('ChatGPT kann Fehler machen.');
-  expect(outside).toEqual([]);
-  expect(await page.evaluate(() => navigator.clipboard.readText())).not.toContain('Beispiel');
-
-  const go = page.locator('[data-app-read-explain-go]');
+  await settled(page);
+  const go = page.locator('[data-app-read-explain]');
   await expect(go).toHaveAttribute('href', 'https://chatgpt.com/');
   await expect(go).toHaveAttribute('target', '_blank');
   await expect(go).toHaveAttribute('rel', 'noopener noreferrer');
+  // What the tap does stands below it, and names the service.
+  await expect(go).toHaveAccessibleDescription('Kopiert den Text und öffnet ChatGPT. Dort einfügen und senden.');
+  await expect(page.locator('#app-read-explain-hint')).toBeVisible();
+  expect(outside).toEqual([]);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).not.toContain('Beispiel');
+
   const [opened] = await Promise.all([context.waitForEvent('page'), go.click()]);
   await expect(page.locator('[data-app-read-explain-note]')).toHaveText('Der Text ist kopiert. Fügen Sie ihn in ChatGPT ein.');
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied.startsWith('Erkläre mir den folgenden Text in einfacher Sprache.')).toBe(true);
   expect(copied).toContain('Verändere keine Namen, Zahlen, Preise, Daten, Uhrzeiten oder Verneinungen.');
   expect(copied.endsWith(`"""\n${LETTER}\n"""`)).toBe(true);
+  // Nothing but the empty page of the service was asked for: the text reaches it only when the person pastes it there.
   expect(outside).toEqual(['https://chatgpt.com/']);
   for (const word of ['Beispiel', 'Geschenke', 'Einladung']) expect(sent.join('\n')).not.toContain(word);
   await opened.close();
@@ -175,32 +182,73 @@ test('the request is written in the language of the text', async ({ page, contex
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await typed(page, 'The surgery is closed on Friday.');
   await page.locator('[data-app-read-language]').selectOption('en');
-  await page.locator('[data-app-read-explain]').click();
-  const [opened] = await Promise.all([context.waitForEvent('page'), page.locator('[data-app-read-explain-go]').click()]);
+  await settled(page);
+  const [opened] = await Promise.all([context.waitForEvent('page'), page.locator('[data-app-read-explain]').click()]);
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('Answer in English.');
   await opened.close();
 });
 
 test('without internet the explanation says so and opens nothing', async ({ page, context }) => {
   await typed(page);
-  await page.locator('[data-app-read-explain]').click();
+  await settled(page);
   await context.setOffline(true);
   let opened = 0;
   context.on('page', () => opened++);
-  await page.locator('[data-app-read-explain-go]').click();
+  await page.locator('[data-app-read-explain]').click();
   await expect(page.locator('[data-app-read-explain-note]')).toHaveText('Dafür brauchen Sie Internet.');
   expect(opened).toBe(0);
 });
 
-test('closing the explanation returns to the text', async ({ page }) => {
+test('while everything is read, a tap on the paragraph being read stops', async ({ page }) => {
   await typed(page);
-  await page.locator('[data-app-read-explain]').click();
-  await page.waitForTimeout(700);
-  await page.locator('[data-app-read-explain-close]').click();
-  await expect(page.locator('[data-app-read-explain-sheet]')).toBeHidden();
-  expect(await view(page)).toBe('text');
-  expect(await paragraphs(page)).toHaveLength(3);
+  await page.locator('[data-app-read-all]').click();
+  const current = page.locator('.app-read-paragraph[data-speaking="true"]');
+  await expect(current).toHaveCount(1);
+  await expect(current.locator('[data-app-read-say]')).toHaveAttribute('data-stop', 'true');
+  // A second tap counts only after the pause that protects against a trembling finger.
+  await page.waitForTimeout(900);
+  await current.locator('[data-app-read-words]').click();
+  await expect(page.locator('.app-read-paragraph[data-speaking="true"]')).toHaveCount(0);
+  await expect(page.locator('[data-app-read-all]')).toHaveAttribute('data-stop', 'false');
 });
+
+test('“Alles vorlesen” is a bar below the text and covers no paragraph at the end', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  await typed(page);
+  const found = await page.evaluate(() => {
+    const bar = document.querySelector<HTMLElement>('.app-read-all')!.getBoundingClientRect();
+    return { left: Math.round(bar.left), right: Math.round(bar.right), width: document.documentElement.clientWidth, background: getComputedStyle(document.querySelector('.app-read-all')!).backgroundColor };
+  });
+  expect(found.left).toBe(0);
+  // The test browser draws a scroll bar beside the page; a phone does not.
+  expect(found.right).toBeGreaterThanOrEqual(found.width - 16);
+  expect(found.background).not.toBe('rgba(0, 0, 0, 0)');
+  await page.locator('[data-app-read-change]').scrollIntoViewIfNeeded();
+  const last = await page.locator('.app-read-paragraph').last().boundingBox();
+  const bar = await page.locator('.app-read-all').boundingBox();
+  expect(last!.y + last!.height).toBeLessThanOrEqual(bar!.y + 1);
+});
+
+for (const path of ['/de/read/', '/uk/read/', '/ru/read/']) {
+  test(`${path}: at 320 px and 200 % text nothing is wider than the screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.addInitScript(() => {
+      const style = document.createElement('style');
+      style.textContent = 'html{font-size:200% !important}';
+      const add = (): unknown => (document.documentElement ? document.documentElement.appendChild(style) : setTimeout(add, 0));
+      add();
+    });
+    await typed(page, LETTER, path);
+    const wide = await page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      return [...document.querySelectorAll('[data-app-read] *')]
+        .filter((e) => e.getClientRects().length > 0 && !e.closest('.sr-only') && e.getBoundingClientRect().right > width + 1)
+        .map((e) => e.tagName + '.' + e.getAttribute('class'));
+    });
+    expect(wide).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+}
 
 test('the help has a page “Lesen”, reached from the guide and back', async ({ page }) => {
   await page.goto('/de/help/guide/');

@@ -140,9 +140,9 @@ Navigation bar, tab bar and sheet background are opaque without glass effect; th
 
 **Purpose:** Anyone who is missing a word describes it under „Worte“ (Words) (`#wort-finden`, second tool tile next to „Schreiben“ (Write), both light blue like the aphasia card, above the list) and with one tap opens an external AI service that suggests at most three words. No function of the speech aid depends on it.
 
-**Configuration:** `src/lib/word-provider.ts` is the single source for activation, provider name, operator, privacy URL and the construction of the target URL. All texts carry the placeholders `{anbieter}` and `{betreiber}`; the prompt per language is in `texts/*` (`schreibseite.wortFinden.prompt`), the pure logic in `src/lib/find-word.ts`.
+**Configuration:** `src/lib/ai.ts` is the single source for activation, provider name, operator, privacy URL and the construction of the target URL, for “Wort finden” and for every other AI use (`docs/ai-providers.md`, since 31.12.2026). `src/lib/word-provider.ts` hands the same values to the pages of “Wort finden” and defines nothing. All texts carry the placeholders `{anbieter}` and `{betreiber}`; the prompt per language is in `texts/*` (`schreibseite.wortFinden.prompt`), the pure logic in `src/lib/find-word.ts`.
 
-**Switching providers:** change `name`, `betreiber`, `datenschutz` and `urlCreate()`. **Switching off:** `aktiv: false`; entry point, sub-view, help page, settings entry, all mentions (guide, About, Research) and the privacy section are dropped, `#wort-finden` shows the sentence list. Both take effect only after a new build and release (no remote switch).
+**Switching providers:** add the service to `AI_PROVIDERS` and name it in `AI_CHOICE['word-finding']` (`docs/ai-providers.md`, section 2). **Switching off:** `active: false` there; entry point, sub-view, help page, settings entry, all mentions (guide, About, Research) and the privacy section are dropped, `#wort-finden` shows the sentence list. Both take effect only after a new build and release (no remote switch).
 
 **Help page and mentions:** The help page `/help/find-word/` (`FindWordPage.astro`) is a subpage under *About Tap for Words* (title “Help with ‘Find a word’”: hints and the provider’s privacy link), not an expander. All new texts (page, guide, About, Research) are in `src/lib/word-pages.ts` in nine languages with the placeholder `{anbieter}`; the switch `WORD_FIND_ACTIVE` in `word-provider.ts` controls them together. Statistics: five events `sprechhilfe-wort-*`, see `docs/product-analytics.md`.
 
@@ -168,7 +168,7 @@ Navigation bar, tab bar and sheet background are opaque without glass effect; th
 
 **Server:** The prompt is created only there (`src/lib/word-prompt.ts`, a test keeps the templates identical to `schreibseite.wortFinden.prompt`). Order of checks: switch (404), origin (403), body up to 2 KB, JSON, language, description (400), binding `AI` (503). Response `{woerter}` with `no-store`; model, quota and timeout errors yield 503 without content, the log contains only the error type. Description and words are never logged or passed to statistics.
 
-**Model:** `@cf/google/gemma-4-26b-a4b-it` via Workers AI (binding `AI` in `wrangler.jsonc`), with `chat_template_kwargs.enable_thinking: false`; without this switch the model spends all tokens on thinking steps and returns nothing. Model test of 15.12.2026 (10 invented descriptions per language, hit among the first three): de 9, en 9, fr 9, es 9, it 9, nl 9, pt 9, pl 8, sv 7. Around 1.3 neurons per search, so roughly 7,500 searches per day within the free quota (10,000 neurons, reset 00:00 UTC), 1 to 2 s. Mistral Small 3.1 scored 8 in Swedish but costs three times as much. Keyword cases („Küche, Brot, heiß, braun“ (kitchen, bread, hot, brown)) failed with all models. Qwen3 30B has been shut down since 20.11.2026: Cloudflare removes models from the offering, so check the model regularly. The cases are in `scripts/word-search-model-test-cases.json`.
+**Model:** `@cf/google/gemma-4-26b-a4b-it` via Workers AI (binding `AI` in `wrangler.jsonc`), with `chat_template_kwargs.enable_thinking: false`; without this switch the model spends all tokens on thinking steps and returns nothing. Model test of 15.12.2026 (10 invented descriptions per language, hit among the first three): de 9, en 9, fr 9, es 9, it 9, nl 9, pt 9, pl 8, sv 7. Around 1.3 neurons per search, so roughly 7,500 searches per day within the free quota (10,000 neurons, reset 00:00 UTC), 1 to 2 s. Mistral Small 3.1 scored 8 in Swedish but costs three times as much. Keyword cases („Küche, Brot, heiß, braun“ (kitchen, bread, hot, brown)) failed with all models. Qwen3 30B has been shut down since 20.11.2026: Cloudflare removes models from the offering, so check the model regularly. The cases are in `evals/word-finding.json`.
 
 **Limits:** On the Free plan an empty quota ends in an error instead of a bill; on Workers Paid overage is billed (Marc's account: Paid until 27.12.2026, then Free if not renewed; estimate: around 0.0014 cents per search above the daily quota, so about $1.40 per 100,000 searches). The origin check can be forged. The model identifier ends in `-external` in the API; whether processing stays at Cloudflare is not documented. Processing in the EU is claimed nowhere.
 
@@ -179,7 +179,8 @@ Navigation bar, tab bar and sheet background are opaque without glass effect; th
 - [ ] Tested on iPhone and Android, also as installed app; check the storage location after the ChatGPT backlink (Safari and installed app presumably have separate storage on iOS)
 - [ ] Tried with at least one person with aphasia
 - [ ] Texts in `word-pages.ts` name the provider only as a placeholder; check whether they fit the internal search. Statistics: errors of the own service (service unreachable, no word) and the choice of a suggestion are not captured and would need to be added
-- [ ] `WORD_SEARCH_INTERN.aktiv` to `true`, deliberately adjust guard test (`find-word.test.ts`, „ist im Repo ausgeschaltet“ (is switched off in the repo)), build, `wrangler pages deploy`
+- [ ] `AI_CHOICE['word-finding']` in `src/lib/ai.ts` to `{ active: true, provider: 'workersAi', handover: 'api', fallback: { provider: 'chatgpt', handover: 'url' } }` (this sets `WORD_SEARCH_INTERN.active`), deliberately adjust the guard tests (`find-word.test.ts`, „ist im Repo ausgeschaltet“ (is switched off in the repo), and `ai.test.ts`), build, `wrangler pages deploy`
+- [ ] Workers plan is Free on the day of switching on, so that a used-up day ends in an error and not in a bill (`cost: 'free-allowance'` in `src/lib/ai.ts`)
 - [ ] `CHANGELOG.md` under `## [Unreleased]`, suggestion: German „**Neu:** Wort finden zeigt bis zu drei Wörter jetzt direkt in der App, ohne Wechsel zu einem anderen Dienst.“ / English „**New:** Find a word now shows up to three words right inside the app, with no switch to another service.“
 
 ## 14. Information Architecture: About vs. For Professionals (15.12.2026)
@@ -862,7 +863,9 @@ Ordered by Marc. For people who can say something more easily than spell it.
 
 Photograph, choose or paste a text, see it large and have it read aloud. Built behind a build flag for the preview only;
 production and the native apps contain nothing of it. Concept, isolation, the text recognition with its measurements and
-limits, the bar with four entries and what is open before production: `docs/reading.md`.
+limits, the bar with four entries and what is open before production: `docs/reading.md`. Services, ways and privacy
+rules for “Einfacher erklären” and “Wort finden”, the interfaces of phones and browsers and the evaluation set:
+`docs/ai-providers.md`.
 
 - The bar of the experiment has four entries in two pairs. Where one row is too narrow, the second pair moves below the
   first as a whole; letters and tap targets keep their size (“Word breaks”, section 43).

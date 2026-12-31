@@ -39,6 +39,7 @@
     "test:e2e": "playwright test --project=web",
     "test:e2e:native": "playwright test --project=native",
     "test:e2e:read": "playwright test --project=read",
+    "ai:eval": "node scripts/ai-eval.mjs",
     "native:web": "node scripts/native.mjs web",
     "native:sync": "node scripts/native.mjs sync",
     "native:ios": "cap open ios",

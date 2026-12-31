@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { aiFor } from '../ai';
 import { LANGUAGES } from '../bases';
 import { MAX_CHARS, levelLine, speechPieces, textOfInput, textOfLines, textOfParagraphs, type ReadLine } from '../reading';
 import { readingTexts } from '../reading-texts';
@@ -155,13 +156,15 @@ describe('Texts of “Read”', () => {
 
   it.each(LANGUAGES)('%s: every text is filled, and only the prompt keeps its place for the text', (language) => {
     const t = readingTexts(language);
-    const { prompt, help, explainSteps, ...plain } = t;
+    const { prompt, help, ...plain } = t;
     for (const [key, value] of Object.entries(plain)) {
       expect(value, key).toBeTruthy();
       expect(value, key).not.toMatch(/\{[a-zA-Z]+\}/);
     }
-    expect(explainSteps).toHaveLength(3);
-    expect(explainSteps.join(' ')).not.toMatch(/\{[a-zA-Z]+\}/);
+    // The service is named where the text leaves the app and, with its operator, in the help.
+    const service = aiFor('text-simplification').provider;
+    expect(t.explainHint).toContain(service.name);
+    expect(JSON.stringify(help)).toContain(service.betreiber);
     expect(prompt.split('{text}')).toHaveLength(2);
     expect(prompt).not.toMatch(PLACEHOLDER);
     expect(help.length).toBeGreaterThanOrEqual(3);

@@ -6,7 +6,6 @@ import { LANGUAGES, languageTag, type Language } from '../bases';
 import { speechPieces, textOfInput, textOfLines, textOfParagraphs, type ReadText } from '../reading';
 import { announce } from './announcement';
 import { historyGuard } from './history-guard';
-import { alignSheet, makeSheetClosable } from './sheet';
 import { copyText } from './share';
 import { shrink } from './shrink-image';
 import { SOUND_ERROR_EVENT, SPEAK_EVENT, canSpeakFreely, hasVoice, showPlayback, speak, speaksCurrent, stop, stopMeant, voicesState } from './speak';
@@ -70,9 +69,9 @@ export function readPage(appRoot: HTMLElement, signal: AbortSignal): void {
   const languageChoice = one<HTMLSelectElement>('language');
   const originalView = one<HTMLDialogElement>('original-view', appRoot);
   const originalImage = one<HTMLImageElement>('original-image', appRoot);
-  const sheet = one<HTMLDialogElement>('explain-sheet', appRoot);
-  const sheetNote = one('explain-note', appRoot);
-  const go = one<HTMLAnchorElement>('explain-go', appRoot);
+  // Absent when no service is chosen for “Einfacher erklären” (src/lib/ai.ts).
+  const explain = root.querySelector<HTMLAnchorElement>('[data-app-read-explain]');
+  const explainNote = root.querySelector<HTMLElement>('[data-app-read-explain-note]');
   const back = appRoot.querySelector<HTMLAnchorElement>('[data-app-back]');
 
   let view: View = 'start';
@@ -112,7 +111,7 @@ export function readPage(appRoot: HTMLElement, signal: AbortSignal): void {
       const mine = item === current;
       item.dataset.speaking = String(mine);
       const button = buttonOf(item);
-      if (mine && !whole) showPlayback(button);
+      if (mine) showPlayback(button);
       else button.dataset.stop = 'false';
     }
     if (speaking() && whole) showPlayback(all);
@@ -232,6 +231,7 @@ export function readPage(appRoot: HTMLElement, signal: AbortSignal): void {
     unsureNote.hidden = !fromPicture;
     cutNote.hidden = !text.cut;
     originalButton.hidden = !picture;
+    if (explainNote) explainNote.hidden = true;
     showVoice();
     show('text');
     announce(t.found);
@@ -303,7 +303,6 @@ export function readPage(appRoot: HTMLElement, signal: AbortSignal): void {
   /* Ways back: one step at a time, the visible link and the back gesture alike. */
   const stepBack = (): (() => void) | null => {
     if (originalView.open) return () => originalView.close();
-    if (sheet.open) return () => sheet.close();
     if (view === 'busy') return () => (attempt++, recognition?.abort(), show('start'));
     if (view === 'edit') return () => (paragraphs.length > 0 ? show('text') : show('start'));
     if (view === 'text') return () => (dropAll(), show('start'));
@@ -358,8 +357,9 @@ export function readPage(appRoot: HTMLElement, signal: AbortSignal): void {
     (e) => {
       const button = (e.target as Element).closest<HTMLElement>('[data-app-read-say]');
       const item = button?.closest<HTMLElement>('.app-read-paragraph');
-      if (!button || !item) return;
-      if (speaking() && !whole && pieces[at]!.item === item) {
+      if (!button || !item || root.hasAttribute('data-silent')) return;
+      // The paragraph being read shows “stop”, also while everything is read: a tap on it ends the reading.
+      if (speaking() && pieces[at]!.item === item) {
         if (stopMeant(e)) silence();
         return;
       }
@@ -452,30 +452,16 @@ export function readPage(appRoot: HTMLElement, signal: AbortSignal): void {
     { signal },
   );
 
-  /* “Einfacher erklären”: nothing leaves the device before the tap on the link, and then only into the clipboard. */
-  const closeSheet = () => goBack();
-  makeSheetClosable(sheet, closeSheet, signal);
-  one('explain').addEventListener(
-    'click',
-    () => {
-      guard.arm();
-      silence();
-      sheetNote.hidden = true;
-      alignSheet(sheet, appRoot);
-      sheet.showModal();
-      sheet.querySelector<HTMLElement>('h2')?.focus();
-    },
-    { signal },
-  );
-  one('explain-close', appRoot).addEventListener('click', closeSheet, { signal });
-  sheet.addEventListener('cancel', (e) => (e.preventDefault(), closeSheet()), { signal });
-  go.addEventListener(
+  /* “Einfacher erklären”, the way 'clipboard': the tap copies the request and opens the service empty. Nothing is sent before the person pastes it there. */
+  explain?.addEventListener(
     'click',
     (e) => {
       const tell = (message: string) => {
-        sheetNote.textContent = message;
-        sheetNote.hidden = false;
+        if (!explainNote) return;
+        explainNote.textContent = message;
+        explainNote.hidden = false;
       };
+      silence();
       if (navigator.onLine === false) {
         e.preventDefault();
         return tell(t.explainOffline);
