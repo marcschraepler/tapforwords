@@ -30,3 +30,8 @@
   .app-dock:has([data-app-reading]) > .app-yn { position: sticky; bottom: 0; z-index: 20; border-top: 1px solid var(--app-line-strong); background: var(--app-surface-secondary); padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
   .app:has([data-app-reading]) { --app-paging-bottom: 8rem; }
 }
+/* Near the width where four words just fit, the web font and its stand-in differ by a row, and the board would jump
+   while the font loads. Up to these widths of the bar the three long rows are two rows with either font; measured on
+   the bar and not on the screen, because a classic scrollbar takes 15 px of it. */
+@container (max-width: 21.5rem) { .app-action-pair:is(:lang(de), :lang(ru)) { flex-basis: 100%; } }
+@container (max-width: 24.2rem) { .app-action-pair:lang(uk) { flex-basis: 100%; } }

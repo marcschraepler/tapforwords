@@ -1,6 +1,6 @@
 import { expect, test } from './helpers';
 
-/** Approved for the preview: Write, Draw, Read, Settings, in this order (work order of 31.12.2026). */
+/** Approved for the web app: Write, Draw, Read, Settings, in this order (Marc, 31.12.2026). */
 const DOCK: [path: string, labels: [string, string, string, string]][] = [
   ['/', ['Write', 'Draw', 'Read', 'Settings']],
   ['/de/', ['Schreiben', 'Zeichnen', 'Lesen', 'Einstellungen']],
@@ -35,6 +35,30 @@ const measured = () =>
       size: parseFloat(getComputedStyle(word).fontSize),
     };
   });
+
+// A phone without the system font shows the stand-in first and the web font a moment later. A row more or less between
+// the two would move the answers under the finger.
+test('the bar has the same number of rows with the web font and with its stand-in, in every language', async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  // As on a phone: no classic scrollbar, which would take 15 px from the bar.
+  const context = await browser.newContext({ baseURL, viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  const rows = async (font: string) => {
+    await page.addStyleTag({ content: `html:root .app * { font-family: ${font}, sans-serif !important; }` });
+    await page.evaluate(() => document.fonts.ready);
+    const counts: number[] = [];
+    for (let width = 320; width <= 440; width += 8) {
+      await page.setViewportSize({ width, height: 740 });
+      counts.push(await page.evaluate(() => new Set([...document.querySelectorAll('[data-app-actions] .app-action')].map((e) => Math.round(e.getBoundingClientRect().top))).size));
+    }
+    return counts;
+  };
+  for (const [path] of DOCK) {
+    await page.goto(path);
+    expect(await rows("'Inter'"), path).toEqual(await rows("'Inter Fallback'"));
+  }
+  await context.close();
+});
 
 for (const [path, labels] of DOCK) {
   test(`${path}: Write, Draw, Read, Settings, each word whole, at every phone width`, async ({ page }) => {

@@ -172,8 +172,9 @@ stores have no “Lesen” and keep the three entries in the old order, so the t
 
 Four words do not fit one row on every phone at 17 px. The entries are two pairs; where the row is too narrow, the second
 pair as a whole moves below the first. Letters and tap targets keep their size, no entry stands alone. Measured in
-headless Chromium: two rows only for German, Ukrainian and Russian at 320 px and for Ukrainian up to 390 px; one row
-everywhere else. `e2e/read/dock.e2e.ts` checks order, one line per word, 17 px and 44 px targets in all 13 languages at
+headless Chromium: two rows only for German and Russian below 360 px and for Ukrainian below 400 px; one row
+everywhere else. These three limits are set in `src/styles/reading-dock.css`: near them the web font and its stand-in
+would differ by a row, and the board would jump while the font loads. `e2e/read/dock.e2e.ts` checks order, one line per word, 17 px and 44 px targets in all 13 languages at
 320, 360, 390 and 430 px.
 
 ## 7. Editorial surfaces
