@@ -180,6 +180,14 @@ describe('dictation: controller', () => {
     expect(box().dataset.state).toBe('listening');
   });
 
+  it('says that the microphone is silent instead of blaming how the person spoke', async () => {
+    const s = await listen();
+    s.send({ kind: 'error', code: 'silent' });
+    s.send({ kind: 'ended' });
+    expect(message()).toBe(t.silent);
+    expect(el('[data-dictation-buttons]').hidden).toBe(false);
+  });
+
   it('“Cancel” changes nothing and returns the focus to “Dictate”', async () => {
     const s = await listen();
     s.send({ kind: 'partial', text: 'Wasser' });

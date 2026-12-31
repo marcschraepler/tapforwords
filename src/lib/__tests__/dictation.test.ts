@@ -135,6 +135,39 @@ describe('dictation in the browser', () => {
     expect(made[0]!.start).toHaveBeenCalledOnce();
   });
 
+  it('tells a microphone without any sound from speech that was not understood', async () => {
+    vi.useFakeTimers();
+    const stopped = vi.fn();
+    const session = async (level: number, end: 'end' | 'no-speech', { ms = 2000, allowed = true } = {}) => {
+      const { w, made } = windowWith('available');
+      class AudioContext {
+        state = 'running';
+        createAnalyser = () => ({ fftSize: 4, getFloatTimeDomainData: (a: Float32Array) => void a.fill(-level) });
+        createMediaStreamSource = () => ({ connect: () => undefined });
+        close = async () => undefined;
+      }
+      const getUserMedia = async () => (allowed ? { getTracks: () => [{ stop: stopped }] } : Promise.reject(new Error('x')));
+      Object.assign(w, { navigator: { userAgent: '', mediaDevices: { getUserMedia } }, AudioContext });
+      const events: { kind: string; code?: string }[] = [];
+      await webDictation(w).start({ sessionId: 'a', locale: 'de-DE' }, (e) => events.push(e));
+      const service = made[0] as unknown as { onstart(): void; onerror(e: object): void; onend(): void };
+      service.onstart();
+      await vi.advanceTimersByTimeAsync(ms);
+      if (end === 'no-speech') service.onerror({ error: end });
+      service.onend();
+      return events.find((e) => e.kind === 'error')?.code;
+    };
+    expect(await session(0, 'end')).toBe('silent');
+    expect(await session(0, 'no-speech')).toBe('silent');
+    expect(stopped).toHaveBeenCalledTimes(2);
+    // A quiet room, too short a time or no measurement: nothing is claimed about the microphone.
+    expect(await session(0.0005, 'end')).toBeUndefined();
+    expect(await session(0.0005, 'no-speech')).toBe('nothing');
+    expect(await session(0, 'end', { ms: 200 })).toBeUndefined();
+    expect(await session(0, 'end', { allowed: false })).toBeUndefined();
+    vi.useRealTimers();
+  });
+
   it('never asks a headless browser, whose page would crash', async () => {
     const { w, Service } = windowWith('available');
     Object.assign(w, { navigator: { userAgent: 'Mozilla/5.0 HeadlessChrome/159.0.0.0' } });

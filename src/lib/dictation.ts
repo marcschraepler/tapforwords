@@ -3,7 +3,8 @@ import type { Language } from './bases';
 
 /** `installable`: the browser recognises the language itself once it has fetched the language pack. */
 export type DictationAvailability = 'available' | 'installable' | 'unavailable' | 'missing-language' | 'permission-denied';
-export type DictationError = 'nothing' | 'denied' | 'busy' | 'unavailable' | 'language';
+/** `silent`: the microphone delivered no sound at all, so it is not about how the person spoke. */
+export type DictationError = 'nothing' | 'silent' | 'denied' | 'busy' | 'unavailable' | 'language';
 
 /** `text` is always the whole transcript of the session so far, never a piece of it. */
 export type DictationEvent =

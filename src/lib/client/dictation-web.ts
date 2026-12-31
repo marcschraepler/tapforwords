@@ -1,4 +1,5 @@
 import { DictationFailure, type DictationAdapter, type DictationError, type DictationEvent } from '../dictation';
+import { microphoneLevel } from './microphone-level';
 
 /** The part of the Web Speech API that is used here; the types of TypeScript do not know local recognition yet. */
 interface Recognition {
@@ -65,15 +66,26 @@ export function webDictation(target: Window & typeof globalThis = window): Dicta
       // A pause must not end the session; the person decides when it is over.
       service.continuous = true;
       service.interimResults = true;
-      service.onstart = () => notify({ sessionId, kind: 'started' });
+      let level: ReturnType<typeof microphoneLevel> | null = null;
+      let heard = false;
+      service.onstart = () => {
+        level = microphoneLevel(target);
+        notify({ sessionId, kind: 'started' });
+      };
       service.onresult = ({ results }) => {
         const parts = Array.from(results);
         const text = parts.map((r) => r[0]?.transcript.trim() ?? '').filter(Boolean).join(locale.startsWith('zh') ? '' : ' ');
+        heard ||= Boolean(text);
         notify({ sessionId, kind: parts.every((r) => r.isFinal) ? 'final' : 'partial', text });
       };
-      service.onerror = ({ error }) => notify({ sessionId, kind: 'error', code: ERRORS[error] ?? 'unavailable' });
+      service.onerror = ({ error }) => {
+        const code = ERRORS[error] ?? 'unavailable';
+        notify({ sessionId, kind: 'error', code: code === 'nothing' && !heard && level?.silent() ? 'silent' : code });
+      };
       service.onend = () => {
         if (running?.service === service) running = null;
+        if (!heard && level?.silent()) notify({ sessionId, kind: 'error', code: 'silent' });
+        level?.close();
         notify({ sessionId, kind: 'ended' });
       };
       running = { id: sessionId, service };

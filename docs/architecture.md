@@ -29,6 +29,7 @@ A service worker per language stores the pages and pictures after the first visi
 - Recognition happens on the device or not at all: `DictationPlugin.swift` (`requiresOnDeviceRecognition`), `DictationPlugin.java` (`createOnDeviceSpeechRecognizer`, Android 12 and later), `dictation-web.ts` (`processLocally`). There is no fallback to a server. Without it the control stays hidden.
 - In the browser the first tap fetches the language pack (`install()`, approved by Marc 31.12.2026): about 200 MB, by the browser from its provider. Chrome allows it only right in a tap and reports even an existing pack as “downloadable” until the site has asked once. It is not offered on a mobile connection or with data saving on. Listening then waits for a second tap, so the microphone never opens unexpectedly.
 - Measured in Chrome 159 on a Mac, 31.12.2026: German loaded in 18.5 s and recognised three recorded sentences of the app without a server, almost without mistakes. Dutch, Swedish and Ukrainian are not available there; the button stays hidden.
+- In the browser `microphone-level.ts` measures alongside whether the microphone delivers any sound. If not (switched off, or the virtual device of a video app chosen in Chrome), the message is about the microphone and not about speaking. Only the highest level is kept. The native apps do not measure this.
 - Recording and dictation share the microphone through `audio-session.ts`; whoever starts ends the other.
 
 ## Speech
