@@ -130,7 +130,7 @@ test.describe('with recognition on the device', () => {
     });
   }
 
-  test('Write with the keyboard open: “Show and speak” stays above it, the text area stays usable', async ({ page }) => {
+  test('Write with the keyboard open: “Show and read aloud” stays above it, the text area stays usable', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto('/de/write/');
     await page.locator(WRITE).focus();

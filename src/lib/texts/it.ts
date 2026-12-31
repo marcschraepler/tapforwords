@@ -710,7 +710,7 @@ export const it: AppTexts = {
     format: 'Formato',
   },
   appShortName: 'Tap for Words',
-  manifestDescription: 'Mostrare le frasi in grande e farle pronunciare, per persone con afasia',
+  manifestDescription: 'Mostrare le frasi in grande e farle leggere ad alta voce, per persone con afasia',
   client: {
     swapped: 'Scambiate: «{a}» e «{b}»',
     textCopy: 'Copia testo',
@@ -736,7 +736,7 @@ export const it: AppTexts = {
     ausgeblendet: 'nascosta',
     place: 'Posizione {n} di {max}',
     voiceMissingSentence: 'Questo testo non ha audio. Lo mostri.',
-    showAndSpeak: 'Mostra e pronuncia',
+    showAndSpeak: 'Mostra e leggi ad alta voce',
     largeShow: 'Mostra in grande',
     voiceNo: 'Su questo dispositivo non c’è una voce italiana. Le frasi vengono solo mostrate.',
     soundError: 'Al momento non è possibile leggere ad alta voce. Per favore legga il testo.',

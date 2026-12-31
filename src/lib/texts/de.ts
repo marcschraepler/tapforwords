@@ -368,12 +368,12 @@ export const de = {
   conversationPage: {
     kurz: 'Gespräch',
     subpages: {
-      askBack: { title: 'Gespräch bei Aphasie: nachfragen, wenn etwas unklar bleibt', description: 'Sätze zum Nachfragen bei Aphasie, etwa „Ich verstehe nicht“ oder „Bitte langsamer“: am Handy groß zeigen oder vorsprechen lassen. Kostenlos.' },
+      askBack: { title: 'Gespräch bei Aphasie: nachfragen, wenn etwas unklar bleibt', description: 'Sätze zum Nachfragen bei Aphasie, etwa „Ich verstehe nicht“ oder „Bitte langsamer“: am Handy groß zeigen oder vorlesen lassen. Kostenlos.' },
       thema: { title: 'Gespräch bei Aphasie: zeigen, worum es geht', description: 'Zeigen, worum es geht, wenn das Wort fehlt: Person, Ort, Zeit, Problem oder Frage am Handy antippen. Für Menschen mit Aphasie, kostenlos.' },
       strength: { title: 'Wie sehr? Skala mit Kreisen bei Aphasie', description: 'Eine Skala ohne Zahlen für Menschen mit Aphasie: wenig, mittel oder viel, als Kreise mit Wort am Handy zeigen. Kostenlos.' },
     },
     title: 'Gespräch bei Aphasie: Hilfen bei Missverständnissen',
-    description: 'Hilfen für das Gespräch bei Aphasie: „Ich verstehe nicht“, „Bitte langsamer“, „Es geht um …“ und eine Skala. Am Handy groß zeigen oder vorsprechen lassen. Kostenlos.',
+    description: 'Hilfen für das Gespräch bei Aphasie: „Ich verstehe nicht“, „Bitte langsamer“, „Es geht um …“ und eine Skala. Am Handy groß zeigen oder vorlesen lassen. Kostenlos.',
     heading: 'Im Gespräch',
     largeShow: 'Groß zeigen',
     jump: { hilfe: 'Nachfragen', topics: 'Thema', skala: 'Wie sehr?' },
@@ -523,7 +523,7 @@ export const de = {
   },
   helpPage: {
     title: 'Tap for Words: Einstellungen',
-    description: 'Wie die Sprechhilfe für Menschen mit Aphasie funktioniert: Sätze groß zeigen, vorsprechen lassen, auf den Startbildschirm legen. Kostenlos, ohne Anmeldung, eigene Sätze und Fotos bleiben auf dem Gerät.',
+    description: 'Wie die Sprechhilfe für Menschen mit Aphasie funktioniert: Sätze groß zeigen, vorlesen lassen, auf den Startbildschirm legen. Kostenlos, ohne Anmeldung, eigene Sätze und Fotos bleiben auf dem Gerät.',
     heading: 'Einstellungen',
     groups: { anpassen: 'Anpassen', hilfe: 'Weiteres' },
     karteBearbeiten: 'Aphasie-Ausweis bearbeiten',
@@ -749,7 +749,7 @@ export const de = {
   },
   appShortName: 'Tap for Words',
   /** Project page in the page language; empty where the start page is enough. */
-  manifestDescription: 'Sätze groß zeigen und vorsprechen lassen, bei Aphasie',
+  manifestDescription: 'Sätze groß zeigen und vorlesen lassen, bei Aphasie',
   /** Messages that only arise in the browser; end up as JSON on the page. */
   client: {
     swapped: 'Getauscht: „{a}“ und „{b}“',
@@ -776,7 +776,7 @@ export const de = {
     ausgeblendet: 'ausgeblendet',
     place: 'Stelle {n} von {max}',
     voiceMissingSentence: 'Dieser Text bleibt stumm. Zeigen Sie ihn vor.',
-    showAndSpeak: 'Zeigen und sprechen',
+    showAndSpeak: 'Zeigen und vorlesen',
     largeShow: 'Groß zeigen',
     voiceNo: 'Auf diesem Gerät ist keine deutsche Stimme eingerichtet. Sätze werden nur gezeigt.',
     soundError: 'Vorlesen ist gerade nicht möglich. Bitte lesen Sie den Text.',

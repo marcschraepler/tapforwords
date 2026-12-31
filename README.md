@@ -6,7 +6,7 @@ A simple, free communication aid without ads for adults with aphasia. Tapping a 
 
 <p align="center">
   <img src="docs/screenshots/start.png" alt="Home: aphasia card and Topics at the top, picture tiles, below them the answers Yes, No and Don't know, Write, Settings and Draw" width="200">
-  <img src="docs/screenshots/write.png" alt="Write: a large field for a message to show and speak, with Find a word below" width="200">
+  <img src="docs/screenshots/write.png" alt="Write: a large field for a message to show and have read aloud, with Find a word below" width="200">
   <img src="docs/screenshots/draw.png" alt="Draw: a cup drawn with a finger, with Choose photo, Start over and Undo" width="200">
   <img src="docs/screenshots/find-a-word.png" alt="Find a word: describe a missing word and look it up" width="200">
 </p>

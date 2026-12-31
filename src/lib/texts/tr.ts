@@ -737,7 +737,7 @@ export const tr: AppTexts = {
     ausgeblendet: 'gizli',
     place: 'Sıra {n} / {max}',
     voiceMissingSentence: 'Bu metin sesli okunamıyor. Metni gösterin.',
-    showAndSpeak: 'Göster ve oku',
+    showAndSpeak: 'Göster ve sesli oku',
     largeShow: 'Büyük göster',
     voiceNo: 'Bu cihazda Türkçe ses kurulu değil. Cümleler yalnızca gösterilir.',
     soundError: 'Şu anda sesli okuma yapılamıyor. Lütfen yazıyı okuyun.',

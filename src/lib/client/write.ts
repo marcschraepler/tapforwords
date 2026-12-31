@@ -189,7 +189,7 @@ export function writePage(
   /*
    * iOS lays the on-screen keyboard over the page instead of shrinking it: the large field then shrinks far enough
    * that the buttons below it stay visible above the keyboard. So does Chrome on Android; the Android app shrinks the page itself.
-   * Where too little of the field would remain, “Zeigen und sprechen” comes first.
+   * Where too little of the field would remain, “Zeigen und vorlesen” comes first.
    */
   const FIELD_MIN = 96;
   const writeActions = area.querySelector<HTMLElement>('.app-write-actions');

@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { close, offlineReady, spoken, test, expect } from './helpers';
+import { layoutFaults, show } from './layout-audit';
 
 const SIZES = [[320, 568], [375, 667], [390, 844]] as const;
 
@@ -132,7 +133,7 @@ for (const [name, width, height, visible] of [['large phone', 448, 975, 507], ['
   });
 }
 
-test('with little room above the keyboard, “Show and speak” comes first and the field stays usable', async ({ page }) => {
+test('with little room above the keyboard, “Show and read aloud” comes first and the field stays usable', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/de/write/');
   const field = page.locator('#app-writefield');
@@ -142,3 +143,35 @@ test('with little room above the keyboard, “Show and speak” comes first and 
   expect(box.y + box.height).toBeLessThanOrEqual(290);
   expect((await field.boundingBox())!.height).toBeGreaterThanOrEqual(70);
 });
+
+const MAIN_BUTTON = {
+  de: 'Zeigen und vorlesen',
+  en: 'Show and read aloud',
+  fr: 'Afficher et lire à voix haute',
+  it: 'Mostra e leggi ad alta voce',
+  es: 'Mostrar y leer en voz alta',
+  pt: 'Mostrar e ler em voz alta',
+  nl: 'Tonen en voorlezen',
+  sv: 'Visa och läs upp',
+  pl: 'Pokaż i przeczytaj na głos',
+  tr: 'Göster ve sesli oku',
+  uk: 'Показати й озвучити',
+  ru: 'Показать и озвучить',
+  zh: '显示并朗读',
+};
+for (const [language, label] of Object.entries(MAIN_BUTTON)) {
+  // Beside “Dictate” the words must say who speaks: here the app, never the person (Marc, 31.12.2026).
+  test(`${language}: the main button of Write says that the app reads aloud, and fits at every text size`, async ({ page }) => {
+    await page.addInitScript((lang) => {
+      const voices = [{ voiceURI: 'x', name: 'X', lang, localService: true, default: true }];
+      Object.defineProperty(speechSynthesis, 'getVoices', { configurable: true, value: () => voices });
+    }, language === 'zh' ? 'zh-CN' : language);
+    await page.goto(language === 'en' ? '/write/' : `/${language}/write/`);
+    await expect(page.locator('[data-app-show]')).toHaveText(label);
+    await expect(page.locator('[data-app-show] .app-show-icon-sound')).toBeVisible();
+    for (const view of [{ width: 320, height: 568 }, { width: 390, height: 844, text: 150 }, { width: 390, height: 844, text: 200 }, { width: 320, height: 568, text: 200 }]) {
+      await show(page, view);
+      expect(await layoutFaults(page), JSON.stringify(view)).toEqual([]);
+    }
+  });
+}

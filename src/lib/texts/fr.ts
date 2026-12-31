@@ -762,7 +762,7 @@ export const fr: AppTexts = {
     ausgeblendet: 'masqué',
     place: 'Place {n} sur {max}',
     voiceMissingSentence: 'Ce texte ne peut pas être lu à voix haute. Montrez-le.',
-    showAndSpeak: 'Montrer et lire',
+    showAndSpeak: 'Afficher et lire à voix haute',
     largeShow: 'Montrer',
     voiceNo: 'Aucune voix française n’est installée sur cet appareil. Les phrases sont seulement affichées.',
     soundError: 'La lecture à voix haute n’est pas possible pour le moment. Veuillez lire le texte.',

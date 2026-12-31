@@ -6,6 +6,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 - **New:** Dictate text in supported communication fields when on-device speech recognition is available. In Chrome on a computer, the first tap on “Dictate” downloads the language once; what you say stays on the device.
 - **Fixed:** With large text, “Back” in “Find a word” was split in the middle of the word. It now stays whole.
+- **Improved:** On “Write”, the main button is now called “Show and read aloud” instead of “Show and speak”. The app reads your text; you do not have to speak. The wording is just as clear in the other languages.
 
 ## [1.24.1] - 2026-12-30
 

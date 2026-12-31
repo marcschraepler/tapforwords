@@ -171,7 +171,7 @@ test('printing shows every section and closes it again afterwards', async ({ pag
 test('the hint beside the app follows between writing, finding a word and the found word', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   const hint = page.locator('.app-column-try');
-  const WRITE = '← Write a message to show or speak.';
+  const WRITE = '← Write a message to show or have read aloud.';
   const FIND = '← Describe what you mean.';
   await page.goto('/write/');
   await expect(hint).toHaveText(WRITE);

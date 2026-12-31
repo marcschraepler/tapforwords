@@ -225,7 +225,7 @@ export const en: AppTexts = {
     {
       art: 'amt', slug: 'office', bildSatz: 'I want to make an application.', kurz: 'Offices', titel: 'Offices and insurance',
       pageTitle: 'Phrases for offices, insurers and advice services with aphasia',
-      beschreibung: 'Ready-made phrases for appointments at an office, insurer or advice service when speaking is hard. Show, speak or print them. Free, no account.',
+      beschreibung: 'Ready-made phrases for appointments at an office, insurer or advice service when speaking is hard. Show, read aloud or print them. Free, no account.',
       saetze: [
         { wort: 'Aphasia', text: APHASIA_CARD_SENTENCE },
         { wort: 'More time', text: 'I need more time for this conversation.' },
@@ -240,7 +240,7 @@ export const en: AppTexts = {
     {
       art: 'einkauf', slug: 'pharmacy', bildSatz: 'How much is this?', kurz: 'Stores', titel: 'Pharmacy and stores',
       pageTitle: 'Phrases for the pharmacy and shopping with aphasia',
-      beschreibung: 'Ready-made phrases for the pharmacy, stores and the checkout when speaking is hard. Show, speak or print them. Free, no account.',
+      beschreibung: 'Ready-made phrases for the pharmacy, stores and the checkout when speaking is hard. Show, read aloud or print them. Free, no account.',
       saetze: [
         { wort: 'Aphasia', text: APHASIA_CARD_SENTENCE },
         { wort: 'Prescription', text: 'I have a prescription.' },
@@ -299,7 +299,7 @@ export const en: AppTexts = {
     titel: 'Communicate when words are hard to find.',
     languages: 'In 13 languages',
     tryOut: '← Try it now.',
-    tryOutWrite: '← Write a message to show or speak.',
+    tryOutWrite: '← Write a message to show or have read aloud.',
     tryOutDraw: '← Draw what you mean.',
     qr: 'Use it or share it',
     copy: 'Copy link',
@@ -487,7 +487,7 @@ export const en: AppTexts = {
   },
   helpPage: {
     title: 'Tap for Words: Settings',
-    description: 'How the communication aid for people with aphasia works: show phrases large, have them spoken, add to the home screen. Free, your phrases and photos stay on the device.',
+    description: 'How the communication aid for people with aphasia works: show phrases large, have them read aloud, add to the home screen. Free, your phrases and photos stay on the device.',
     heading: 'Settings',
     groups: { anpassen: 'Adjust', hilfe: 'More' },
     karteBearbeiten: 'Edit aphasia card',
@@ -710,7 +710,7 @@ export const en: AppTexts = {
     format: 'Format',
   },
   appShortName: 'Tap for Words',
-  manifestDescription: 'Show phrases large and have them spoken, for people with aphasia',
+  manifestDescription: 'Show phrases large and have them read aloud, for people with aphasia',
   client: {
     swapped: 'Swapped: “{a}” and “{b}”',
     textCopy: 'Copy text',
@@ -736,7 +736,7 @@ export const en: AppTexts = {
     ausgeblendet: 'hidden',
     place: 'Position {n} of {max}',
     voiceMissingSentence: 'No sound for this text. Show it instead.',
-    showAndSpeak: 'Show and speak',
+    showAndSpeak: 'Show and read aloud',
     largeShow: 'Show large',
     voiceNo: 'No English voice is set up on this device. Phrases are only shown.',
     soundError: 'Reading aloud is not possible right now. Please read the text.',
