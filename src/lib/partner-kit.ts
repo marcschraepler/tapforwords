@@ -1,5 +1,5 @@
-/** Words of the material a partner passes on, next to those of the app itself. Only in the three languages Marc has approved. */
-export const KIT_LANGUAGES = ['en', 'de', 'fr'] as const;
+/** Words of the material a partner passes on, next to those of the app itself. Only in the languages Marc has approved. */
+export const KIT_LANGUAGES = ['en', 'de', 'fr', 'es', 'pt'] as const;
 export type KitLanguage = (typeof KIT_LANGUAGES)[number];
 
 export const KIT_TEXTS: Record<KitLanguage, { scan: string; free: string; text: string }> = {
@@ -17,5 +17,15 @@ export const KIT_TEXTS: Record<KitLanguage, { scan: string; free: string; text: 
     scan: 'Scan the code with the camera',
     free: 'No advertising. No sign-up.',
     text: 'Tap for Words is a free communication aid for adults with aphasia. Illustrated phrases can be shown in large type and read aloud. People can also personalise tiles, write, draw and create an aphasia card. No advertising or sign-up. It does not replace individualised therapy.',
+  },
+  es: {
+    scan: 'Escanee el código con la cámara',
+    free: 'Sin anuncios. Sin registro.',
+    text: 'Tap for Words es una ayuda gratuita para comunicarse, pensada para adultos con afasia. Las frases con imágenes se pueden mostrar en grande y escuchar en voz alta. También se pueden adaptar las casillas, escribir, dibujar y crear una tarjeta de afasia. Sin anuncios ni registro. No sustituye una terapia individualizada.',
+  },
+  pt: {
+    scan: 'Escaneie o código com a câmera',
+    free: 'Sem anúncios. Sem cadastro.',
+    text: 'O Tap for Words é um recurso de comunicação gratuito para adultos com afasia. As frases com imagens podem ser mostradas em tamanho grande e lidas em voz alta. Também é possível adaptar os blocos, escrever, desenhar e criar um cartão de afasia. Sem anúncios e sem cadastro. Não substitui uma terapia individualizada.',
   },
 };

@@ -378,7 +378,7 @@ async function distribution(key: number) {
           partner.board && h('a', { class: 'button', href: link(`boards/${partner.board}/`), target: '_blank', rel: 'noopener' }, 'Kommunikationstafel öffnen'),
           kit && h('button', { type: 'button', class: 'button', click: () => handout(p, id as KitLanguage, address, svg) }, 'Druckvorlage öffnen'),
           kit && h('button', { type: 'button', class: 'button', click: () => copy(`${kit.text}\n\n${address}`, 'Weitergabetext kopiert.') }, 'Weitergabetext kopieren'),
-          !kit && h('p', { class: 'quiet' }, 'Druckvorlage und Weitergabetext gibt es auf Englisch, Deutsch und Französisch.'))),
+          !kit && h('p', { class: 'quiet' }, `Druckvorlage und Weitergabetext gibt es in dieser Sprache noch nicht, nur in: ${Object.keys(data.kit).map(languageName).join(', ')}.`))),
     );
   };
   const language = h('select', { id: 'share-language', change: () => void fill(language.value as Language).catch((e: Error) => say(e.message)) }, ...data.languages.map((l) => option(l.id, l.name, l.id === partner.language)));

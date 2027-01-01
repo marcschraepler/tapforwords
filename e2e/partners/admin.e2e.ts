@@ -232,7 +232,7 @@ test('the page to print is one sheet with a readable code', async ({ page, baseU
   const name = unique('Druck');
   await page.addInitScript(() => (window.print = () => undefined));
   await publish(page, name);
-  for (const language of ['en', 'de', 'fr']) {
+  for (const language of ['en', 'de', 'fr', 'es', 'pt']) {
     await page.getByLabel('Sprache').selectOption(language);
     const link = `${baseURL}${language === 'en' ? '/' : `/${language}/`}?partner=${slug(name)}`;
     await expect(page.locator(`#${language === 'en' ? 'international' : 'single'} .share-code svg`)).toHaveAttribute('aria-label', `QR-Code: ${link}`);
