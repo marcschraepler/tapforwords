@@ -1,12 +1,10 @@
 ---
-/** Finds the partner of this visit and shows its notices before the first paint. Styles and script are only in builds that have partners. */
+/** Finds the partner of this visit and shows its notices before the first paint. In every web build, in none for the stores. */
 import { partnerScript } from '../../lib/partner-context';
-import { PARTNERS } from '../../lib/partners';
-const ids = PARTNERS.map((p) => p.id);
 ---
 
 <style is:inline>
-  .app-partner[hidden], .app-partner-about[hidden] { display: none; }
+  .app-partner[hidden], .app-partner-about[hidden], .app-partner [hidden], .app-partner-about [hidden] { display: none; }
   .app-partner { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.625rem; }
   .app-partner p { margin: 0; }
   .app-partner-logo { flex: none; width: 2.5rem; height: 2.5rem; object-fit: contain; }
@@ -25,4 +23,4 @@ const ids = PARTNERS.map((p) => p.id);
   .board-sheet .app-partner { flex-wrap: nowrap; gap: 2mm; margin-top: 1mm; font-size: 11pt; }
   .board-sheet .app-partner-logo { width: 7mm; height: 7mm; }
 </style>
-<script is:inline data-app-partners={ids.join(' ')} set:html={partnerScript(ids)} />
+<script is:inline set:html={partnerScript()} />

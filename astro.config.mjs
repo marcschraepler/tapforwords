@@ -5,6 +5,7 @@ import icon from 'astro-icon';
 import { execSync } from 'node:child_process';
 import { ICON_INCLUDE } from './icon.config.mjs';
 import { APP_SCREENS } from './seo.config.mjs';
+import { partnerAdmin } from './scripts/lib/partner-admin.mjs';
 import { readingModels } from './scripts/lib/reading-models.mjs';
 
 // The version number does not change with every deployment; the commit does, and a dirty state additionally gets the build time.
@@ -32,10 +33,10 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/404') && !page.endsWith('/legal-notice/') && !/\/(?!de\/|fr\/)[a-z]{2}\/privacy\/$/.test(page) && !APP_SCREENS.test(page),
+      filter: (page) => !page.includes('/404') && !page.includes('/intern/') && !page.endsWith('/legal-notice/') && !/\/(?!de\/|fr\/)[a-z]{2}\/privacy\/$/.test(page) && !APP_SCREENS.test(page),
     }),
     icon({ include: ICON_INCLUDE }),
-    // “Read”: the pages and the recognition models, in the web build only (docs/reading.md).
-    ...(process.env.PUBLIC_TFW_NATIVE !== '1' ? [readingModels()] : []),
+    // In the web build only: “Read” with its recognition models (docs/reading.md), and the internal administration.
+    ...(process.env.PUBLIC_TFW_NATIVE !== '1' ? [readingModels(), partnerAdmin()] : []),
   ],
 });

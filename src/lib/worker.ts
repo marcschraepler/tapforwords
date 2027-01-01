@@ -387,9 +387,8 @@ function boardMissing(language: Language): string {
   return `<!doctype html><html lang="${languageTag(language)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t.boards}</title><style>:root{color-scheme:light dark}body{margin:0;padding:1.5rem;font:1.25rem/1.5 system-ui,sans-serif;background:#f2f2f7;color:#0f1419}a{display:inline-flex;align-items:center;min-height:3.5rem;padding:0 1.25rem;border-radius:.75rem;background:#0b5394;color:#fff;font-weight:700;text-decoration:none}@media(prefers-color-scheme:dark){body{background:#000;color:#fff}}</style></head><body><main><p>${t.offline}</p><a href="${f.pfade.tafel}">${TERMS[language].home}</a></main></body></html>`;
 }
 
-/** `logos` of partners come from the caller for the same reason as `reading`. */
-export function workerSource(language: Language, reading = false, logos: readonly string[] = []): string {
-  return buildWorker({ basis: appContent(language).basis, prefix: PREFIXES[language], version: BUILD_ID, pages: offlinePages(language, reading), core: offlineCore(language), bilder: [...offlineImages(language), ...logos], imageFolder: IMAGE_FOLDER, boards: boardsPath(language), boardMissing: boardMissing(language) });
+export function workerSource(language: Language, reading = false): string {
+  return buildWorker({ basis: appContent(language).basis, prefix: PREFIXES[language], version: BUILD_ID, pages: offlinePages(language, reading), core: offlineCore(language), bilder: offlineImages(language), imageFolder: IMAGE_FOLDER, boards: boardsPath(language), boardMissing: boardMissing(language) });
 }
 
 export function manifest(language: Language) {

@@ -1,3 +1,4 @@
+import { INSTALL_KEY } from '../partner-context';
 import { APP_BASES } from '../bases';
 import { appTargetForLanguages } from '../language';
 import { deleteDraftPhotos } from './drawing-draft';
@@ -32,7 +33,9 @@ async function deleteEverything(): Promise<void> {
   // First the six tiles, then everything else goes. Without an order for even a moment, another open window
   // answers the change by storing the 18 tiles of a known device again.
   localStorage.setItem(STORAGE_KEYS.ORDER, NEW_START_STORED);
-  for (const key of Object.keys(localStorage)) if (key !== STORAGE_KEYS.ORDER) localStorage.removeItem(key);
+  // Without this note, the start address of an app on the home screen of an iPhone would bring the partner back (partner-context.ts).
+  const kept: string[] = import.meta.env.PUBLIC_TFW_NATIVE === '1' ? [STORAGE_KEYS.ORDER] : [STORAGE_KEYS.ORDER, INSTALL_KEY];
+  for (const key of Object.keys(localStorage)) if (!kept.includes(key)) localStorage.removeItem(key);
 }
 
 /** “App komplett zurücksetzen”: afterwards the app starts like on the first visit, in the language of the device. */

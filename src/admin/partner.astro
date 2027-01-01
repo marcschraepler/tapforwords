@@ -1,0 +1,33 @@
+---
+/**
+ * Internal administration of partner profiles (docs/partners/management.md). Not under src/pages on purpose: a route there is part of
+ * every build, and the apps for the stores must not contain it. The web build adds it (scripts/lib/partner-admin.mjs).
+ * The page itself holds no profile; those come from /intern/api, and Cloudflare Access stands in front of both.
+ */
+import { adminData } from './data';
+import './admin.css';
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light" />
+    <title>Partner verwalten: Tap for Words</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div class="admin">
+      <header class="admin-bar"><a href="#/"><img src="/favicon.svg" alt="" width="28" height="28" />Tap for Words <span>Intern</span></a></header>
+      <main id="view" tabindex="-1"><p role="status">Wird geladen …</p></main>
+      <p class="admin-message" role="status" id="message"></p>
+    </div>
+    <div id="handout" class="handout" aria-hidden="true"></div>
+    <script type="application/json" id="admin-data" is:inline set:html={JSON.stringify(adminData()).replace(/</g, '\\u003c')} />
+    <script>
+      import './client';
+    </script>
+  </body>
+</html>

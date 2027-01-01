@@ -11,7 +11,6 @@ import { Icon } from 'astro-icon/components';
 import { appContent, type Language } from '../../lib/app';
 import { boardAddress, boardPhrases, boardUrl, type BoardId } from '../../lib/board-templates';
 import { BOARD_TEXTS } from '../../lib/board-texts';
-import { PARTNERS } from '../../lib/partners';
 import { tileImage } from '../../lib/images';
 
 interface Props { language: Language; board: BoardId }
@@ -43,9 +42,9 @@ const qr = await QRCode.toString(boardUrl(language, board), { type: 'svg', margi
       <p class="board-sheet-name">{f.name}</p>
       <p>{t.openOnPhone}</p>
       <p class="board-sheet-address">{boardAddress(language, board)}</p>
-      {PARTNERS.filter((p) => p.publicPrint).map((partner) => <PartnerNotice language={language} partner={partner} place="sheet" />)}
+      <PartnerNotice language={language} place="sheet" />
     </div>
-    <span class="board-sheet-qr" role="img" aria-label={`QR: ${boardAddress(language, board)}`} data-app-qr={PARTNERS.length ? boardUrl(language, board) : undefined} data-app-qr-margin={PARTNERS.length ? 4 : undefined} set:html={qr} />
+    <span class="board-sheet-qr" role="img" aria-label={`QR: ${boardAddress(language, board)}`} data-app-qr={boardUrl(language, board)} data-app-qr-margin="4" set:html={qr} />
   </div>
 </section>
 

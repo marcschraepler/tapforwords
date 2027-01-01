@@ -1,22 +1,22 @@
-/** Partner profiles in the preview build (docs/partners/profiles.md): `npm run build:preview` first. */
+/** What visitors see of a partner (docs/partners/profiles.md), with the real functions and a database: `npm run build` first. */
 import jsQR from 'jsqr';
 import sharp from 'sharp';
 import type { Locator, Page } from '@playwright/test';
 import { test as base, expect, offlineReady } from '../helpers';
-import { previewPort } from '../ports';
+import { partnerPort } from '../ports';
 import { LANGUAGES, APP_BASES } from '../../src/lib/bases';
 import { PARTNER_TEXTS } from '../../src/lib/partner-texts';
 
 const test = base.extend({
   // eslint-disable-next-line no-empty-pattern
-  baseURL: async ({}, use, info) => use(`http://localhost:${previewPort(info.parallelIndex)}`),
+  baseURL: async ({}, use, info) => use(`http://localhost:${partnerPort(info.parallelIndex)}`),
 });
 
 // The column beside the phone frame needs a computer's width.
 test.use({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
 
 const notice = (page: Page) => page.locator('.app-partner-about:visible, .app-column .app-partner:visible');
-const stored = (page: Page) => page.evaluate(() => localStorage.getItem('tfw-partner'));
+const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('tfw-partner') ?? 'null')?.profile.id ?? null);
 const everythingElse = (page: Page) => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => k !== 'tfw-partner').sort()));
 
 async function decoded(code: Locator): Promise<string | undefined> {
@@ -25,12 +25,12 @@ async function decoded(code: Locator): Promise<string | undefined> {
 }
 
 test('a link shows name, logo and mark of the partner, and the neutral app has none of it', async ({ page, baseURL }) => {
-  const logos: string[] = [];
-  page.on('request', (r) => r.url().includes('/partner/') && logos.push(r.url()));
+  const asked: string[] = [];
+  page.on('request', (r) => /partner/.test(new URL(r.url()).pathname) && asked.push(r.url()));
   await page.goto('/de/');
   await expect(page.locator('.app-column')).toBeVisible();
   await expect(notice(page)).toHaveCount(0);
-  expect(logos).toEqual([]);
+  expect(asked).toEqual([]);
 
   await page.goto('/de/?utm_source=x&partner=demo-bruecke#top');
   await expect(notice(page)).toContainText('Brücke Kommunikation');
@@ -118,6 +118,7 @@ test('removing it by keyboard says so, keeps everything else, and nothing brings
 
 test('an invalid link is neutral for this visit and leaves the stored partner alone', async ({ page }) => {
   await page.goto('/de/?partner=demo-bruecke');
+  await expect(notice(page)).toHaveCount(1);
   for (const value of ['', 'unknown', '%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E', 'demo-bruecke&partner=demo-paroles']) {
     await page.goto(`/de/?partner=${value}`);
     await expect(page.locator('.app-column')).toBeVisible();
@@ -147,6 +148,7 @@ test('works without storage', async ({ page }) => {
 
 test('offline, the notice and its logo are there', async ({ page, request }) => {
   await page.goto('/de/?partner=demo-bruecke');
+  await expect(notice(page)).toHaveCount(1);
   await offlineReady(page);
   await request.post('/__stoerung', { data: { aus: true } });
   await page.goto('/de/help/about/');
@@ -188,4 +190,130 @@ test.describe('fits in every language', () => {
         expect(button!.height).toBeGreaterThanOrEqual(44);
       }
     });
+});
+
+const profile = { id: 'netz', name: 'Netzwerk', logo: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', introductions: {}, publicPrint: true, revision: 1 };
+const age = (page: Page, hours: number) => page.evaluate((ms) => {
+  const entry = JSON.parse(localStorage.getItem('tfw-partner')!);
+  localStorage.setItem('tfw-partner', JSON.stringify({ ...entry, checked: Date.now() - ms }));
+}, hours * 3_600_000);
+
+test('without an answer the app is neutral and works, and the link is carried out when the network returns', async ({ page, request }) => {
+  for (const fault of [{ broken: ['/api/partner'] }, { abort: ['/api/partner'] }, { intercepted: ['/api/partner'] }]) {
+    await request.post('/__stoerung', { data: fault });
+    await page.goto('/de/?partner=demo-bruecke');
+    await expect(page.locator('.app-column .app-partner')).toBeHidden();
+    await expect(page.locator('[data-app-root] button:visible').first()).toBeEnabled();
+    await expect(page).toHaveURL(/partner=demo-bruecke/);
+    expect(await stored(page)).toBeNull();
+    await request.post('/__stoerung', { data: {} });
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await expect(notice(page)).toContainText('Brücke');
+    await expect(page).not.toHaveURL(/partner=/);
+    await page.goto('/de/?partner=none');
+  }
+});
+
+test('a server that never answers holds nothing up', async ({ page, request }) => {
+  await request.post('/__stoerung', { data: { hang: ['/api/partner'] } });
+  await page.goto('/de/?partner=demo-bruecke', { waitUntil: 'load' });
+  await page.locator('.app-column').getByRole('link').first().click();
+  await expect(page).not.toHaveURL(/\/de\/\?/);
+  await request.post('/__stoerung', { data: {} });
+});
+
+test('the partner on the device shows at once, is asked for again after an hour, and a change or its end arrives', async ({ page }) => {
+  let answer: { status: number; json: unknown } = { status: 200, json: profile };
+  let asked = 0;
+  await page.route('**/api/partner/netz', (route) => (asked++, route.fulfill(answer)));
+  await page.goto('/de/?partner=netz');
+  await expect(notice(page)).toContainText('Netzwerk');
+  await page.goto('/de/help/about/');
+  await expect(notice(page).first()).toContainText('Netzwerk');
+  expect(asked).toBe(1);
+
+  answer = { status: 200, json: { ...profile, name: 'Netzwerk Neu', revision: 2 } };
+  await age(page, 2);
+  await page.reload();
+  await expect(notice(page).first()).toContainText('Netzwerk Neu');
+  expect(asked).toBe(2);
+
+  for (const nothing of [{ status: 503, json: {} }, { status: 404, json: { error: 'something else' } }, { status: 200, json: { id: 'netz' } }]) {
+    answer = nothing;
+    await age(page, 2);
+    await Promise.all([page.waitForResponse('**/api/partner/netz'), page.reload()]);
+    await expect(notice(page).first()).toContainText('Netzwerk Neu');
+    expect(await stored(page)).toBe('netz');
+  }
+
+  const before = await everythingElse(page);
+  answer = { status: 404, json: { error: 'unknown-partner' } };
+  await age(page, 2);
+  await page.reload();
+  await expect(notice(page)).toHaveCount(0);
+  expect(await stored(page)).toBeNull();
+  expect(await everythingElse(page)).toBe(before);
+});
+
+test('nothing moves when the notice appears', async ({ page }) => {
+  await page.route('**/api/partner/demo-bruecke', async (route) => {
+    await new Promise((done) => setTimeout(done, 800));
+    await route.continue();
+  });
+  await page.goto('/de/?partner=demo-bruecke');
+  const title = page.locator('.app-column-title');
+  const before = (await title.boundingBox())!.y;
+  await expect(notice(page)).toBeVisible();
+  expect(Math.abs((await title.boundingBox())!.y - before)).toBeLessThanOrEqual(1);
+});
+
+test('only what came from the partner is text: markup does nothing', async ({ page }) => {
+  await page.route('**/api/partner/netz', (route) => route.fulfill({ json: { ...profile, name: '<img src=x onerror=alert(1)>' } }));
+  page.on('dialog', () => { throw new Error('script ran'); });
+  await page.goto('/de/help/about/?partner=netz');
+  await expect(page.locator('#partner-name')).toHaveText('<img src=x onerror=alert(1)>');
+  await expect(page.locator('#partner-name img')).toHaveCount(0);
+});
+
+test('Safari on the iPhone gets the partner into the home-screen address, and there it counts once', async ({ browser, page, baseURL }) => {
+  await expect(page.locator('link[rel="manifest"]')).toHaveCount(0);
+  await page.goto('/de/?partner=demo-bruecke');
+  await expect(notice(page)).toHaveCount(1);
+  // Everywhere else the installed app shares the storage.
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/de/manifest.webmanifest');
+
+  const phone = await browser.newPage({ baseURL });
+  await phone.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: location.search.includes('von=startbildschirm') }));
+  // Safari takes the first manifest it meets while reading the page, so the partner's must stand before the neutral one.
+  await phone.goto('/de/?partner=demo-bruecke');
+  const links = phone.locator('link[rel="manifest"]');
+  const neutralLink = '/de/manifest.webmanifest';
+  const partnerLink = '/api/partner-manifest?language=de&partner=demo-bruecke';
+  const addresses = () => links.evaluateAll((all) => all.map((l) => l.getAttribute('href')));
+  expect(await addresses()).toEqual([partnerLink, neutralLink]);
+  await expect(phone).not.toHaveURL(/partner=/);
+  await phone.reload();
+  expect(await addresses()).toEqual([partnerLink, neutralLink]);
+  const made = await (await phone.request.get(partnerLink)).json();
+  const neutral = await (await phone.request.get('/de/manifest.webmanifest')).json();
+  expect({ ...made, start_url: neutral.start_url }).toEqual(neutral);
+  await phone.goto('/de/help/about/');
+  await phone.locator('[data-app-partner-remove]').click();
+  await expect.poll(() => stored(phone)).toBeNull();
+  for (const path of ['/de/help/about/', '/de/?partner=none', '/de/?partner=A"b', '/de/?partner=a&partner=b']) {
+    await phone.goto(path);
+    expect(await addresses(), path).toEqual([neutralLink]);
+  }
+  await phone.close();
+
+  const app = await browser.newPage({ baseURL, viewport: { width: 1280, height: 800 } });
+  await app.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+  await app.goto(made.start_url);
+  await expect(notice(app)).toContainText('Brücke');
+  await app.goto('/de/help/about/');
+  await app.locator('[data-app-partner-remove]').click();
+  await app.goto(made.start_url);
+  await expect(app.locator('.app-column')).toBeVisible();
+  await expect(notice(app)).toHaveCount(0);
+  await app.close();
 });

@@ -103,6 +103,7 @@ const ogLocale = OG_LOCALES[language] ?? 'de_DE';
     {!noindex && <link rel="canonical" href={canonicalURL} />}
     <meta name="robots" content={noindex ? 'noindex, follow' : 'max-image-preview:large'} />
 
+    <slot name="before-manifest" />
     <link rel="manifest" href={manifestPath} />
     <meta name="theme-color" content={topicColour} />
     <meta name="color-scheme" content="only light" />

@@ -1,6 +1,6 @@
 /**
  * Builds the current state, committed or not, and uploads it to the fixed preview address. Never touches production.
- * The preview also has the invented partners, so it has a folder of its own and `dist` stays what tapforwords.app gets.
+ * It has a folder of its own, so that `dist` stays what tapforwords.app gets. Settings and database come from `env.preview` in wrangler.jsonc.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ const DIST = 'dist-preview';
 const ADDRESS = `https://${BRANCH}.tapforwords.pages.dev`;
 const run = (command, ...args) => execFileSync(command, args, { stdio: 'inherit', env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } });
 
-run('npm', 'run', 'build:preview');
+run('npx', 'astro', 'build', '--outDir', DIST);
 run('node', 'scripts/generate-board-pdfs.mjs', DIST);
 
 const problems = missingInBuild(DIST, JSON.parse(readFileSync('src/data/voices.json', 'utf8')));

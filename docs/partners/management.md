@@ -1,0 +1,136 @@
+# Partner management
+
+Internal tool with which Marc creates, checks, publishes and ends partner profiles without a code change, a build or a deployment. What visitors see of a partner, and the rules for it, stand in [profiles.md](profiles.md).
+
+Status (01.01.2027): built and tested on the branch `partner-management`. The preview has its own database. **Production has nothing of it yet**; the steps are below under “Production” and need Marc's approval.
+
+## Decision: one D1 table, nothing else
+
+| | D1 (chosen) | D1 and R2 | KV |
+|---|---|---|---|
+| Publishing | One statement on one row: completely or not at all | Row and file separately; needs an order and cleaning up | Several keys, no transaction |
+| Consistency | The next question gets the new state | The same | Up to a minute or more until every location has it |
+| Unique ids, two windows | Unique index, version number in the condition | The same | Not possible reliably |
+| Logos | PNG of at most 64 KB and 256 × 256 px in the row | Needed only for larger files | Possible |
+| Cost and operation | Free tier, one export | R2 is not enabled in the account and needs a subscription | Free tier |
+
+The logo is part of the profile as text (`data:image/png;base64,…`). So name and logo always belong together, there are no old files to keep or clean up, no public bucket, and the browser has the logo offline as soon as it has the profile.
+
+## Parts
+
+| Part | Place |
+|---|---|
+| Rules, checks, public form of a profile | `src/lib/partners.ts` |
+| Table | `migrations/0001_partners.sql` |
+| Database access, logo check, sign-in check, preview page | `src/lib/server/` |
+| Gate in front of `/intern` | `functions/intern/_middleware.ts` |
+| Data of the administration | `functions/intern/api/[[path]].ts` |
+| Preview with the real pages | `functions/intern/partner/preview/[key]/[[path]].ts` |
+| Administration | `src/admin/`, added to web builds only by `scripts/lib/partner-admin.mjs` |
+| Public profile, manifest for the iPhone | `functions/api/partner/[id].ts`, `functions/api/partner-manifest.ts` |
+| Browser of the visitor | `src/lib/partner-context.ts`, `src/lib/client/partner.ts` |
+
+## Life of a profile
+
+`draft` → publish → `active` → deactivate → `inactive` → publish → `active`.
+
+- `draft` and `published` are two columns. Saving changes the draft only; the published profile stays until the next publication.
+- Publishing copies the draft, in one statement and only if its `version` is the one that was looked at. Otherwise the answer is 409 and nothing changes.
+- `revision` counts publications and goes to the public as the version of the cache. `version` counts every change and stays internal.
+- The id is free until the first publication and fixed afterwards, because links and printed codes are then in circulation.
+- There is no deleting. A profile that is not needed stays a draft or becomes inactive.
+- Ids with `demo-` are refused unless `TFW_DEMO_PARTNERS` is `1`, which only the preview and the tests have.
+
+## What a visitor's browser does
+
+No partner, no request. With one, the profile is kept in `tfw-partner` with the time of the last check and shows before the first paint. It is asked for again in the background after an hour.
+
+| Situation | Result |
+|---|---|
+| Known id | Shown and stored; the parameter leaves the address |
+| Unknown, never published or deactivated id | Neutral for this visit. If it is the stored one, it is forgotten |
+| Invalid or repeated parameter | Neutral for this visit, no request; what is stored stays |
+| No network, server fault, no answer within 8 seconds, sign-in page of a Wi-Fi | Neutral, the app works; the parameter stays and is carried out when the network returns or on the next page |
+| The same with a partner on the device | It stays, with its logo |
+| Link of another partner | Replaces the stored one once it is confirmed |
+| Start without network | The stored partner with its logo |
+| Preview and production | Different addresses, so different storage and different databases |
+
+Only our own answer `404 {"error":"unknown-partner"}` ends a partner. Any other failure changes nothing.
+
+**Limit.** A deactivated partner disappears at the next contact with the server, at the latest about an hour later when the app is used online. A device that stays offline keeps the notice; that cannot be avoided.
+
+## iPhone and iPad: app on the home screen
+
+Its storage is separate from Safari's ([WebKit bug 181849](https://bugs.webkit.org/show_bug.cgi?id=181849)), so it does not know what Safari stored. Since this change the partner is carried over in the start address:
+
+- In Safari on iPhone and iPad only, a small script in the head puts a manifest with `partner-install=<id>` in front of the neutral one. Name, icon and `id` stay the same: no build, no app and no identity per partner.
+- The installed app takes the partner over at its first start and never again, so a removed notice does not return, not even after “Reset the app completely”.
+- Tried in the iOS 27.3 simulator on 01.01.2027: Safari loads the first manifest it meets while reading the page and ignores later changes. The app added from a partner link showed the partner under “About the app”.
+- iOS adds a second icon when somebody adds the app again. It does so without partners too.
+- An app that is already on the home screen does not learn of a partner link opened later in Safari. That stays as it is.
+- Somebody who removes the notice and adds the app without reloading the page gets the notice once more in the app and can remove it there.
+- Android and computers: the installed app shares the storage of the browser, nothing was needed.
+
+**Still to be tested on a real iPhone and iPad**, also with Chrome for iOS, and on a real Android phone.
+
+## Security
+
+- Cloudflare Access signs in; `_middleware.ts` checks its signed note (`Cf-Access-Jwt-Assertion`: signature, issuer, audience, expiry) again on every request below `/intern`, on every address, `*.pages.dev` and previews included. Without `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` nobody gets in. There is no exception for local work: `npm run partners:dev` has its own stand-in for Access.
+- Changes need the own `Origin` and JSON, so no other website can trigger them.
+- Everything is checked on the server: lengths, languages, boards, no `<`, `>` or control characters. Values are bound, never written into SQL. In the browser, text goes in as text.
+- Logos: the administration draws PNG, JPEG, WebP or SVG anew as PNG, so no SVG is ever sent or stored. The server checks bytes, parts and size again and accepts PNG only. No addresses of other websites.
+- The public functions know `active` and `published` only. To them, a draft is as unknown as an invented id.
+- Internal answers: `no-store`, `noindex`, no framing, a strict content policy. The preview page has storage in memory only, sends no statistics and registers no service worker.
+- No secret is needed, in the browser or on the server: the two settings are not secret.
+- Not built in: a limit on the number of requests. The public function answers only ids of valid form and costs one read by index. If it is ever abused, a rate limiting rule for `/api/partner*` in the Cloudflare zone is the right place.
+
+## Cost
+
+Account of 01.01.2027: three of ten free D1 databases used before this; the preview makes it four, production five. The tariff itself could not be read.
+
+- D1, free: 5 million rows read and 100,000 written a day, 5 GB. One visit with a partner reads one row an hour at most. Above the limit D1 answers with an error and the app is neutral; on the free plan nothing is charged.
+- Pages Functions, free: 100,000 requests a day, shared with the contact form and the other functions. Visitors without a partner cause none.
+- Access: free for up to 50 people.
+
+See [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) and [Access](https://developers.cloudflare.com/cloudflare-one/policies/access/).
+
+## Working on it
+
+- `npm run build:web`, then `npm run partners:dev`: everything on this computer, with a temporary database and a stand-in for Access. It prints the address.
+- Tests: `partners.test.ts`, `partner-api.test.ts` (functions with SQLite), `npm run test:e2e:partners` (real functions with a local D1).
+- A store build with any trace of partners or of `/intern` is refused (`partnersInBuild` in `scripts/lib/deploy-ready.mjs`).
+
+## Preview
+
+`env.preview` in `wrangler.jsonc` has the database `tapforwords-partners-preview` with the two invented organisations. Public part: `https://vorschau.tapforwords.pages.dev/de/?partner=demo-bruecke`. The administration answers 403 there until an Access application for `vorschau.tapforwords.pages.dev/intern` exists and its two settings are in `env.preview`.
+
+Fill a new preview database:
+
+```bash
+npx wrangler d1 migrations apply PARTNERS_DB --env preview --remote
+```
+
+```bash
+node scripts/partner-seed.mjs > seed.sql && npx wrangler d1 execute PARTNERS_DB --env preview --remote --file seed.sql
+```
+
+## Production
+
+Each step needs Marc's approval. Until step 6 nothing changes for visitors.
+
+1. Create the database: `npx wrangler d1 create tapforwords-partners --location weur`.
+2. In Cloudflare Zero Trust, add a self-hosted Access application “Tap for Words intern” for `tapforwords.app/intern` and `www.tapforwords.app/intern`, with one rule: allow Marc's own address.
+3. In `wrangler.jsonc`, at the top level: `d1_databases` with the binding `PARTNERS_DB`, and the variables `ACCESS_TEAM_DOMAIN` (`https://msvg.cloudflareaccess.com`) and `ACCESS_AUD` (from the application). Not `TFW_DEMO_PARTNERS`.
+4. `npx wrangler d1 migrations apply PARTNERS_DB --remote`.
+5. Merge, release and upload as in `release-management.md`.
+6. Check: `/intern/partner/` asks for the sign-in; `tapforwords.pages.dev/intern/partner/` answers 403; `/api/partner/none-such` answers 404; the start page without a partner sends no request to `/api/partner`.
+7. First real partner only with written consent to name, logo and introduction.
+
+**Going back.** A single partner: deactivate it. The function: upload the previous release again. It does not know `tfw-partner`, ignores it and is neutral; the database stays as it is. The administration alone: delete the Access application or empty `ACCESS_AUD`, and it is closed.
+
+## Backup
+
+- “Sicherung herunterladen” in the administration saves all profiles with logos, drafts and states as one JSON file. Do it after every change that matters.
+- `npx wrangler d1 export tapforwords-partners --remote --output partners.sql` saves the whole table; `npx wrangler d1 execute … --file` reads it back into an empty database.
+- D1 Time Travel goes back to any minute of the last 7 days on the free plan: `npx wrangler d1 time-travel restore tapforwords-partners --timestamp=…`.

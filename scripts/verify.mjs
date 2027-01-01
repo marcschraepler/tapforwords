@@ -24,11 +24,11 @@ if (unknown.length || (shard && noBrowser) || (shard && !(part >= 1 && part <= p
 }
 
 const npm = (gate) => ['npm', 'run', gate];
-const BASE = [npm('check'), npm('lint'), npm('build'), npm('build:preview'), npm('native:web'), npm('test')];
+const BASE = [npm('check'), npm('lint'), npm('build'), npm('native:web'), npm('test')];
 const PROJECTS = ['--project=web', '--project=native', '--project=partners'];
 const testList = shard && join(mkdtempSync(join(tmpdir(), 'tests-')), 'group.txt');
 const gates = shard
-  ? [npm('build:web'), npm('build:preview'), npm('native:web'), ['npx', 'playwright', 'test', ...PROJECTS, `--test-list=${testList}`]]
+  ? [npm('build:web'), npm('native:web'), ['npx', 'playwright', 'test', ...PROJECTS, `--test-list=${testList}`]]
   : noBrowser ? BASE : [...BASE, npm('test:e2e'), npm('test:e2e:native'), npm('test:e2e:partners')];
 
 function writeTestList() {

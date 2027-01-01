@@ -19,7 +19,6 @@
     "start": "astro dev",
     "build": "npm run build:web && npm run boards:pdf",
     "build:web": "astro build",
-    "build:preview": "PUBLIC_TFW_DEMO_PARTNERS=1 astro build --outDir dist-preview",
     "boards:pdf": "node scripts/generate-board-pdfs.mjs",
     "check": "astro check && tsc -p tsconfig.test.json --noEmit",
     "lint": "eslint .",
@@ -38,7 +37,7 @@
     "voices:audio": "node scripts/audio.mjs",
     "test:e2e": "playwright test --project=web",
     "test:e2e:native": "playwright test --project=native",
-    "partners:kit": "node scripts/partner-kit.mjs",
+    "partners:dev": "node scripts/partner-dev.mjs",
     "test:e2e:partners": "playwright test --project=partners",
     "ai:eval": "node scripts/ai-eval.mjs",
     "native:web": "node scripts/native.mjs web",
@@ -63,6 +62,7 @@
     "astro-icon": "^1.1.5",
     "esearch-ocr": "8.5.2",
     "espeak-ng": "1.0.2",
+    "jose": "6.3.1",
     "onnxruntime-web": "1.31.1",
     "qrcode": "1.5.4",
     "tailwindcss": "^4.3.2"
@@ -89,7 +89,8 @@
     "sharp": "^0.35.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.67.0",
-    "vitest": "^5.0.3"
+    "vitest": "^5.0.3",
+    "wrangler": "4.177.0"
   },
   "overrides": {
     "@rollup/plugin-node-resolve": "^15.2.3",

@@ -91,7 +91,7 @@ describe('Guards against “Read” in the apps for the stores', () => {
   });
 
   it('leaves the pages and the models out of the app build, and its page script too', () => {
-    expect(readFileSync('astro.config.mjs', 'utf8')).toContain("process.env.PUBLIC_TFW_NATIVE !== '1' ? [readingModels()] : []");
+    expect(readFileSync('astro.config.mjs', 'utf8')).toContain("process.env.PUBLIC_TFW_NATIVE !== '1' ? [readingModels(), partnerAdmin()] : []");
     expect(readFileSync('src/lib/client/app.ts', 'utf8')).toContain("import.meta.env.PUBLIC_TFW_NATIVE !== '1' && root.querySelector('[data-app-read]')");
   });
 });

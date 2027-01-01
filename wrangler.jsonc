@@ -8,5 +8,25 @@
   },
   "vars": {
     "CLOUDFLARE_ACCOUNT_ID": "454263bbfad90cb864984e90f722ee62"
+  },
+  // The preview has partner profiles of its own, invented ones included. Production gets its database only with the release of partner
+  // management (docs/partners/management.md, “Production”). Settings of an environment replace those above, so they are repeated.
+  "env": {
+    "preview": {
+      "ai": {
+        "binding": "AI"
+      },
+      "vars": {
+        "CLOUDFLARE_ACCOUNT_ID": "454263bbfad90cb864984e90f722ee62",
+        "TFW_DEMO_PARTNERS": "1"
+      },
+      "d1_databases": [
+        {
+          "binding": "PARTNERS_DB",
+          "database_name": "tapforwords-partners-preview",
+          "database_id": "1c35a3c6-e437-4b7e-b070-e085d968c11d"
+        }
+      ]
+    }
   }
 }

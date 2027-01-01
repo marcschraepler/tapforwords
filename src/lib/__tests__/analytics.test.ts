@@ -108,7 +108,8 @@ describe('Analytics: payload filter', () => {
       .filter((d) => d.endsWith('index.html') && !readFileSync(resolve(dist, d), 'utf8').includes('http-equiv="refresh"'))
       .map((d) => `/${d.replace(/index\.html$/, '')}`);
     expect(pages.length).toBeGreaterThan(100);
-    expect(pages.filter((s) => cleanPath(s) === null)).toEqual([]);
+    // The internal administration has no statistics, and its address would not get through either.
+    expect(pages.filter((s) => cleanPath(s) === null)).toEqual(['/intern/partner/']);
   });
 
   it('shortens external referrers to the domain and cleans the internal one', () => {

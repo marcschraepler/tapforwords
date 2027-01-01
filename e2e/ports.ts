@@ -3,4 +3,4 @@
 export const WORKERS = Number(process.env.E2E_WORKERS) || (process.env.CI ? 2 : 4);
 export const webPort = (worker: number) => 4173 + worker * 2;
 export const nativePort = (worker: number) => webPort(worker) + 1;
-export const previewPort = (worker: number) => 4273 + worker;
+export const partnerPort = (worker: number) => 4273 + worker;

@@ -36,17 +36,22 @@ export function readingInBuild(dist) {
   return ['read/index.html', 'read-models'].filter((name) => existsSync(join(dist, name))).map((name) => `the build contains “Read” (${name})`);
 }
 
+/** What belongs to partners in a build for the stores: notice, storage, addresses, administration (docs/partners/management.md). */
+const PARTNER_TRACE = /data-app-partner|tfw-partner|partner-install|partner-manifest|\/api\/partner|\/intern\/|(^|\/)intern\//;
+/** Invented organisations; they are in a database, so that a build with one was made by mistake. */
+const DEMO_TRACE = /demo-bruecke|demo-paroles/;
+
 /**
- * Partner profiles in a build: every one of them in a build for the stores, which has none, and only the invented ones
- * (`demo-`) in a build for tapforwords.app (docs/partners/profiles.md).
+ * Partner profiles in a build. None has any: they come from the server. `any` also finds everything else that belongs to partners,
+ * which a build for the stores must not have.
  * @param {string} dist folder of the build
- * @param {{ any?: boolean }} [which] `any`: real partners count too
+ * @param {{ any?: boolean }} [which]
  * @returns {string[]}
  */
 export function partnersInBuild(dist, { any = false } = {}) {
-  const trace = any ? /data-app-partner|tfw-partner|demo-bruecke|demo-paroles|sprechhilfe-bilder\/partner/ : /demo-bruecke|demo-paroles/;
+  const found = (text) => DEMO_TRACE.test(text) || (any && PARTNER_TRACE.test(text));
   return readdirSync(dist, { recursive: true })
     .map((name) => String(name).replaceAll('\\', '/'))
-    .filter((name) => trace.test(name) || (/\.(html|js|css|json|xml|webmanifest)$/.test(name) && trace.test(readFileSync(join(dist, name), 'utf8'))))
+    .filter((name) => found(name) || (/\.(html|js|css|json|xml|webmanifest)$/.test(name) && found(readFileSync(join(dist, name), 'utf8'))))
     .map((name) => `the build contains a partner profile (${name})`);
 }

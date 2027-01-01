@@ -150,6 +150,12 @@ describe('Tap for Words: information pages in the app', () => {
     const u = aboutAppTexts(language);
     const legal = legalPaths(language);
     const info = mainPart(f.pfade.info);
+    // The empty place for a partner is hidden and stays so without one (partner-context.ts).
+    const partner = info.querySelector('[data-app-partner]')!;
+    expect(partner.hasAttribute('hidden')).toBe(true);
+    partner.remove();
+    expect(info.querySelector('.app-partner-status')!.textContent).toBe('');
+    info.querySelector('.app-partner-status')!.remove();
     expect([...info.querySelectorAll('.app-article > :is(h2, p):not(.app-info-footer, .app-info-status)')].map((p) => p.textContent)).toEqual([u.purpose, u.paragraph1, u.approach, u.paragraph2]);
     expect(info.textContent).toContain(versionsText(language));
     expect(info.querySelectorAll('details, h3, img')).toHaveLength(0);
