@@ -6,6 +6,7 @@
 import { Icon } from 'astro-icon/components';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppHeader from './AppHeader.astro';
+import PartnerContext from './PartnerContext.astro';
 import AppFooter from './AppFooter.astro';
 import { aboutAppTexts, backgroundTexts, DESIGN_EVIDENCE, wordSearchNote } from '../../lib/about';
 import { PROFESSIONAL_TEXTS } from '../../lib/professional-texts';
@@ -60,6 +61,7 @@ const decisions = [
   ownStatisticsOnly
 >
   <div class="app-site-page" data-app-site>
+    <PartnerContext />
     <AppHeader language={language} area="forschung" />
     <div class="app-site-main uh-seite">
       <article class="uh-welt">

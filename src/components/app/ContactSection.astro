@@ -4,6 +4,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppHeader from './AppHeader.astro';
+import PartnerContext from './PartnerContext.astro';
 import AppFooter from './AppFooter.astro';
 import { type Language } from '../../lib/app';
 import { siteTexts } from '../../lib/site-shell';
@@ -30,6 +31,7 @@ const { contact, overview } = PROFESSIONAL_TEXTS[language];
   ownStatisticsOnly
 >
   <div class="app-site-page" data-app-site>
+    <PartnerContext />
     <AppHeader language={language} area="kontakt" />
     <div class="app-site-main">
       <article class="app-contact">

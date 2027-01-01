@@ -6,6 +6,10 @@ import { test as base, expect, offlineReady } from '../helpers';
 import { partnerPort } from '../ports';
 import { LANGUAGES, APP_BASES } from '../../src/lib/bases';
 import { PARTNER_TEXTS } from '../../src/lib/partner-texts';
+import { PUBLIC_TEXTS } from '../../src/lib/public-texts';
+import { siteTexts } from '../../src/lib/site-shell';
+import { STORY_TEXTS } from '../../src/lib/story-texts';
+import { WEB_TEXTS } from '../../src/lib/web-texts';
 
 const test = base.extend({
   // eslint-disable-next-line no-empty-pattern
@@ -26,7 +30,7 @@ async function decoded(code: Locator): Promise<string | undefined> {
 
 test('a link shows name, logo and mark of the partner, and the neutral app has none of it', async ({ page, baseURL }) => {
   const asked: string[] = [];
-  page.on('request', (r) => /partner/.test(new URL(r.url()).pathname) && asked.push(r.url()));
+  page.on('request', (r) => /^\/(?!_astro\/).*partner/.test(new URL(r.url()).pathname) && asked.push(r.url()));
   await page.goto('/de/');
   await expect(page.locator('.app-column')).toBeVisible();
   await expect(notice(page)).toHaveCount(0);
@@ -353,4 +357,155 @@ test('Safari on the iPhone gets the partner into the home-screen address, and th
   await expect(app.locator('.app-column')).toBeVisible();
   await expect(notice(app)).toHaveCount(0);
   await app.close();
+});
+
+/** Who got the app from an organisation sees less of the website around it, never less of the app (docs/partners/profiles.md). */
+test.describe('the shorter website', () => {
+  const professionals = (page: Page, language: (typeof LANGUAGES)[number] = 'de') => page.locator(`a[href="${siteTexts(language).pfade.forschung}"]:visible`);
+  const headings = (page: Page) => page.locator('.us-welt :is(h1, h2):visible').allInnerTexts();
+  /** Everything in the article that the Tab key reaches, with all sections open. */
+  const reached = async (page: Page) => {
+    await page.locator('details[data-site-disclosure]').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)));
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    const seen: string[] = [];
+    for (let i = 0; i < 60; i++) {
+      await page.keyboard.press('Tab');
+      const now = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement;
+        return el === document.body ? null : { target: el.getAttribute('href') ?? el.id ?? el.tagName, visible: el.checkVisibility({ visibilityProperty: true }), last: Boolean(el.closest('.app-site-footer')) };
+      });
+      if (!now || now.last) break;
+      expect(now.visible, now.target).toBe(true);
+      seen.push(now.target);
+    }
+    return seen;
+  };
+
+  test('beside the app the way to the page for professionals is missing, everything else stays', async ({ page }) => {
+    const rows = page.locator('.app-column-rows a:visible');
+    for (const path of ['', 'write/', 'draw/', 'my-card/', 'boards/hospital/']) {
+      await page.goto(`/de/${path}?partner=none`);
+      await expect(page.locator('.app-site-nav a:visible'), path).toHaveCount(2);
+      const neutral = { rows: await rows.allInnerTexts(), links: await professionals(page).count() };
+      expect(neutral.links, path).toBe(path.startsWith('boards') ? 1 : 2);
+      await page.goto(`/de/${path}?partner=demo-bruecke`);
+      await expect(notice(page), path).toHaveCount(1);
+      await expect(professionals(page), path).toHaveCount(0);
+      await expect(page.locator('.app-site-nav a:visible'), path).toHaveCount(1);
+      await expect(page.locator('.app-site-try'), path).toBeVisible();
+      await expect(page.locator('[data-app-languagechoice-desktop-button]'), path).toBeVisible();
+      expect(await rows.allInnerTexts(), path).toEqual(neutral.rows);
+    }
+  });
+
+  test('“About the app” keeps what users and families need, in every language', async ({ page }) => {
+    test.slow();
+    await page.goto('/?partner=none');
+    for (const language of LANGUAGES) {
+      const address = siteTexts(language).pfade.ueber;
+      const t = PUBLIC_TEXTS[language];
+      const story = STORY_TEXTS[language];
+      await page.goto(`${address}?partner=none`);
+      const neutral = await headings(page);
+      expect(neutral, language).toEqual(expect.arrayContaining([story.sections[1]![0], story.title, t.about.families]));
+      await page.goto(`${address}?partner=demo-bruecke`);
+      await expect(professionals(page, language), language).toHaveCount(0);
+      const gone = [story.sections[1]![0], story.title];
+      expect(await headings(page), language).toEqual(neutral.filter((h) => !gone.includes(h)).map((h) => (h === t.about.families ? t.professionals.families : h)));
+
+      await page.locator('#us-begleitung > summary').click();
+      const families = page.locator('#us-begleitung');
+      const [forFamilies, forAssociations] = WEB_TEXTS[language].ueber.gruppen;
+      await expect(families.getByText(forFamilies)).toBeVisible();
+      await expect(families.getByText(forAssociations)).toBeHidden();
+      await expect(families.locator('a:visible')).toHaveCount(3);
+      await expect(page.locator(`.us-welt a[href="${siteTexts(language).pfade.kontakt}"]:visible`)).toHaveText(story.share);
+      await expect(page.locator('.us-welt a[href^="https://github.com/"]:visible')).toHaveCount(1);
+    }
+  });
+
+  test('nothing hidden is reached by keyboard, and no gap or second line stays behind', async ({ page }) => {
+    await page.goto('/de/about/?partner=demo-bruecke');
+    await expect(professionals(page)).toHaveCount(0);
+    const withPartner = await reached(page);
+    expect(withPartner).not.toContain('/de/background/');
+    expect(withPartner.filter((t) => t === '/de/contact/')).toHaveLength(1);
+    const start = (await page.locator('.us-welt-start').boundingBox())!;
+    const details = (await page.locator('.us-welt-details').boundingBox())!;
+    expect(details.y - start.y - start.height).toBeLessThanOrEqual(32);
+    expect(await page.locator('.us-welt-start').evaluate((el) => getComputedStyle(el).borderBottomWidth)).toBe('0px');
+    await page.goto('/de/about/?partner=none');
+    const neutral = await reached(page);
+    expect(neutral.filter((t) => t === '/de/background/')).toHaveLength(2);
+    expect(neutral.filter((t) => t === '/de/contact/')).toHaveLength(1);
+  });
+
+  test('the page for professionals opens as before, complete', async ({ page }) => {
+    await page.goto('/de/background/?partner=none');
+    const text = await page.locator('article').innerText();
+    await page.goto('/de/background/?partner=demo-bruecke');
+    await expect(professionals(page)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/de\/background\/$/);
+    expect(await page.locator('article').innerText()).toBe(text);
+  });
+
+  test('stays from page to page, in another language, going back, and ends with the notice', async ({ page }) => {
+    await page.goto('/de/?partner=demo-bruecke');
+    await expect(notice(page)).toHaveCount(1);
+    await page.evaluate(() => Object.assign(window, { sameVisit: true }));
+    await page.locator('.app-site-nav a:visible').click();
+    await expect(page).toHaveURL(/\/de\/about\/$/);
+    await expect(page.locator('#us-geschichte')).toBeHidden();
+    await page.locator('[data-app-languagechoice-desktop-button]').click();
+    await page.locator('a[data-app-language="fr"]').click();
+    await expect(page).toHaveURL(/\/fr\/about\/$/);
+    await expect(professionals(page, 'fr')).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/de\/about\/$/);
+    await expect(page.locator('#us-geschichte')).toBeHidden();
+
+    await page.goto('/de/help/about/');
+    await page.getByRole('button', { name: PARTNER_TEXTS.de.remove }).click();
+    await expect(professionals(page).first()).toBeVisible();
+    await page.locator('.app-site-nav a:visible').first().click();
+    await expect(page).toHaveURL(/\/de\/about\/$/);
+    await expect(page.locator('#us-geschichte')).toBeVisible();
+    await expect(page.locator('.us-welt-after')).toBeHidden();
+  });
+
+  test('follows the partner, not the address: invalid, unanswered, ended, another window', async ({ page, context, request }) => {
+    const story = page.locator('#us-geschichte');
+    for (const value of ['', 'unknown', 'demo-bruecke&partner=demo-paroles']) {
+      await page.goto(`/de/about/?partner=${value}`);
+      await expect(story, value).toBeVisible();
+    }
+    await request.post('/__stoerung', { data: { broken: ['/api/partner'] } });
+    await page.goto('/de/about/?partner=demo-bruecke');
+    await expect(story).toBeVisible();
+    await request.post('/__stoerung', { data: {} });
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await expect(story).toBeHidden();
+
+    const second = await context.newPage();
+    await second.goto('/de/?partner=none');
+    await expect(story).toBeVisible();
+    await second.goto('/de/?partner=demo-paroles');
+    await expect(story).toBeHidden();
+
+    await age(page, 2);
+    await page.route('**/api/partner/demo-paroles', (route) => route.fulfill({ status: 404, json: { error: 'unknown-partner' } }));
+    await page.reload();
+    await expect(story).toBeVisible();
+    expect(await stored(page)).toBeNull();
+  });
+
+  test('offline it stays with the partner on the device', async ({ page, request }) => {
+    await page.goto('/de/?partner=demo-bruecke');
+    await expect(notice(page)).toHaveCount(1);
+    await offlineReady(page);
+    await request.post('/__stoerung', { data: { aus: true } });
+    await page.goto('/de/');
+    await expect(notice(page)).toHaveCount(1);
+    await expect(professionals(page)).toHaveCount(0);
+  });
 });

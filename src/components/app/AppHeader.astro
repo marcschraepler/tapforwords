@@ -9,6 +9,7 @@ import { Icon } from 'astro-icon/components';
 import { languageTag, APP_NAMES, type Language } from '../../lib/bases';
 import { appContent } from '../../lib/app';
 import { aboutAppTexts } from '../../lib/about';
+import { NATIVE } from '../../lib/native';
 import { SITE_LANGUAGES_SORTED, sitePath, siteTexts, type ProductArea } from '../../lib/site-shell';
 
 interface Props {
@@ -45,6 +46,7 @@ const languages = languagePaths
           href={w.pfade.forschung}
           hreflang={w.researchForeignLanguage ? 'en' : undefined}
           aria-current={area === 'forschung' ? 'page' : undefined}
+          data-app-partner-only={NATIVE ? undefined : 'neutral'}
         >
           {aboutAppTexts(language).nav.fachkraefte}
         </a>

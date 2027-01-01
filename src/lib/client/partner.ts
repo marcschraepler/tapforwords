@@ -93,7 +93,7 @@ export function partnerContext(): void {
   window.addEventListener('online', () => void confirm());
 
   onPage<HTMLElement>('[data-app-site]', (site, signal) => {
-    if (!site.querySelector('[data-app-partner]')) return;
+    if (!site.querySelector('[data-app-partner], [data-app-partner-only]')) return;
     if (/[?&]partner(-install)?=/.test(location.search)) startPartner(PARTNER_KEYS);
 
     const copy = site.querySelector<HTMLElement>('[data-app-copy]');

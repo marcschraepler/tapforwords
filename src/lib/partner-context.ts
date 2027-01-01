@@ -101,10 +101,11 @@ export function startPartner(keys: PartnerKeys): void {
   w.tfwPartner = state;
 }
 
-/** Fills the places for the notice. Everything from the profile goes in as text, the logo only as a PNG data address. */
+/** Says on the root whether a partner is shown (PartnerContext.astro), and fills the places for the notice. Everything from the profile goes in as text, the logo only as a PNG data address. */
 export function showPartner(page: Document): void {
   const state = (window as PartnerWindow).tfwPartner;
   const p = state?.profile ?? null;
+  page.documentElement.toggleAttribute('data-partner', p !== null);
   page.querySelectorAll<HTMLElement>('[data-app-partner]').forEach((el) => {
     const place = el.dataset.appPartner;
     const on = p !== null && (p.publicPrint || (place !== 'sheet' && place !== 'print'));

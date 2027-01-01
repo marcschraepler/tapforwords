@@ -711,7 +711,9 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const about = page(siteTexts(language).pfade.ueber);
     const [, , family] = WEB_TEXTS[language].ueber.begleitung;
     const section = about.match(/<details[^>]* id="us-begleitung"[\s\S]*?<\/details>/)![0];
-    expect(section).toContain(`>${PUBLIC_TEXTS[language].about.families}</h2>`);
+    const title = (only: string) => section.match(new RegExp(`<h2[^>]*>.*?<span data-app-partner-only="${only}"[^>]*>([^<]*)</span>.*?</h2>`))?.[1];
+    expect(title('neutral')).toBe(PUBLIC_TEXTS[language].about.families);
+    expect(title('partner')).toBe(PUBLIC_TEXTS[language].professionals.families);
     expect([...section.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([[siteTexts(language).pfade.forschung, aboutAppTexts(language).nav.fachkraefte], [f.pfade.angehoerige, family], [boardsPrintPath(language), BOARD_TEXTS[language].printTitle], [f.pfade.karte, f.cardPage.heading]]);
     const list = about.match(/<ul class="us-welt-liste"[\s\S]*?<\/ul>/)![0];
     expect([...list.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map((m) => m[1])).toEqual(WEB_TEXTS[language].ueber.eintraege.map(([t]) => t));

@@ -22,6 +22,18 @@ How profiles are created, checked, published and ended, and how it works technic
 
 Never: on Home, tiles, the bar, the large view, the aphasia card, personal printouts, pictures, backups or “Recommend the app”. The 91 finished PDF files stay neutral. No recommended boards, topics, templates or links of the partner: profiles are for passing on the app and for trust, not for personalizing it (Marc, 01.01.2027). An invented partner is marked as an example everywhere.
 
+## The shorter website
+
+Who has a partner already has the app, so the website around it says less (Marc, 01.01.2027). Only leaving out: no other texts, pages, addresses, search engine data or languages, and nothing in the app itself.
+
+| Place | Left out while a partner is shown |
+|---|---|
+| Header of the website | Link “For professionals” |
+| Column beside the phone frame | Link for professionals |
+| `/about/` | “A personal beginning”, “Our story and purpose”, the sentence for associations and the link for professionals in the section for families, which is then called “Information for families”. Feedback and source code move out of the story to the end of the page. |
+
+The page for professionals stays complete and opens at its address. Decided by the profile that is shown, never by the address: while a new link is being checked, or after an invalid one, the website is the neutral one. `showPartner()` sets `data-partner` on the root; `data-app-partner-only="neutral"` and `data-app-partner-only="partner"` mark the content, and one rule in `PartnerContext.astro` hides it. Without script the website is neutral. The apps for the stores have none of this.
+
 ## Links
 
 `?partner=<id>` on any public page. The parameter is removed from the address once it is stored (`tfw-partner` in the local storage, with name, logo and introduction), so copying the address bar gives the neutral link.

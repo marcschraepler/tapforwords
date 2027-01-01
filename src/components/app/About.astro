@@ -7,6 +7,7 @@ import { Icon } from 'astro-icon/components';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppHeader from './AppHeader.astro';
 import AppFooter from './AppFooter.astro';
+import PartnerContext from './PartnerContext.astro';
 import { SCOPE_TEXTS } from '../../lib/scope-texts';
 import { featureTitles, productData } from '../../lib/structured-data';
 import { appContent, previewImage, type Language } from '../../lib/app';
@@ -38,6 +39,7 @@ const t = PUBLIC_TEXTS[language].about;
 const BENEFIT_ICONS = ['ph:speaker-high-bold', 'ph:pencil-simple-bold', 'ph:image-bold'];
 const FEATURE_ICONS = ['ph:speaker-high-bold', 'ph:keyboard-bold', 'ph:pencil-simple-bold', NAV_ICONS.topics, 'ph:image-bold', NAV_ICONS.card, 'ph:printer-bold', 'ph:floppy-disk-bold', 'ph:chat-circle-bold'];
 const maker = makerLink(language);
+const [forFamilies, forAssociations] = x.gruppen;
 const entries = x.eintraege
   .map(([title, text], i) => ({ titel: title, text: fillProvider(text), icon: FEATURE_ICONS[i]! }))
   .filter(({ titel }) => featureTitles(language).includes(titel));
@@ -60,6 +62,7 @@ const jsonLd = productData('AboutPage', language, `${f.basis}about/`, u.title, u
   ownStatisticsOnly
 >
   <div class="app-site-page" data-app-site>
+    <PartnerContext />
     <AppHeader language={language} area="ueber" />
     <div class="app-site-main us-welt">
       <article>
@@ -84,7 +87,7 @@ const jsonLd = productData('AboutPage', language, `${f.basis}about/`, u.title, u
           <p>{a.paragraph2}</p>
         </div>
 
-        <section class="us-welt-hinter" aria-labelledby="us-hinter">
+        <section class="us-welt-hinter" data-app-partner-only="neutral" aria-labelledby="us-hinter">
           <h2 class="app-site-h2" id="us-hinter">{story.sections[1]![0]}</h2>
           <p>{t.origin}</p>
           <p class="us-welt-links">
@@ -127,18 +130,19 @@ const jsonLd = productData('AboutPage', language, `${f.basis}about/`, u.title, u
             <h3>{a.technology.statistics}</h3>
             <p>{x.daten[1]}</p>
           </SiteDisclosure>
-          <SiteDisclosure level={2} id="us-begleitung" title={t.families}>
-            {x.gruppen.map((text) => <p>{text}</p>)}
+          <SiteDisclosure level={2} id="us-begleitung" title={t.families} partnerTitle={PUBLIC_TEXTS[language].professionals.families}>
+            <p>{forFamilies}</p>
+            <p data-app-partner-only="neutral">{forAssociations}</p>
             <p>{guidanceText}</p>
             <p>{SCOPE_TEXTS[language].languagesText}</p>
             <p class="us-welt-links">
-              <a class="app-site-link" href={w.pfade.forschung} hreflang={w.researchForeignLanguage ? 'en' : undefined}>{a.nav.fachkraefte}</a>
+              <a class="app-site-link" href={w.pfade.forschung} hreflang={w.researchForeignLanguage ? 'en' : undefined} data-app-partner-only="neutral">{a.nav.fachkraefte}</a>
               <a class="app-site-link" href={f.pfade.angehoerige}>{forFamily}</a>
               <a class="app-site-link" href={boardsPrintPath(language)}>{BOARD_TEXTS[language].printTitle}</a>
               <a class="app-site-link" href={f.pfade.karte}>{f.cardPage.heading}</a>
             </p>
           </SiteDisclosure>
-          <SiteDisclosure level={2} id="us-geschichte" title={story.title}>
+          <SiteDisclosure level={2} id="us-geschichte" title={story.title} only="neutral">
             <p>{a.approach}</p>
             {story.sections.map(([title, first, second]) => (
               <>
@@ -152,6 +156,10 @@ const jsonLd = productData('AboutPage', language, `${f.basis}about/`, u.title, u
               <a class="app-site-link" href="https://github.com/marcschraepler/tapforwords" target="_blank" rel="noopener">{x.sourceCode}<ExternalNotice text={f.frame.newWindow} /></a>
             </p>
           </SiteDisclosure>
+          <p class="us-welt-links us-welt-after" data-app-partner-only="partner">
+            <a class="app-site-link" href={w.pfade.kontakt}>{story.share}</a>
+            <a class="app-site-link" href="https://github.com/marcschraepler/tapforwords" target="_blank" rel="noopener">{x.sourceCode}<ExternalNotice text={f.frame.newWindow} /></a>
+          </p>
         </div>
       </article>
     </div>
@@ -191,5 +199,8 @@ const jsonLd = productData('AboutPage', language, `${f.basis}about/`, u.title, u
   .us-welt-liste li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.875rem; }
   .us-welt-liste svg { width: 1.5rem; height: 1.5rem; margin-top: 0.125rem; color: var(--color-brand-blue-dark); }
   .us-welt-liste h3, .us-welt-liste p { margin: 0; }
+  /* Without the section in between, its line would stand right above the one of the sections below. */
+  :global(html[data-partner]) .us-welt-start { padding-bottom: 0; border-bottom: 0; }
+  .us-welt-after { padding-top: 1rem; }
   .us-welt-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; }
 </style>

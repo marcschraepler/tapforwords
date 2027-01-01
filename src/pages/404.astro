@@ -2,6 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AppHeader from '../components/app/AppHeader.astro';
 import AppFooter from '../components/app/AppFooter.astro';
+import PartnerContext from '../components/app/PartnerContext.astro';
+import { NATIVE } from '../lib/native';
 import { APP_BASES, APP_NAMES, LANGUAGES } from '../lib/bases';
 ---
 
@@ -15,6 +17,7 @@ import { APP_BASES, APP_NAMES, LANGUAGES } from '../lib/bases';
   ownStatisticsOnly
 >
   <div class="app-site-page" data-app-site>
+    {!NATIVE && <PartnerContext />}
     <AppHeader language="en" />
     <div class="app-site-main">
       <article class="app-404">

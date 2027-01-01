@@ -131,7 +131,7 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
           </li>
         ))}
       </ul>
-      <p class="app-column-professionals"><a class="app-site-link" href={backgroundTexts(language).path}>{t.professionals}</a></p>
+      <p class="app-column-professionals" data-app-partner-only="neutral"><a class="app-site-link" href={backgroundTexts(language).path}>{t.professionals}</a></p>
     </>
   )}
 </aside>

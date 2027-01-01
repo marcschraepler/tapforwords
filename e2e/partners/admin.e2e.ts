@@ -168,6 +168,9 @@ test('the preview leaves the partner and the data of this browser alone', async 
   await page.getByRole('link', { name: 'Edit Brücke Kommunikation' }).click();
   await page.getByRole('button', { name: 'Open preview' }).click();
   await expect(frame(page).locator('.app-column .app-partner')).toContainText('Brücke');
+  // The same shorter page as for visitors.
+  await expect(frame(page).locator('.app-site-try')).toHaveCount(1);
+  await expect(frame(page).locator('a[href="/background/"]:visible, a[href="/de/background/"]:visible')).toHaveCount(0);
   await page.getByRole('button', { name: 'Mobile' }).click();
   await frame(page).getByRole('button', { name: PARTNER_TEXTS.de.remove }).click();
   await expect(frame(page).locator('.app-partner-about')).toBeVisible();

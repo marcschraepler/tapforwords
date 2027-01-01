@@ -1,13 +1,20 @@
 ---
 /** Expandable section of the public website; native <details>, so that it works by keyboard, with a screen reader and without script. */
 import { Icon } from 'astro-icon/components';
-interface Props { title: string; id: string; level?: 2 | 3 }
-const { title, id, level = 3 } = Astro.props;
+interface Props {
+  title: string;
+  /** Instead of `title` while a partner is shown (PartnerContext.astro). */
+  partnerTitle?: string;
+  id: string;
+  level?: 2 | 3;
+  only?: 'neutral';
+}
+const { title, partnerTitle, id, level = 3, only } = Astro.props;
 const Heading = `h${level}` as 'h2' | 'h3';
 ---
 
-<details class="site-disclosure" id={id} data-site-disclosure>
-  <summary><Heading class="site-disclosure-title">{title}</Heading><Icon name="ph:caret-down-bold" class="site-disclosure-mark" aria-hidden="true" /></summary>
+<details class="site-disclosure" id={id} data-site-disclosure data-app-partner-only={only}>
+  <summary><Heading class="site-disclosure-title">{partnerTitle ? <><span data-app-partner-only="neutral">{title}</span><span data-app-partner-only="partner">{partnerTitle}</span></> : title}</Heading><Icon name="ph:caret-down-bold" class="site-disclosure-mark" aria-hidden="true" /></summary>
   <div class="site-disclosure-content"><slot /></div>
 </details>
 

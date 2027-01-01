@@ -1,9 +1,14 @@
 ---
-/** Finds the partner of this visit and shows its notices before the first paint. In every web build, in none for the stores. */
+/**
+ * Finds the partner of this visit, and shows its notices and the shorter website before the first paint. In every web build, in none
+ * for the stores. `data-app-partner-only="neutral"` marks what somebody who got the app from an organisation does not need,
+ * `data-app-partner-only="partner"` what takes its place (docs/partners/profiles.md).
+ */
 import { partnerScript } from '../../lib/partner-context';
 ---
 
 <style is:inline>
+  html[data-partner] [data-app-partner-only='neutral'], html:not([data-partner]) [data-app-partner-only='partner'] { display: none !important; }
   .app-partner[hidden], .app-partner-about[hidden], .app-partner [hidden], .app-partner-about [hidden] { display: none; }
   .app-partner { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.625rem; }
   .app-partner p { margin: 0; }
@@ -32,3 +37,7 @@ import { partnerScript } from '../../lib/partner-context';
   .board-sheet .app-partner-logo { width: 7mm; height: 7mm; }
 </style>
 <script is:inline set:html={partnerScript()} />
+<script>
+  import { partnerContext } from '../../lib/client/partner';
+  if (import.meta.env.PUBLIC_TFW_NATIVE !== '1') partnerContext();
+</script>
