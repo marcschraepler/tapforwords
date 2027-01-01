@@ -51,7 +51,8 @@ async function inspect() {
   const sheet = document.querySelector('[data-app-board-sheet]');
   const problems = [];
   const mm = 96 / 25.4;
-  const images = [...sheet.querySelectorAll('img')];
+  // Notices of partners stay hidden here: these files are neutral. One that showed would count.
+  const images = [...sheet.querySelectorAll('img')].filter((e) => !e.closest('[hidden]'));
   await Promise.all(images.map((i) => i.decode().catch(() => {})));
   for (const i of images) {
     if (!i.naturalWidth) problems.push(`picture not loaded: ${i.getAttribute('src')}`);
