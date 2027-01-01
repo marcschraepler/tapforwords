@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.27.0] - 2027-01-01
+
 - **New:** “Recommend the app” under “About the app”: pass on the address of Tap for Words with a short description, through your phone’s own share menu or as copied text.
 - **New:** In the web app, associations and institutions can pass on Tap for Words with a link of their own. The app then says who passed it on, and boards can be printed with their logo. Links, QR codes and a page to print are ready in all 13 languages. You can remove the notice under “About the app”. Tap for Words stays independent, free and without advertising; an organisation does not learn who uses the app. No organisation takes part yet, so nothing changes for you now.
 - **Data:** If you open such a link, your browser keeps the name and logo of the organisation, and asks from time to time whether they are still right. The usage statistics learn at most how the link was passed on, for example in print, and never by which organisation. Your tiles, photos, aphasia card and backups stay as they are.
@@ -595,7 +597,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.26.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.27.0...HEAD
+[1.27.0]: https://github.com/marcschraepler/tapforwords/compare/v1.26.0...v1.27.0
 [1.26.0]: https://github.com/marcschraepler/tapforwords/compare/v1.25.0...v1.26.0
 [1.25.0]: https://github.com/marcschraepler/tapforwords/compare/v1.24.1...v1.25.0
 [1.24.1]: https://github.com/marcschraepler/tapforwords/compare/v1.24.0...v1.24.1
