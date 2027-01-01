@@ -137,7 +137,7 @@ Marc's decisions of 01.01.2027. One codebase. The store apps stay stable and per
 | Package | Content | Where | Status |
 |---|---|---|---|
 | P0 | Developer line, invitation to institutions, contact, recommending | Web and stores | Accepted by Marc on 01.01.2027, not yet released |
-| P1 | Partner Profiles, co-branding, distribution materials ([partners/profiles.md](partners/profiles.md)) | Web only | Accepted by Marc on 01.01.2027, not yet released; two invented partners in the preview only. Design accepted and fixed. Internal administration built on the branch `partner-management`, web only ([partners/management.md](partners/management.md)); nothing of it in the apps |
+| P1 | Partner Profiles, co-branding, distribution materials ([partners/profiles.md](partners/profiles.md)) | Web only | Accepted by Marc on 01.01.2027, not yet released; two invented partners in the preview only. Design accepted and fixed. Internal administration on `main`, web only, production not set up ([partners/management.md](partners/management.md)); nothing of it in the apps |
 | P2 | “Read” with AI simplification (Cloudflare Workers AI) | Web only | Analysed, not built: [decision paper](ai-simplification-decision.md); needs approval |
 
 ## Store readiness
