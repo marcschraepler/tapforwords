@@ -106,7 +106,7 @@ describe('Partner of a visit', () => {
     expect(() => new Function(script)).not.toThrow();
   });
   it('makes links to the same page of this website only', () => {
-    expect(partnerUrl('https://tapforwords.app/de/?von=desktop', 'demo-bruecke', 'https://vorschau.test')).toBe('https://vorschau.test/de/?von=desktop&partner=demo-bruecke');
+    expect(partnerUrl('https://tapforwords.app/de/?von=desktop&utm_source=qr&utm_campaign=x', 'demo-bruecke', 'https://vorschau.test')).toBe('https://vorschau.test/de/?von=desktop&partner=demo-bruecke');
   });
   it('does not make a new device count as a known one', () => expect(PARTNER_KEY.startsWith('navigator-sprechhilfe-')).toBe(false));
 });

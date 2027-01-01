@@ -66,9 +66,10 @@ export function showPartner(page: Document): void {
 
 export const partnerScript = (ids: readonly string[]) => `(${startPartner})(${JSON.stringify(ids)},${JSON.stringify(PARTNER_KEY)});(${showPartner})(document);`;
 
-/** The same public page on this website, with the partner. */
+/** The same public page on this website, with the partner. Without the campaign, whose length makes the small code hard to scan. */
 export function partnerUrl(address: string, id: string, origin: string): string {
   const url = new URL(address);
+  for (const name of [...url.searchParams.keys()]) if (name.startsWith('utm_')) url.searchParams.delete(name);
   url.searchParams.set('partner', id);
   return origin + url.pathname + url.search;
 }
