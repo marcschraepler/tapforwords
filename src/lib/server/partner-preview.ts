@@ -20,7 +20,8 @@ const ISOLATED = `for(const name of ['localStorage','sessionStorage']){const kep
 
 export function previewPage(html: string, path: string, partner: PublicPartner, print: boolean): string {
   // The page takes its real address, so that everything in it behaves as on the website. `von` keeps “/” from changing to the language of the browser.
-  const head = `<script>history.replaceState(null,'',${literal(`${path}?von=vorschau`)}+location.hash);${ISOLATED}window.tfwPartner=${literal({ id: partner.id, profile: partner, fixed: true, preview: true })};</script>`;
+  // In a tab of its own it gets the address of the preview back once it has started: reloading would otherwise show the website without the draft.
+  const head = `<script>{const own=location.href;history.replaceState(null,'',${literal(`${path}?von=vorschau`)}+location.hash);const real=location.pathname;if(top===self)addEventListener('load',()=>{if(location.pathname===real)history.replaceState(history.state,'',own)});}${ISOLATED}window.tfwPartner=${literal({ id: partner.id, profile: partner, fixed: true, preview: true })};</script>`;
   return html.replace(/<head>/, () => `<head>${head}${print ? PRINT : ''}`);
 }
 

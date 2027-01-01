@@ -290,6 +290,7 @@ async function preview(key: number) {
   let shape: keyof typeof VIEWS = 'desktop';
   const frame = h('iframe', { title: 'Preview of the web app' });
   const stage = h('div', { class: 'stage' }, frame);
+  const tab = h('a', { class: 'button', target: '_blank' }, 'Open in new tab');
   const language = h('select', { id: 'preview-language', change: () => load() }, ...data.languages.map((l) => option(l.id, l.name, l.id === p.draft.language)));
   const page = h('select', { id: 'preview-page', change: () => load() }, option('', 'Home', true), option('help/about/', 'About the app', false), ...data.boards.map((b) => option(`boards/${b.id}/`, `Board: ${b.name}`, false)));
   const board = `boards/${p.draft.board ?? 'hospital'}/`;
@@ -303,7 +304,7 @@ async function preview(key: number) {
   const load = () => {
     const base = data.languages.find((l) => l.id === language.value)!.base;
     note.hidden = shape !== 'print' || p.draft.publicPrint;
-    frame.src = `/intern/partner/preview/${p.key}${base}${page.value}?v=${p.version}${shape === 'print' ? '&print' : ''}${page.value === 'help/about/' ? '#partner' : ''}`;
+    frame.src = tab.href = `/intern/partner/preview/${p.key}${base}${page.value}?v=${p.version}${shape === 'print' ? '&print' : ''}${page.value === 'help/about/' ? '#partner' : ''}`;
     fit();
   };
   note.textContent = 'The logo on public printouts is switched off; the board stays neutral.';
@@ -328,7 +329,7 @@ async function preview(key: number) {
   return [
     back(`#/${key}`, 'Edit partner'),
     h('div', { class: 'head' }, h('h1', {}, `Preview: ${p.draft.name}`), status(p)),
-    h('div', { class: 'controls' }, h('div', { class: 'segments', role: 'group', 'aria-label': 'View' }, ...shapes), h('label', {}, 'Language', language), h('label', {}, 'Page', page)),
+    h('div', { class: 'controls' }, h('div', { class: 'segments', role: 'group', 'aria-label': 'View' }, ...shapes), h('label', {}, 'Language', language), h('label', {}, 'Page', page), tab),
     note,
     h('div', {}, stage),
     h('div', { style: 'margin-top:1.25rem' }, problem),

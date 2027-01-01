@@ -132,6 +132,8 @@ See [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) and [Ac
 
 ## Preview
 
+“Open in new tab” shows the preview of a draft in the full window, behind the same sign-in. Reloading keeps the draft; the address works only for whoever is signed in.
+
 `env.preview` in `wrangler.jsonc` has the database `tapforwords-partners-preview` with the two invented organisations. Public part: `https://vorschau.tapforwords.pages.dev/de/?partner=demo-bruecke`. The administration is at `https://vorschau.tapforwords.pages.dev/intern/partner/`, behind the Access application “Tap for Words intern (Vorschau)”: it covers only `vorschau.tapforwords.pages.dev/intern`, lets in only Marc's own address, and a sign-in lasts 24 hours. The addresses of single uploads (`<hash>.tapforwords.pages.dev`) have no Access in front and answer 403. Deleting the application closes the administration again.
 
 Fill a new preview database:

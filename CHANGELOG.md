@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Fixed:** On a large screen, the logo of an organisation with a long name stands level with the name.
+
 ## [1.27.0] - 2027-01-01
 
 - **New:** “Recommend the app” under “About the app”: pass on the address of Tap for Words with a short description, through your phone’s own share menu or as copied text.
