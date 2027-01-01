@@ -21,6 +21,8 @@ const slug = (name: string) => name.toLowerCase().replaceAll(' ', '-');
 const notice = (page: Page) => page.locator('.app-partner-about:visible, .app-column .app-partner:visible');
 const frame = (page: Page) => page.frameLocator('iframe');
 
+const tab = (page: Page, language: string) => page.getByRole('tab', { name: language });
+
 async function signIn(page: Page) {
   await page.goto('/__access');
   await expect(page.getByRole('heading', { name: 'Manage partners' })).toBeVisible();
@@ -49,11 +51,9 @@ test('from the first draft to the end, without a build', async ({ page, browser,
   await signIn(page);
   await fill(page, name);
   await page.getByLabel('English', { exact: true }).fill('Help with conversations.');
-  await expect(page.getByLabel('Another language')).toBeHidden();
-  await page.getByText('Translations: none yet').click();
-  await page.getByLabel('Another language').selectOption('de');
+  await tab(page, 'Deutsch').click();
   await page.getByLabel('Deutsch', { exact: true }).fill('Hilfen für Gespräche.');
-  await page.getByLabel('Another language').selectOption('fr');
+  await tab(page, 'Français').click();
   await page.getByLabel('Français', { exact: true }).fill('Des aides pour parler.');
   await page.getByLabel('Communication board in the sharing kit').selectOption('hospital');
   await page.getByRole('button', { name: 'Save draft' }).click();
@@ -237,18 +237,106 @@ test('English stands first, and a partner of one country keeps its language', as
 
   await page.getByRole('link', { name: 'Edit Paroles Ensemble' }).click();
   await expect(page.getByLabel('Language of the app link')).toHaveValue('fr');
-  // A mistake in a closed translation is opened and reached.
-  await page.locator('summary').click();
+  await expect(tab(page, 'Français')).toHaveAttribute('aria-selected', 'true');
+  // A mistake in a language that is not open is opened and reached.
   await page.getByLabel('Français', { exact: true }).fill('<b>');
-  await page.locator('summary').click();
-  await expect(page.getByLabel('Français', { exact: true })).toBeHidden();
+  await tab(page, 'Deutsch').click();
+  await expect(page.getByLabel('Language of the app link')).toHaveValue('fr');
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page.getByLabel('Français', { exact: true })).toBeFocused();
-  await expect(page.locator('#error-introductions-fr')).toBeVisible();
+  await expect(page.locator('#error-introductions')).toBeVisible();
+  await tab(page, 'Deutsch').click();
+  await expect(page.locator('#error-introductions')).toBeHidden();
+  await expect(tab(page, 'Français')).toHaveAccessibleName('FR, Français, text available, needs correction');
   await Promise.all([page.waitForEvent('dialog').then((d) => d.accept()), page.getByRole('link', { name: '‹ Partners' }).click()]);
   await page.getByRole('link', { name: 'Sharing kit: Paroles Ensemble' }).click();
   await expect(page.getByLabel('Language')).toHaveValue('fr');
   await expect(page.locator('#share-address')).toContainText('/fr/?partner=demo-paroles');
+});
+
+test('a partner with a German introduction only', async ({ page, browser, baseURL }) => {
+  test.slow();
+  const name = unique('Verein');
+  const text = 'Wir unterstützen Menschen nach einem Schlaganfall und ihre Angehörigen.';
+  await signIn(page);
+  await fill(page, name);
+  await expect(page.getByRole('tab')).toHaveCount(LANGUAGES.length);
+  await expect(tab(page, 'English')).toHaveAttribute('aria-selected', 'true');
+  await page.getByLabel('Language of the app link').selectOption('de');
+  await expect(tab(page, 'English')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText(`0 of ${LANGUAGES.length} languages completed`)).toBeVisible();
+
+  await tab(page, 'Deutsch').click();
+  await page.getByLabel('Deutsch', { exact: true }).fill(text);
+  await expect(page.getByText(`${text.length} of 160 characters`)).toBeVisible();
+  // Spaces alone are no text.
+  await tab(page, 'Italiano').click();
+  await page.getByLabel('Italiano', { exact: true }).fill('   ');
+  await expect(page.getByText(`1 of ${LANGUAGES.length} languages completed`)).toBeVisible();
+  await expect(tab(page, 'Italiano')).toHaveAccessibleName('IT, Italiano');
+
+  // By keyboard: one stop for all languages, arrows between them, and the text stays.
+  await tab(page, 'English').click();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('tab').last()).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(tab(page, 'English')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(tab(page, 'Deutsch')).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Deutsch', { exact: true })).toBeFocused();
+  await expect(page.getByLabel('Deutsch', { exact: true })).toHaveValue(text);
+
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page).toHaveURL(/#\/\d+$/);
+  await page.reload();
+  await expect(tab(page, 'Deutsch')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByLabel('Deutsch', { exact: true })).toHaveValue(text);
+  await expect(page.getByText(`1 of ${LANGUAGES.length} languages completed`)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Open preview' }).click();
+  await page.getByRole('button', { name: 'Mobile' }).click();
+  await expect(frame(page).locator('.app-partner-about')).toContainText(text);
+  await page.locator('#preview-language').selectOption('en');
+  await expect(frame(page).locator('.app-partner-about')).toContainText(name);
+  await expect(frame(page).locator('.app-partner-about')).not.toContainText(text);
+  await page.getByLabel(/agreed in writing/).check();
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await expect(page.locator('.share-code svg')).toBeVisible();
+
+  const visitor = await browser.newPage({ baseURL });
+  await visitor.goto(`/de/help/about/?partner=${slug(name)}`);
+  await expect(visitor.locator('.app-partner-about:visible')).toContainText(text);
+  for (const base of ['/', '/fr/']) {
+    await visitor.goto(`${base}help/about/`);
+    await expect(visitor.locator('.app-partner-about:visible')).toContainText(name);
+    await expect(visitor.locator('.app-partner-about:visible')).not.toContainText(text);
+    await expect(visitor.locator('.app-partner-about:visible [data-app-partner-introduction]')).toBeHidden();
+  }
+  await visitor.close();
+
+  // Emptied, the language has no version any more.
+  await page.goto(page.url().replace(/#.*/, '#/'));
+  await page.getByRole('link', { name: `Edit ${name}` }).click();
+  await page.getByLabel('Deutsch', { exact: true }).fill('');
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page.getByText('Draft saved.')).toBeVisible();
+  await expect(page.getByText(`0 of ${LANGUAGES.length} languages completed`)).toBeVisible();
+});
+
+test('an existing partner keeps its texts in all languages', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Edit Brücke Kommunikation' }).click();
+  const key = page.url().split('/').pop();
+  const draft = () => page.evaluate(async (k) => JSON.stringify((await (await fetch(`/intern/api/partners/${k}`)).json()).draft.introductions), key);
+  const before = await draft();
+  const filled = Object.keys(JSON.parse(before)).length;
+  expect(filled).toBeGreaterThan(1);
+  await expect(page.getByText(`${filled} of ${LANGUAGES.length} languages completed`)).toBeVisible();
+  for (const one of await page.getByRole('tab').all()) await one.click();
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page.getByText('Draft saved.')).toBeVisible();
+  expect(JSON.parse(await draft())).toEqual(JSON.parse(before));
 });
 
 test('two windows do not overwrite each other', async ({ page, context }) => {

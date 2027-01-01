@@ -116,6 +116,8 @@ async function overview() {
 
 /** Form */
 let unsaved = false;
+/** The language whose introduction was open when the draft was saved, so that saving does not change the view. */
+let openText: Language | null = null;
 async function editor(key: number | null) {
   let partner = key === null ? null : await api<PartnerRecord>(`partners/${key}`);
   const content: PartnerContent = partner ? structuredClone(partner.draft) : { name: '', language: 'en', logo: '', introductions: {}, board: null, publicPrint: true };
@@ -129,25 +131,33 @@ async function editor(key: number | null) {
     return box;
   };
   const alert = h('p', { class: 'note note-danger', role: 'alert', hidden: true });
+  const wrongTexts = new Map<Language, string>();
   const clear = () => {
     alert.hidden = true;
+    wrongTexts.clear();
     for (const { box, control } of errors.values()) {
       box.hidden = true;
       control()?.removeAttribute('aria-invalid');
     }
+    markTabs();
   };
   const failed = (e: Error) => {
     clear();
     alert.textContent = e.message;
     alert.hidden = false;
     for (const p of e instanceof ApiError ? e.problems : []) {
-      const place = errors.get(p.language ? `introductions-${p.language}` : p.field) ?? errors.get(p.field);
+      const own = data.languages.find((l) => l.id === p.language)?.id;
+      if (own) {
+        wrongTexts.set(own, p.text);
+        continue;
+      }
+      const place = errors.get(p.field);
       if (!place) continue;
       place.box.textContent = p.text;
       place.box.hidden = false;
       place.control()?.setAttribute('aria-invalid', 'true');
-      place.control()?.closest('details')?.setAttribute('open', '');
     }
+    if (wrongTexts.size) openTab(wrongTexts.has(tab) ? tab : [...wrongTexts.keys()][0]!);
     const first = view.querySelector<HTMLElement>('[aria-invalid]');
     (first ?? alert).scrollIntoView({ block: 'center' });
     first?.focus();
@@ -192,39 +202,55 @@ async function editor(key: number | null) {
   });
 
   const language = h('select', { id: 'language', 'aria-describedby': 'hint-language error-language' }, ...data.languages.map((l) => option(l.id, l.id === 'en' ? 'International: language of the device' : `Always ${l.name}`, l.id === content.language)));
-  const english = h('div');
-  const translations = h('div');
-  const summary = h('summary');
-  const more = h('select', { id: 'more' });
-  const fillIntroductions = (focus?: string) => {
-    for (const k of [...errors.keys()]) if (k.startsWith('introductions-')) errors.delete(k);
-    const used = data.languages.map((l) => l.id).filter((l) => l !== 'en' && Object.hasOwn(content.introductions, l));
-    const field = (l: Language) => {
-      const text = h('textarea', { id: `intro-${l}`, rows: 2, maxlength: PARTNER_LIMITS.introduction, lang: l, 'aria-describedby': `hint-intro error-introductions-${l}` });
-      text.value = content.introductions[l] ?? '';
-      text.addEventListener('input', () => (content.introductions[l] = text.value));
-      return h('div', { class: 'intro' },
-        h('div', { class: 'intro-head' }, h('label', { for: `intro-${l}` }, languageName(l)), l !== 'en' && h('button', { type: 'button', class: 'link', 'aria-label': `Remove ${languageName(l)}`, click: () => {
-          delete content.introductions[l];
-          unsaved = true;
-          fillIntroductions();
-          more.focus();
-        } }, 'Remove')),
-        text, count(text, PARTNER_LIMITS.introduction), error(`introductions-${l}`, () => text));
-    };
-    english.replaceChildren(field('en'));
-    translations.replaceChildren(...used.map(field));
-    summary.textContent = used.length ? `Translations (${used.length}): ${used.map(languageName).join(', ')}` : 'Translations: none yet';
-    more.replaceChildren(option('', 'Add a language …', true), ...data.languages.filter((l) => l.id !== 'en' && !used.includes(l.id)).map((l) => option(l.id, l.name, false)));
-    more.disabled = used.length === data.languages.length - 1;
-    if (focus) document.getElementById(`intro-${focus}`)?.focus();
+  let tab: Language = openText ?? content.language;
+  openText = null;
+  const text = h('textarea', { id: 'intro', rows: 3, maxlength: PARTNER_LIMITS.introduction, 'aria-describedby': 'hint-intro error-introductions' });
+  const textLabel = h('label', { for: 'intro' });
+  const textCount = count(text, PARTNER_LIMITS.introduction);
+  const textError = error('introductions', () => text);
+  const done = h('span', { class: 'count', role: 'status' });
+  const hasText = (l: Language) => Boolean(content.introductions[l]?.trim());
+  const tabs = data.languages.map(({ id: l }) =>
+    h('button', { type: 'button', role: 'tab', id: `tab-${l}`, 'aria-controls': 'intro-panel', click: () => openTab(l), keydown: (e) => {
+      const at = data.languages.findIndex((x) => x.id === l);
+      const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: -1 }[(e as KeyboardEvent).key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = data.languages.at(to % data.languages.length)!.id;
+      openTab(next);
+      document.getElementById(`tab-${next}`)?.focus();
+    } }, l.toUpperCase()));
+  const panel = h('div', { role: 'tabpanel', id: 'intro-panel' }, textLabel, text, h('div', { class: 'intro-foot' }, textCount, done), textError);
+  const markTabs = () => {
+    data.languages.forEach(({ id: l, name: full }, i) => {
+      const button = tabs[i]!;
+      button.setAttribute('aria-selected', String(l === tab));
+      button.tabIndex = l === tab ? 0 : -1;
+      button.classList.toggle('has-text', hasText(l));
+      button.classList.toggle('has-error', wrongTexts.has(l));
+      button.setAttribute('aria-label', `${l.toUpperCase()}, ${full}${hasText(l) ? ', text available' : ''}${wrongTexts.has(l) ? ', needs correction' : ''}`);
+    });
+    const now = `${data.languages.filter((l) => hasText(l.id)).length} of ${data.languages.length} languages completed`;
+    if (done.textContent !== now) done.textContent = now;
   };
-  more.addEventListener('change', () => {
-    const added = more.value as Language;
-    content.introductions[added] = '';
-    fillIntroductions(added);
+  const openTab = (l: Language) => {
+    tab = l;
+    textLabel.textContent = languageName(l);
+    text.lang = l;
+    text.value = content.introductions[l] ?? '';
+    textCount.textContent = `${text.value.length} of ${PARTNER_LIMITS.introduction} characters`;
+    textError.textContent = wrongTexts.get(l) ?? '';
+    textError.hidden = !wrongTexts.has(l);
+    text.toggleAttribute('aria-invalid', false);
+    if (wrongTexts.has(l)) text.setAttribute('aria-invalid', 'true');
+    panel.setAttribute('aria-labelledby', `tab-${l}`);
+    markTabs();
+  };
+  text.addEventListener('input', () => {
+    content.introductions[tab] = text.value;
+    markTabs();
   });
-  fillIntroductions();
+  openTab(tab);
 
   const board = h('select', { id: 'board', 'aria-describedby': 'hint-board error-board' }, option('', 'None', !content.board), ...data.boards.map((b) => option(b.id, b.name, b.id === content.board)));
   const print = h('input', { type: 'checkbox', id: 'print', checked: content.publicPrint });
@@ -258,9 +284,10 @@ async function editor(key: number | null) {
           h('p', { class: 'hint', id: 'hint-id' }, fixed ? 'Fixed, so that links and QR codes already shared keep working.' : 'Part of the link. Cannot be changed after the first publication.'), error('id', () => id))),
       h('section', { class: 'card' },
         h('fieldset', { class: 'field' }, h('legend', { class: 'legend-title' }, 'Introduction text (optional)'),
-          h('p', { class: 'hint', id: 'hint-intro', style: 'margin:0 0 .75rem' }, 'One sentence from the organisation, shown under “About the app”. In a language without a text it is left out.'),
-          english,
-          h('details', {}, summary, translations, error('introductions', () => more), h('label', { for: 'more', class: 'label' }, 'Another language'), more))),
+          h('p', { class: 'hint', id: 'hint-intro', style: 'margin:0 0 .75rem' }, 'A short message from the organisation, displayed under “About the app”. Add text in any language.'),
+          h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Language of the introduction text' }, ...tabs),
+          panel,
+          h('div', { class: 'intro-key' }, h('p', {}, h('span', { class: 'dot', 'aria-hidden': 'true' }), 'Text available'), h('p', {}, 'If no text is available in the app language, the introduction is not displayed.')))),
       h('section', { class: 'card' }, h('h2', {}, 'Links and printouts'),
         h('div', { class: 'field' }, h('label', { for: 'language' }, 'Language of the app link'), language,
           h('p', { class: 'hint', id: 'hint-language' }, 'International works in every country: the link opens the app in the language of the device, otherwise in English. A fixed language suits regional partners.'), error('language', () => language)),
@@ -270,6 +297,7 @@ async function editor(key: number | null) {
     h('div', { class: 'actions actions-apart' },
       work('Save draft', {}, async () => {
         const saved = await save();
+        openText = tab;
         say('Draft saved.');
         if (key === null) location.replace(`#/${saved.key}`);
         else void render();

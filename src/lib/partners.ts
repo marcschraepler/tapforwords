@@ -106,7 +106,7 @@ export function partnerProblems(id: string, content: PartnerContent, { demos = f
   if (content.logo ? !content.logo.startsWith(LOGO_START) : publish) wrong('logo', content.logo ? 'The logo must be a PNG picture.' : 'A logo is needed before publishing.');
   for (const [language, text] of Object.entries(content.introductions)) {
     if (!(LANGUAGES as readonly string[]).includes(language)) wrong('introductions', 'The app does not have this language.', language);
-    else if (!plain(text, PARTNER_LIMITS.introduction)) wrong('introductions', `Please enter one sentence of up to ${PARTNER_LIMITS.introduction} characters, without line breaks and without < and >.`, language);
+    else if (!plain(text, PARTNER_LIMITS.introduction)) wrong('introductions', `Please enter a short text of up to ${PARTNER_LIMITS.introduction} characters, without line breaks and without < and >.`, language);
   }
   if (content.board !== null && !BOARD_IDS.includes(content.board)) wrong('board', 'This communication board does not exist.');
   return problems;
