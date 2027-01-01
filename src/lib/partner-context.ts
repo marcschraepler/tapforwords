@@ -113,6 +113,8 @@ export function showPartner(page: Document): void {
     el.toggleAttribute('hidden', !on && !waits);
     el.style.visibility = waits ? 'hidden' : '';
     if (!on || !p) return;
+    // Counted, not measured: this runs before the font is there, and the layout must not change afterwards.
+    el.toggleAttribute('data-app-partner-long', p.name.length > 30);
     el.querySelectorAll('[data-app-partner-name]').forEach((name) => (name.textContent = p.name));
     el.querySelectorAll('[data-app-partner-demo]').forEach((mark) => mark.toggleAttribute('hidden', !p.id.startsWith('demo-')));
     el.querySelectorAll<HTMLElement>('[data-app-partner-introduction]').forEach((text) => {

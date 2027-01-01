@@ -4,7 +4,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
-- **Fixed:** On a large screen, the logo of an organisation with a long name stands level with the name.
+- **Fixed:** On a large screen, an organisation with a long name has the name on a line of its own, with a larger logo beside it. In the dark appearance, logos of organisations stand on white, so that dark lettering can be seen.
 
 ## [1.27.0] - 2027-01-01
 

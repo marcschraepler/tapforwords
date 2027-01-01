@@ -166,6 +166,43 @@ test('beside the phone frame it is one quiet line, and “About the app” recom
   }
 });
 
+test('a long name has a line of its own with a larger logo, in every language', async ({ page }) => {
+  test.slow();
+  const name = 'Österreichischer Verein für Schlaganfall und Aphasiebewältig';
+  await page.goto('/de/?partner=demo-bruecke');
+  await expect(notice(page)).toContainText('Brücke');
+  const middle = (selector: string) => notice(page).locator(selector).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { y: r.top + r.height / 2, height: r.height, width: r.width }; });
+  expect(Math.abs((await middle('img')).y - (await middle('p')).y)).toBeLessThan(2);
+  await page.evaluate((to) => {
+    const entry = JSON.parse(localStorage.getItem('tfw-partner')!);
+    Object.assign(entry.profile, { id: 'netz', name: to });
+    localStorage.setItem('tfw-partner', JSON.stringify(entry));
+  }, name);
+  for (const language of LANGUAGES)
+    for (const width of [1280, 1600]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(APP_BASES[language]);
+      await expect(notice(page)).toContainText(name);
+      const logo = await middle('img');
+      const where = `${language} ${width}`;
+      expect(logo.width, where).toBe(48);
+      expect(await notice(page).evaluate((e) => e.scrollWidth <= e.clientWidth), where).toBe(true);
+      const words = await middle('p');
+      // Two lines stand level with the logo; a third, for the longest names, may hang below it.
+      expect(Math.abs(logo.y - words.y), where).toBeLessThan(words.height > 50 ? 14 : 3);
+      expect((await notice(page).boundingBox())!.height, where).toBeLessThanOrEqual(120);
+    }
+});
+
+test('in the dark appearance a logo stands on white, so that dark lettering can be seen', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  for (const path of ['/de/?partner=demo-bruecke', '/de/help/about/']) {
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await expect(notice(page).locator('img').first()).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  }
+});
+
 test('nothing stands on the phone’s home, the card or the large view', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const path of ['/de/?partner=demo-bruecke', '/de/my-card/', '/de/write/', '/de/boards/hospital/']) {

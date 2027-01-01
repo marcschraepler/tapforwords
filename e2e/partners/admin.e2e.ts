@@ -176,7 +176,7 @@ test('the preview leaves the partner and the data of this browser alone', async 
   await expect(notice(page)).toContainText('Paroles');
 });
 
-test('the preview opens in a tab of its own, survives reloading and keeps the logo level with a short and a long name', async ({ page, context }) => {
+test('the preview opens in a tab of its own, and survives reloading', async ({ page, context }) => {
   const id = slug(unique('verein'));
   const name = 'Verein für Schlaganfall und Aphasie Bewältigung Nord';
   await signIn(page);
@@ -198,20 +198,6 @@ test('the preview opens in a tab of its own, survives reloading and keeps the lo
   await expect(tab).toHaveURL(/\/intern\/partner\/preview\/\d+\/de\/\?/);
   await tab.reload();
   await expect(line).toContainText(name);
-  const level = () => tab.locator('.app-column .app-partner').evaluate((e) => {
-    const logo = e.querySelector('img')!.getBoundingClientRect();
-    const words = e.querySelector('p')!.getBoundingClientRect();
-    return { lines: Math.round(words.height / parseFloat(getComputedStyle(e.querySelector('p')!).lineHeight)), off: Math.abs(logo.top + logo.height / 2 - words.top - words.height / 2) };
-  });
-  const long = await level();
-  expect(long.lines).toBe(2);
-  expect(long.off).toBeLessThan(4);
-  await tab.goto('/de/?partner=demo-bruecke');
-  await expect(line).toContainText('Brücke');
-  await line.locator('strong').evaluate((e) => (e.textContent = 'Brücke'));
-  const short = await level();
-  expect(short.lines).toBe(1);
-  expect(short.off).toBeLessThan(2);
   await tab.close();
 
   await page.getByRole('button', { name: 'Mobile' }).click();
