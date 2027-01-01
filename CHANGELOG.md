@@ -5,6 +5,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 ## [Unreleased]
 
 - **Improved:** If an organisation passed on Tap for Words to you, the website around the app is shorter: “About the app” shows what users and families need, and the links for professionals are left out. The app itself stays the same, and the page for professionals still opens at its address.
+- **Improved:** The logo of the organisation that passed on Tap for Words is larger, and wide logos use their full width.
 
 ## [1.27.1] - 2027-01-01
 

@@ -1,7 +1,7 @@
 ---
 /**
  * Who passed on the app. Empty and hidden until the page knows the partner of this visit (partner-context.ts fills it).
- * One quiet line beside the phone frame (`column`) and on a printed board (`sheet`); `about` also says what it means and removes it.
+ * Logo and name beside the phone frame (`column`) and on a printed board (`sheet`); `about` also says what it means and removes it.
  */
 import { appContent, type Language } from '../../lib/app';
 import { PARTNER_TEXTS } from '../../lib/partner-texts';
@@ -14,7 +14,7 @@ const t = PARTNER_TEXTS[language];
 {place === 'about' ? (
   <section id="partner" class="app-partner-about" data-app-partner="about" aria-labelledby="partner-name" hidden>
     <div class="app-partner">
-      <img class="app-partner-logo" alt="" width="40" height="40" />
+      <img class="app-partner-logo" alt="" width="56" height="56" />
       <div class="app-partner-words">
         <p class="app-partner-by">{t.by}</p>
         <h2 id="partner-name" class="app-partner-name" data-app-partner-name></h2>
@@ -27,9 +27,9 @@ const t = PARTNER_TEXTS[language];
   </section>
 ) : (
   <div class="app-partner" data-app-partner={place} hidden>
-    <img class="app-partner-logo" alt="" width="28" height="28" />
+    <img class="app-partner-logo" alt="" width="56" height="56" />
     <div class="app-partner-words">
-      <p>{t.by} <strong data-app-partner-name></strong><span class="app-partner-demo" data-app-partner-demo hidden> ({t.example})</span></p>
+      <p><span class="app-partner-phrase">{t.by}</span> <strong data-app-partner-name></strong><span class="app-partner-demo" data-app-partner-demo hidden> ({t.example})</span></p>
       {place === 'column' && <a class="app-site-link" href={`${appContent(language).pfade.info}#partner`}>{t.more}<span class="app-full"> (<span data-app-partner-name></span>)</span></a>}
     </div>
   </div>

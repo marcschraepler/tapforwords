@@ -52,7 +52,7 @@ export interface PublicPartner {
   revision: number;
 }
 
-export const PARTNER_LIMITS = { id: 40, name: 60, introduction: 160, logoBytes: 64 * 1024, logoPixels: 256 };
+export const PARTNER_LIMITS = { id: 40, name: 60, introduction: 160, logoBytes: 64 * 1024, logoPixels: 512 };
 export const DEMO_PREFIX = 'demo-';
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

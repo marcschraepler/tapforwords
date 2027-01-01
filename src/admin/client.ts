@@ -279,7 +279,7 @@ async function editor(key: number | null) {
         h('div', { class: 'field' }, h('label', { for: 'name' }, 'Organisation name'), name, count(name, PARTNER_LIMITS.name), error('name', () => name)),
         h('div', { class: 'field' }, h('span', { class: 'label' }, 'Logo'),
           h('div', { class: 'upload' }, shown, file, h('label', { class: 'button', for: 'logo' }, 'Choose file')),
-          h('p', { class: 'hint', id: 'hint-logo' }, 'PNG, JPEG, WebP or SVG. Best square and without a margin; it is reduced to 256 pixels.'), small, error('logo', () => file)),
+          h('p', { class: 'hint', id: 'hint-logo' }, 'PNG, JPEG, WebP or SVG. An empty margin around it is cut off.'), small, error('logo', () => file)),
         h('div', { class: 'field' }, h('label', { for: 'id' }, 'Partner ID'), id,
           h('p', { class: 'hint', id: 'hint-id' }, fixed ? 'Fixed, so that links and QR codes already shared keep working.' : 'Part of the link. Cannot be changed after the first publication.'), error('id', () => id))),
       h('section', { class: 'card' },

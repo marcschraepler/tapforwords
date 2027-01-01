@@ -11,7 +11,7 @@ Status (01.01.2027): released for production by Marc. Preview and production eac
 | Publishing | One statement on one row: completely or not at all | Row and file separately; needs an order and cleaning up | Several keys, no transaction |
 | Consistency | The next question gets the new state | The same | Up to a minute or more until every location has it |
 | Unique ids, two windows | Unique index, version number in the condition | The same | Not possible reliably |
-| Logos | PNG of at most 64 KB and 256 × 256 px in the row | Needed only for larger files | Possible |
+| Logos | PNG of at most 64 KB and 512 × 512 px in the row | Needed only for larger files | Possible |
 | Cost and operation | Free tier, one export | Free allowance too, but a second store to secure, export and restore | Free tier |
 
 The logo is part of the profile as text (`data:image/png;base64,…`). So name and logo always belong together, there are no old files to keep or clean up, no public bucket, and the browser has the logo offline as soon as it has the profile.
@@ -64,7 +64,7 @@ One choice of language and one of channel decide link, QR code and text. “Inte
 - The website link is a plain `<a>` without script, frame or picture from elsewhere. Its `referrerpolicy` keeps the address of the organisation's page from being sent.
 - The ZIP is made in the browser, for the chosen language: links, QR codes, texts, sharing sheet as one HTML file, website link.
 - Every QR code is read back before it is offered. With the channel a code is denser than before: print it at least 3 cm wide.
-- Logo in print: 12 mm on the sheet, 7 mm on boards. 256 pixels are about 540 and 930 dpi. Below 142 pixels (300 dpi on the sheet) the editor warns.
+- Logo in print: 12 mm on the sheet, 7 mm on boards. The editor cuts off an empty margin (transparent, or white when nothing is transparent). Below 142 pixels (300 dpi on the sheet) the editor warns.
 - Anywhere but at `tapforwords.app`, link, code, sheet and files are marked as a preview.
 
 ## What a visitor's browser does

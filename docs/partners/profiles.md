@@ -15,7 +15,7 @@ How profiles are created, checked, published and ended, and how it works technic
 
 | Place | Content |
 |---|---|
-| Column beside the phone frame (computer) | One quiet line (a name of more than 30 characters gets a line of its own below the phrase, with a larger logo; Marc, 01.01.2027): small logo, “Passed on by” with the name, link “More about this”; on boards also “Print board with logo”, below the PDF link |
+| Column beside the phone frame (computer) | Logo 56 px high and as wide as it is, up to 176 px, so that lettering can be read (Marc, 01.01.2027); beside it “Passed on by”, below that the name, link “More about this”; on boards also “Print board with logo”, below the PDF link |
 | “About the app” (every device) | Logo, name, one sentence of introduction, independence note, “Remove this notice” |
 | Foot of a public board printed from the browser | One line below Tap for Words and the address: small logo and name; the QR code has the partner |
 | QR code and “Copy link” in the column | Lead to the same page with the partner |

@@ -159,43 +159,44 @@ test('offline, the notice and its logo are there', async ({ page, request }) => 
   await expect.poll(() => page.locator('.app-partner-about:visible img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
 });
 
-test('beside the phone frame it is one quiet line, and “About the app” recommends nothing', async ({ page }) => {
+test('beside the phone frame it is no higher than the logo, and “About the app” recommends nothing', async ({ page }) => {
   for (const id of ['demo-bruecke', 'demo-paroles']) {
     await page.goto(`/de/?partner=${id}`);
     await expect(notice(page)).toHaveCount(1);
-    expect((await notice(page).boundingBox())!.height).toBeLessThanOrEqual(48);
+    expect((await notice(page).boundingBox())!.height).toBeLessThanOrEqual(57);
     await page.goto('/de/help/about/');
     await expect(page.locator('.app-partner-about:visible')).toContainText(PARTNER_TEXTS.de.demo);
     await expect(page.locator('.app-partner-about:visible a')).toHaveCount(0);
   }
 });
 
-test('a long name has a line of its own with a larger logo, in every language', async ({ page }) => {
+test('the logo fills its place, square or wide, with every length of name and in every language', async ({ page }) => {
   test.slow();
-  const name = 'Österreichischer Verein für Schlaganfall und Aphasiebewältig';
+  const logo = async (width: number, height: number) => `data:image/png;base64,${(await sharp({ create: { width, height, channels: 3, background: '#17665b' } }).png().toBuffer()).toString('base64')}`;
+  const cases = [
+    { name: 'Netzwerk', logo: await logo(300, 300), width: 56 },
+    { name: 'Österreichischer Verein für Schlaganfall und Aphasiebewältig', logo: await logo(450, 150), width: 168 },
+  ];
   await page.goto('/de/?partner=demo-bruecke');
   await expect(notice(page)).toContainText('Brücke');
-  const middle = (selector: string) => notice(page).locator(selector).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { y: r.top + r.height / 2, height: r.height, width: r.width }; });
-  expect(Math.abs((await middle('img')).y - (await middle('p')).y)).toBeLessThan(2);
-  await page.evaluate((to) => {
-    const entry = JSON.parse(localStorage.getItem('tfw-partner')!);
-    Object.assign(entry.profile, { id: 'netz', name: to });
-    localStorage.setItem('tfw-partner', JSON.stringify(entry));
-  }, name);
-  for (const language of LANGUAGES)
-    for (const width of [1280, 1600]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(APP_BASES[language]);
-      await expect(notice(page)).toContainText(name);
-      const logo = await middle('img');
-      const where = `${language} ${width}`;
-      expect(logo.width, where).toBe(48);
-      expect(await notice(page).evaluate((e) => e.scrollWidth <= e.clientWidth), where).toBe(true);
-      const words = await middle('p');
-      // Two lines stand level with the logo; a third, for the longest names, may hang below it.
-      expect(Math.abs(logo.y - words.y), where).toBeLessThan(words.height > 50 ? 14 : 3);
-      expect((await notice(page).boundingBox())!.height, where).toBeLessThanOrEqual(120);
-    }
+  for (const { width: logoWidth, ...profile } of cases) {
+    await page.evaluate((to) => {
+      const entry = JSON.parse(localStorage.getItem('tfw-partner')!);
+      Object.assign(entry.profile, { id: 'netz', ...to });
+      localStorage.setItem('tfw-partner', JSON.stringify(entry));
+    }, profile);
+    for (const language of LANGUAGES)
+      for (const width of [1280, 1600]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(APP_BASES[language]);
+        const where = `${language} ${width} ${profile.name}`;
+        await expect(notice(page)).toContainText(profile.name);
+        await expect.poll(async () => Math.round((await notice(page).locator('img').boundingBox())!.width), { message: where }).toBe(logoWidth);
+        expect((await notice(page).locator('img').boundingBox())!.height, where).toBe(56);
+        expect(await notice(page).evaluate((e) => e.scrollWidth <= e.clientWidth), where).toBe(true);
+        expect((await notice(page).boundingBox())!.height, where).toBeLessThanOrEqual(150);
+      }
+  }
 });
 
 test('in the dark appearance a logo stands on white, so that dark lettering can be seen', async ({ page }) => {

@@ -213,7 +213,7 @@ describe('What comes in', () => {
     const text = Buffer.concat([Buffer.from([0, 0, 0, 4]), Buffer.from('tEXtabcd'), Buffer.from([0, 0, 0, 0])]);
     const withText = Buffer.concat([png.subarray(0, 33), text, png.subarray(33)]);
     for (const [what, bytes] of Object.entries({
-      svg: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>'), jpeg: await sharp(png).jpeg().toBuffer(), html: Buffer.from('<html>'), large: await picture(257), cut: png.subarray(0, -6), more: Buffer.concat([png, Buffer.from('<script>')]),
+      svg: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>'), jpeg: await sharp(png).jpeg().toBuffer(), html: Buffer.from('<html>'), large: await picture(513), cut: png.subarray(0, -6), more: Buffer.concat([png, Buffer.from('<script>')]),
       withText, heavy: await sharp(Buffer.from(Array.from({ length: 250 * 250 * 3 }, (_, i) => (i * 7919 * (i % 251)) % 256)), { raw: { width: 250, height: 250, channels: 3 } }).png({ compressionLevel: 0 }).toBuffer(),
     })) {
       expect(logoProblem(coded(bytes)), what).not.toBeNull();

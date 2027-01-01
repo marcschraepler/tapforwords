@@ -208,6 +208,18 @@ test('the preview opens in a tab of its own, and survives reloading', async ({ p
   await expect(about.locator('.app-partner-about')).toContainText(name);
 });
 
+test('the empty margin of a logo is cut off, transparent or white, but not white lettering', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'New partner' }).click();
+  const mark = '<rect x="100" y="80" width="200" height="40" fill="#17665b"/>';
+  const white = '<rect x="50" y="80" width="50" height="40" fill="#fff"/>';
+  for (const [inner, ratio] of [[mark, 5], [`<rect width="400" height="200" fill="#fff"/>${mark}`, 5], [white + mark, 6.25]] as const) {
+    await page.locator('#logo').setInputFiles({ name: 'x.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200">${inner}</svg>`) });
+    await expect.poll(() => page.locator('img.logo').evaluate((i: HTMLImageElement) => Math.round((i.naturalWidth / i.naturalHeight) * 10) / 10)).toBeCloseTo(ratio, 0);
+    await expect(page.locator('img.logo')).toHaveJSProperty('naturalWidth', 512);
+  }
+});
+
 test('mistakes are named at their field, and unsaved work is not lost by accident', async ({ page }) => {
   await signIn(page);
   await page.getByRole('link', { name: 'New partner' }).click();
