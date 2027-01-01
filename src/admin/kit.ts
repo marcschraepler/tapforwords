@@ -52,7 +52,7 @@ export function kitFile(k: KitParts): Uint8Array {
     'sharing-sheet.html: open it in a browser and print it, or save it as a PDF.',
     'website-link.html: two versions of a link for a website, without scripts.',
     'texts: for a website, a newsletter, social media and a personal message.',
-    '\nThe links only tell how the app was passed on (for example “print”). They do not tell which organisation it was.',
+    '\nThe links show your name and logo in the app. The usage statistics of Tap for Words learn only how the app was passed on (for example “print”), not by which organisation.',
     'Tap for Words is independent. The organisation receives no data about the people who use the app.',
     '',
   ].filter((line, i) => line || i > 3).join('\n');
