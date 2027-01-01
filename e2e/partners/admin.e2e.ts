@@ -221,5 +221,10 @@ test('works by keyboard, fits from 320 px, and every target is large enough', as
       expect(small, `${width} ${path}`).toEqual([]);
       const unnamed = await page.evaluate(() => [...document.querySelectorAll<HTMLInputElement>('main :is(input, select, textarea)')].filter((e) => !e.labels?.length && !e.ariaLabel).map((e) => e.id));
       expect(unnamed).toEqual([]);
+      if (width > 320) continue;
+      await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+      const wide = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > innerWidth + 1).map((e) => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().right)} ${e.children.length ? '' : e.textContent}`));
+      expect(wide, `${width} ${path}, text 200 %`).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width} ${path}, text 200 %`).toBeLessThanOrEqual(width);
     }
 });
