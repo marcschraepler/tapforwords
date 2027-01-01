@@ -29,7 +29,7 @@ async function openPreview(page: Page) {
   await expect(shown.getByRole('heading', { name: /^Preview: / })).toBeVisible();
   return shown;
 }
-const state = (page: Page) => page.locator('.bar .status');
+const state = (page: Page) => page.locator('.head .status');
 
 async function signIn(page: Page) {
   await page.goto('/__access');
@@ -241,7 +241,7 @@ test('the actions stay in sight, and the preview follows the editor', async ({ p
 
   await page.getByLabel('Organisation name').fill(name);
   await page.getByLabel('Partner ID').fill(id);
-  await expect(page.locator('.bar h1')).toHaveText(name);
+  await expect(page.locator('.head h1')).toHaveText(name);
   await expect(state(page)).toHaveText('Unsaved changes');
   // Nor does one stay when the server refuses.
   await page.route('**/intern/api/partners', (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 500, json: { error: 'Broken.' } }) : route.continue()));
@@ -303,7 +303,7 @@ test('the actions stay in sight, and the preview follows the editor', async ({ p
   await expect(late.getByRole('heading', { name: /^Preview: / })).toBeVisible();
   await late.close();
 
-  // No field disappears under the bar when it is reached by keyboard, on any width.
+  // No field disappears under the header when it is reached by keyboard, on any width.
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 700 });
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
@@ -313,11 +313,47 @@ test('the actions stay in sight, and the preview follows the editor', async ({ p
       await page.keyboard.press('Shift+Tab');
       const hidden = await page.evaluate(() => {
         const at = document.activeElement!;
-        return !at.closest('.bar, .admin-bar') && at.id !== 'logo' && at !== document.body && at.getBoundingClientRect().top < document.querySelector('.bar')!.getBoundingClientRect().bottom ? at.outerHTML.slice(0, 120) : '';
+        return !at.closest('.head') && at.id !== 'logo' && at !== document.body && at.getBoundingClientRect().top < document.querySelector('.head')!.getBoundingClientRect().bottom ? at.outerHTML.slice(0, 120) : '';
       });
       expect(hidden, String(width)).toBe('');
     }
-    expect(await page.locator('.bar').evaluate((e) => e.getBoundingClientRect().height), String(width)).toBeLessThan(180);
+    expect(await page.locator('.head').evaluate((e) => e.getBoundingClientRect().height), String(width)).toBeLessThan(190);
+  }
+});
+
+test('all views share one header, and all of it stays while scrolling', async ({ page }) => {
+  await signIn(page);
+  const head = page.locator('.head');
+  const brand = head.getByRole('link', { name: 'Tap for Words Internal' });
+  const key = (await page.getByRole('link', { name: 'Edit Brücke Kommunikation' }).getAttribute('href'))!;
+  const views = [
+    ['#/', 'Manage partners', null, ['New partner']],
+    [key, 'Brücke Kommunikation', 'Partners', ['Save draft', 'Open preview']],
+    [`${key}/preview`, 'Preview: Brücke Kommunikation', 'Edit partner', []],
+    [`${key}/share`, 'Brücke Kommunikation', 'Partners', []],
+  ] as const;
+  for (const [width, height] of [[1280, 600], [390, 700], [320, 700]] as const) {
+    await page.setViewportSize({ width, height });
+    const places = new Set<string>();
+    for (const [hash, title, back, actions] of views) {
+      await page.evaluate((to) => (location.hash = to), hash);
+      const heading = head.getByRole('heading', { name: title, exact: true });
+      await expect(heading).toBeVisible();
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(head.locator('.head-actions > *')).toHaveText([...actions]);
+      await expect(head.locator('#head-back a')).toHaveText(back ? [`‹ ${back}`] : []);
+      await page.evaluate(() => {
+        document.querySelector('main')!.style.minHeight = '200vh';
+        scrollTo(0, document.documentElement.scrollHeight);
+      });
+      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(200);
+      const box = (await head.boundingBox())!;
+      expect([box.x, box.y, box.width], hash).toEqual([0, 0, width]);
+      for (const part of [brand, heading, ...(back ? [head.locator('#head-back a')] : []), ...actions.map((name) => head.getByText(name, { exact: true }))]) await expect(part).toBeInViewport({ ratio: 1 });
+      places.add(JSON.stringify([await brand.boundingBox(), (await heading.boundingBox())!.x]));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), hash).toBe(width);
+    }
+    expect(places.size, String(width)).toBe(1);
   }
 });
 

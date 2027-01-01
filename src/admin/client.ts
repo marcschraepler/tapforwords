@@ -10,6 +10,8 @@ import { logoFrom } from './logo';
 
 const data = JSON.parse(document.getElementById('admin-data')!.textContent!) as AdminData;
 const view = document.getElementById('view')!;
+const headBack = document.getElementById('head-back')!;
+const headPage = document.getElementById('head-page')!;
 /** The address on *.pages.dev shows the same website, but must not be passed on. */
 const ORIGIN = location.hostname === 'tapforwords.pages.dev' ? 'https://tapforwords.app' : location.origin;
 /** Links made here lead to a test version: everything that could be passed on says so. */
@@ -69,12 +71,32 @@ const back = (href: string, text: string) => h('a', { class: 'back', href }, `�
 
 /** The preview has one tab of its own beside the editor. The two tell each other what was saved or published. */
 const PREVIEW_TAB = 'tfw-partner-preview';
+/** What a view puts into the one header of the administration, and what stands below it. */
+interface View {
+  head: { title: string | HTMLHeadingElement; back?: HTMLElement; about?: string; state?: HTMLElement; actions?: HTMLElement[] };
+  body: Child[];
+  /** Told by the other tab. */
+  news?: (news: News) => void;
+}
+let onNews: View['news'];
+function show({ head, body, news }: View) {
+  const title = typeof head.title === 'string' ? h('h1', { title: head.title }, head.title) : head.title;
+  title.tabIndex = -1;
+  headBack.replaceChildren(...(head.back ? [head.back] : []));
+  headPage.replaceChildren(
+    h('div', { class: 'head-words' }, title, (head.about || head.state) && h('div', { class: 'head-state' }, head.about && h('span', { class: 'quiet' }, head.about), head.state)),
+    ...(head.actions ? [h('div', { class: 'head-actions' }, ...head.actions)] : []),
+  );
+  view.replaceChildren(...body.filter((c): c is Node => c instanceof Node));
+  onNews = news;
+  document.title = `${title.textContent}: Tap for Words internal`;
+}
+
 type News = { key: number; event: 'saved' | 'not-saved' } | { key: number; event: 'status'; from: number; partner: PartnerRecord };
 const channel = new BroadcastChannel('tfw-partners');
 const tell = (news: News) => channel.postMessage(news);
 channel.onmessage = ({ data: news }: MessageEvent<News>) => {
-  const place = view.querySelector('[data-news]');
-  if (place) place.dispatchEvent(new CustomEvent('news', { detail: news }));
+  if (onNews) onNews(news);
   // A preview that could not be loaded gets another chance.
   else if (location.hash === `#/${news.key}/preview`) void render();
 };
@@ -111,7 +133,7 @@ function work(text: string, props: Props, run: () => Promise<unknown>, failed: (
 
 /** Overview */
 let filter: 'all' | PartnerRecord['status'] = 'all';
-async function overview() {
+async function overview(): Promise<View> {
   const all = await api<PartnerRecord[]>('partners');
   const list = h('div');
   const fill = () => {
@@ -134,12 +156,11 @@ async function overview() {
       fill();
     } }, text));
   fill();
-  return [
-    h('div', { class: 'head' }, h('h1', {}, 'Manage partners'), h('a', { class: 'button button-main', href: '#/new' }, 'New partner')),
+  return { head: { title: 'Manage partners', actions: [h('a', { class: 'button button-main', href: '#/new' }, 'New partner')] }, body: [
     h('div', { class: 'segments', role: 'group', 'aria-label': 'Filter by status' }, ...filters),
     list,
     all.length > 0 && h('div', { class: 'actions' }, h('a', { class: 'button', href: '/intern/api/export', download: true }, 'Download backup')),
-  ];
+  ] };
 }
 
 /**
@@ -521,21 +542,21 @@ async function editor(key: number | null) {
   };
   draw();
 
-  return [
-    h('div', { class: 'bar', 'data-news': true, news: (e) => {
-      const news = (e as CustomEvent<News>).detail;
-      // Published or deactivated in the other tab: this one goes on from there, unless it was behind already.
-      if (news.event !== 'status' || news.key !== partner?.key || news.from !== partner.version) return;
-      partner = news.partner;
-      lock();
-      draw();
-    } },
-      back('#/', 'Partners'), title, state,
-      h('div', { class: 'bar-actions' },
-        work('Save draft', {}, async () => {
-          if (!saving) await save(read());
-        }, failed),
-        work('Open preview', { class: 'button button-main' }, look, failed))),
+  return { head: {
+    title, state, back: back('#/', 'Partners'),
+    actions: [
+      work('Save draft', {}, async () => {
+        if (!saving) await save(read());
+      }, failed),
+      work('Open preview', { class: 'button button-main' }, look, failed),
+    ],
+  }, news: (news: News) => {
+    // Published or deactivated in the other tab: this one goes on from there, unless it was behind already.
+    if (news.event !== 'status' || news.key !== partner?.key || news.from !== partner.version) return;
+    partner = news.partner;
+    lock();
+    draw();
+  }, body: [
     alert, blocked,
     h('form', { novalidate: true, input: touched, submit: (e) => e.preventDefault() },
       h('section', { class: 'card' }, h('h2', {}, 'Organisation'),
@@ -561,14 +582,14 @@ async function editor(key: number | null) {
         h('div', { class: 'field' }, h('label', { class: 'check', for: 'print' }, print, 'Show the partner logo on public printouts'))),
     ),
     links.dialog,
-  ];
+  ] };
 }
 
 /** Preview and release */
 const VIEWS = { desktop: [1280, 800, 'Desktop'], mobile: [390, 844, 'Mobile'], print: [794, 1123, 'Print'] } as const;
 /** What was looked at last, so that a preview that is brought up to date shows the same again. */
 let seen: { key: number; shape: keyof typeof VIEWS; language: string; page: string } | null = null;
-async function preview(key: number) {
+async function preview(key: number): Promise<View> {
   const p = await api<PartnerRecord>(`partners/${key}`);
   const before = seen?.key === key ? seen : null;
   let shape: keyof typeof VIEWS = before?.shape ?? 'desktop';
@@ -617,15 +638,12 @@ async function preview(key: number) {
   };
   const old = h('p', { class: 'note note-danger', role: 'alert', hidden: true }, 'The latest changes could not be saved. This preview shows the draft saved before.');
   queueMicrotask(load);
-  return [
-    toEditor(key, { class: 'back' }, '‹ Edit partner'),
+  return { head: { title: `Preview: ${p.draft.name}`, back: toEditor(key, { class: 'back' }, '‹ Edit partner'), state: status(p) }, news: (news: News) => {
+    if (news.key !== key) return;
+    if (news.event === 'not-saved') old.hidden = false;
+    else void render();
+  }, body: [
     old,
-    h('div', { class: 'head', 'data-news': true, news: (e) => {
-      const news = (e as CustomEvent<News>).detail;
-      if (news.key !== key) return;
-      if (news.event === 'not-saved') old.hidden = false;
-      else void render();
-    } }, h('h1', {}, `Preview: ${p.draft.name}`), status(p)),
     h('div', { class: 'controls' }, h('div', { class: 'segments', role: 'group', 'aria-label': 'View' }, ...shapes), h('label', {}, 'Language', language), h('label', {}, 'Page', page), tab),
     note,
     h('div', {}, stage),
@@ -647,7 +665,7 @@ async function preview(key: number) {
           }, (e) => {
             refused([e.message, ...(e instanceof ApiError ? e.problems.map((x) => x.text) : [])].join(' '));
           })),
-  ];
+  ] };
 }
 
 /** Sharing kit */
@@ -685,11 +703,11 @@ async function copy(text: string, done: string) {
   }
 }
 
-async function distribution(key: number) {
+async function distribution(key: number): Promise<View | null> {
   const p = await api<PartnerRecord>(`partners/${key}`);
   if (p.status !== 'active' || !p.published) {
     location.replace(`#/${key}`);
-    return [];
+    return null;
   }
   const partner = p.published;
   const fileName = (language: Language, what: string) => `${PREVIEW ? 'preview-' : ''}tap-for-words-${p.id}-${language === 'en' ? 'international' : language}-${what}`;
@@ -764,9 +782,7 @@ async function distribution(key: number) {
         say('Partner deactivated.');
         location.hash = '#/';
       }, (e) => (problem.textContent = e.message))));
-  return [
-    back('#/', 'Partners'),
-    h('div', { class: 'head' }, h('div', { class: 'head-partner' }, logo(partner), h('div', {}, h('h1', {}, partner.name), h('p', { class: 'quiet' }, 'Sharing kit'))), status(p)),
+  return { head: { title: partner.name, back: back('#/', 'Partners'), about: 'Sharing kit', state: status(p) }, body: [
     PREVIEW && h('p', { class: 'note' }, h('strong', {}, 'Preview. '), 'These links and QR codes lead to a test version. Do not pass them on.'),
     pending(p) && h('p', { class: 'note' }, 'There are saved changes that are not published yet. ', h('a', { href: `#/${key}/preview` }, 'Review and publish')),
     h('section', { class: 'card' }, h('h2', {}, 'Sharing preferences'), h('div', { class: 'controls controls-two' }, h('label', {}, 'Language', language), h('label', {}, 'Distribution channel', channel)), main),
@@ -775,7 +791,7 @@ async function distribution(key: number) {
     h('p', { class: 'quiet', style: 'margin-top:.75rem' }, 'Contains the links, QR codes, texts, sharing sheet and website link in the chosen language, each with its own channel.'),
     h('div', { class: 'actions actions-apart' }, toEditor(key, { class: 'button' }, 'Edit'), h('button', { type: 'button', class: 'button button-danger', click: () => dialog.showModal() }, 'Deactivate partner')),
     dialog,
-  ];
+  ] };
 }
 
 /** Fills the page to print. Its code always counts as printed, whatever channel is chosen. */
@@ -809,20 +825,18 @@ let turn = 0;
 async function render() {
   const mine = ++turn;
   const [key, what] = location.hash.replace(/^#\/?/, '').split('/');
-  let children: Child[];
+  let next: View | null;
   try {
-    if (!key) children = await overview();
-    else if (key === 'new') children = await editor(null);
-    else if (!/^\d+$/.test(key)) children = [back('#/', 'Partners'), h('p', {}, 'This view does not exist.')];
-    else children = await (what === 'preview' ? preview : what === 'share' ? distribution : editor)(Number(key));
+    if (!key) next = await overview();
+    else if (key === 'new') next = await editor(null);
+    else if (!/^\d+$/.test(key)) next = { head: { title: 'Partners', back: back('#/', 'Partners') }, body: [h('p', {}, 'This view does not exist.')] };
+    else next = await (what === 'preview' ? preview : what === 'share' ? distribution : editor)(Number(key));
   } catch (error) {
-    children = [back('#/', 'Partners'), h('p', { class: 'note note-danger', role: 'alert' }, (error as Error).message), h('button', { type: 'button', class: 'button', click: () => void render() }, 'Try again')];
+    next = { head: { title: 'Partners', back: key ? back('#/', 'Partners') : undefined }, body: [h('p', { class: 'note note-danger', role: 'alert' }, (error as Error).message), h('button', { type: 'button', class: 'button', click: () => void render() }, 'Try again')] };
   }
-  if (mine !== turn) return;
+  if (mine !== turn || !next) return;
   unsaved = false;
-  view.replaceChildren(...children.filter((c): c is Node => c instanceof Node));
-  const title = view.querySelector('h1')?.textContent;
-  document.title = `${title ?? 'Partners'}: Tap for Words internal`;
+  show(next);
 }
 
 let shownHash = location.hash;
@@ -832,7 +846,7 @@ window.addEventListener('hashchange', () => {
   shownHash = location.hash;
   void render().then(() => {
     window.scrollTo(0, 0);
-    view.focus({ preventScroll: true });
+    headPage.querySelector('h1')?.focus({ preventScroll: true });
   });
 });
 window.addEventListener('beforeunload', (e) => unsaved && e.preventDefault());

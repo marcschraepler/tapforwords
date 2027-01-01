@@ -21,9 +21,17 @@ import sheetCss from './handout.css?raw';
     <style is:inline media="print" set:html={sheetCss}></style>
   </head>
   <body>
+    <header class="head">
+      <div class="head-inner">
+        <div class="head-brand">
+          <a href="#/"><img src="/favicon.svg" alt="" width="32" height="32" /><span>Tap for Words <small>Internal</small></span></a>
+          <div id="head-back"></div>
+        </div>
+        <div class="head-page" id="head-page"></div>
+      </div>
+    </header>
     <div class="admin">
-      <header class="admin-bar"><a href="#/"><img src="/favicon.svg" alt="" width="28" height="28" />Tap for Words <span>Internal</span></a></header>
-      <main id="view" tabindex="-1"><p role="status">Loading …</p></main>
+      <main id="view"><p role="status">Loading …</p></main>
       <p class="admin-message" role="status" id="message"></p>
     </div>
     <div id="handout" class="handout" aria-hidden="true"></div>
