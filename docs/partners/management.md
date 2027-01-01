@@ -41,9 +41,10 @@ The logo is part of the profile as text (`data:image/png;base64,…`). So name a
 - `revision` counts publications and goes to the public as the version of the cache. `version` counts every change and stays internal.
 - English comes first (Marc, 01.01.2027): the initiative is a global one. The administration itself is in English too, error messages included. A new partner starts with the international link. The introduction can be written in any language, none is the source of the others: all languages of the app stand side by side as tabs, a dot marks those with a text, and the language of the partner's link is open first. A language without a text shows none; there is no fallback.
 - The international link is the English one, `/?partner=<id>`. “/” leads a first visit on to the language of the browser and keeps the partner (`functions/_middleware.ts`); without a matching language it stays English. So one link and one QR code serve every country. Boards and the aphasia card have no such redirect; their links belong to one language.
+- Links of the organisation (`links` in the profile) are part of draft and published profile like everything else, so saving, publishing, backup and the copy on the device needed no change, and no migration: a row holds the profile as JSON. A profile without links has no `links` at all and is the same to the letter as before. The limit of five stands once, in `PARTNER_LIMITS`. Labels use the same language tabs as the introduction (`translated()` in `src/admin/client.ts`).
 - A partner of one country can have a fixed language instead. Its link then stands first when passing on.
 - The id is free until the first publication and fixed afterwards, because links and printed codes are then in circulation.
-- The first publication needs a tick that the organisation agreed in writing to name, logo and introduction. The server refuses it otherwise and keeps the time (`consent_at`). The agreement itself is kept elsewhere; invented organisations need none.
+- The first publication needs a tick that the organisation agreed in writing to name, logo, introduction and links. The server refuses it otherwise and keeps the time (`consent_at`). The agreement itself is kept elsewhere; invented organisations need none.
 - There is no deleting. A profile that is not needed stays a draft or becomes inactive.
 - Ids with `demo-` are refused unless `TFW_DEMO_PARTNERS` is `1`, which only the preview and the tests have.
 
@@ -109,6 +110,7 @@ Choosing a logo was also checked in Safari of the simulator: its PNG passes the 
 - Changes need the own `Origin` and JSON, so no other website can trigger them.
 - Everything is checked on the server: lengths, languages, boards, no `<`, `>` or control characters. Values are bound, never written into SQL. In the browser, text goes in as text.
 - Logos: the administration draws PNG, JPEG, WebP or SVG anew as PNG, so no SVG is ever sent or stored. The server checks bytes, parts and size again and accepts PNG only. No addresses of other websites.
+- Links: only complete `https://` addresses of at most 300 characters, without sign-in details, spaces, quotes or control characters (`isPartnerUrl`). The server decides; the browser checks the scheme again before it makes a link, also for what it has stored. Labels go in as text. Nobody ever requests the address, not even to check whether it exists.
 - The public functions know `active` and `published` only. To them, a draft is as unknown as an invented id.
 - Internal answers: `no-store`, `noindex`, no framing, a strict content policy. The preview page has storage in memory only, sends no statistics and registers no service worker.
 - No secret is needed, in the browser or on the server: the two settings are not secret.
@@ -161,7 +163,7 @@ What it took, also for anyone who runs an installation of their own on Cloudflar
 
 If the daily allowance of Pages Functions is used up, Pages serves files without functions (`fail_open`). The page of the administration could then be seen on `*.pages.dev`, but it holds no data, and its interface does not answer.
 
-A real partner only with written consent to name, logo and introduction.
+A real partner only with written consent to name, logo, introduction and links.
 
 **Going back.** A single partner: deactivate it. The function: upload the previous release again. It does not know `tfw-partner`, ignores it and is neutral; the database stays as it is. The administration alone: delete the Access application or empty `ACCESS_AUD`, and it is closed.
 

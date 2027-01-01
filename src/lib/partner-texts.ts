@@ -12,6 +12,10 @@ export interface PartnerTexts {
   remove: string;
   removed: string;
   print: string;
+  /** Pages of the organisation. The name says whose they are: they do not replace those of Tap for Words. */
+  website: string;
+  legalNotice: string;
+  privacyPolicy: string;
 }
 
 export const PARTNER_TEXTS: Record<Language, PartnerTexts> = {
@@ -24,6 +28,9 @@ export const PARTNER_TEXTS: Record<Language, PartnerTexts> = {
     remove: 'Diesen Hinweis entfernen',
     removed: 'Der Hinweis ist entfernt. Ihre Kacheln und Einstellungen sind unverändert.',
     print: 'Tafel mit Logo drucken',
+    website: 'Website der Organisation',
+    legalNotice: 'Impressum der Organisation',
+    privacyPolicy: 'Datenschutz der Organisation',
   },
   en: {
     by: 'Passed on by',
@@ -34,6 +41,9 @@ export const PARTNER_TEXTS: Record<Language, PartnerTexts> = {
     remove: 'Remove this notice',
     removed: 'The notice is removed. Your tiles and settings are unchanged.',
     print: 'Print board with logo',
+    website: 'Organisation website',
+    legalNotice: 'Organisation legal notice',
+    privacyPolicy: 'Organisation privacy policy',
   },
   fr: {
     by: 'Transmis par',
@@ -44,6 +54,9 @@ export const PARTNER_TEXTS: Record<Language, PartnerTexts> = {
     remove: 'Retirer cette mention',
     removed: 'La mention est retirée. Vos cases et vos réglages n’ont pas changé.',
     print: 'Imprimer le tableau avec le logo',
+    website: 'Site de l’organisation',
+    legalNotice: 'Mentions légales de l’organisation',
+    privacyPolicy: 'Politique de confidentialité de l’organisation',
   },
   it: {
     by: 'Condiviso da',
@@ -54,6 +67,9 @@ export const PARTNER_TEXTS: Record<Language, PartnerTexts> = {
     remove: 'Rimuovi questo avviso',
     removed: 'L’avviso è stato rimosso. Le caselle e le impostazioni non sono cambiate.',
     print: 'Stampa la tavola con il logo',
+    website: 'Sito dell’organizzazione',
+    legalNotice: 'Note legali dell’organizzazione',
+    privacyPolicy: 'Informativa sulla privacy dell’organizzazione',
   },
   sv: {
     by: 'Förmedlad av',
@@ -64,6 +80,9 @@ export const PARTNER_TEXTS: Record<Language, PartnerTexts> = {
     remove: 'Ta bort den här uppgiften',
     removed: 'Uppgiften är borttagen. Dina rutor och inställningar är oförändrade.',
     print: 'Skriv ut tavlan med logotyp',
+    website: 'Organisationens webbplats',
+    legalNotice: 'Organisationens juridiska information',
+    privacyPolicy: 'Organisationens integritetspolicy',
   },
   es: {
     by: 'Compartido por',
@@ -74,6 +93,9 @@ export const PARTNER_TEXTS: Record<Language, PartnerTexts> = {
     remove: 'Quitar este aviso',
     removed: 'El aviso se ha quitado. Sus casillas y ajustes no han cambiado.',
     print: 'Imprimir el tablero con el logotipo',
+    website: 'Sitio web de la organización',
+    legalNotice: 'Aviso legal de la organización',
+    privacyPolicy: 'Política de privacidad de la organización',
   },
   pt: {
     by: 'Compartilhado por',
@@ -84,6 +106,9 @@ export const PARTNER_TEXTS: Record<Language, PartnerTexts> = {
     remove: 'Remover este aviso',
     removed: 'O aviso foi removido. Seus blocos e ajustes não mudaram.',
     print: 'Imprimir a prancha com o logotipo',
+    website: 'Site da organização',
+    legalNotice: 'Aviso legal da organização',
+    privacyPolicy: 'Política de privacidade da organização',
   },
   nl: {
     by: 'Doorgegeven door',
@@ -94,6 +119,9 @@ export const PARTNER_TEXTS: Record<Language, PartnerTexts> = {
     remove: 'Deze vermelding verwijderen',
     removed: 'De vermelding is verwijderd. Uw tegels en instellingen zijn niet veranderd.',
     print: 'Bord met logo printen',
+    website: 'Website van de organisatie',
+    legalNotice: 'Colofon van de organisatie',
+    privacyPolicy: 'Privacyverklaring van de organisatie',
   },
   pl: {
     by: 'Przekazane przez',
@@ -104,6 +132,9 @@ export const PARTNER_TEXTS: Record<Language, PartnerTexts> = {
     remove: 'Usuń tę informację',
     removed: 'Informacja została usunięta. Twoje kafelki i ustawienia się nie zmieniły.',
     print: 'Wydrukuj tablicę z logo',
+    website: 'Strona internetowa organizacji',
+    legalNotice: 'Informacje prawne organizacji',
+    privacyPolicy: 'Polityka prywatności organizacji',
   },
   tr: {
     by: 'Paylaşan kuruluş:',
@@ -114,6 +145,9 @@ export const PARTNER_TEXTS: Record<Language, PartnerTexts> = {
     remove: 'Bu bilgiyi kaldır',
     removed: 'Bilgi kaldırıldı. Kutucuklarınız ve ayarlarınız değişmedi.',
     print: 'Panoyu logoyla yazdır',
+    website: 'Kuruluşun web sitesi',
+    legalNotice: 'Kuruluşun yasal bilgileri',
+    privacyPolicy: 'Kuruluşun gizlilik bildirimi',
   },
   uk: {
     by: 'Застосунок передає',
@@ -124,6 +158,9 @@ export const PARTNER_TEXTS: Record<Language, PartnerTexts> = {
     remove: 'Прибрати цю позначку',
     removed: 'Позначку прибрано. Ваші плитки й налаштування не змінилися.',
     print: 'Надрукувати дошку з логотипом',
+    website: 'Вебсайт організації',
+    legalNotice: 'Правова інформація організації',
+    privacyPolicy: 'Політика конфіденційності організації',
   },
   ru: {
     by: 'Приложение передаёт',
@@ -134,6 +171,9 @@ export const PARTNER_TEXTS: Record<Language, PartnerTexts> = {
     remove: 'Убрать эту пометку',
     removed: 'Пометка убрана. Ваши плитки и настройки не изменились.',
     print: 'Распечатать доску с логотипом',
+    website: 'Сайт организации',
+    legalNotice: 'Правовая информация организации',
+    privacyPolicy: 'Политика конфиденциальности организации',
   },
   zh: {
     by: '分享机构：',
@@ -144,5 +184,8 @@ export const PARTNER_TEXTS: Record<Language, PartnerTexts> = {
     remove: '移除此提示',
     removed: '提示已移除。您的图卡和设置没有变化。',
     print: '打印带标志的沟通板',
+    website: '该机构的网站',
+    legalNotice: '该机构的法律信息',
+    privacyPolicy: '该机构的隐私政策',
   },
 };

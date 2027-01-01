@@ -46,7 +46,7 @@ test('a link shows name, logo and mark of the partner, and the neutral app has n
 
 test('stays on the way through the app, in another language, after going back and after a reload', async ({ page }) => {
   await page.goto('/de/?partner=demo-bruecke');
-  await notice(page).getByRole('link').click();
+  await notice(page).getByRole('link', { name: /^Mehr dazu/ }).click();
   await expect(page).toHaveURL(/\/de\/help\/about\//);
   await expect(page.locator('.app-partner-about:visible')).toContainText('Kommunikationshilfen für den Alltag entdecken.');
   await page.goBack();
@@ -159,15 +159,112 @@ test('offline, the notice and its logo are there', async ({ page, request }) => 
   await expect.poll(() => page.locator('.app-partner-about:visible img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
 });
 
-test('beside the phone frame it is no higher than the logo, and “About the app” recommends nothing', async ({ page }) => {
+test('beside the phone frame it is no higher than the logo, and without links it leads nowhere but to “About the app”', async ({ page }) => {
   for (const id of ['demo-bruecke', 'demo-paroles']) {
     await page.goto(`/de/?partner=${id}`);
     await expect(notice(page)).toHaveCount(1);
     expect((await notice(page).boundingBox())!.height).toBeLessThanOrEqual(57);
     await page.goto('/de/help/about/');
     await expect(page.locator('.app-partner-about:visible')).toContainText(PARTNER_TEXTS.de.demo);
-    await expect(page.locator('.app-partner-about:visible a')).toHaveCount(0);
+    if (id === 'demo-bruecke') continue;
+    await expect(page.locator('.app-partner-about a[href], .app-partner-about :is(ul, .app-partner-legal):visible')).toHaveCount(0);
+    await expect(page.locator('.app-column [data-app-partner-website]')).not.toHaveAttribute('href');
   }
+});
+
+test.describe('pages of the organisation', () => {
+  const rows = (page: Page) => page.locator('.app-partner-about:visible li a');
+  const first = (texts: string[]) => texts.map((t) => new RegExp(`^\\s*${t}`));
+
+  test('logo and name lead to its website, “More about this” stays in the app', async ({ page, context }) => {
+    const sent: (string | undefined)[] = [];
+    await context.route('https://bruecke.example/**', async (route) => {
+      sent.push((await route.request().allHeaders()).referer);
+      await route.fulfill({ contentType: 'text/html', body: '<title>x</title>' });
+    });
+    await page.goto('/de/?partner=demo-bruecke');
+    const site = notice(page).getByRole('link', { name: 'Brücke Kommunikation (öffnet in neuem Fenster)', exact: true });
+    await expect(site).toHaveAttribute('href', 'https://bruecke.example/');
+    await expect(site).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(sent).toEqual([]);
+    // With the mouse, because the surface of the link lies above the logo.
+    const logo = (await notice(page).locator('img').boundingBox())!;
+    const [opened] = await Promise.all([context.waitForEvent('page'), page.mouse.click(logo.x + logo.width / 2, logo.y + logo.height / 2)]);
+    await opened.waitForLoadState();
+    expect(opened.url()).toBe('https://bruecke.example/');
+    expect(await opened.evaluate(() => [document.referrer, window.opener])).toEqual(['', null]);
+    expect(sent[0]).toBeUndefined();
+    await opened.close();
+    await notice(page).getByRole('link', { name: /^Mehr dazu/ }).click();
+    await expect(page).toHaveURL(/\/de\/help\/about\/#partner$/);
+  });
+
+  test('stand in their order and in the language of the app, and follow language, partner and end', async ({ page }) => {
+    const asked: string[] = [];
+    page.on('request', (r) => r.url().includes('.example') && asked.push(r.url()));
+    await page.goto('/de/help/about/?partner=demo-bruecke');
+    await expect(rows(page)).toHaveText(first(['Website der Organisation', 'Beratungsangebote', 'Selbsthilfegruppen', 'Informationen für Angehörige']));
+    const legal = page.locator('.app-partner-about:visible .app-partner-legal a');
+    await expect(legal).toHaveText(first(['Impressum der Organisation', 'Datenschutz der Organisation']));
+    await expect(page.locator('[data-app-settings] a[href="/de/legal-notice/"], [data-app-settings] a[href*="privacy"]')).toHaveCount(2);
+    for (const a of await page.locator('.app-partner-about:visible a').all()) {
+      expect((await a.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await expect(a).toHaveAttribute('rel', 'noopener noreferrer');
+      await expect(a).toHaveAttribute('target', '_blank');
+      // The symbol is really there, in the copied rows too.
+      expect(await a.locator('svg').last().evaluate((e: SVGSVGElement) => e.getBBox().width)).toBeGreaterThan(0);
+    }
+    await page.goto('/fr/help/about/');
+    await expect(rows(page)).toHaveText(first(['Site de l’organisation', 'Services d’accompagnement', 'Groupes d’entraide']));
+    await page.goto('/it/help/about/');
+    await expect(rows(page)).toHaveText(first(['Sito dell’organizzazione']));
+    await page.goto('/de/help/about/?partner=demo-paroles');
+    await expect(page.locator('.app-partner-about')).toContainText('Paroles');
+    await expect(page.locator('.app-partner-about a[href]')).toHaveCount(0);
+    await page.goto('/de/help/about/?partner=demo-bruecke');
+    await expect(rows(page)).toHaveCount(4);
+    await page.locator('[data-app-partner-remove]').click();
+    await expect(page.locator('.app-partner-about a:visible')).toHaveCount(0);
+    expect(asked).toEqual([]);
+  });
+
+  test('wrong addresses and markup from outside do nothing', async ({ page }) => {
+    page.on('dialog', () => { throw new Error('script ran'); });
+    const good = { url: 'https://a.example', labels: { de: '<img src=x onerror=alert(1)>' } };
+    await page.route('**/api/partner/netz', (route) => route.fulfill({ json: { ...profile, links: { additional: [good] } } }));
+    await page.goto('/de/help/about/?partner=netz');
+    await expect(rows(page)).toContainText('<img src=x');
+    await expect(rows(page).locator('img')).toHaveCount(0);
+    // Changed on the device, past every check, and no server to put it right.
+    await page.unroute('**/api/partner/netz');
+    await page.route('**/api/partner/netz', (route) => route.abort());
+    await page.evaluate(() => {
+      const entry = JSON.parse(localStorage.getItem('tfw-partner')!);
+      entry.profile.links = { website: 'javascript:alert(1)', legalNotice: 'data:text/html,x', additional: [{ url: 'http://a.example', labels: { de: 'x' } }] };
+      localStorage.setItem('tfw-partner', JSON.stringify(entry));
+    });
+    await page.reload();
+    await expect(page.locator('#partner-name')).toHaveText('Netzwerk');
+    await expect(page.locator('.app-partner a[href^="java"], .app-partner-about a[href]')).toHaveCount(0);
+  });
+
+  test('long labels and names fit, in the dark too', async ({ page }) => {
+    const long = { ...profile, name: 'Österreichischer Verein für Schlaganfall und Aphasiebewältig', links: { website: 'https://a.example', legalNotice: 'https://a.example', privacyPolicy: 'https://a.example', additional: Array(5).fill({ url: 'https://a.example', labels: { de: 'Informationsveranstaltungen für Angehörige und Interessierte' } }) } };
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.route('**/api/partner/netz', (route) => route.fulfill({ json: long }));
+    await page.goto('/de/?partner=netz');
+    await expect(notice(page)).toContainText('Verein');
+    expect(await notice(page).evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+    for (const [width, font] of [[320, 100], [390, 200], [1280, 100]] as const) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/de/help/about/');
+      await page.addStyleTag({ content: `html { font-size: ${font}% !important }` });
+      await expect(rows(page)).toHaveCount(6);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width} ${font}`).toBeLessThanOrEqual(width);
+      const wide = await page.locator('.app-partner-about:visible').evaluate((el) => [el, ...el.querySelectorAll('*')].filter((e) => !e.closest('svg, .sr-only') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.className || e.tagName));
+      expect(wide, `${width} ${font}`).toEqual([]);
+    }
+  });
 });
 
 test('the logo fills its place, square or wide, with every length of name and in every language', async ({ page }) => {
@@ -222,11 +319,11 @@ test.describe('fits in every language', () => {
     test(language, async ({ page }) => {
       for (const [width, font] of [[320, 100], [390, 150], [390, 200], [768, 100], [1280, 100]] as const) {
         await page.setViewportSize({ width, height: 800 });
-        await page.goto(`${APP_BASES[language]}help/about/?partner=demo-paroles`);
+        await page.goto(`${APP_BASES[language]}help/about/?partner=demo-bruecke`);
         await page.addStyleTag({ content: `html { font-size: ${font}% !important }` });
         const about = page.locator('.app-partner-about:visible');
         await expect(about).toHaveCount(1);
-        const wide = await about.evaluate((el) => [el, ...el.querySelectorAll('*')].filter((e) => !e.closest('svg') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' && !e.classList.contains('app-full')).map((e) => e.className || e.tagName));
+        const wide = await about.evaluate((el) => [el, ...el.querySelectorAll('*')].filter((e) => !e.closest('svg, .sr-only') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' && !e.classList.contains('app-full')).map((e) => e.className || e.tagName));
         expect(wide, `${language} ${width} ${font} %`).toEqual([]);
         const button = await page.locator('.app-partner-about:visible [data-app-partner-remove]').boundingBox();
         expect(button!.height).toBeGreaterThanOrEqual(44);

@@ -2,7 +2,7 @@
  * Which partner this visit belongs to. `startPartner` and `showPartner` also run as text before the first paint (the script in PartnerContext.astro),
  * so they must not use anything from outside themselves. What comes from the network is in client/partner.ts.
  */
-import type { PublicPartner } from './partners';
+import type { PartnerLinks, PublicPartner } from './partners';
 
 /** Not `navigator-sprechhilfe-…`: such a key would make a new device count as a known one (new-device.ts). */
 export const PARTNER_KEY = 'tfw-partner';
@@ -14,12 +14,23 @@ export const INSTALL_KEY = 'tfw-partner-installed';
 /** One entry for everything: the profile with its logo, and when the server last confirmed it. */
 export interface StoredPartner { profile: PublicPartner; checked: number }
 
+const isLinks = (value: unknown): value is PartnerLinks => {
+  if (typeof value !== 'object' || value === null) return false;
+  const { website, legalNotice, privacyPolicy, additional = [] } = value as PartnerLinks;
+  const secure = (url: unknown) => typeof url === 'string' && url.startsWith('https://');
+  return (
+    [website, legalNotice, privacyPolicy].every((url) => url === undefined || secure(url)) &&
+    Array.isArray(additional) && additional.every((l) => secure(l?.url) && typeof l.labels === 'object' && l.labels !== null && Object.values(l.labels).every((t) => typeof t === 'string'))
+  );
+};
+
 /** Whether something that came from the network or from storage is a profile that can be shown. */
 export function isPublicPartner(value: unknown): value is PublicPartner {
   const p = value as PublicPartner | null;
   return (
     typeof p?.id === 'string' && typeof p.name === 'string' && p.name.length > 0 && p.name.length <= 60 && typeof p.logo === 'string' && p.logo.startsWith('data:image/png;base64,') &&
-    typeof p.revision === 'number' && typeof p.publicPrint === 'boolean' && typeof p.introductions === 'object' && p.introductions !== null && Object.values(p.introductions).every((t) => typeof t === 'string')
+    typeof p.revision === 'number' && typeof p.publicPrint === 'boolean' && typeof p.introductions === 'object' && p.introductions !== null && Object.values(p.introductions).every((t) => typeof t === 'string') &&
+    (p.links === undefined || isLinks(p.links))
   );
 }
 
@@ -106,6 +117,13 @@ export function showPartner(page: Document): void {
   const state = (window as PartnerWindow).tfwPartner;
   const p = state?.profile ?? null;
   page.documentElement.toggleAttribute('data-partner', p !== null);
+  // Without an address it is no link at all: no stop for the keyboard, nothing to tap.
+  const leadTo = (link: Element, url: unknown) => {
+    const on = typeof url === 'string' && url.startsWith('https://');
+    if (on) link.setAttribute('href', url);
+    else link.removeAttribute('href');
+    return on;
+  };
   page.querySelectorAll<HTMLElement>('[data-app-partner]').forEach((el) => {
     const place = el.dataset.appPartner;
     const on = p !== null && (p.publicPrint || (place !== 'sheet' && place !== 'print'));
@@ -120,6 +138,20 @@ export function showPartner(page: Document): void {
       const language = text.dataset.appPartnerIntroduction as keyof typeof p.introductions;
       text.textContent = (Object.hasOwn(p.introductions, language) && p.introductions[language]) || '';
       text.toggleAttribute('hidden', !text.textContent);
+    });
+    el.querySelectorAll('[data-app-partner-website]').forEach((link) => leadTo(link, p.links?.website));
+    el.querySelectorAll<HTMLElement>('[data-app-partner-legal]').forEach((link) => link.toggleAttribute('hidden', !leadTo(link, p.links?.[link.dataset.appPartnerLegal as 'legalNotice' | 'privacyPolicy'])));
+    el.querySelectorAll<HTMLElement>('[data-app-partner-links]').forEach((list) => {
+      const language = list.dataset.appPartnerLinks as keyof typeof p.introductions;
+      const row = el.querySelector('template')!.content.firstElementChild!;
+      const rows = [{ url: p.links?.website, label: list.dataset.website }, ...(p.links?.additional ?? []).map(({ url, labels }) => ({ url, label: Object.hasOwn(labels, language) ? labels[language] : '' }))].flatMap(({ url, label }) => {
+        const item = row.cloneNode(true) as Element;
+        if (!label || !leadTo(item.querySelector('a')!, url)) return [];
+        item.querySelector('.app-entry-inner > span')!.textContent = label;
+        return [item];
+      });
+      list.replaceChildren(...rows);
+      list.toggleAttribute('hidden', !rows.length);
     });
     el.querySelectorAll('img').forEach((image) => {
       if (/^data:image\/png;base64,/.test(p.logo)) image.setAttribute('src', p.logo);

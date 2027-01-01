@@ -14,6 +14,17 @@ export const DEMO: readonly { id: string; content: Omit<PartnerContent, 'logo'> 
       },
       board: 'hospital',
       publicPrint: true,
+      // Addresses under .example lead nowhere, on purpose. The last link has no French label.
+      links: {
+        website: 'https://bruecke.example/',
+        legalNotice: 'https://bruecke.example/impressum/',
+        privacyPolicy: 'https://bruecke.example/datenschutz/',
+        additional: [
+          { url: 'https://bruecke.example/beratung/', labels: { de: 'Beratungsangebote', en: 'Support services', fr: 'Services d’accompagnement' } },
+          { url: 'https://bruecke.example/gruppen/', labels: { de: 'Selbsthilfegruppen', en: 'Self-help groups', fr: 'Groupes d’entraide' } },
+          { url: 'https://bruecke.example/angehoerige/', labels: { de: 'Informationen für Angehörige', en: 'Information for families' } },
+        ],
+      },
     },
   },
   {

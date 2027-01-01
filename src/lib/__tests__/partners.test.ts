@@ -11,7 +11,7 @@ import { partnersInBuild } from '../../../scripts/lib/deploy-ready.mjs';
 import { APP_BASES, LANGUAGES } from '../bases';
 import { isPublicPartner, PARTNER_KEY, PARTNER_KEYS, partnerScript, partnerUrl, startPartner, type PartnerState } from '../partner-context';
 import { PARTNER_TEXTS } from '../partner-texts';
-import { LOGO_START, nextStatus, partnerLink, partnerProblems, partnerSlug, publicPartner, readContent, type PartnerContent } from '../partners';
+import { LOGO_START, nextStatus, PARTNER_LIMITS, partnerLink, partnerProblems, partnerSlug, publicPartner, readContent, type PartnerContent } from '../partners';
 
 const LOGO = `${LOGO_START}iVBORw0KGgo=`;
 const content: PartnerContent = { ...DEMO[0]!.content, logo: LOGO };
@@ -61,9 +61,34 @@ describe('Partner profiles', () => {
   });
 
   it('shows the public nothing of the administration', () => {
-    expect(Object.keys(publicPartner('x', content, 3)).sort()).toEqual(['id', 'introductions', 'logo', 'name', 'publicPrint', 'revision']);
+    expect(Object.keys(publicPartner('x', content, 3)).sort()).toEqual(['id', 'introductions', 'links', 'logo', 'name', 'publicPrint', 'revision']);
     expect(isPublicPartner(publicPartner('x', content, 3))).toBe(true);
-    for (const bad of [null, {}, { ...publicPartner('x', content, 3), logo: 'https://example.org/x.png' }, { ...publicPartner('x', content, 3), introductions: { de: 1 } }]) expect(isPublicPartner(bad)).toBe(false);
+    for (const bad of [null, {}, { ...publicPartner('x', content, 3), logo: 'https://example.org/x.png' }, { ...publicPartner('x', content, 3), introductions: { de: 1 } }, ...[null, { website: 'javascript:alert(1)' }, { legalNotice: 1 }, { additional: {} }, { additional: [null] }, { additional: [{ url: 'http://a.example', labels: {} }] }, { additional: [{ url: 'https://a.example', labels: { de: 1 } }] }].map((links) => ({ ...publicPartner('x', content, 3), links }))]) expect(isPublicPartner(bad)).toBe(false);
+  });
+
+  it.each(['https://organisation.example', 'https://www.organisation.example/a-b/?c=d&e=%20#f', 'https://müller.example/über'])('takes the address %s', (website) => expect(fields({ links: { website } })).toEqual([]));
+  it.each(['http://a.example', 'javascript:alert(1)', 'data:text/html,x', 'file:///etc/passwd', '//a.example', 'a.example', 'https://', 'https://localhost', 'https://user:secret@a.example', 'https://user@a.example', 'https://a.example/\n', 'https://a.example/a b', ' https://a.example', 'https://a.example/"onclick=x', 'https://a.example/<b>', 'https:\\\\a.example', 'https://a.example/\u202e', `https://a.example/${'x'.repeat(300)}`, 7, { href: 'https://a.example' }])('refuses the address %s, in every place', (url) => {
+    for (const field of ['website', 'legalNotice', 'privacyPolicy']) expect(fields({ links: { [field]: url } })).toEqual([field]);
+    expect(fields({ links: { additional: [{ url, labels: { de: 'Beratung' } }] } })).toEqual(['linkUrl']);
+  });
+  it('checks the additional links, and says which one is wrong', () => {
+    const good = { url: 'https://a.example', labels: { de: 'Beratung' } };
+    const problems = (additional: unknown) => partnerProblems('bruecke', readContent({ ...content, links: { additional } })).map(({ field, index, language }) => [field, index, language]);
+    expect(problems(Array(PARTNER_LIMITS.links).fill(good))).toEqual([]);
+    expect(problems(Array(PARTNER_LIMITS.links + 1).fill(good))).toEqual([['links', undefined, undefined]]);
+    expect(problems([good, { url: 'https://a.example', labels: {} }])).toEqual([['linkLabel', 1, undefined]]);
+    for (const text of ['<b>x</b>', 'x'.repeat(61), 'a\nb', 7]) expect(problems([good, { ...good, labels: { de: 'Gut', fr: text } }])).toEqual([['linkLabel', 1, 'fr']]);
+    expect(problems([{ ...good, labels: { constructor: 'x' } }])).toEqual([['linkLabel', 0, 'constructor']]);
+  });
+  it('leaves out empty links, so that a profile without any is the same as before there were links', () => {
+    const { links: _, ...before } = content;
+    for (const links of [undefined, null, 'x', {}, { website: '', additional: [] }, { additional: [{ url: '', labels: { de: '' } }, null] }]) {
+      expect(JSON.stringify(readContent({ ...before, links }))).toBe(JSON.stringify(readContent(before)));
+      expect(readContent({ ...before, links })).not.toHaveProperty('links');
+    }
+    expect(publicPartner('x', before, 1)).not.toHaveProperty('links');
+    expect(isPublicPartner(publicPartner('x', before, 1))).toBe(true);
+    expect(readContent({ ...content, links: { website: 'https://a.example', html: '<b>' } }).links).toEqual({ website: 'https://a.example' });
   });
 
   it('has one way from status to status', () => {

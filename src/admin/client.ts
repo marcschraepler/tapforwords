@@ -2,7 +2,7 @@
 import QRCode from 'qrcode';
 import type { Language } from '../lib/bases';
 import type { Channel } from '../lib/campaign';
-import { isDemo, needsConsent, PARTNER_LIMITS, partnerLink, partnerSlug, type PartnerContent, type PartnerProblem, type PartnerRecord } from '../lib/partners';
+import { FIXED_LINKS, isDemo, needsConsent, PARTNER_LIMITS, partnerLink, partnerSlug, type PartnerContent, type PartnerLink, type PartnerProblem, type PartnerRecord } from '../lib/partners';
 import type { AdminData } from './data';
 import sheetCss from './handout.css?raw';
 import { CHANNEL_NAMES, embed, kitFile, sharingText, sheetFile } from './kit';
@@ -114,10 +114,181 @@ async function overview() {
   ];
 }
 
+/**
+ * One text in the languages of the app: all of them as tabs, and one field for the open one. No language is the source of the others.
+ * `texts` is changed while typing. `hints` are the ids of what describes the field.
+ */
+function translated({ id, what, field, limit, texts, first, hints = '', labelled = languageName, changed }: {
+  id: string; what: string; field: HTMLInputElement | HTMLTextAreaElement; limit: number; texts: Partial<Record<Language, string>>; first: Language;
+  hints?: string; labelled?: (language: Language) => string; changed?: () => void;
+}) {
+  const wrong = new Map<Language, string>();
+  let tab = first;
+  const has = (l: Language) => Boolean(texts[l]?.trim());
+  const label = h('label', { for: id });
+  const count = h('span', { class: 'count' });
+  const foot = h('div', { class: 'intro-foot' }, count);
+  const error = h('p', { class: 'error', id: `error-${id}`, hidden: true });
+  field.id = id;
+  field.maxLength = limit;
+  field.setAttribute('aria-describedby', `${hints} error-${id}`.trim());
+  const panel = h('div', { class: 'translated', role: 'tabpanel', id: `${id}-panel` }, label, field, foot, error);
+  const tabs = data.languages.map(({ id: l }, at) =>
+    h('button', { type: 'button', role: 'tab', id: `${id}-tab-${l}`, 'aria-controls': `${id}-panel`, click: () => open(l), keydown: (e) => {
+      const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: -1 }[(e as KeyboardEvent).key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = to % data.languages.length;
+      open(data.languages.at(next)!.id);
+      tabs.at(next)!.focus();
+    } }, l.toUpperCase()));
+  const mark = () => {
+    data.languages.forEach(({ id: l, name }, i) => {
+      const button = tabs[i]!;
+      button.setAttribute('aria-selected', String(l === tab));
+      button.tabIndex = l === tab ? 0 : -1;
+      button.classList.toggle('has-text', has(l));
+      button.classList.toggle('has-error', wrong.has(l));
+      button.setAttribute('aria-label', `${l.toUpperCase()}, ${name}${has(l) ? ', text available' : ''}${wrong.has(l) ? ', needs correction' : ''}`);
+    });
+    count.textContent = `${field.value.length} of ${limit} characters`;
+    changed?.();
+  };
+  const open = (l: Language) => {
+    tab = l;
+    label.textContent = labelled(l);
+    field.lang = l;
+    field.value = texts[l] ?? '';
+    error.textContent = wrong.get(l) ?? '';
+    error.hidden = !wrong.has(l);
+    if (wrong.has(l)) field.setAttribute('aria-invalid', 'true');
+    else field.removeAttribute('aria-invalid');
+    panel.setAttribute('aria-labelledby', `${id}-tab-${l}`);
+    mark();
+  };
+  field.addEventListener('input', () => {
+    texts[tab] = field.value;
+    mark();
+  });
+  open(tab);
+  return {
+    list: h('div', { class: 'tabs', role: 'tablist', 'aria-label': what }, ...tabs),
+    panel, foot,
+    language: () => tab,
+    filled: () => data.languages.filter((l) => has(l.id)).length,
+    /** The open language stays open if it has a mistake itself. */
+    fail(problems: PartnerProblem[]) {
+      wrong.clear();
+      for (const p of problems) wrong.set((data.languages.find((l) => l.id === p.language)?.id ?? tab), p.text);
+      open(wrong.size && !wrong.has(tab) ? [...wrong.keys()][0]! : tab);
+    },
+    /** What is sent: one line each, and no language without a text. */
+    clean: () => Object.fromEntries(Object.entries(texts).map(([l, t]) => [l, t.replace(/\s+/g, ' ').trim()]).filter(([, t]) => t)),
+  };
+}
+
+/** The additional links: an ordered list of cards. */
+let linkNumber = 0;
+function linkList(saved: PartnerLink[], first: (at: number) => Language, touched: () => void) {
+  const card = (link: PartnerLink, language: Language) => {
+    const id = `link-${++linkNumber}`;
+    const url = h('input', { type: 'text', inputmode: 'url', id: `${id}-url`, value: link.url, maxlength: PARTNER_LIMITS.url, placeholder: 'https://', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', 'aria-describedby': `error-${id}-url` });
+    const error = h('p', { class: 'error', id: `error-${id}-url`, hidden: true });
+    const labels = translated({ id: `${id}-label`, what: 'Language of the link label', field: h('input', { type: 'text', autocomplete: 'off' }), limit: PARTNER_LIMITS.linkLabel, texts: { ...link.labels }, first: language, labelled: (l) => `Label: ${languageName(l)}` });
+    const title = h('h4', { id: `${id}-title` });
+    const button = (text: string, run: () => void) => h('button', { type: 'button', class: 'button', click: run }, text);
+    const up = button('↑', () => move(self, -1));
+    const down = button('↓', () => move(self, 1));
+    const remove = button('Remove', () => {
+      const at = cards.indexOf(self);
+      cards.splice(at, 1);
+      self.el.remove();
+      touched();
+      number();
+      (cards[at] ?? cards[at - 1])?.remove.focus();
+      if (!cards.length) add.focus();
+      say('Link removed.');
+    });
+    const el = h('div', { class: 'link-card', role: 'group', 'aria-labelledby': `${id}-title` },
+      h('div', { class: 'link-head' }, title, h('div', { class: 'link-actions' }, up, down, remove)),
+      h('div', { class: 'field' }, h('label', { for: `${id}-url` }, 'URL'), url, error),
+      labels.list, labels.panel);
+    const self = { el, url, labels, title, up, down, remove, fail(text: string) {
+      error.textContent = text;
+      error.hidden = !text;
+      if (text) url.setAttribute('aria-invalid', 'true');
+      else url.removeAttribute('aria-invalid');
+    } };
+    return self;
+  };
+  type Card = ReturnType<typeof card>;
+  const cards: Card[] = saved.map((link, i) => card(link, first(i)));
+  const box = h('div', { class: 'link-list' }, ...cards.map((c) => c.el));
+  const amount = h('span', { class: 'count', role: 'status' });
+  const add = h('button', { type: 'button', class: 'button button-wide', click: () => {
+    const one = card({ url: '', labels: {} }, first(-1));
+    cards.push(one);
+    box.append(one.el);
+    touched();
+    number();
+    one.url.focus();
+  } }, 'Add link');
+  const number = () => {
+    cards.forEach((c, i) => {
+      const name = `Link ${i + 1}`;
+      c.title.textContent = name;
+      c.up.disabled = i === 0;
+      c.down.disabled = i === cards.length - 1;
+      c.up.setAttribute('aria-label', `Move ${name} up`);
+      c.down.setAttribute('aria-label', `Move ${name} down`);
+      c.remove.setAttribute('aria-label', `Remove ${name}`);
+    });
+    amount.textContent = `${cards.length} of ${PARTNER_LIMITS.links}`;
+    add.disabled = cards.length >= PARTNER_LIMITS.links;
+  };
+  const move = (c: Card, by: 1 | -1) => {
+    const at = cards.indexOf(c);
+    const other = cards[at + by];
+    if (!other) return;
+    cards[at] = other;
+    cards[at + by] = c;
+    // The neighbour moves, so that the button that was pressed keeps the focus.
+    if (by === 1) c.el.before(other.el);
+    else c.el.after(other.el);
+    touched();
+    number();
+    const own = by === 1 ? c.down : c.up;
+    (own.disabled ? (by === 1 ? c.up : c.down) : own).focus();
+    say(`Now link ${at + by + 1} of ${cards.length}.`);
+  };
+  number();
+  return {
+    box, amount, add,
+    languages: () => cards.map((c) => c.labels.language()),
+    /** Empty cards are dropped, so that the numbers in the answer of the server fit. */
+    read(): PartnerLink[] {
+      for (const c of [...cards]) {
+        if (c.url.value.trim() || c.labels.filled()) continue;
+        cards.splice(cards.indexOf(c), 1);
+        c.el.remove();
+      }
+      number();
+      return cards.map((c) => ({ url: c.url.value.trim(), labels: c.labels.clean() }));
+    },
+    fail(problems: PartnerProblem[]) {
+      cards.forEach((c, i) => {
+        const own = problems.filter((p) => p.index === i);
+        c.fail(own.find((p) => p.field === 'linkUrl')?.text ?? '');
+        c.labels.fail(own.filter((p) => p.field === 'linkLabel'));
+      });
+    },
+  };
+}
+
 /** Form */
 let unsaved = false;
-/** The language whose introduction was open when the draft was saved, so that saving does not change the view. */
-let openText: Language | null = null;
+/** The languages that were open when the draft was saved, so that saving does not change the view. */
+let openTexts: { intro: Language; links: Language[] } | null = null;
 async function editor(key: number | null) {
   let partner = key === null ? null : await api<PartnerRecord>(`partners/${key}`);
   const content: PartnerContent = partner ? structuredClone(partner.draft) : { name: '', language: 'en', logo: '', introductions: {}, board: null, publicPrint: true };
@@ -131,33 +302,29 @@ async function editor(key: number | null) {
     return box;
   };
   const alert = h('p', { class: 'note note-danger', role: 'alert', hidden: true });
-  const wrongTexts = new Map<Language, string>();
   const clear = () => {
     alert.hidden = true;
-    wrongTexts.clear();
+    intro.fail([]);
+    links.fail([]);
     for (const { box, control } of errors.values()) {
       box.hidden = true;
       control()?.removeAttribute('aria-invalid');
     }
-    markTabs();
   };
   const failed = (e: Error) => {
     clear();
     alert.textContent = e.message;
     alert.hidden = false;
-    for (const p of e instanceof ApiError ? e.problems : []) {
-      const own = data.languages.find((l) => l.id === p.language)?.id;
-      if (own) {
-        wrongTexts.set(own, p.text);
-        continue;
-      }
+    const problems = e instanceof ApiError ? e.problems : [];
+    intro.fail(problems.filter((p) => p.field === 'introductions'));
+    links.fail(problems);
+    for (const p of problems) {
       const place = errors.get(p.field);
       if (!place) continue;
       place.box.textContent = p.text;
       place.box.hidden = false;
       place.control()?.setAttribute('aria-invalid', 'true');
     }
-    if (wrongTexts.size) openTab(wrongTexts.has(tab) ? tab : [...wrongTexts.keys()][0]!);
     const first = view.querySelector<HTMLElement>('[aria-invalid]');
     (first ?? alert).scrollIntoView({ block: 'center' });
     first?.focus();
@@ -202,55 +369,20 @@ async function editor(key: number | null) {
   });
 
   const language = h('select', { id: 'language', 'aria-describedby': 'hint-language error-language' }, ...data.languages.map((l) => option(l.id, l.id === 'en' ? 'International: language of the device' : `Always ${l.name}`, l.id === content.language)));
-  let tab: Language = openText ?? content.language;
-  openText = null;
-  const text = h('textarea', { id: 'intro', rows: 3, maxlength: PARTNER_LIMITS.introduction, 'aria-describedby': 'hint-intro error-introductions' });
-  const textLabel = h('label', { for: 'intro' });
-  const textCount = count(text, PARTNER_LIMITS.introduction);
-  const textError = error('introductions', () => text);
+  const opened = openTexts;
+  openTexts = null;
   const done = h('span', { class: 'count', role: 'status' });
-  const hasText = (l: Language) => Boolean(content.introductions[l]?.trim());
-  const tabs = data.languages.map(({ id: l }) =>
-    h('button', { type: 'button', role: 'tab', id: `tab-${l}`, 'aria-controls': 'intro-panel', click: () => openTab(l), keydown: (e) => {
-      const at = data.languages.findIndex((x) => x.id === l);
-      const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: -1 }[(e as KeyboardEvent).key];
-      if (to === undefined) return;
-      e.preventDefault();
-      const next = data.languages.at(to % data.languages.length)!.id;
-      openTab(next);
-      document.getElementById(`tab-${next}`)?.focus();
-    } }, l.toUpperCase()));
-  const panel = h('div', { role: 'tabpanel', id: 'intro-panel' }, textLabel, text, h('div', { class: 'intro-foot' }, textCount, done), textError);
-  const markTabs = () => {
-    data.languages.forEach(({ id: l, name: full }, i) => {
-      const button = tabs[i]!;
-      button.setAttribute('aria-selected', String(l === tab));
-      button.tabIndex = l === tab ? 0 : -1;
-      button.classList.toggle('has-text', hasText(l));
-      button.classList.toggle('has-error', wrongTexts.has(l));
-      button.setAttribute('aria-label', `${l.toUpperCase()}, ${full}${hasText(l) ? ', text available' : ''}${wrongTexts.has(l) ? ', needs correction' : ''}`);
-    });
-    const now = `${data.languages.filter((l) => hasText(l.id)).length} of ${data.languages.length} languages completed`;
-    if (done.textContent !== now) done.textContent = now;
-  };
-  const openTab = (l: Language) => {
-    tab = l;
-    textLabel.textContent = languageName(l);
-    text.lang = l;
-    text.value = content.introductions[l] ?? '';
-    textCount.textContent = `${text.value.length} of ${PARTNER_LIMITS.introduction} characters`;
-    textError.textContent = wrongTexts.get(l) ?? '';
-    textError.hidden = !wrongTexts.has(l);
-    text.toggleAttribute('aria-invalid', false);
-    if (wrongTexts.has(l)) text.setAttribute('aria-invalid', 'true');
-    panel.setAttribute('aria-labelledby', `tab-${l}`);
-    markTabs();
-  };
-  text.addEventListener('input', () => {
-    content.introductions[tab] = text.value;
-    markTabs();
+  const intro = translated({
+    id: 'intro', what: 'Language of the introduction text', field: h('textarea', { rows: 3 }), limit: PARTNER_LIMITS.introduction, texts: content.introductions, first: opened?.intro ?? content.language, hints: 'hint-intro',
+    changed: () => {
+      const now = `${data.languages.filter((l) => content.introductions[l.id]?.trim()).length} of ${data.languages.length} languages completed`;
+      if (done.textContent !== now) done.textContent = now;
+    },
   });
-  openTab(tab);
+  intro.foot.append(done);
+
+  const pages = Object.fromEntries(FIXED_LINKS.map((field) => [field, h('input', { type: 'text', inputmode: 'url', id: field, value: content.links?.[field] ?? '', maxlength: PARTNER_LIMITS.url, placeholder: 'https://', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', 'aria-describedby': `hint-links error-${field}` })])) as Record<(typeof FIXED_LINKS)[number], HTMLInputElement>;
+  const links = linkList(content.links?.additional ?? [], (at) => opened?.links[at] ?? content.language, () => (unsaved = true));
 
   const board = h('select', { id: 'board', 'aria-describedby': 'hint-board error-board' }, option('', 'None', !content.board), ...data.boards.map((b) => option(b.id, b.name, b.id === content.board)));
   const print = h('input', { type: 'checkbox', id: 'print', checked: content.publicPrint });
@@ -261,7 +393,8 @@ async function editor(key: number | null) {
       id: id.value.trim(),
       content: {
         ...content, name: name.value.trim(), language: language.value, board: board.value || null, publicPrint: print.checked,
-        introductions: Object.fromEntries(Object.entries(content.introductions).map(([l, t]) => [l, t.replace(/\s+/g, ' ').trim()]).filter(([, t]) => t)),
+        introductions: intro.clean(),
+        links: { ...Object.fromEntries(FIXED_LINKS.map((field) => [field, pages[field].value.trim()])), additional: links.read() },
       },
     };
     partner = partner ? await api<PartnerRecord>(`partners/${partner.key}`, 'PUT', { version: partner.version, ...sent }) : await api<PartnerRecord>('partners', 'POST', sent);
@@ -285,9 +418,17 @@ async function editor(key: number | null) {
       h('section', { class: 'card' },
         h('fieldset', { class: 'field' }, h('legend', { class: 'legend-title' }, 'Introduction text (optional)'),
           h('p', { class: 'hint', id: 'hint-intro', style: 'margin:0 0 .75rem' }, 'A short message from the organisation, displayed under “About the app”. Add text in any language.'),
-          h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Language of the introduction text' }, ...tabs),
-          panel,
+          intro.list, intro.panel,
           h('div', { class: 'intro-key' }, h('p', {}, h('span', { class: 'dot', 'aria-hidden': 'true' }), 'Text available'), h('p', {}, 'If no text is available in the app language, the introduction is not displayed.')))),
+      h('section', { class: 'card' }, h('h2', {}, 'Organisation links'),
+        h('p', { class: 'hint', id: 'hint-links', style: 'margin:0 0 1rem' }, 'Optional links to the organisation’s own website and legal information. These do not replace the legal information of Tap for Words.'),
+        ...([['website', 'Website'], ['legalNotice', 'Legal notice'], ['privacyPolicy', 'Privacy policy']] as const).map(([field, label]) =>
+          h('div', { class: 'field' }, h('label', { for: field }, label), pages[field], error(field, () => pages[field]))),
+        h('div', { class: 'link-part' },
+          h('div', { class: 'link-head' }, h('h3', {}, 'Additional links'), links.amount),
+          h('p', { class: 'hint' }, 'Displayed under “About the app”, in this order.'),
+          links.box, links.add, error('links', () => links.add),
+          h('p', { class: 'hint' }, 'A link without a label in the app language is not displayed.'))),
       h('section', { class: 'card' }, h('h2', {}, 'Links and printouts'),
         h('div', { class: 'field' }, h('label', { for: 'language' }, 'Language of the app link'), language,
           h('p', { class: 'hint', id: 'hint-language' }, 'International works in every country: the link opens the app in the language of the device, otherwise in English. A fixed language suits regional partners.'), error('language', () => language)),
@@ -297,7 +438,7 @@ async function editor(key: number | null) {
     h('div', { class: 'actions actions-apart' },
       work('Save draft', {}, async () => {
         const saved = await save();
-        openText = tab;
+        openTexts = { intro: intro.language(), links: links.languages() };
         say('Draft saved.');
         if (key === null) location.replace(`#/${saved.key}`);
         else void render();
@@ -362,7 +503,7 @@ async function preview(key: number) {
     h('div', {}, stage),
     h('div', { style: 'margin-top:1.25rem' }, problem),
     !p.publishedAt && h('p', { class: 'quiet' }, `Once published, the link works at once and the partner ID “${p.id}” can no longer be changed.`),
-    consent && h('div', { class: 'field' }, h('label', { class: 'check', for: 'consent' }, consent, 'The organisation has agreed in writing to the use of its name, logo and introduction text.')),
+    consent && h('div', { class: 'field' }, h('label', { class: 'check', for: 'consent' }, consent, 'The organisation has agreed in writing to the use of its name, logo, introduction text and links.')),
     h('div', { class: 'actions actions-apart' },
       h('a', { class: 'button', href: `#/${key}` }, 'Back to editing'),
       same

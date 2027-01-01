@@ -16,11 +16,21 @@ How profiles are created, checked, published and ended, and how it works technic
 | Place | Content |
 |---|---|
 | Column beside the phone frame (computer) | Logo 56 px high and as wide as it is, up to 176 px, so that lettering can be read (Marc, 01.01.2027); beside it “Passed on by”, below that the name, link “More about this”; on boards also “Print board with logo”, below the PDF link |
-| “About the app” (every device) | Logo, name, one sentence of introduction, independence note, “Remove this notice” |
+| “About the app” (every device) | Logo, name, one sentence of introduction, pages of the organisation, independence note, “Remove this notice” |
 | Foot of a public board printed from the browser | One line below Tap for Words and the address: small logo and name; the QR code has the partner |
 | QR code and “Copy link” in the column | Lead to the same page with the partner |
 
-Never: on Home, tiles, the bar, the large view, the aphasia card, personal printouts, pictures, backups or “Recommend the app”. The 91 finished PDF files stay neutral. No recommended boards, topics, templates or links of the partner: profiles are for passing on the app and for trust, not for personalizing it (Marc, 01.01.2027). An invented partner is marked as an example everywhere.
+Never: on Home, tiles, the bar, the large view, the aphasia card, personal printouts, pictures, backups or “Recommend the app”. The 91 finished PDF files stay neutral. No recommended boards, topics or templates of the partner: profiles are for passing on the app and for trust, not for personalizing it (Marc, 01.01.2027). An invented partner is marked as an example everywhere.
+
+## Pages of the organisation
+
+Optional links to what the organisation offers itself (Marc, 01.01.2027). Without any, everything is as before.
+
+- Website: logo and name beside the phone frame are one link to it. “More about this” stays a link of its own into the app. Under “About the app” the website is the first row of the list.
+- Up to five more links with a label of the organisation, in its order. One without a label in the language of the app is not shown; there is no fallback, as with the introduction.
+- Legal notice and privacy policy, below the list. The app names them, and the website, itself in 13 languages, always as those “of the organisation”: they never replace those of Tap for Words, which stay where they are.
+- Nowhere else: not in the header, the footer, on Home, on boards or in print.
+- They open in a new window, with the symbol for it, without referrer and without the partner in the address. Nothing is loaded from there before somebody taps. What happens there is under the privacy terms of the organisation.
 
 ## The shorter website
 
@@ -53,7 +63,7 @@ The page for professionals stays complete and opens at its address. Decided by t
 
 ## Before publishing a partner
 
-1. Written consent to name, logo and introduction; only approved names and logos. No wording that sounds like a recommendation or a clinical claim.
+1. Written consent to name, logo, introduction and links; only approved names and logos. No wording that sounds like a recommendation or a clinical claim.
 2. Look at the preview: computer, phone and print, in the partner's languages.
 3. The partner agrees to what the preview shows. Then publish.
 

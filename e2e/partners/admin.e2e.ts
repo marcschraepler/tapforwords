@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { strFromU8, unzipSync } from 'fflate';
 import jsQR from 'jsqr';
 import sharp from 'sharp';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { test as base, expect, offlineReady } from '../helpers';
 import { partnerPort } from '../ports';
 import { APP_BASES, LANGUAGES } from '../../src/lib/bases';
@@ -21,7 +21,7 @@ const slug = (name: string) => name.toLowerCase().replaceAll(' ', '-');
 const notice = (page: Page) => page.locator('.app-partner-about:visible, .app-column .app-partner:visible');
 const frame = (page: Page) => page.frameLocator('iframe');
 
-const tab = (page: Page, language: string) => page.getByRole('tab', { name: language });
+const tab = (page: Page | Locator, language: string) => page.getByRole('tab', { name: language });
 
 async function signIn(page: Page) {
   await page.goto('/__access');
@@ -259,9 +259,9 @@ test('English stands first, and a partner of one country keeps its language', as
   await expect(page.getByLabel('Language of the app link')).toHaveValue('fr');
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page.getByLabel('Français', { exact: true })).toBeFocused();
-  await expect(page.locator('#error-introductions')).toBeVisible();
+  await expect(page.locator('#error-intro')).toBeVisible();
   await tab(page, 'Deutsch').click();
-  await expect(page.locator('#error-introductions')).toBeHidden();
+  await expect(page.locator('#error-intro')).toBeHidden();
   await expect(tab(page, 'Français')).toHaveAccessibleName('FR, Français, text available, needs correction');
   await Promise.all([page.waitForEvent('dialog').then((d) => d.accept()), page.getByRole('link', { name: '‹ Partners' }).click()]);
   await page.getByRole('link', { name: 'Sharing kit: Paroles Ensemble' }).click();
@@ -352,6 +352,83 @@ test('an existing partner keeps its texts in all languages', async ({ page }) =>
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page.getByText('Draft saved.')).toBeVisible();
   expect(JSON.parse(await draft())).toEqual(JSON.parse(before));
+});
+
+test('links of the organisation: entered, sorted, looked at, published, and gone again', async ({ page, browser, baseURL }) => {
+  test.slow();
+  const name = unique('Linkverein');
+  const card = (n: number) => page.getByRole('group', { name: `Link ${n}`, exact: true });
+  const add = page.getByRole('button', { name: 'Add link' });
+  await signIn(page);
+  await fill(page, name);
+  await expect(page.getByText('0 of 5', { exact: true })).toBeVisible();
+  await page.getByLabel('Website', { exact: true }).fill('http://a.example');
+  await page.getByLabel('Legal notice').fill('https://a.example/legal/');
+  for (const [n, path, de, en] of [[1, 'gruppen', 'Gruppen', 'Groups'], [2, 'beratung', 'Beratung', '']] as const) {
+    await add.click();
+    await expect(card(n).getByLabel('URL')).toBeFocused();
+    await card(n).getByLabel('URL').fill(`https://a.example/${path}`);
+    await tab(card(n), 'Deutsch').click();
+    await card(n).getByLabel('Label: Deutsch').fill(de);
+    await tab(card(n), 'English').click();
+    await card(n).getByLabel('Label: English').fill(en);
+    await tab(card(n), 'Deutsch').click();
+    await expect(card(n).getByLabel('Label: Deutsch')).toHaveValue(de);
+  }
+  for (let n = 3; n <= 5; n++) await add.click();
+  await expect(add).toBeDisabled();
+  await card(5).getByRole('button', { name: 'Remove Link 5' }).click();
+  await expect(card(4).getByRole('button', { name: 'Remove Link 4' })).toBeFocused();
+
+  // By keyboard; at the end of the list the other arrow takes over.
+  await page.getByRole('button', { name: 'Move Link 2 up' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(card(1).getByLabel('URL')).toHaveValue('https://a.example/beratung');
+  await expect(page.getByRole('button', { name: 'Move Link 1 down' })).toBeFocused();
+
+  // A wrong address, and a mistake in a label that is not open.
+  await tab(card(2), 'English').click();
+  await card(2).getByLabel('Label: English').fill('<b>');
+  await tab(card(2), 'Deutsch').click();
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page.getByLabel('Website', { exact: true })).toBeFocused();
+  await expect(page.locator('#error-website')).toContainText('https://');
+  await expect(card(2).getByLabel('Label: English')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByText('2 of 5', { exact: true })).toBeVisible();
+  await card(2).getByLabel('Label: English').fill('Groups');
+  await page.getByLabel('Website', { exact: true }).fill('https://a.example/');
+  await tab(card(2), 'Deutsch').click();
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page.getByText('Draft saved.')).toBeVisible();
+  await expect(page).toHaveURL(/#\/\d+$/);
+  await page.reload();
+  await expect(card(1).getByLabel('URL')).toHaveValue('https://a.example/beratung');
+  await expect(tab(card(2), 'Deutsch')).toHaveAccessibleName('DE, Deutsch, text available');
+
+  await page.getByRole('button', { name: 'Open preview' }).click();
+  await page.getByRole('button', { name: 'Mobile' }).click();
+  await page.locator('#preview-language').selectOption('de');
+  await expect(frame(page).locator('.app-partner-about li a')).toHaveText([/^\s*Website der Organisation/, /^\s*Beratung/, /^\s*Gruppen/]);
+  await page.locator('#preview-language').selectOption('en');
+  await expect(frame(page).locator('.app-partner-about li a')).toHaveText([/^\s*Organisation website/, /^\s*Groups/]);
+  await page.getByLabel(/agreed in writing/).check();
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await expect(page.locator('.share-code svg')).toBeVisible();
+
+  const visitor = await browser.newPage({ baseURL });
+  await visitor.goto(`/de/help/about/?partner=${slug(name)}`);
+  await expect(visitor.locator('.app-partner-about li a')).toHaveCount(3);
+
+  // A change stays a draft until it is published.
+  await page.goto(page.url().replace(/#.*/, '#/'));
+  await page.getByRole('link', { name: `Edit ${name}` }).click();
+  await page.getByRole('button', { name: 'Remove Link 1' }).click();
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page.getByText('Draft saved.')).toBeVisible();
+  await visitor.evaluate(() => localStorage.removeItem('tfw-partner'));
+  await visitor.goto(`/de/help/about/?partner=${slug(name)}`);
+  await expect(visitor.locator('.app-partner-about li a')).toHaveCount(3);
+  await visitor.close();
 });
 
 test('two windows do not overwrite each other', async ({ page, context }) => {

@@ -194,6 +194,42 @@ it('a backup brings everything back into an empty database', async () => {
   expect((await publicly('zitat')).data).toMatchObject({ name: `O'Neil`, logo });
 });
 
+describe('Links of the organisation', () => {
+  const links = { website: 'https://a.example/', additional: [{ url: 'https://a.example/b', labels: { de: 'Beratung' } }, { url: 'https://a.example/c', labels: { en: 'Groups' } }] };
+  it('reach the public with the next publication only, in their order, and can go again', async () => {
+    const active = await publish(await create());
+    const save = async (p: PartnerRecord, change: object) => (await call('PUT', `partners/${p.key}`, { version: p.version, id: 'netzwerk', content: content(change) })).data;
+    const changed = await save(active, { links });
+    expect(changed.draft.links).toEqual(links);
+    expect((await publicly('netzwerk')).data).not.toHaveProperty('links');
+    const again = await publish(changed);
+    expect((await publicly('netzwerk')).data).toMatchObject({ links, revision: 2 });
+    await publish(await save(again, { links: { website: '', additional: [] } }));
+    expect((await publicly('netzwerk')).data).not.toHaveProperty('links');
+  });
+  it('are refused when one is wrong, and nobody is asked behind them', async () => {
+    const asked = vi.spyOn(globalThis, 'fetch');
+    const token = await sign();
+    asked.mockClear();
+    for (const bad of [{ website: 'javascript:alert(1)' }, { additional: [{ url: 'https://a.example', labels: { de: '<img src=x onerror=alert(1)>' } }] }]) expect((await call('POST', 'partners', { id: 'x', content: content({ links: bad }) }, { token })).status).toBe(400);
+    expect((await call('POST', 'partners', { id: 'y', content: content({ links }) }, { token })).status).toBe(201);
+    expect(asked.mock.calls.filter(([to]) => String(to).includes('a.example'))).toEqual([]);
+    asked.mockRestore();
+  });
+  it('are in a backup, and a backup from before there were links still comes back', async () => {
+    await publish(await create('mit', { links }));
+    await publish(await create('ohne'));
+    const before = (await call('GET', 'partners')).data;
+    const backup = (await call('GET', 'export')).data as unknown as { partners: PartnerRecord[] };
+    expect(backup.partners.map((p) => p.draft.links)).toEqual([links, undefined]);
+    sqlite.exec('DELETE FROM partners');
+    sqlite.exec(restore(backup));
+    expect((await call('GET', 'partners')).data).toEqual(before);
+    expect((await publicly('mit')).data).toMatchObject({ links });
+    expect((await publicly('ohne')).status).toBe(200);
+  });
+});
+
 describe('What comes in', () => {
   it('has no markup, and quotes are only text', async () => {
     for (const change of [{ name: '<script>alert(1)</script>' }, { introductions: { de: '<img src=x onerror=alert(1)>' } }]) expect((await call('POST', 'partners', { id: 'x', content: content(change) })).status).toBe(400);

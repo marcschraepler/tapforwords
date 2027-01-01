@@ -84,8 +84,17 @@ input[readonly] { background: var(--canvas); }
 .tabs .has-text::after, .dot { content: ''; flex: none; display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--success); }
 .tabs .has-text[aria-selected='true']::after { background: #fff; }
 .tabs .has-error { border: 2px solid var(--danger); }
-#intro-panel label { display: block; margin-bottom: 0.375rem; font-weight: 600; }
+.translated label { display: block; margin-bottom: 0.375rem; font-weight: 600; }
 .intro-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
+.link-part { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--divider); }
+.link-part > .button, .link-part > .hint:last-child { margin-top: 0.75rem; }
+:is(h3, h4) { margin: 0; font-size: 1.0625rem; line-height: 1.4; }
+.link-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; }
+.link-head .count { margin: 0; }
+.link-card { margin-top: 0.75rem; padding: 0.75rem min(1rem, 4vw) 1rem; border: 1px solid var(--divider); border-radius: 0.75rem; }
+.link-card .field { margin: 0.5rem 0 1rem; }
+.link-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.link-actions .button { min-width: var(--tap); padding-inline: 0.75rem; }
 .intro-key { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--divider); color: var(--muted); font-size: 0.9375rem; }
 .intro-key .dot { margin-right: 0.375rem; vertical-align: 0.0625rem; }
 details > summary { display: list-item; padding: 0.625rem 0; font-weight: 600; cursor: pointer; }

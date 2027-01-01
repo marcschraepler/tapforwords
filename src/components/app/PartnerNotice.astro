@@ -1,14 +1,20 @@
 ---
 /**
  * Who passed on the app. Empty and hidden until the page knows the partner of this visit (partner-context.ts fills it).
- * Logo and name beside the phone frame (`column`) and on a printed board (`sheet`); `about` also says what it means and removes it.
+ * Logo and name beside the phone frame (`column`) and on a printed board (`sheet`); `about` also says what it means,
+ * leads to pages of the organisation and removes it. Links get their address from the profile; without one they are no links.
  */
 import { appContent, type Language } from '../../lib/app';
 import { PARTNER_TEXTS } from '../../lib/partner-texts';
+import ExternalNotice from './content/ExternalNotice.astro';
+import Route from './Route.astro';
 
 interface Props { language: Language; place: 'column' | 'about' | 'sheet' }
 const { language, place } = Astro.props;
 const t = PARTNER_TEXTS[language];
+const { newWindow } = appContent(language).frame;
+/** The website of the organisation learns neither the address nor the partner it was opened from. */
+const out = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 
 {place === 'about' ? (
@@ -22,6 +28,13 @@ const t = PARTNER_TEXTS[language];
     </div>
     <p class="app-partner-demo" data-app-partner-demo hidden>{t.demo}</p>
     <p data-app-partner-introduction={language} hidden></p>
+    <ul class="app-paths app-list-group" role="list" data-app-partner-links={language} data-website={t.website} hidden></ul>
+    <p class="app-partner-legal">
+      <a class="app-site-link" {...out} data-app-partner-legal="legalNotice" hidden><span>{t.legalNotice}<ExternalNotice text={newWindow} /></span></a>
+      <a class="app-site-link" {...out} data-app-partner-legal="privacyPolicy" hidden><span>{t.privacyPolicy}<ExternalNotice text={newWindow} /></span></a>
+    </p>
+    {/* One row of the list. After the links above: the symbol is drawn once per page, and inside a template it would not be found. */}
+    <template><li><Route href="#" label="" {...out} extern externNotice={newWindow} /></li></template>
     <p class="app-article-quiet">{t.independent}</p>
     <button type="button" class="app-site-link app-partner-action" data-app-partner-remove>{t.remove}</button>
   </section>
@@ -29,7 +42,7 @@ const t = PARTNER_TEXTS[language];
   <div class="app-partner" data-app-partner={place} hidden>
     <img class="app-partner-logo" alt="" width="56" height="56" />
     <div class="app-partner-words">
-      <p><span class="app-partner-phrase">{t.by}</span> <strong data-app-partner-name></strong><span class="app-partner-demo" data-app-partner-demo hidden> ({t.example})</span></p>
+      <p><span class="app-partner-phrase">{t.by}</span> {place === 'column' ? <a class="app-partner-site" {...out} data-app-partner-website><strong data-app-partner-name></strong><span class="app-partner-out"><ExternalNotice text={newWindow} /></span></a> : <strong data-app-partner-name></strong>}<span class="app-partner-demo" data-app-partner-demo hidden> ({t.example})</span></p>
       {place === 'column' && <a class="app-site-link" href={`${appContent(language).pfade.info}#partner`}>{t.more}<span class="app-full"> (<span data-app-partner-name></span>)</span></a>}
     </div>
   </div>
