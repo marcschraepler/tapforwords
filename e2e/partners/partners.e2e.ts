@@ -34,7 +34,7 @@ test('a link shows name, logo and mark of the partner, and the neutral app has n
 
   await page.goto('/de/?utm_source=x&partner=demo-bruecke#top');
   await expect(notice(page)).toContainText('Brücke Kommunikation');
-  await expect(notice(page)).toContainText(PARTNER_TEXTS.de.demo);
+  await expect(notice(page)).toContainText(`(${PARTNER_TEXTS.de.example})`);
   await expect.poll(() => notice(page).locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   await expect(page).toHaveURL(`${baseURL}/de/?utm_source=x#top`);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://tapforwords.app/de/');
@@ -151,6 +151,17 @@ test('offline, the notice and its logo are there', async ({ page, request }) => 
   await request.post('/__stoerung', { data: { aus: true } });
   await page.goto('/de/help/about/');
   await expect.poll(() => page.locator('.app-partner-about:visible img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+});
+
+test('beside the phone frame it is one quiet line, and “About the app” recommends nothing', async ({ page }) => {
+  for (const id of ['demo-bruecke', 'demo-paroles']) {
+    await page.goto(`/de/?partner=${id}`);
+    await expect(notice(page)).toHaveCount(1);
+    expect((await notice(page).boundingBox())!.height).toBeLessThanOrEqual(48);
+    await page.goto('/de/help/about/');
+    await expect(page.locator('.app-partner-about:visible')).toContainText(PARTNER_TEXTS.de.demo);
+    await expect(page.locator('.app-partner-about:visible a')).toHaveCount(0);
+  }
 });
 
 test('nothing stands on the phone’s home, the card or the large view', async ({ page }) => {

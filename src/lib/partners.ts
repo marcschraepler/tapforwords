@@ -9,7 +9,6 @@ import { DEMO } from '../data/partners/demo';
 import { LANGUAGES, type Language } from './bases';
 import { BOARD_IDS, type BoardId } from './board-ids';
 import { NATIVE } from './native';
-import { PRESET_IDS, type PresetId } from './topics';
 
 export interface PartnerProfile {
   /** In links: ?partner=<id>. Never changes once it has been passed on. */
@@ -21,29 +20,17 @@ export interface PartnerProfile {
   language: Language;
   /** File in src/data/partners/. */
   logo: string;
-  /** Without a text in a language the introduction and links are left out there, never shown in another language. */
-  texts: Partial<Record<Language, { introduction?: string; resources?: readonly { label: string; url: string }[] }>>;
-  website?: string;
-  /** Public boards to point out. */
-  boards: readonly BoardId[];
-  /** Template to point out; it is only ever applied by the person, under “My topics”. */
-  template?: PresetId;
+  /** One sentence. Left out in a language that has none, never shown in another language. */
+  introductions: Partial<Record<Language, string>>;
+  /** Public board that gets its own link and code in the material of the partner (scripts/partner-kit.mjs). */
+  board?: BoardId;
   /** Name and logo on public boards printed from the browser. The finished PDF files stay neutral. */
   publicPrint: boolean;
 }
 
-const MAX = { name: 60, introduction: 160, label: 60, resources: 3, boards: 3 };
+const MAX = { name: 60, introduction: 160 };
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const plain = (text: string, max: number) => text.trim() === text && text.length > 0 && text.length <= max && !/[<>\n]/.test(text);
-
-function secure(address: string): boolean {
-  try {
-    const url = new URL(address);
-    return url.protocol === 'https:' && !url.username && !url.password;
-  } catch {
-    return false;
-  }
-}
 
 /** What is wrong with a list of profiles; `logos` are the files that exist. */
 export function partnerProblems(profiles: readonly PartnerProfile[], logos: readonly string[]): string[] {
@@ -58,15 +45,11 @@ export function partnerProblems(profiles: readonly PartnerProfile[], logos: read
     if (!plain(p.name, MAX.name)) wrong('name missing, too long or with markup');
     if (!LANGUAGES.includes(p.language)) wrong(`unknown language ${p.language}`);
     if (!/^[a-z0-9-]+\.(?:svg|png)$/.test(p.logo) || !logos.includes(p.logo)) wrong(`logo ${p.logo} missing`);
-    if (p.website !== undefined && !secure(p.website)) wrong('website is not an https address');
-    for (const [language, text] of Object.entries(p.texts)) {
+    for (const [language, text] of Object.entries(p.introductions)) {
       if (!(LANGUAGES as readonly string[]).includes(language)) wrong(`unknown language ${language}`);
-      if (text.introduction !== undefined && !plain(text.introduction, MAX.introduction)) wrong(`introduction (${language}) too long or with markup`);
-      if ((text.resources?.length ?? 0) > MAX.resources) wrong(`more than ${MAX.resources} links (${language})`);
-      for (const r of text.resources ?? []) if (!plain(r.label, MAX.label) || !secure(r.url)) wrong(`link (${language}) not allowed: ${r.url}`);
+      if (!plain(text, MAX.introduction)) wrong(`introduction (${language}) missing, too long or with markup`);
     }
-    if (p.boards.length > MAX.boards || new Set(p.boards).size !== p.boards.length || p.boards.some((b) => !BOARD_IDS.includes(b))) wrong('boards unknown, repeated or too many');
-    if (p.template !== undefined && !PRESET_IDS.includes(p.template)) wrong(`unknown template ${p.template}`);
+    if (p.board !== undefined && !BOARD_IDS.includes(p.board)) wrong(`unknown board ${p.board}`);
   }
   return problems;
 }

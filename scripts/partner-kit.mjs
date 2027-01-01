@@ -64,10 +64,10 @@ try {
     const title = find(/<h2 class="app-column-title">([\s\S]*?)<\/h2>/);
     const lead = find(/<p class="app-column-description app-column-description-home">([\s\S]*?)<\/p>/);
     const card = html.match(/<a href="([^"]+)"[^>]*data-app-card[ >]/)?.[1];
-    const notice = html.match(new RegExp(`data-app-partner="${id}"[\\s\\S]*?app-partner-by">([^<]+)<[\\s\\S]*?(?:app-partner-demo">([^<]+)<|<a )`));
-    if (!title || !lead || !card || !notice) throw new Error(`${DIST}${t.base}: the home page has changed or does not have ${id}.`);
+    const notice = readFileSync(join(DIST, t.base, 'help/about/index.html'), 'utf8').match(new RegExp(`data-app-partner="${id}"[\\s\\S]*?app-partner-by">([^<]+)<[\\s\\S]*?(?:app-partner-demo">([^<]+)<|</section>)`));
+    if (!title || !lead || !card || !notice) throw new Error(`${DIST}${t.base}: the home page or “About the app” has changed or does not have ${id}.`);
     const link = (path) => `${origin}${path}?partner=${id}`;
-    const pages = { app: t.base, ...(partner.boards[0] ? { board: `${t.base}boards/${partner.boards[0]}/` } : {}), card };
+    const pages = { app: t.base, ...(partner.board ? { board: `${t.base}boards/${partner.board}/` } : {}), card };
     for (const path of Object.values(pages)) if (!existsSync(join(DIST, path, 'index.html'))) throw new Error(`${path} is not in ${DIST}`);
     const [svg] = await Promise.all(Object.entries(pages).map(([name, path]) => codes(`${language}-${name}`, link(path))));
     writeFileSync(join(OUT, `${language}.md`), [
@@ -79,11 +79,11 @@ try {
     const page = await browser.newPage();
     await page.setContent(`<!doctype html><html lang="${language}"><meta charset="utf-8"><title>Tap for Words</title><style>
       @page { size: A4; margin: 20mm; } body { margin: 0; font: 15pt/1.45 Inter, 'Helvetica Neue', Arial, sans-serif; color: #14202b; }
-      .brand { display: flex; align-items: center; gap: 4mm; font-size: 20pt; font-weight: 700; } .brand img { width: 14mm; } h1 { margin: 12mm 0 4mm; font-size: 34pt; line-height: 1.15; text-wrap: balance; } p { margin: 0 0 3mm; }
-      .code { margin: 10mm 0 8mm; text-align: center; } .code svg { width: 78mm; height: 78mm; display: block; margin: 0 auto 2mm; } .code strong { font-size: 18pt; } .code span { display: block; font-size: 12pt; overflow-wrap: anywhere; }
-      footer { display: flex; align-items: center; gap: 5mm; margin-top: 10mm; padding-top: 6mm; border-top: 1px solid #b8c4cf; font-size: 12pt; } footer img { width: 20mm; height: 20mm; object-fit: contain; } footer b { display: block; font-size: 15pt; }</style>
+      .brand { display: flex; align-items: center; gap: 4mm; font-size: 20pt; font-weight: 700; } .brand img { width: 14mm; } h1 { margin: 12mm 0 4mm; font-size: 34pt; line-height: 1.15; text-wrap: balance; } p { margin: 0 0 3mm; text-wrap: balance; }
+      .code { margin: 10mm 0 8mm; text-align: center; } .code svg { width: 90mm; height: 90mm; display: block; margin: 0 auto 2mm; } .code strong { font-size: 18pt; } .code span { display: block; font-size: 12pt; overflow-wrap: anywhere; }
+      footer { display: flex; align-items: center; gap: 5mm; margin-top: 10mm; padding-top: 6mm; border-top: 1px solid #b8c4cf; font-size: 12pt; } footer img { width: 12mm; height: 12mm; object-fit: contain; } footer .demo { display: block; }</style>
       <div class="brand"><img src="${icon}" alt="">Tap for Words</div><h1></h1><p class="lead"></p><p class="free"></p>
-      <div class="code">${svg ?? ''}<strong></strong><span></span></div><footer><img src="${logo}" alt=""><div><span class="by"></span><b></b><span class="demo"></span></div></footer></html>`);
+      <div class="code">${svg ?? ''}<strong></strong><span></span></div><footer><img src="${logo}" alt=""><div><span class="by"></span> <b></b><span class="demo"></span></div></footer></html>`);
     await page.evaluate((words) => Object.entries(words).forEach(([at, text]) => (document.querySelector(at).textContent = text)), { h1: title, '.lead': lead, '.free': t.free, '.code strong': t.scan, '.code > span': link(t.base), '.by': notice[1], 'footer b': partner.name, '.demo': demo ? notice[2] : '' });
     const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true });
     if (pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g)?.length !== 1) throw new Error(`${language}: the page to print has more than one page.`);

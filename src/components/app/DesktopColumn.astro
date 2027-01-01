@@ -13,6 +13,7 @@ import { boardPdfPath, boardPhrases, boardsPath, type BoardId } from '../../lib/
 import { CARD_TEXTS } from '../../lib/card-texts';
 import { BOARD_TEXTS, fillBoardText } from '../../lib/board-texts';
 import { PUBLIC_TEXTS } from '../../lib/public-texts';
+import { PARTNER_TEXTS } from '../../lib/partner-texts';
 import { PARTNERS } from '../../lib/partners';
 import { READING } from '../../lib/reading-flag';
 import { readingTexts } from '../../lib/reading-texts';
@@ -63,12 +64,13 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
 ---
 
 <aside class="app-column" data-pagefind-ignore>
-  {PARTNERS.map((partner) => <PartnerNotice language={language} partner={partner} place="column" board={Boolean(board)} />)}
+  {PARTNERS.map((partner) => <PartnerNotice language={language} partner={partner} place="column" />)}
   {board && sample ? (
     <>
       <h2 class="app-column-title">{boardTexts.names[board].place}</h2>
       <p class="app-column-description">{fillBoardText(boardTexts.example, { word: sample.wort, sentence: sample.text })}</p>
       <p class="app-column-next app-column-pdf"><a class="app-site-link" href={boardPdfPath(language, board)} target="_blank" rel="noopener">{fillBoardText(boardTexts.openPdf, { board: boardTexts.names[board].name })}<span class="app-full"> ({f.frame.newWindow})</span></a></p>
+      {PARTNERS.filter((p) => p.publicPrint).map(({ id }) => <p class="app-column-next" data-app-partner={id} hidden><button type="button" class="app-site-link app-partner-action" data-app-partner-print>{PARTNER_TEXTS[language].print}</button></p>)}
     </>
   ) : home ? (
     <>

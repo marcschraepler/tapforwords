@@ -8,12 +8,12 @@ Status: accepted by Marc on 01.01.2027 (code of commit `308d2b2`), not yet relea
 
 | Place | Content |
 |---|---|
-| Column beside the phone frame (computer) | Logo, “Passed on by”, name, link “More about this”; on boards also “Print board with logo” |
-| “About the app” (every device) | The same, plus introduction, website and up to three links, up to three boards and one template as suggestions, independence note, “Remove this notice” |
-| Foot of a public board printed from the browser | Logo and name, QR code with the partner |
+| Column beside the phone frame (computer) | One quiet line: small logo, “Passed on by” with the name, link “More about this”; on boards also “Print board with logo”, below the PDF link |
+| “About the app” (every device) | Logo, name, one sentence of introduction, independence note, “Remove this notice” |
+| Foot of a public board printed from the browser | One line below Tap for Words and the address: small logo and name; the QR code has the partner |
 | QR code and “Copy link” in the column | Lead to the same page with the partner |
 
-Never: on Home, tiles, the bar, the large view, the aphasia card, personal printouts, pictures, backups or “Recommend the app”. The 91 finished PDF files stay neutral. A template is only pointed out; the person applies it under “My topics”. Tapping a suggestion changes nothing by itself.
+Never: on Home, tiles, the bar, the large view, the aphasia card, personal printouts, pictures, backups or “Recommend the app”. The 91 finished PDF files stay neutral. No recommended boards, topics, templates or links of the partner: profiles are for passing on the app and for trust, not for personalizing it (Marc, 01.01.2027). An invented partner is marked as an example everywhere.
 
 ## Links
 
@@ -41,7 +41,7 @@ Never: on Home, tiles, the bar, the large view, the aphasia card, personal print
 
 ## Adding a partner
 
-1. Written consent to name, logo, texts and links. No wording that sounds like a recommendation or a clinical claim.
+1. Written consent to name, logo and introduction; only approved names, logos and public addresses. No wording that sounds like a recommendation or a clinical claim.
 2. Entry in `approved.ts` with `status: 'active'`, logo as SVG or PNG without script or outside sources. Ids are permanent once passed on.
 3. `npm run test`, `npm run build`, then look at “About the app”, a board and a printed board in the partner's languages.
 4. The partner checks the real address. Marc releases it; only then does it go live.

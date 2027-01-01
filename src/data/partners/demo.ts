@@ -8,12 +8,12 @@ export const DEMO: readonly PartnerProfile[] = [
     name: 'Brücke Kommunikation',
     language: 'de',
     logo: 'demo-bruecke.svg',
-    texts: {
-      de: { introduction: 'Kommunikationshilfen für den Alltag entdecken.' },
-      fr: { introduction: 'Découvrir des aides à la communication au quotidien.' },
-      en: { introduction: 'Discover communication aids for everyday life.' },
+    introductions: {
+      de: 'Kommunikationshilfen für den Alltag entdecken.',
+      fr: 'Découvrir des aides à la communication au quotidien.',
+      en: 'Discover communication aids for everyday life.',
     },
-    boards: ['hospital', 'doctor', 'home'],
+    board: 'hospital',
     publicPrint: true,
   },
   {
@@ -22,13 +22,12 @@ export const DEMO: readonly PartnerProfile[] = [
     name: 'Paroles Ensemble',
     language: 'fr',
     logo: 'demo-paroles.svg',
-    texts: {
-      fr: { introduction: 'Des outils pour faciliter les échanges au quotidien.' },
-      de: { introduction: 'Hilfsmittel für Gespräche im Alltag.' },
-      en: { introduction: 'Tools for everyday conversations.' },
+    introductions: {
+      fr: 'Des outils pour faciliter les échanges au quotidien.',
+      de: 'Hilfsmittel für Gespräche im Alltag.',
+      en: 'Tools for everyday conversations.',
     },
-    boards: ['home', 'travel', 'doctor'],
-    template: 'home',
+    board: 'home',
     publicPrint: true,
   },
 ];

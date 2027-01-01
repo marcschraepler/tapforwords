@@ -27,17 +27,11 @@ describe('Partner profiles', () => {
     ['invented partner without the mark', { status: 'active' }],
     ['markup in the name', { name: '<b>Brücke</b>' }],
     ['unknown language', { language: 'xx' }],
-    ['unknown language of a text', { texts: { xx: {} } }],
+    ['unknown language of a text', { introductions: { xx: 'Text' } }],
     ['missing logo', { logo: 'missing.svg' }],
     ['logo outside the folder', { logo: '../x.svg' }],
-    ['insecure website', { website: 'http://example.org' }],
-    ['script as website', { website: 'javascript:alert(1)' }],
-    ['insecure link', { texts: { de: { resources: [{ label: 'Mehr', url: 'http://example.org' }] } } }],
-    ['too many links', { texts: { de: { resources: Array(4).fill({ label: 'Mehr', url: 'https://example.org' }) } } }],
-    ['long introduction', { texts: { de: { introduction: 'x'.repeat(161) } } }],
-    ['unknown board', { boards: ['garden'] }],
-    ['repeated board', { boards: ['home', 'home'] }],
-    ['unknown template', { template: 'severe' }],
+    ['long introduction', { introductions: { de: 'x'.repeat(161) } }],
+    ['unknown board', { board: 'garden' }],
   ])('rejects: %s', (_, change) => expect(with_(change)).not.toEqual([]));
 
   it('rejects an id used twice', () => expect(partnerProblems([DEMO[0]!, DEMO[0]!], LOGOS)).toEqual(['partner demo-bruecke: id used twice']));
@@ -50,7 +44,8 @@ describe('Partner profiles', () => {
     for (const key of Object.keys(PARTNER_TEXTS.de) as (keyof typeof PARTNER_TEXTS.de)[]) {
       const all = LANGUAGES.map((l) => PARTNER_TEXTS[l][key]);
       expect(all.every((t) => t.trim().length > 0), key).toBe(true);
-      if (key !== 'suggestions') expect(new Set(all).size, key).toBe(LANGUAGES.length);
+      // Words that two languages share.
+      if (key !== 'example') expect(new Set(all).size, key).toBe(LANGUAGES.length);
     }
   });
 });
