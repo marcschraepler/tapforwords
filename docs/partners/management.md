@@ -12,7 +12,7 @@ Status (01.01.2027): built and tested on the branch `partner-management`. The pr
 | Consistency | The next question gets the new state | The same | Up to a minute or more until every location has it |
 | Unique ids, two windows | Unique index, version number in the condition | The same | Not possible reliably |
 | Logos | PNG of at most 64 KB and 256 × 256 px in the row | Needed only for larger files | Possible |
-| Cost and operation | Free tier, one export | R2 is not enabled in the account and needs a subscription | Free tier |
+| Cost and operation | Free tier, one export | Free allowance too, but a second store to secure, export and restore | Free tier |
 
 The logo is part of the profile as text (`data:image/png;base64,…`). So name and logo always belong together, there are no old files to keep or clean up, no public bucket, and the browser has the logo offline as soon as it has the profile.
 
