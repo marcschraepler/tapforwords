@@ -2,7 +2,7 @@
 
 Internal tool with which Marc creates, checks, publishes and ends partner profiles without a code change, a build or a deployment. What visitors see of a partner, and the rules for it, stand in [profiles.md](profiles.md).
 
-Status (01.01.2027): built and tested on the branch `partner-management`. The preview has its own database. **Production has nothing of it yet**; the steps are below under “Production” and need Marc's approval.
+Status (01.01.2027): built, tested and on `main`, for review. The preview has its own database. **Production has nothing of it yet**; the steps are below under “Production” and need Marc's approval.
 
 ## Decision: one D1 table, nothing else
 
@@ -128,7 +128,7 @@ Each step needs Marc's approval. Until step 6 nothing changes for visitors.
 2. In Cloudflare Zero Trust, add a self-hosted Access application “Tap for Words intern” for `tapforwords.app/intern`, with one rule: allow Marc's own address.
 3. In `wrangler.jsonc`, at the top level: `d1_databases` with the binding `PARTNERS_DB`, and the variables `ACCESS_TEAM_DOMAIN` (`https://msvg.cloudflareaccess.com`) and `ACCESS_AUD` (from the application). Not `TFW_DEMO_PARTNERS`.
 4. `npx wrangler d1 migrations apply PARTNERS_DB --remote`.
-5. Merge, release and upload as in `release-management.md`.
+5. Release and upload as in `release-management.md`. The code is on `main` since 01.01.2027, so a release before steps 1 to 4 would contain it without a database: the app stays neutral, partner links do nothing, and the administration is closed.
 6. Check: `/intern/partner/` asks for the sign-in; `tapforwords.pages.dev/intern/partner/` answers 403; `/api/partner/none-such` answers 404; the start page without a partner sends no request to `/api/partner`.
 7. First real partner only with written consent to name, logo and introduction.
 
