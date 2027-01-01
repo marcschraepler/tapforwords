@@ -2,7 +2,7 @@
 
 Web app only (Marc's decision of 01.01.2027, package P1). An association or institution passes on Tap for Words with a link of its own; the app then says who passed it on. The app itself stays the same: no other tiles, order, colours, navigation or settings.
 
-Status: accepted by Marc on 01.01.2027 (code of commit `308d2b2`), not yet released. Two invented organisations exist for the preview and the tests. No real partner is entered, so tapforwords.app has no trace of partners.
+Status: accepted by Marc on 01.01.2027 (code of commit `308d2b2`; reduced notices of commit `e18b090`, no further design changes needed), not yet released. Two invented organisations exist for the preview and the tests. No real partner is entered, so tapforwords.app has no trace of partners.
 
 ## What a partner can have
 
