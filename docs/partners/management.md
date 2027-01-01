@@ -37,7 +37,7 @@ The logo is part of the profile as text (`data:image/png;base64,…`). So name a
 - `draft` and `published` are two columns. Saving changes the draft only; the published profile stays until the next publication.
 - Publishing copies the draft, in one statement and only if its `version` is the one that was looked at. Otherwise the answer is 409 and nothing changes.
 - `revision` counts publications and goes to the public as the version of the cache. `version` counts every change and stays internal.
-- English comes first (Marc, 01.01.2027): the initiative is a global one. A new partner starts with an English introduction and the international link; every other language is an equal translation in a closed section, sorted by its own name.
+- English comes first (Marc, 01.01.2027): the initiative is a global one. The administration itself is in English too, error messages included. A new partner starts with an English introduction and the international link; every other language is an equal translation in a closed section, sorted by its own name.
 - The international link is the English one, `/?partner=<id>`. “/” leads a first visit on to the language of the browser and keeps the partner (`functions/_middleware.ts`); without a matching language it stays English. So one link and one QR code serve every country. Boards and the aphasia card have no such redirect; their links belong to one language.
 - A partner of one country can have a fixed language instead. Its link then stands first when passing on.
 - The id is free until the first publication and fixed afterwards, because links and printed codes are then in circulation.
@@ -136,6 +136,6 @@ Each step needs Marc's approval. Until step 6 nothing changes for visitors.
 
 ## Backup
 
-- “Sicherung herunterladen” in the administration saves all profiles with logos, drafts and states as one JSON file. Do it after every change that matters.
+- “Download backup” in the administration saves all profiles with logos, drafts and states as one JSON file. Do it after every change that matters.
 - `npx wrangler d1 export tapforwords-partners --remote --output partners.sql` saves the whole table; `npx wrangler d1 execute … --file` reads it back into an empty database.
 - D1 Time Travel goes back to any minute of the last 7 days on the free plan: `npx wrangler d1 time-travel restore tapforwords-partners --timestamp=…`.

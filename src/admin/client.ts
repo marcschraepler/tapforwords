@@ -1,4 +1,4 @@
-/** Internal administration: four views behind #/, #/neu, #/<key>, #/<key>/vorschau and #/<key>/weitergabe. What is allowed is decided by the server. */
+/** Internal administration: four views behind #/, #/new, #/<key>, #/<key>/preview and #/<key>/share. What is allowed is decided by the server. */
 import QRCode from 'qrcode';
 import type { Language } from '../lib/bases';
 import { isDemo, PARTNER_LIMITS, partnerLink, partnerSlug, type PartnerContent, type PartnerProblem, type PartnerRecord } from '../lib/partners';
@@ -10,7 +10,7 @@ const data = JSON.parse(document.getElementById('admin-data')!.textContent!) as 
 const view = document.getElementById('view')!;
 /** The address on *.pages.dev shows the same website, but must not be passed on. */
 const ORIGIN = location.hostname === 'tapforwords.pages.dev' ? 'https://tapforwords.app' : location.origin;
-const STATUS = { draft: 'Entwurf', active: 'Aktiv', inactive: 'Deaktiviert' } as const;
+const STATUS = { draft: 'Draft', active: 'Active', inactive: 'Inactive' } as const;
 
 type Child = Node | string | null | false | undefined;
 type Props = Record<string, string | number | boolean | undefined | ((e: Event) => unknown)>;
@@ -37,10 +37,10 @@ async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> 
     response = await fetch(`/intern/api/${path}`, { method, ...(body !== undefined && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) });
   } catch {
     // An expired sign-in answers with a redirect to another address, which the browser reports like a missing network.
-    throw new ApiError('Keine Verbindung, oder die Anmeldung ist abgelaufen. Bitte die Seite in einem neuen Tab öffnen und dann hier noch einmal versuchen.');
+    throw new ApiError('No connection, or your sign-in has expired. Open this page in a new tab, then try again here.');
   }
   const answer = (await response.json().catch(() => null)) as (T & { error?: string; problems?: PartnerProblem[] }) | null;
-  if (!response.ok || !answer) throw new ApiError(answer?.error ?? 'Die Antwort des Servers ist nicht lesbar.', answer?.problems);
+  if (!response.ok || !answer) throw new ApiError(answer?.error ?? 'The answer from the server cannot be read.', answer?.problems);
   return answer;
 }
 
@@ -53,7 +53,7 @@ function say(text: string) {
 }
 
 const pending = (p: PartnerRecord) => p.status === 'active' && JSON.stringify(p.draft) !== JSON.stringify(p.published);
-const status = (p: PartnerRecord) => h('span', { class: `status status-${p.status}` }, STATUS[p.status] + (pending(p) ? ', Änderungen offen' : ''));
+const status = (p: PartnerRecord) => h('span', { class: `status status-${p.status}` }, STATUS[p.status] + (pending(p) ? ', unpublished changes' : ''));
 const logo = (content: PartnerContent) => (content.logo ? h('img', { class: 'logo', src: content.logo, alt: '' }) : h('span', { class: 'logo logo-empty' }));
 const option = (value: string, text: string, selected: boolean) => h('option', { value, selected }, text);
 const languageName = (id: string) => data.languages.find((l) => l.id === id)?.name ?? id;
@@ -88,12 +88,12 @@ async function overview() {
             h('li', {}, logo(p.draft),
               h('div', { class: 'list-words' }, h('strong', {}, p.draft.name), h('span', { class: 'quiet' }, p.id), h('br'), status(p)),
               h('div', { class: 'list-actions' },
-                p.status === 'active' && h('a', { class: 'button', href: `#/${p.key}/weitergabe`, 'aria-label': `Weitergabe: ${p.draft.name}` }, 'Weitergabe'),
-                h('a', { class: 'button', href: `#/${p.key}`, 'aria-label': `${p.draft.name} bearbeiten` }, 'Bearbeiten')))))
-        : h('p', { class: 'card quiet', style: 'margin-top:1.25rem' }, all.length ? 'Kein Partner mit diesem Status.' : 'Noch kein Partner angelegt.'),
+                p.status === 'active' && h('a', { class: 'button', href: `#/${p.key}/share`, 'aria-label': `Share: ${p.draft.name}` }, 'Share'),
+                h('a', { class: 'button', href: `#/${p.key}`, 'aria-label': `Edit ${p.draft.name}` }, 'Edit')))))
+        : h('p', { class: 'card quiet', style: 'margin-top:1.25rem' }, all.length ? 'No partner with this status.' : 'No partners yet.'),
     );
   };
-  const filters = ([['all', 'Alle'], ['active', 'Aktiv'], ['draft', 'Entwürfe'], ['inactive', 'Deaktiviert']] as const).map(([id, text]) =>
+  const filters = ([['all', 'All'], ['active', 'Active'], ['draft', 'Drafts'], ['inactive', 'Inactive']] as const).map(([id, text]) =>
     h('button', { type: 'button', 'aria-pressed': String(filter === id), click: (e) => {
       filter = id;
       for (const b of filters) b.setAttribute('aria-pressed', String(b === e.currentTarget));
@@ -101,10 +101,10 @@ async function overview() {
     } }, text));
   fill();
   return [
-    h('div', { class: 'head' }, h('h1', {}, 'Partner verwalten'), h('a', { class: 'button button-main', href: '#/neu' }, 'Neuer Partner')),
-    h('div', { class: 'segments', role: 'group', 'aria-label': 'Nach Status filtern' }, ...filters),
+    h('div', { class: 'head' }, h('h1', {}, 'Manage partners'), h('a', { class: 'button button-main', href: '#/new' }, 'New partner')),
+    h('div', { class: 'segments', role: 'group', 'aria-label': 'Filter by status' }, ...filters),
     list,
-    all.length > 0 && h('div', { class: 'actions' }, h('a', { class: 'button', href: '/intern/api/export', download: true }, 'Sicherung herunterladen')),
+    all.length > 0 && h('div', { class: 'actions' }, h('a', { class: 'button', href: '/intern/api/export', download: true }, 'Download backup')),
   ];
 }
 
@@ -164,12 +164,12 @@ async function editor(key: number | null) {
       shown.replaceChildren(logo(content));
       unsaved = true;
     } catch (e) {
-      failed(new ApiError('Das Logo wurde nicht übernommen.', [{ field: 'logo', text: (e as Error).message }]));
+      failed(new ApiError('The logo was not added.', [{ field: 'logo', text: (e as Error).message }]));
     }
     file.value = '';
   });
 
-  const language = h('select', { id: 'language', 'aria-describedby': 'hint-language error-language' }, ...data.languages.map((l) => option(l.id, l.id === 'en' ? 'International: Sprache des Geräts' : `Immer ${l.name}`, l.id === content.language)));
+  const language = h('select', { id: 'language', 'aria-describedby': 'hint-language error-language' }, ...data.languages.map((l) => option(l.id, l.id === 'en' ? 'International: language of the device' : `Always ${l.name}`, l.id === content.language)));
   const english = h('div');
   const translations = h('div');
   const summary = h('summary');
@@ -182,18 +182,18 @@ async function editor(key: number | null) {
       text.value = content.introductions[l] ?? '';
       text.addEventListener('input', () => (content.introductions[l] = text.value));
       return h('div', { class: 'intro' },
-        h('div', { class: 'intro-head' }, h('label', { for: `intro-${l}` }, languageName(l)), l !== 'en' && h('button', { type: 'button', class: 'link', 'aria-label': `${languageName(l)} entfernen`, click: () => {
+        h('div', { class: 'intro-head' }, h('label', { for: `intro-${l}` }, languageName(l)), l !== 'en' && h('button', { type: 'button', class: 'link', 'aria-label': `Remove ${languageName(l)}`, click: () => {
           delete content.introductions[l];
           unsaved = true;
           fillIntroductions();
           more.focus();
-        } }, 'Entfernen')),
+        } }, 'Remove')),
         text, error(`introductions-${l}`, () => text));
     };
     english.replaceChildren(field('en'));
     translations.replaceChildren(...used.map(field));
-    summary.textContent = used.length ? `Übersetzungen (${used.length}): ${used.map(languageName).join(', ')}` : 'Übersetzungen: noch keine';
-    more.replaceChildren(option('', 'Sprache hinzufügen …', true), ...data.languages.filter((l) => l.id !== 'en' && !used.includes(l.id)).map((l) => option(l.id, l.name, false)));
+    summary.textContent = used.length ? `Translations (${used.length}): ${used.map(languageName).join(', ')}` : 'Translations: none yet';
+    more.replaceChildren(option('', 'Add a language …', true), ...data.languages.filter((l) => l.id !== 'en' && !used.includes(l.id)).map((l) => option(l.id, l.name, false)));
     more.disabled = used.length === data.languages.length - 1;
     if (focus) document.getElementById(`intro-${focus}`)?.focus();
   };
@@ -204,7 +204,7 @@ async function editor(key: number | null) {
   });
   fillIntroductions();
 
-  const board = h('select', { id: 'board', 'aria-describedby': 'hint-board error-board' }, option('', 'Keine', !content.board), ...data.boards.map((b) => option(b.id, b.name, b.id === content.board)));
+  const board = h('select', { id: 'board', 'aria-describedby': 'hint-board error-board' }, option('', 'None', !content.board), ...data.boards.map((b) => option(b.id, b.name, b.id === content.board)));
   const print = h('input', { type: 'checkbox', id: 'print', checked: content.publicPrint });
 
   const save = async () => {
@@ -222,51 +222,51 @@ async function editor(key: number | null) {
   };
 
   return [
-    back('#/', 'Partner'),
-    h('div', { class: 'head' }, h('h1', {}, partner ? 'Partner bearbeiten' : 'Neuer Partner'), partner ? status(partner) : h('span', { class: 'status' }, 'Entwurf')),
+    back('#/', 'Partners'),
+    h('div', { class: 'head' }, h('h1', {}, partner ? 'Edit partner' : 'New partner'), partner ? status(partner) : h('span', { class: 'status' }, 'Draft')),
     alert,
-    partner?.status === 'active' && h('p', { class: 'note' }, 'Dieser Partner ist veröffentlicht. Änderungen werden erst nach erneuter Veröffentlichung sichtbar.'),
+    partner?.status === 'active' && h('p', { class: 'note' }, 'This partner is published. Changes become visible only when you publish again.'),
     h('form', { class: 'card', novalidate: true, input: () => (unsaved = true), submit: (e) => e.preventDefault() },
-      h('div', { class: 'field' }, h('label', { for: 'name' }, 'Organisationsname'), name, error('name', () => name)),
-      h('div', { class: 'field' }, h('label', { for: 'id' }, 'Partner-ID'), id,
-        h('p', { class: 'hint', id: 'hint-id' }, fixed ? 'Steht fest, damit verteilte Links und QR-Codes gültig bleiben.' : 'Steht im Link. Nach der ersten Veröffentlichung nicht mehr änderbar.'), error('id', () => id)),
+      h('div', { class: 'field' }, h('label', { for: 'name' }, 'Organisation name'), name, error('name', () => name)),
+      h('div', { class: 'field' }, h('label', { for: 'id' }, 'Partner ID'), id,
+        h('p', { class: 'hint', id: 'hint-id' }, fixed ? 'Fixed, so that links and QR codes already shared keep working.' : 'Part of the link. Cannot be changed after the first publication.'), error('id', () => id)),
       h('div', { class: 'field' }, h('span', { class: 'label' }, 'Logo'),
-        h('div', { class: 'upload' }, shown, file, h('label', { class: 'button', for: 'logo' }, 'Datei auswählen')),
-        h('p', { class: 'hint', id: 'hint-logo' }, 'PNG, JPEG, WebP oder SVG. Am besten quadratisch und ohne Rand; es wird auf 256 Pixel verkleinert.'), error('logo', () => file)),
-      h('fieldset', { class: 'field' }, h('legend', {}, 'Einführungstexte (freiwillig)'),
-        h('p', { class: 'hint', id: 'hint-intro', style: 'margin:0 0 .75rem' }, `Ein Satz unter „Über die App“, höchstens ${PARTNER_LIMITS.introduction} Zeichen. In einer Sprache ohne Text entfällt er.`),
+        h('div', { class: 'upload' }, shown, file, h('label', { class: 'button', for: 'logo' }, 'Choose file')),
+        h('p', { class: 'hint', id: 'hint-logo' }, 'PNG, JPEG, WebP or SVG. Best square and without a margin; it is reduced to 256 pixels.'), error('logo', () => file)),
+      h('fieldset', { class: 'field' }, h('legend', {}, 'Introduction (optional)'),
+        h('p', { class: 'hint', id: 'hint-intro', style: 'margin:0 0 .75rem' }, `One sentence under “About the app”, up to ${PARTNER_LIMITS.introduction} characters. In a language without a text it is left out.`),
         english,
-        h('details', {}, summary, translations, error('introductions', () => more), h('label', { for: 'more', class: 'label' }, 'Weitere Sprache'), more)),
-      h('div', { class: 'field' }, h('label', { for: 'language' }, 'Link für die Weitergabe'), language,
-        h('p', { class: 'hint', id: 'hint-language' }, 'International gilt für alle Länder: Der Link öffnet die App in der Sprache des Geräts, sonst auf Englisch. Eine feste Sprache passt für regionale Partner.'), error('language', () => language)),
-      h('div', { class: 'field' }, h('label', { for: 'board' }, 'Öffentliche Kommunikationstafel'), board, h('p', { class: 'hint', id: 'hint-board' }, 'Bekommt in der Weitergabe einen eigenen Link.'), error('board', () => board)),
-      h('div', { class: 'field' }, h('label', { class: 'check', for: 'print' }, print, 'Partnerlogo im öffentlichen Druck anzeigen')),
+        h('details', {}, summary, translations, error('introductions', () => more), h('label', { for: 'more', class: 'label' }, 'Another language'), more)),
+      h('div', { class: 'field' }, h('label', { for: 'language' }, 'Link to share'), language,
+        h('p', { class: 'hint', id: 'hint-language' }, 'International works in every country: the link opens the app in the language of the device, otherwise in English. A fixed language suits regional partners.'), error('language', () => language)),
+      h('div', { class: 'field' }, h('label', { for: 'board' }, 'Public communication board'), board, h('p', { class: 'hint', id: 'hint-board' }, 'Gets its own link under “Share”.'), error('board', () => board)),
+      h('div', { class: 'field' }, h('label', { class: 'check', for: 'print' }, print, 'Show the partner logo on public printouts')),
     ),
     h('div', { class: 'actions actions-apart' },
-      work('Entwurf speichern', {}, async () => {
+      work('Save draft', {}, async () => {
         const saved = await save();
-        say('Entwurf gespeichert.');
+        say('Draft saved.');
         if (key === null) location.replace(`#/${saved.key}`);
         else void render();
       }, failed),
-      work('Vorschau öffnen', { class: 'button button-main' }, async () => {
+      work('Open preview', { class: 'button button-main' }, async () => {
         const saved = await save();
         if (key === null) history.replaceState(null, '', `#/${saved.key}`);
-        location.hash = `#/${saved.key}/vorschau`;
+        location.hash = `#/${saved.key}/preview`;
       }, failed),
     ),
   ];
 }
 
 /** Preview and release */
-const VIEWS = { desktop: [1280, 800, 'Desktop'], mobile: [390, 844, 'Mobil'], print: [794, 1123, 'Druck'] } as const;
+const VIEWS = { desktop: [1280, 800, 'Desktop'], mobile: [390, 844, 'Mobile'], print: [794, 1123, 'Print'] } as const;
 async function preview(key: number) {
   const p = await api<PartnerRecord>(`partners/${key}`);
   let shape: keyof typeof VIEWS = 'desktop';
-  const frame = h('iframe', { title: 'Vorschau der Web-App' });
+  const frame = h('iframe', { title: 'Preview of the web app' });
   const stage = h('div', { class: 'stage' }, frame);
   const language = h('select', { id: 'preview-language', change: () => load() }, ...data.languages.map((l) => option(l.id, l.name, l.id === p.draft.language)));
-  const page = h('select', { id: 'preview-page', change: () => load() }, option('', 'Startseite', true), option('help/about/', 'Über die App', false), ...data.boards.map((b) => option(`boards/${b.id}/`, `Tafel: ${b.name}`, false)));
+  const page = h('select', { id: 'preview-page', change: () => load() }, option('', 'Home', true), option('help/about/', 'About the app', false), ...data.boards.map((b) => option(`boards/${b.id}/`, `Board: ${b.name}`, false)));
   const board = `boards/${p.draft.board ?? 'hospital'}/`;
   const note = h('p', { class: 'note', hidden: true });
   const fit = () => {
@@ -281,7 +281,7 @@ async function preview(key: number) {
     frame.src = `/intern/partner/preview/${p.key}${base}${page.value}?v=${p.version}${shape === 'print' ? '&print' : ''}${page.value === 'help/about/' ? '#partner' : ''}`;
     fit();
   };
-  note.textContent = 'Das Logo im öffentlichen Druck ist ausgeschaltet; die Tafel bleibt neutral.';
+  note.textContent = 'The logo on public printouts is switched off; the board stays neutral.';
   const shapes = (Object.keys(VIEWS) as (keyof typeof VIEWS)[]).map((id) =>
     h('button', { type: 'button', 'aria-pressed': String(id === shape), click: (e) => {
       shape = id;
@@ -296,21 +296,21 @@ async function preview(key: number) {
   const same = p.status === 'active' && !pending(p);
   queueMicrotask(load);
   return [
-    back(`#/${key}`, 'Partner bearbeiten'),
-    h('div', { class: 'head' }, h('h1', {}, `Vorschau: ${p.draft.name}`), status(p)),
-    h('div', { class: 'controls' }, h('div', { class: 'segments', role: 'group', 'aria-label': 'Ansicht' }, ...shapes), h('label', {}, 'Sprache', language), h('label', {}, 'Seite', page)),
+    back(`#/${key}`, 'Edit partner'),
+    h('div', { class: 'head' }, h('h1', {}, `Preview: ${p.draft.name}`), status(p)),
+    h('div', { class: 'controls' }, h('div', { class: 'segments', role: 'group', 'aria-label': 'View' }, ...shapes), h('label', {}, 'Language', language), h('label', {}, 'Page', page)),
     note,
     h('div', {}, stage),
     h('div', { style: 'margin-top:1.25rem' }, problem),
-    !p.publishedAt && h('p', { class: 'quiet' }, `Mit der Veröffentlichung gilt der Link sofort, und die Partner-ID „${p.id}“ steht fest.`),
+    !p.publishedAt && h('p', { class: 'quiet' }, `Once published, the link works at once and the partner ID “${p.id}” can no longer be changed.`),
     h('div', { class: 'actions actions-apart' },
-      h('a', { class: 'button', href: `#/${key}` }, 'Zurück zur Bearbeitung'),
+      h('a', { class: 'button', href: `#/${key}` }, 'Back to editing'),
       same
-        ? h('a', { class: 'button button-main', href: `#/${key}/weitergabe` }, 'Zur Weitergabe')
-        : work(p.status === 'active' ? 'Änderungen veröffentlichen' : 'Veröffentlichen', { class: 'button button-main' }, async () => {
+        ? h('a', { class: 'button button-main', href: `#/${key}/share` }, 'Go to sharing')
+        : work(p.status === 'active' ? 'Publish changes' : 'Publish', { class: 'button button-main' }, async () => {
             await api(`partners/${key}/publish`, 'POST', { version: p.version });
-            say('Veröffentlicht.');
-            location.hash = `#/${key}/weitergabe`;
+            say('Published.');
+            location.hash = `#/${key}/share`;
           }, (e) => {
             problem.textContent = [e.message, ...(e instanceof ApiError ? e.problems.map((x) => x.text) : [])].join(' ');
             problem.hidden = false;
@@ -325,7 +325,7 @@ async function code(address: string): Promise<{ svg: SVGElement; png: string }> 
   const [svg] = await Promise.all([QRCode.toString(address, { ...QR, type: 'svg' }), QRCode.toCanvas(canvas, address, { ...QR, width: 1200 })]);
   const { default: jsQR } = await import('jsqr');
   const { data: pixels, width, height } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
-  if (jsQR(pixels, width, height)?.data !== address) throw new ApiError('Der QR-Code ließ sich nicht zurücklesen und wird deshalb nicht angeboten.');
+  if (jsQR(pixels, width, height)?.data !== address) throw new ApiError('The QR code could not be read back, so it is not offered.');
   const el = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement as unknown as SVGElement;
   return { svg: document.importNode(el, true), png: canvas.toDataURL('image/png') };
 }
@@ -334,7 +334,7 @@ async function copy(text: string, done: string) {
     await navigator.clipboard.writeText(text);
     say(done);
   } catch {
-    say('Kopieren ist hier nicht möglich. Bitte den Text markieren und kopieren.');
+    say('Copying is not possible here. Please select the text and copy it.');
   }
 }
 
@@ -345,19 +345,19 @@ async function distribution(key: number) {
     return [];
   }
   const partner = p.published;
-  const line = (text: string, href: string) => h('div', { class: 'row', style: 'margin-top:.75rem' }, h('p', { class: 'address' }, h('strong', {}, `${text}: `), href.replace('https://', '')), h('button', { type: 'button', class: 'button', 'aria-label': `Link kopieren: ${text}`, click: () => copy(href, 'Link kopiert.') }, 'Kopieren'));
+  const line = (text: string, href: string) => h('div', { class: 'row', style: 'margin-top:.75rem' }, h('p', { class: 'address' }, h('strong', {}, `${text}: `), href.replace('https://', '')), h('button', { type: 'button', class: 'button', 'aria-label': `Copy link: ${text}`, click: () => copy(href, 'Link copied.') }, 'Copy'));
   const picture = async (address: string) => {
     const { svg, png } = await code(address);
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', `QR-Code: ${address}`);
+    svg.setAttribute('aria-label', `QR code: ${address}`);
     return { svg, png };
   };
-  const download = (png: string, name: string) => h('a', { class: 'button', href: png, download: `tap-for-words-${name}.png` }, 'QR-Code herunterladen');
+  const download = (png: string, name: string) => h('a', { class: 'button', href: png, download: `tap-for-words-${name}.png` }, 'Download QR code');
 
   const worldwide = partnerLink(ORIGIN, 'en', p.id);
   const world = await picture(worldwide);
-  const international = h('section', { class: 'card', id: 'international' }, h('h2', {}, 'Internationaler Link'),
-    h('p', { class: 'quiet' }, 'Ein Link und ein QR-Code für alle Länder. Die App öffnet sich in der Sprache des Geräts, sonst auf Englisch.'),
+  const international = h('section', { class: 'card', id: 'international' }, h('h2', {}, 'International link'),
+    h('p', { class: 'quiet' }, 'One link and one QR code for every country. The app opens in the language of the device, otherwise in English.'),
     line('App', worldwide),
     h('div', { class: 'share', style: 'margin-top:1.25rem' }, h('div', { class: 'share-code' }, world.svg), h('div', { class: 'share-actions' }, download(world.png, p.id))));
 
@@ -371,38 +371,38 @@ async function distribution(key: number) {
     // The choice may have changed while the code was made.
     if (language.value !== id) return;
     body.replaceChildren(
-      ...[id !== 'en' && line('App', address), partner.board && line('Kommunikationstafel', link(`boards/${partner.board}/`)), line('Aphasie-Ausweis', link(card.slice(base.length)))].filter((e) => e instanceof Node),
+      ...[id !== 'en' && line('App', address), partner.board && line('Communication board', link(`boards/${partner.board}/`)), line('Aphasia card', link(card.slice(base.length)))].filter((e) => e instanceof Node),
       h('div', { class: 'share', style: 'margin-top:1.25rem' }, id !== 'en' && h('div', { class: 'share-code' }, svg),
         h('div', { class: 'share-actions' },
           id !== 'en' && download(png, `${p.id}-${id}`),
-          partner.board && h('a', { class: 'button', href: link(`boards/${partner.board}/`), target: '_blank', rel: 'noopener' }, 'Kommunikationstafel öffnen'),
-          kit && h('button', { type: 'button', class: 'button', click: () => handout(p, id as KitLanguage, address, svg) }, 'Druckvorlage öffnen'),
-          kit && h('button', { type: 'button', class: 'button', click: () => copy(`${kit.text}\n\n${address}`, 'Weitergabetext kopiert.') }, 'Weitergabetext kopieren'),
-          !kit && h('p', { class: 'quiet' }, `Druckvorlage und Weitergabetext gibt es in dieser Sprache noch nicht, nur in: ${Object.keys(data.kit).map(languageName).join(', ')}.`))),
+          partner.board && h('a', { class: 'button', href: link(`boards/${partner.board}/`), target: '_blank', rel: 'noopener' }, 'Open communication board'),
+          kit && h('button', { type: 'button', class: 'button', click: () => handout(p, id as KitLanguage, address, svg) }, 'Open print template'),
+          kit && h('button', { type: 'button', class: 'button', click: () => copy(`${kit.text}\n\n${address}`, 'Sharing text copied.') }, 'Copy sharing text'),
+          !kit && h('p', { class: 'quiet' }, `The print template and sharing text are not available in this language yet, only in: ${Object.keys(data.kit).map(languageName).join(', ')}.`))),
     );
   };
   const language = h('select', { id: 'share-language', change: () => void fill(language.value as Language).catch((e: Error) => say(e.message)) }, ...data.languages.map((l) => option(l.id, l.name, l.id === partner.language)));
   await fill(partner.language);
-  const single = h('section', { class: 'card', id: 'single' }, h('h2', {}, 'In einer bestimmten Sprache'), h('div', { class: 'controls' }, h('label', {}, 'Sprache', language)), body);
+  const single = h('section', { class: 'card', id: 'single' }, h('h2', {}, 'In a specific language'), h('div', { class: 'controls' }, h('label', {}, 'Language', language)), body);
 
   const problem = h('p', { class: 'problem', role: 'alert' });
   const dialog: HTMLDialogElement = h('dialog', { 'aria-labelledby': 'end-title' },
-    h('h2', { id: 'end-title' }, `${partner.name} deaktivieren?`),
-    h('p', {}, 'Verteilte Links und QR-Codes führen dann zur neutralen App. Auf Geräten, die den Hinweis schon haben, verschwindet er beim nächsten Abgleich mit dem Server. Eigene Inhalte der Nutzer bleiben erhalten.'),
+    h('h2', { id: 'end-title' }, `Deactivate ${partner.name}?`),
+    h('p', {}, 'Links and QR codes already shared then lead to the neutral app. On devices that already show the partner, the notice disappears the next time they check with the server. People’s own content is kept.'),
     problem,
-    h('div', { class: 'actions' }, h('button', { type: 'button', class: 'button', click: () => dialog.close() }, 'Abbrechen'),
-      work('Deaktivieren', { class: 'button button-danger' }, async () => {
+    h('div', { class: 'actions' }, h('button', { type: 'button', class: 'button', click: () => dialog.close() }, 'Cancel'),
+      work('Deactivate', { class: 'button button-danger' }, async () => {
         await api(`partners/${key}/deactivate`, 'POST', { version: p.version });
         dialog.close();
-        say('Partner deaktiviert.');
+        say('Partner deactivated.');
         location.hash = '#/';
       }, (e) => (problem.textContent = e.message))));
   return [
-    back('#/', 'Partner'),
+    back('#/', 'Partners'),
     h('div', { class: 'head' }, h('div', { class: 'head-partner' }, logo(partner), h('h1', {}, partner.name)), status(p)),
-    pending(p) && h('p', { class: 'note' }, 'Es gibt gespeicherte Änderungen, die noch nicht veröffentlicht sind. ', h('a', { href: `#/${key}/vorschau` }, 'Ansehen und veröffentlichen')),
+    pending(p) && h('p', { class: 'note' }, 'There are saved changes that are not published yet. ', h('a', { href: `#/${key}/preview` }, 'Review and publish')),
     ...(partner.language === 'en' ? [international, single] : [single, international]),
-    h('div', { class: 'actions actions-apart' }, h('a', { class: 'button', href: `#/${key}` }, 'Bearbeiten'), h('button', { type: 'button', class: 'button button-danger', click: () => dialog.showModal() }, 'Partner deaktivieren')),
+    h('div', { class: 'actions actions-apart' }, h('a', { class: 'button', href: `#/${key}` }, 'Edit'), h('button', { type: 'button', class: 'button button-danger', click: () => dialog.showModal() }, 'Deactivate partner')),
     dialog,
   ];
 }
@@ -433,23 +433,23 @@ async function render() {
   let children: Child[];
   try {
     if (!key) children = await overview();
-    else if (key === 'neu') children = await editor(null);
-    else if (!/^\d+$/.test(key)) children = [back('#/', 'Partner'), h('p', {}, 'Diese Ansicht gibt es nicht.')];
-    else children = await (what === 'vorschau' ? preview : what === 'weitergabe' ? distribution : editor)(Number(key));
+    else if (key === 'new') children = await editor(null);
+    else if (!/^\d+$/.test(key)) children = [back('#/', 'Partners'), h('p', {}, 'This view does not exist.')];
+    else children = await (what === 'preview' ? preview : what === 'share' ? distribution : editor)(Number(key));
   } catch (error) {
-    children = [back('#/', 'Partner'), h('p', { class: 'note note-danger', role: 'alert' }, (error as Error).message), h('button', { type: 'button', class: 'button', click: () => void render() }, 'Noch einmal versuchen')];
+    children = [back('#/', 'Partners'), h('p', { class: 'note note-danger', role: 'alert' }, (error as Error).message), h('button', { type: 'button', class: 'button', click: () => void render() }, 'Try again')];
   }
   if (mine !== turn) return;
   unsaved = false;
   view.replaceChildren(...children.filter((c): c is Node => c instanceof Node));
   const title = view.querySelector('h1')?.textContent;
-  document.title = `${title ?? 'Partner'}: Tap for Words intern`;
+  document.title = `${title ?? 'Partners'}: Tap for Words internal`;
 }
 
 let shownHash = location.hash;
 window.addEventListener('hashchange', () => {
   if (location.hash === shownHash) return;
-  if (unsaved && !window.confirm('Die Änderungen sind nicht gespeichert. Seite trotzdem verlassen?')) return history.replaceState(null, '', shownHash || '#/');
+  if (unsaved && !window.confirm('Your changes are not saved. Leave this page anyway?')) return history.replaceState(null, '', shownHash || '#/');
   shownHash = location.hash;
   void render().then(() => {
     window.scrollTo(0, 0);

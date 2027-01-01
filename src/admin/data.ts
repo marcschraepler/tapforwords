@@ -15,7 +15,7 @@ export interface AdminData {
 
 export const adminData = (): AdminData => ({
   languages: ['en' as const, ...LANGUAGES.filter((l) => l !== 'en').sort((a, b) => APP_NAMES[a].localeCompare(APP_NAMES[b], 'en'))].map((id) => ({ id, name: APP_NAMES[id], base: appContent(id).basis, card: appContent(id).pfade.karte })),
-  boards: BOARD_IDS.map((id) => ({ id, name: BOARD_TEXTS.de.names[id].name })),
+  boards: BOARD_IDS.map((id) => ({ id, name: BOARD_TEXTS.en.names[id].name })),
   kit: Object.fromEntries(
     KIT_LANGUAGES.map((l) => [l, { title: appContent(l).desktop.titel, lead: PUBLIC_TEXTS[l].tryIt.subline, ...KIT_TEXTS[l], by: PARTNER_TEXTS[l].by, demo: PARTNER_TEXTS[l].demo }]),
   ) as AdminData['kit'],

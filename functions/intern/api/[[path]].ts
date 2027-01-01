@@ -15,21 +15,21 @@ const MAX_BODY = 128 * 1024;
  *   GET  export                       everything as a file
  */
 export async function onRequest({ request, env, params }: PartnerContext): Promise<Response> {
-  if (!env.PARTNERS_DB) return json({ error: 'Die Datenbank ist nicht verbunden.' }, 503);
+  if (!env.PARTNERS_DB) return json({ error: 'The database is not connected.' }, 503);
   const store = partnerStore(env.PARTNERS_DB, env.TFW_DEMO_PARTNERS === '1');
   const [what, keyText, action, more] = [params.path ?? []].flat();
   const route = `${request.method} ${what ?? ''}${keyText === undefined ? '' : '/key'}${action === undefined ? '' : `/${action}`}`;
   const key = Number(keyText);
-  if (more !== undefined || (keyText !== undefined && !/^[1-9]\d{0,9}$/.test(keyText))) return json({ error: 'Nicht gefunden.' }, 404);
+  if (more !== undefined || (keyText !== undefined && !/^[1-9]\d{0,9}$/.test(keyText))) return json({ error: 'Not found.' }, 404);
 
   const body = async () => {
     const text = await request.text();
-    if (text.length > MAX_BODY) throw new PartnerError(400, 'Die Angaben sind zu groß.');
+    if (text.length > MAX_BODY) throw new PartnerError(400, 'The data sent is too large.');
     try {
       const data: unknown = JSON.parse(text);
       if (data && typeof data === 'object') return data as Record<string, unknown>;
     } catch {}
-    throw new PartnerError(400, 'Die Angaben sind nicht lesbar.');
+    throw new PartnerError(400, 'The data sent cannot be read.');
   };
 
   try {
@@ -55,11 +55,11 @@ export async function onRequest({ request, env, params }: PartnerContext): Promi
         return json({ format: 'tap-for-words-partners', exportedAt: at, partners: await store.list() }, 200, { 'Content-Disposition': `attachment; filename="tap-for-words-partner-${at.slice(0, 10)}.json"` });
       }
       default:
-        return json({ error: 'Nicht gefunden.' }, 404);
+        return json({ error: 'Not found.' }, 404);
     }
   } catch (error) {
     if (error instanceof PartnerError) return json({ error: error.message, problems: error.problems }, error.status);
     console.error('Partner administration:', error);
-    return json({ error: 'Das hat nicht geklappt. Bitte später noch einmal versuchen.' }, 500);
+    return json({ error: 'That did not work. Please try again later.' }, 500);
   }
 }

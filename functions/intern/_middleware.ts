@@ -6,8 +6,8 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-
 
 /** In front of everything below /intern: page, preview and data. */
 export async function onRequest({ request, env, next }: PartnerContext): Promise<Response> {
-  if (!(await allowed(request, env))) return json({ error: 'Kein Zugriff. Bitte über Cloudflare Access anmelden.' }, 403);
-  if (!['GET', 'HEAD'].includes(request.method) && !sameOrigin(request)) return json({ error: 'Die Anfrage kam nicht aus der Verwaltung.' }, 403);
+  if (!(await allowed(request, env))) return json({ error: 'No access. Please sign in through Cloudflare Access.' }, 403);
+  if (!['GET', 'HEAD'].includes(request.method) && !sameOrigin(request)) return json({ error: 'The request did not come from the administration.' }, 403);
   const response = await next();
   const answer = new Response(response.body, response);
   answer.headers.set('Cache-Control', 'no-store');

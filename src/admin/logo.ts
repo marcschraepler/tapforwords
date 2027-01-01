@@ -24,14 +24,14 @@ export function onlyPicture(png: Uint8Array): Uint8Array {
 }
 
 export async function logoFrom(file: File): Promise<string> {
-  if (!TYPES.includes(file.type)) throw new Error('Bitte eine PNG-, JPEG-, WebP- oder SVG-Datei wählen.');
-  if (file.size > MAX_FILE) throw new Error('Die Datei ist größer als 10 MB.');
+  if (!TYPES.includes(file.type)) throw new Error('Please choose a PNG, JPEG, WebP or SVG file.');
+  if (file.size > MAX_FILE) throw new Error('The file is larger than 10 MB.');
   const address = URL.createObjectURL(file);
   try {
     const image = new Image();
     image.src = address;
     await image.decode().catch(() => {
-      throw new Error('Die Datei lässt sich nicht als Bild öffnen.');
+      throw new Error('The file cannot be opened as a picture.');
     });
     const width = image.naturalWidth || 256;
     const height = image.naturalHeight || 256;
@@ -46,7 +46,7 @@ export async function logoFrom(file: File): Promise<string> {
       const png = onlyPicture(Uint8Array.from(atob(canvas.toDataURL('image/png').split(',')[1]!), (c) => c.charCodeAt(0)));
       if (png.length <= PARTNER_LIMITS.logoBytes) return LOGO_START + btoa(Array.from(png, (b) => String.fromCharCode(b)).join(''));
     }
-    throw new Error('Das Logo lässt sich nicht klein genug speichern.');
+    throw new Error('The logo cannot be saved small enough.');
   } finally {
     URL.revokeObjectURL(address);
   }

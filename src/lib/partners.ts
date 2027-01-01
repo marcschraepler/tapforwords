@@ -96,16 +96,16 @@ export interface PartnerProblem { field: PartnerField; text: string; language?: 
 export function partnerProblems(id: string, content: PartnerContent, { demos = false, publish = false } = {}): PartnerProblem[] {
   const problems: PartnerProblem[] = [];
   const wrong = (field: PartnerField, text: string, language?: string) => problems.push({ field, text, ...(language && { language }) });
-  if (!isPartnerId(id)) wrong('id', `Bitte nur Kleinbuchstaben, Ziffern und einzelne Bindestriche verwenden, höchstens ${PARTNER_LIMITS.id} Zeichen.`);
-  else if (isDemo(id) && !demos) wrong('id', 'IDs mit „demo-“ sind für erfundene Organisationen in der Vorschau reserviert.');
-  if (!plain(content.name, PARTNER_LIMITS.name)) wrong('name', `Bitte einen Namen mit höchstens ${PARTNER_LIMITS.name} Zeichen eingeben, ohne < und >.`);
-  if (!LANGUAGES.includes(content.language)) wrong('language', 'Diese Sprache gibt es in der App nicht.');
-  if (content.logo ? !content.logo.startsWith(LOGO_START) : publish) wrong('logo', content.logo ? 'Das Logo muss ein PNG-Bild sein.' : 'Vor der Veröffentlichung fehlt noch ein Logo.');
+  if (!isPartnerId(id)) wrong('id', `Please use only lower-case letters, digits and single hyphens, up to ${PARTNER_LIMITS.id} characters.`);
+  else if (isDemo(id) && !demos) wrong('id', 'IDs starting with “demo-” are reserved for invented organisations in the preview.');
+  if (!plain(content.name, PARTNER_LIMITS.name)) wrong('name', `Please enter a name of up to ${PARTNER_LIMITS.name} characters, without < and >.`);
+  if (!LANGUAGES.includes(content.language)) wrong('language', 'The app does not have this language.');
+  if (content.logo ? !content.logo.startsWith(LOGO_START) : publish) wrong('logo', content.logo ? 'The logo must be a PNG picture.' : 'A logo is needed before publishing.');
   for (const [language, text] of Object.entries(content.introductions)) {
-    if (!(LANGUAGES as readonly string[]).includes(language)) wrong('introductions', 'Diese Sprache gibt es in der App nicht.', language);
-    else if (!plain(text, PARTNER_LIMITS.introduction)) wrong('introductions', `Bitte einen Satz mit höchstens ${PARTNER_LIMITS.introduction} Zeichen eingeben, ohne Umbruch und ohne < und >.`, language);
+    if (!(LANGUAGES as readonly string[]).includes(language)) wrong('introductions', 'The app does not have this language.', language);
+    else if (!plain(text, PARTNER_LIMITS.introduction)) wrong('introductions', `Please enter one sentence of up to ${PARTNER_LIMITS.introduction} characters, without line breaks and without < and >.`, language);
   }
-  if (content.board !== null && !BOARD_IDS.includes(content.board)) wrong('board', 'Diese Kommunikationstafel gibt es nicht.');
+  if (content.board !== null && !BOARD_IDS.includes(content.board)) wrong('board', 'This communication board does not exist.');
   return problems;
 }
 

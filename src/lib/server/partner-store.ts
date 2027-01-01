@@ -35,12 +35,12 @@ export function partnerStore(db: Database, demos: boolean) {
   };
   const check = (id: string, content: PartnerContent, publish = false) => {
     const problems = problemsOf(id, content, publish);
-    if (problems.length) throw new PartnerError(400, 'Bitte die markierten Felder prüfen.', problems);
+    if (problems.length) throw new PartnerError(400, 'Please check the marked fields.', problems);
   };
 
   async function get(key: number): Promise<PartnerRecord> {
     const row = await one('SELECT * FROM partners WHERE key = ?', key);
-    if (!row) throw new PartnerError(404, 'Diesen Partner gibt es nicht.');
+    if (!row) throw new PartnerError(404, 'This partner does not exist.');
     return record(row);
   }
 
@@ -48,7 +48,7 @@ export function partnerStore(db: Database, demos: boolean) {
   async function changed(row: Row | null, key: number): Promise<PartnerRecord> {
     if (row) return record(row);
     await get(key);
-    throw new PartnerError(409, 'Der Partner wurde inzwischen in einem anderen Fenster geändert. Bitte neu laden.');
+    throw new PartnerError(409, 'This partner has since been changed in another window. Please reload.');
   }
 
   /** The unique index decides, not a question beforehand: two windows could ask at the same moment. */
@@ -57,7 +57,7 @@ export function partnerStore(db: Database, demos: boolean) {
       return await write;
     } catch (error) {
       if (!/UNIQUE constraint failed/i.test(String(error))) throw error;
-      throw new PartnerError(409, 'Diese Partner-ID ist schon vergeben.', [{ field: 'id', text: 'Diese Partner-ID ist schon vergeben.' }]);
+      throw new PartnerError(409, 'This partner ID is already taken.', [{ field: 'id', text: 'This partner ID is already taken.' }]);
     }
   }
 
@@ -81,7 +81,7 @@ export function partnerStore(db: Database, demos: boolean) {
       const content = readContent(raw);
       check(id, content);
       const before = await get(key);
-      if (before.publishedAt && before.id !== id) throw new PartnerError(409, 'Die Partner-ID steht nach der ersten Veröffentlichung fest.', [{ field: 'id', text: 'Die Partner-ID steht nach der ersten Veröffentlichung fest.' }]);
+      if (before.publishedAt && before.id !== id) throw new PartnerError(409, 'The partner ID cannot be changed after the first publication.', [{ field: 'id', text: 'The partner ID cannot be changed after the first publication.' }]);
       return changed(
         await unique(one('UPDATE partners SET id = ?, draft = ?, updated_at = ?, version = version + 1 WHERE key = ? AND version = ? AND (published_at IS NULL OR id = ?) RETURNING *', id, JSON.stringify(content), now(), key, version, id)),
         key,
@@ -102,7 +102,7 @@ export function partnerStore(db: Database, demos: boolean) {
     async deactivate(key: number, version: number): Promise<PartnerRecord> {
       const before = await get(key);
       const status = nextStatus(before.status, 'deactivate');
-      if (!status) throw new PartnerError(409, 'Nur ein aktiver Partner kann deaktiviert werden.');
+      if (!status) throw new PartnerError(409, 'Only an active partner can be deactivated.');
       return changed(await one('UPDATE partners SET status = ?, updated_at = ?, version = version + 1 WHERE key = ? AND version = ? AND status = ? RETURNING *', status, now(), key, version, before.status), key);
     },
 

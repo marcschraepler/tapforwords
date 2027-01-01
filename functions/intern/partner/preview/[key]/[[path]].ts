@@ -8,8 +8,8 @@ export async function onRequestGet({ request, env, params }: PartnerContext): Pr
   const url = new URL(request.url);
   const parts = [params.path ?? []].flat().filter(Boolean);
   const path = parts.length ? `/${parts.join('/')}/` : '/';
-  if (!env.PARTNERS_DB || !env.ASSETS) return json({ error: 'Die Datenbank ist nicht verbunden.' }, 503);
-  if (!hasPreview(path) || !/^[1-9]\d{0,9}$/.test(String(params.key))) return json({ error: 'Nicht gefunden.' }, 404);
+  if (!env.PARTNERS_DB || !env.ASSETS) return json({ error: 'The database is not connected.' }, 503);
+  if (!hasPreview(path) || !/^[1-9]\d{0,9}$/.test(String(params.key))) return json({ error: 'Not found.' }, 404);
   try {
     const partner = await partnerStore(env.PARTNERS_DB, env.TFW_DEMO_PARTNERS === '1').get(Number(params.key));
     const page = await env.ASSETS.fetch(new URL(path, url));
