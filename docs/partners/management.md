@@ -93,6 +93,7 @@ Its storage is separate from Safari's ([WebKit bug 181849](https://bugs.webkit.o
 - In Safari on iPhone and iPad only, a small script in the head puts a manifest with `partner-install=<id>` in front of the neutral one. Name, icon and `id` stay the same: no build, no app and no identity per partner.
 - The installed app takes the partner over at its first start and never again, so a removed notice does not return, not even after “Reset the app completely”.
 - Tried in the iOS 27.3 simulator on 01.01.2027: Safari loads the first manifest it meets while reading the page and ignores later changes. The app added from a partner link showed the partner under “About the app”.
+- Tried again with 1.27.0 in the iOS 27.2 simulator: on an iPhone the added app showed the partner; on an iPad it also started with the server switched off, with notice and logo.
 - iOS adds a second icon when somebody adds the app again. It does so without partners too.
 - An app that is already on the home screen does not learn of a partner link opened later in Safari. That stays as it is.
 - Somebody who removes the notice and adds the app without reloading the page gets the notice once more in the app and can remove it there.

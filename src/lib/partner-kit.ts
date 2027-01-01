@@ -11,8 +11,8 @@ export const KIT_TEXTS: Record<Language, { scan: string; free: string; text: str
   fr: {
     scan: 'Scannez le code avec l’appareil photo',
     free: 'Sans publicité. Sans inscription.',
-    text: 'Tap for Words est une aide à la communication gratuite pour les adultes avec aphasie. Les phrases illustrées peuvent être affichées en grand et lues à voix haute. On peut aussi personnaliser les cases, écrire, dessiner et créer une carte d’aphasie. Sans publicité ni inscription. L’application ne remplace pas un accompagnement thérapeutique individualisé.',
-    newsletter: 'Tap for Words aide les adultes avec aphasie à communiquer. Il suffit de toucher une image pour afficher une phrase en grand et l’entendre. L’application est gratuite, sans publicité ni inscription, disponible en 13 langues et s’utilise dans le navigateur. Elle ne remplace pas un accompagnement thérapeutique individualisé.',
+    text: 'Tap for Words est une aide à la communication gratuite pour les adultes aphasiques. Les phrases illustrées peuvent être affichées en grand et lues à voix haute. On peut aussi personnaliser les cases, écrire, dessiner et créer une carte d’aphasie. Sans publicité ni inscription. L’application ne remplace pas un accompagnement thérapeutique individualisé.',
+    newsletter: 'Tap for Words aide les adultes aphasiques à communiquer. Il suffit de toucher une image pour afficher une phrase en grand et l’entendre. L’application est gratuite, sans publicité ni inscription, disponible en 13 langues et s’utilise dans le navigateur. Elle ne remplace pas un accompagnement thérapeutique individualisé.',
   },
   en: {
     scan: 'Scan the code with the camera',
@@ -36,7 +36,7 @@ export const KIT_TEXTS: Record<Language, { scan: string; free: string; text: str
     scan: 'Inquadri il codice con la fotocamera',
     free: 'Senza pubblicità. Senza registrazione.',
     text: 'Tap for Words è un aiuto gratuito per comunicare, pensato per adulti con afasia. Le frasi illustrate si possono mostrare in grande e far leggere ad alta voce. Si possono anche personalizzare le caselle, scrivere, disegnare e creare una scheda afasia. Senza pubblicità e senza registrazione. Non sostituisce una terapia individualizzata.',
-    newsletter: 'Tap for Words aiuta gli adulti con afasia a comunicare. Toccando un’immagine, la frase appare in grande e viene letta ad alta voce. L’app è gratuita, senza pubblicità e senza registrazione, disponibile in 13 lingue e funziona nel browser. Non sostituisce una terapia individualizzata.',
+    newsletter: 'Tap for Words aiuta gli adulti con afasia a comunicare. Basta toccare un’immagine per vedere la frase in grande e ascoltarla ad alta voce. L’app è gratuita, senza pubblicità e senza registrazione, disponibile in 13 lingue e funziona nel browser. Non sostituisce una terapia individualizzata.',
   },
   sv: {
     scan: 'Skanna koden med kameran',
@@ -54,7 +54,7 @@ export const KIT_TEXTS: Record<Language, { scan: string; free: string; text: str
     scan: 'Zeskanuj kod aparatem',
     free: 'Bez reklam. Bez rejestracji.',
     text: 'Tap for Words to bezpłatna pomoc w komunikacji dla dorosłych z afazją. Zdania z obrazkami można wyświetlić dużą czcionką i odczytać na głos. Można też dostosować kafelki, pisać, rysować i utworzyć kartę afazji. Bez reklam i bez rejestracji. Aplikacja nie zastępuje indywidualnie dobranej terapii.',
-    newsletter: 'Tap for Words pomaga dorosłym z afazją porozumiewać się. Dotknięcie obrazka wyświetla zdanie dużą czcionką i odczytuje je na głos. Aplikacja jest bezpłatna, bez reklam i rejestracji, dostępna w 13 językach i działa w przeglądarce. Nie zastępuje indywidualnie dobranej terapii.',
+    newsletter: 'Tap for Words pomaga dorosłym z afazją porozumiewać się. Wystarczy dotknąć obrazka, aby wyświetlić zdanie dużą czcionką i odczytać je na głos. Aplikacja jest bezpłatna, bez reklam i rejestracji, dostępna w 13 językach i działa w przeglądarce. Nie zastępuje indywidualnie dobranej terapii.',
   },
   tr: {
     scan: 'Kodu kamerayla tarayın',
@@ -66,13 +66,13 @@ export const KIT_TEXTS: Record<Language, { scan: string; free: string; text: str
     scan: 'Відскануйте код камерою',
     free: 'Без реклами. Без реєстрації.',
     text: 'Tap for Words — безкоштовна допомога у спілкуванні для дорослих з афазією. Фрази з малюнками можна показати великим шрифтом і озвучити. Також можна налаштувати плитки, писати, малювати та створити картку афазії. Без реклами й реєстрації. Застосунок не замінює індивідуально підібраної терапії.',
-    newsletter: 'Tap for Words допомагає дорослим з афазією спілкуватися. Один дотик до малюнка показує фразу великим шрифтом і озвучує її. Застосунок безкоштовний, без реклами й реєстрації, доступний 13 мовами та працює у браузері. Він не замінює індивідуально підібраної терапії.',
+    newsletter: 'Tap for Words допомагає дорослим з афазією спілкуватися. Досить торкнутися малюнка: фраза з’явиться великим шрифтом і прозвучить уголос. Застосунок безкоштовний, без реклами й реєстрації, доступний 13 мовами та працює у браузері. Він не замінює індивідуально підібраної терапії.',
   },
   ru: {
     scan: 'Отсканируйте код камерой',
     free: 'Без рекламы. Без регистрации.',
     text: 'Tap for Words — бесплатная помощь в общении для взрослых с афазией. Фразы с картинками можно показать крупным шрифтом и озвучить. Также можно настроить плитки, писать, рисовать и создать карточку афазии. Без рекламы и регистрации. Приложение не заменяет индивидуально подобранную терапию.',
-    newsletter: 'Tap for Words помогает взрослым с афазией общаться. Одно касание картинки показывает фразу крупным шрифтом и озвучивает её. Приложение бесплатное, без рекламы и регистрации, доступно на 13 языках и работает в браузере. Оно не заменяет индивидуально подобранную терапию.',
+    newsletter: 'Tap for Words помогает взрослым с афазией общаться. Достаточно коснуться картинки: фраза появится крупным шрифтом и прозвучит вслух. Приложение бесплатное, без рекламы и регистрации, доступно на 13 языках и работает в браузере. Оно не заменяет индивидуально подобранную терапию.',
   },
   zh: {
     scan: '用相机扫描二维码',
