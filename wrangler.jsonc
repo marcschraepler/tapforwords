@@ -18,7 +18,9 @@
       },
       "vars": {
         "CLOUDFLARE_ACCOUNT_ID": "454263bbfad90cb864984e90f722ee62",
-        "TFW_DEMO_PARTNERS": "1"
+        "TFW_DEMO_PARTNERS": "1",
+        "ACCESS_TEAM_DOMAIN": "https://msvg.cloudflareaccess.com",
+        "ACCESS_AUD": "59956b1cad851daf2d57676ce4cb8a7211f612b497f643c265cf05316352fe07"
       },
       "d1_databases": [
         {
