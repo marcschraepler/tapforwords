@@ -1,4 +1,5 @@
 import { languageRedirectTarget } from '../src/lib/language-redirect';
+import { hiddenInternal } from '../src/lib/server/access';
 
 interface MiddlewareContext {
   request: Request;
@@ -14,6 +15,7 @@ export async function onRequest(context: MiddlewareContext): Promise<Response> {
     url.hostname = 'tapforwords.app';
     return Response.redirect(url.toString(), 301);
   }
+  if (hiddenInternal(url.pathname)) return new Response('Not found', { status: 404 });
   // Redirect first visits to / according to the browser language before the English page loads.
   const target = languageRedirectTarget(url, request.method, request.headers.get('Accept-Language'), request.headers.get('Cookie'), request.headers.get('Referer'));
   if (target) {

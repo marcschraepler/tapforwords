@@ -122,6 +122,7 @@ test('from the first draft to the end, without a build', async ({ page, browser,
 
 test('nobody gets in without signing in, and the page itself says nothing', async ({ page, request }) => {
   for (const path of ['/intern/partner/', '/intern/api/partners', '/intern/api/export', '/intern/partner/preview/1/de/']) expect((await request.get(path, { headers: { 'Cf-Access-Jwt-Assertion': 'a.b.c' } })).status(), path).toBe(403);
+  for (const path of ['/%69ntern/partner/', '/intern%2Fpartner/', '/%69ntern/api/partners']) expect((await request.get(path)).status(), path).toBe(404);
   await signIn(page);
   await page.goto('/__access?out');
   expect((await page.goto('/intern/partner/'))!.status()).toBe(403);

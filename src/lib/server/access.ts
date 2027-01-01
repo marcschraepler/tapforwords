@@ -32,3 +32,15 @@ export async function allowed(request: Request, { ACCESS_TEAM_DOMAIN: team, ACCE
 export function sameOrigin(request: Request): boolean {
   return request.headers.get('Origin') === new URL(request.url).origin && /^application\/json\b/.test(request.headers.get('Content-Type') ?? '');
 }
+
+/**
+ * The internal area in a spelling such as /%69ntern/. Pages finds functions by the address as it is written but files by the decoded one,
+ * so the page (without data) would come past the gate in functions/intern/_middleware.ts.
+ */
+export function hiddenInternal(path: string): boolean {
+  let decoded = path;
+  try {
+    decoded = decodeURIComponent(path);
+  } catch {}
+  return decoded !== path && /^\/+intern(\/|$)/i.test(decoded);
+}

@@ -8,6 +8,7 @@ import sharp from 'sharp';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { onRequestGet as manifest } from '../../../functions/api/partner-manifest';
 import { onRequestGet as readPublic } from '../../../functions/api/partner/[id]';
+import { hiddenInternal } from '../server/access';
 import { onRequest as guard } from '../../../functions/intern/_middleware';
 import { onRequest as admin } from '../../../functions/intern/api/[[path]]';
 import { onRequestGet as preview } from '../../../functions/intern/partner/preview/[key]/[[path]]';
@@ -253,5 +254,12 @@ describe('Preview of a draft', () => {
     expect((await open(key, 'de/', null)).status).toBe(403);
     for (const path of ['de/my-card/', 'intern/partner/', '../x', 'de/help/']) expect((await open(key, path)).status, path).toBe(404);
     expect((await open(99, 'de/')).status).toBe(404);
+  });
+});
+
+describe('Other spellings of the internal address', () => {
+  it('do not lead past the gate, and leave everything else alone', () => {
+    for (const path of ['/%69ntern/partner/', '/intern%2Fpartner/', '/%49NTERN/partner/', '/intern/%70artner/']) expect(hiddenInternal(path), path).toBe(true);
+    for (const path of ['/intern/partner/', '/de/', '/de/boards/hospital/', '/internal/', '/%E4%B8%AD/', '/%']) expect(hiddenInternal(path), path).toBe(false);
   });
 });

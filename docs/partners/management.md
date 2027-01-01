@@ -72,11 +72,13 @@ Its storage is separate from Safari's ([WebKit bug 181849](https://bugs.webkit.o
 - Somebody who removes the notice and adds the app without reloading the page gets the notice once more in the app and can remove it there.
 - Android and computers: the installed app shares the storage of the browser, nothing was needed.
 
+Choosing a logo was also checked in Safari of the simulator: its PNG passes the server's check.
+
 **Still to be tested on a real iPhone and iPad**, also with Chrome for iOS, and on a real Android phone.
 
 ## Security
 
-- Cloudflare Access signs in; `_middleware.ts` checks its signed note (`Cf-Access-Jwt-Assertion`: signature, issuer, audience, expiry) again on every request below `/intern`, on every address, `*.pages.dev` and previews included. Without `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` nobody gets in. There is no exception for local work: `npm run partners:dev` has its own stand-in for Access.
+- Cloudflare Access signs in; `_middleware.ts` checks its signed note (`Cf-Access-Jwt-Assertion`: signature, issuer, audience, expiry) again on every request below `/intern`, on every address, `*.pages.dev` and previews included. Other spellings such as `/%69ntern/` get 404 from `functions/_middleware.ts`. Without `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` nobody gets in. There is no exception for local work: `npm run partners:dev` has its own stand-in for Access.
 - Changes need the own `Origin` and JSON, so no other website can trigger them.
 - Everything is checked on the server: lengths, languages, boards, no `<`, `>` or control characters. Values are bound, never written into SQL. In the browser, text goes in as text.
 - Logos: the administration draws PNG, JPEG, WebP or SVG anew as PNG, so no SVG is ever sent or stored. The server checks bytes, parts and size again and accepts PNG only. No addresses of other websites.
@@ -120,7 +122,7 @@ node scripts/partner-seed.mjs > seed.sql && npx wrangler d1 execute PARTNERS_DB 
 Each step needs Marc's approval. Until step 6 nothing changes for visitors.
 
 1. Create the database: `npx wrangler d1 create tapforwords-partners --location weur`.
-2. In Cloudflare Zero Trust, add a self-hosted Access application “Tap for Words intern” for `tapforwords.app/intern` and `www.tapforwords.app/intern`, with one rule: allow Marc's own address.
+2. In Cloudflare Zero Trust, add a self-hosted Access application “Tap for Words intern” for `tapforwords.app/intern`, with one rule: allow Marc's own address.
 3. In `wrangler.jsonc`, at the top level: `d1_databases` with the binding `PARTNERS_DB`, and the variables `ACCESS_TEAM_DOMAIN` (`https://msvg.cloudflareaccess.com`) and `ACCESS_AUD` (from the application). Not `TFW_DEMO_PARTNERS`.
 4. `npx wrangler d1 migrations apply PARTNERS_DB --remote`.
 5. Merge, release and upload as in `release-management.md`.
