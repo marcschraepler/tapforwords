@@ -5,7 +5,7 @@ import type { CardContent } from '../card';
 import { cardAnswers } from './card-answers';
 import { cardInLanguage, cardLanguage, cardLanguageChoice, onOtherChange } from './card';
 import { haptics } from './haptics';
-import { canShareText, copyText, partsText } from './share';
+import { recommending } from './share';
 import { SPEAK_EVENT, SOUND_ERROR_EVENT, hasVoice, showPlayback, soundRunning, speak, speaksCurrent, stop, stopMeant, storeRecordings, voicesState } from './speak';
 import { pageTexts } from './texts';
 
@@ -84,18 +84,7 @@ export function cardView(root: HTMLElement, signal: AbortSignal): { voiceChanged
   );
   document.addEventListener(SOUND_ERROR_EVENT, () => showHint(t.soundError), { signal });
 
-  const recommend = view.querySelector<HTMLButtonElement>('[data-app-recommend]');
-  const status = view.querySelector<HTMLElement>('[data-app-recommend-status]');
-  recommend?.addEventListener(
-    'click',
-    async () => {
-      const text = recommend.dataset.appRecommend!;
-      if (status) status.textContent = '';
-      if (canShareText() && (await partsText(text)) !== 'fehler') return;
-      if ((await copyText(text)) && status) status.textContent = status.dataset.copied ?? '';
-    },
-    { signal },
-  );
+  recommending(view, signal);
 
   // On small phones and with large text three buttons would leave no room for the card.
   const actions = view.querySelector<HTMLElement>('[data-app-card-actions]')!;

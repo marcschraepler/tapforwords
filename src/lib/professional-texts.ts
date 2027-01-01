@@ -96,9 +96,10 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
       exchange: {
         title: 'Fachlicher Austausch und Zusammenarbeit',
         text: [
-          'Rückmeldungen und fachlicher Austausch sind willkommen: aus Logopädie und Sprachtherapie, Forschung, Aphasie-Verbänden und anderen Bereichen der Kommunikationsunterstützung.',
+          'Sie möchten Tap for Words Ihren Mitgliedern oder Patienten zur Verfügung stellen? Das Projekt unterstützt Verbände und Einrichtungen bei der Weitergabe der kostenlosen App und ist offen für fachliche Rückmeldungen und Zusammenarbeit.',
+          'Willkommen sind Aphasie-Verbände, Selbsthilfegruppen, Krankenhäuser, Reha-Einrichtungen, Logopädie und Sprachtherapie sowie Forschung.',
+          'Sie können Erfahrungen aus dem Alltag teilen, Texte in Ihrer Sprache prüfen, über eine Evaluation sprechen oder Materialien zum Weitergeben anfragen. Alles ist freiwillig.',
           'Für das Projekt ist besonders wichtig, wie die App im Alltag genutzt wird, wo sie hilft und wo sie besser werden muss.',
-          'Möchten Sie Beobachtungen teilen, über mögliche Forschung oder Evaluation sprechen oder Ihr Fachwissen einbringen? Dann nehmen Sie bitte Kontakt auf.',
         ],
       },
     },
@@ -186,9 +187,10 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
       exchange: {
         title: 'Professional exchange and collaboration',
         text: [
-          'Tap for Words welcomes feedback and professional exchange with speech and language therapists, researchers, aphasia organisations and others working in communication support.',
+          'Would you like to make Tap for Words available to your members or patients? The project supports associations and institutions in sharing the free app, and is open to professional feedback and collaboration.',
+          'Aphasia associations, self-help groups, hospitals, rehabilitation centres, speech and language therapists and researchers are all welcome.',
+          'You can share everyday experiences, review texts in your language, discuss an evaluation or ask for materials to pass on. Everything is voluntary.',
           'The project is particularly interested in understanding how the app is used in everyday situations, where it is helpful and where it needs improvement.',
-          'If you would like to share observations, discuss possible research or evaluation, or contribute professional expertise, please get in touch.',
         ],
       },
     },
@@ -271,9 +273,10 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
       exchange: {
         title: 'Échanges professionnels et collaboration',
         text: [
-          'Les retours et les échanges avec des orthophonistes et logopédistes, des chercheurs, des associations de personnes aphasiques et d’autres spécialistes de l’aide à la communication sont les bienvenus.',
+          'Vous souhaitez proposer Tap for Words à vos membres ou à vos patients ? Le projet aide les associations et les établissements à faire connaître l’application gratuite. Il est ouvert aux retours professionnels et à la collaboration.',
+          'Les associations de personnes aphasiques, les groupes d’entraide, les hôpitaux, les centres de rééducation, les orthophonistes et logopédistes et les chercheurs sont les bienvenus.',
+          'Vous pouvez partager des expériences du quotidien, relire des textes dans votre langue, discuter d’une évaluation ou demander des supports à distribuer. Tout est facultatif.',
           'Le projet cherche surtout à comprendre comment l’application est utilisée au quotidien, où elle est utile et où elle doit être améliorée.',
-          'Vous souhaitez partager des observations, discuter d’une recherche ou d’une évaluation possible, ou apporter votre expertise ? N’hésitez pas à prendre contact.',
         ],
       },
     },
@@ -356,9 +359,10 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
       exchange: {
         title: 'Confronto professionale e collaborazione',
         text: [
-          'Commenti e confronto professionale sono benvenuti da parte di logopedisti, ricercatori, associazioni per l’afasia e altre persone che si occupano di sostegno alla comunicazione.',
+          'Desidera mettere Tap for Words a disposizione dei Suoi soci o pazienti? Il progetto aiuta associazioni e strutture a diffondere l’app gratuita ed è aperto a commenti professionali e collaborazioni.',
+          'Sono benvenuti associazioni per l’afasia, gruppi di auto-aiuto, ospedali, centri di riabilitazione, logopedisti e ricercatori.',
+          'Può condividere esperienze della vita quotidiana, controllare i testi nella Sua lingua, parlare di una valutazione o chiedere materiali da distribuire. Tutto è facoltativo.',
           'Al progetto interessa soprattutto capire come si usa l’app nella vita quotidiana, dove è utile e dove va migliorata.',
-          'Desidera condividere osservazioni, parlare di una possibile ricerca o valutazione, oppure offrire la Sua competenza professionale? Può scrivere un messaggio.',
         ],
       },
     },
@@ -441,9 +445,10 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
       exchange: {
         title: 'Professionellt utbyte och samarbete',
         text: [
-          'Återkoppling och professionellt utbyte är välkommet från logopeder, forskare, afasiorganisationer och andra som arbetar med kommunikationsstöd.',
+          'Vill du göra Tap for Words tillgänglig för era medlemmar eller patienter? Projektet hjälper föreningar och verksamheter att sprida den kostnadsfria appen och är öppet för professionell återkoppling och samarbete.',
+          'Afasiföreningar, självhjälpsgrupper, sjukhus, rehabiliteringsenheter, logopeder och forskare är välkomna.',
+          'Du kan dela erfarenheter från vardagen, granska texter på ditt språk, diskutera en utvärdering eller be om material att dela ut. Allt är frivilligt.',
           'Projektet vill särskilt förstå hur appen används i vardagen, var den är till hjälp och var den behöver förbättras.',
-          'Vill du dela iakttagelser, diskutera möjlig forskning eller utvärdering eller bidra med din yrkeskunskap? Hör gärna av dig.',
         ],
       },
     },
@@ -526,9 +531,10 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
       exchange: {
         title: 'Intercambio profesional y colaboración',
         text: [
-          'Los comentarios y el intercambio profesional son bienvenidos por parte de logopedas, investigadores, asociaciones de afasia y otras personas que trabajan en el apoyo a la comunicación.',
+          '¿Desea poner Tap for Words a disposición de sus miembros o pacientes? El proyecto ayuda a asociaciones y centros a difundir la aplicación gratuita y está abierto a comentarios profesionales y a la colaboración.',
+          'Son bienvenidos las asociaciones de afasia, los grupos de ayuda mutua, los hospitales, los centros de rehabilitación, los logopedas y los investigadores.',
+          'Puede compartir experiencias del día a día, revisar textos en su idioma, hablar de una evaluación o pedir materiales para repartir. Todo es voluntario.',
           'Al proyecto le interesa sobre todo entender cómo se usa la aplicación en el día a día, dónde es útil y dónde necesita mejorar.',
-          'Si desea compartir observaciones, hablar de una posible investigación o evaluación, o aportar su experiencia profesional, póngase en contacto con nosotros.',
         ],
       },
     },
@@ -611,9 +617,10 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
       exchange: {
         title: 'Troca profissional e colaboração',
         text: [
-          'Comentários e trocas profissionais são bem-vindos por parte de fonoaudiólogos, pesquisadores, associações de afasia e outras pessoas que trabalham com apoio à comunicação.',
+          'Você quer oferecer o Tap for Words aos seus associados ou pacientes? O projeto ajuda associações e instituições a divulgar o aplicativo gratuito e está aberto a comentários profissionais e à colaboração.',
+          'São bem-vindos associações de afasia, grupos de autoajuda, hospitais, centros de reabilitação, fonoaudiólogos e pesquisadores.',
+          'Você pode compartilhar experiências do dia a dia, revisar textos no seu idioma, conversar sobre uma avaliação ou pedir materiais para distribuir. Tudo é voluntário.',
           'O projeto tem interesse especial em entender como o aplicativo é usado no dia a dia, onde ele ajuda e onde precisa melhorar.',
-          'Se você quiser compartilhar observações, conversar sobre uma possível pesquisa ou avaliação ou contribuir com seu conhecimento profissional, entre em contato.',
         ],
       },
     },
@@ -696,9 +703,10 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
       exchange: {
         title: 'Professionele uitwisseling en samenwerking',
         text: [
-          'Feedback en professionele uitwisseling zijn welkom van logopedisten, onderzoekers, afasieverenigingen en anderen die werken aan communicatieondersteuning.',
+          'Wilt u Tap for Words aanbieden aan uw leden of patiënten? Het project helpt verenigingen en instellingen om de gratis app te verspreiden en staat open voor professionele feedback en samenwerking.',
+          'Afasieverenigingen, zelfhulpgroepen, ziekenhuizen, revalidatiecentra, logopedisten en onderzoekers zijn welkom.',
+          'U kunt ervaringen uit het dagelijks leven delen, teksten in uw taal nakijken, een evaluatie bespreken of materiaal aanvragen om uit te delen. Alles is vrijwillig.',
           'Het project wil vooral begrijpen hoe de app in het dagelijks leven wordt gebruikt, waar de app helpt en waar verbetering nodig is.',
-          'Wilt u observaties delen, praten over mogelijk onderzoek of evaluatie, of uw vakkennis inbrengen? Neem dan contact op.',
         ],
       },
     },
@@ -781,9 +789,10 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
       exchange: {
         title: 'Wymiana doświadczeń i współpraca',
         text: [
-          'Mile widziane są opinie i wymiana doświadczeń z logopedami, badaczami, organizacjami zajmującymi się afazją i innymi osobami, które wspierają komunikację.',
+          'Chcesz udostępnić Tap for Words członkom swojej organizacji lub pacjentom? Projekt pomaga stowarzyszeniom i placówkom w rozpowszechnianiu bezpłatnej aplikacji i jest otwarty na opinie specjalistów oraz współpracę.',
+          'Zapraszamy organizacje zajmujące się afazją, grupy samopomocy, szpitale, ośrodki rehabilitacji, logopedów i badaczy.',
+          'Możesz podzielić się doświadczeniami z codzienności, sprawdzić teksty w swoim języku, porozmawiać o ocenie aplikacji lub poprosić o materiały do rozdania. Wszystko jest dobrowolne.',
           'Dla projektu szczególnie ważne jest, jak aplikacja jest używana na co dzień, gdzie pomaga, a gdzie wymaga poprawy.',
-          'Chcesz podzielić się obserwacjami, porozmawiać o możliwych badaniach lub ocenie albo wnieść wiedzę fachową? Skontaktuj się z nami.',
         ],
       },
     },
@@ -866,9 +875,10 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
       exchange: {
         title: 'Mesleki görüş alışverişi ve iş birliği',
         text: [
-          'Dil ve konuşma terapistlerinin, araştırmacıların, afazi derneklerinin ve iletişim desteği alanında çalışan herkesin geri bildirimleri ve görüşleri memnuniyetle karşılanır.',
+          'Tap for Words’ü üyelerinize veya hastalarınıza sunmak ister misiniz? Proje, derneklerin ve kurumların bu ücretsiz uygulamayı paylaşmasına destek olur; mesleki geri bildirimlere ve iş birliğine açıktır.',
+          'Afazi dernekleri, öz yardım grupları, hastaneler, rehabilitasyon merkezleri, dil ve konuşma terapistleri ve araştırmacılar davetlidir.',
+          'Günlük hayattan deneyimlerinizi paylaşabilir, kendi dilinizdeki metinleri kontrol edebilir, bir değerlendirme hakkında konuşabilir veya dağıtmak için materyal isteyebilirsiniz. Hepsi gönüllüdür.',
           'Proje için özellikle uygulamanın günlük hayatta nasıl kullanıldığı, nerede yardımcı olduğu ve nerede geliştirilmesi gerektiği önemlidir.',
-          'Gözlemlerinizi paylaşmak, olası bir araştırma ya da değerlendirme hakkında konuşmak veya mesleki bilginizle katkıda bulunmak isterseniz lütfen iletişime geçin.',
         ],
       },
     },
@@ -951,9 +961,10 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
       exchange: {
         title: 'Професійний обмін і співпраця',
         text: [
-          'Відгуки та професійний обмін вітаються: від логопедів, дослідників, організацій людей з афазією та інших фахівців, які підтримують спілкування.',
+          'Бажаєте запропонувати Tap for Words членам своєї організації чи пацієнтам? Проєкт допомагає об’єднанням і закладам поширювати безкоштовний застосунок і відкритий до фахових відгуків та співпраці.',
+          'Запрошуємо організації людей з афазією, групи взаємодопомоги, лікарні, реабілітаційні центри, логопедів і дослідників.',
+          'Ви можете поділитися повсякденним досвідом, перевірити тексти своєю мовою, обговорити оцінювання або попросити матеріали для поширення. Усе це добровільно.',
           'Для проєкту особливо важливо зрозуміти, як застосунком користуються щодня, де він допомагає, а де його треба поліпшити.',
-          'Бажаєте поділитися спостереженнями, обговорити можливе дослідження чи оцінювання або долучитися своїми фаховими знаннями? Будь ласка, напишіть.',
         ],
       },
     },
@@ -1036,9 +1047,10 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
       exchange: {
         title: 'Профессиональный обмен и сотрудничество',
         text: [
-          'Отзывы и профессиональный обмен приветствуются: от логопедов, исследователей, организаций людей с афазией и других специалистов, которые поддерживают общение.',
+          'Хотите предложить Tap for Words участникам вашей организации или пациентам? Проект помогает объединениям и учреждениям распространять бесплатное приложение и открыт для профессиональных отзывов и сотрудничества.',
+          'Приглашаем организации людей с афазией, группы взаимопомощи, больницы, реабилитационные центры, логопедов и исследователей.',
+          'Вы можете поделиться повседневным опытом, проверить тексты на своём языке, обсудить оценку приложения или запросить материалы для распространения. Всё это добровольно.',
           'Для проекта особенно важно понять, как приложение используют в повседневной жизни, где оно помогает, а где его нужно улучшить.',
-          'Хотите поделиться наблюдениями, обсудить возможное исследование или оценку либо помочь своими профессиональными знаниями? Пожалуйста, напишите.',
         ],
       },
     },
@@ -1099,7 +1111,12 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
       },
       exchange: {
         title: '专业交流与合作',
-        text: ['欢迎言语治疗师、研究人员、失语症组织和其他从事沟通支持工作的人士提出意见、进行专业交流。', '本项目特别希望了解：应用在日常生活中怎样使用，哪些地方有帮助，哪些地方需要改进。', '如果您想分享观察、讨论可能的研究或评估，或者提供专业知识，欢迎来信。'],
+        text: [
+          '您想把 Tap for Words 提供给您的会员或患者吗？本项目支持协会和机构推广这款免费应用，也欢迎专业意见与合作。',
+          '欢迎失语症协会、互助小组、医院、康复机构、言语治疗师和研究人员参与。',
+          '您可以分享日常使用经验、检查您所用语言的文字、讨论评估，或者索取可供分发的材料。一切均属自愿。',
+          '本项目特别希望了解：应用在日常生活中怎样使用，哪些地方有帮助，哪些地方需要改进。',
+        ],
       },
     },
     design: {

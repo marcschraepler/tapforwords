@@ -31,7 +31,13 @@ export function checkNative(folder) {
   for (const path of files) {
     size += statSync(join(folder, path)).size;
     if (/(^|\/)(sw\.js|manifest\.webmanifest)$|\.wasm$|tts-worker|sprechhilfe-stimmen|^pdf\/|^read-models\/|(^|\/)(read|help\/guide-read)\/index\.html$/.test(path)) probleme.push(`${path}: does not belong in the app`);
-    if (/\.js$/.test(path) && readFileSync(join(folder, path), 'utf8').includes('/api/wort')) probleme.push(`${path}: disabled word search in the package`);
+    if (/\.js$/.test(path)) {
+      const script = readFileSync(join(folder, path), 'utf8');
+      if (script.includes('/api/wort')) probleme.push(`${path}: disabled word search in the package`);
+      // Shared with the website and idle in the app: the forms are not in the package, and the bridge switches off the counting of tiles.
+      const others = [...new Set([...script.matchAll(/["'`]\/api\/([\w-]+)/g)].map((m) => m[1]))].filter((name) => !['kontakt', 'kachel', 'wort'].includes(name));
+      if (others.length) probleme.push(`${path}: server address in the package (/api/${others.join(', /api/')})`);
+    }
     if (!/\.(html|css)$/.test(path)) continue;
     const text = readFileSync(join(folder, path), 'utf8');
     const style = path.endsWith('.css') ? text : [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((t) => t[1]).join('');
@@ -40,6 +46,7 @@ export function checkNative(folder) {
 
     if (text.split(BRIDGE).length !== 2 || !text.includes(HEAD)) probleme.push(`${path}: bridge missing, duplicated or not at the start`);
     if (HIDDEN.test(text.replace(/<(script|style)[\s\S]*?<\/\1>/g, ''))) probleme.push(`${path}: hidden or disabled feature`);
+    if (/<form[^>]*\saction="\/api\//.test(text)) probleme.push(`${path}: form that cannot be sent from the app`);
     if (text.includes('rel="manifest"')) probleme.push(`${path}: manifest linked`);
     if (text.includes('stats.msvg.eu')) probleme.push(`${path}: reference to analytics`);
     if (/<script[^>]*\ssrc="(?:https?:)?\/\//.test(text)) probleme.push(`${path}: script from a third-party server`);

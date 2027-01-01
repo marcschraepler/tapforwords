@@ -201,3 +201,23 @@ test.describe('Help: “My Home” and “My topics”', () => {
     expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /themen|topics/.test(k)))).toEqual([]);
   });
 });
+
+test('“App weiterempfehlen” passes on the public address, and copies it without a share menu', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { shared: unknown[]; copied: string[] };
+    w.shared = [];
+    w.copied = [];
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => !location.search });
+    navigator.share = async (data) => void w.shared.push(data);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text: string) => void w.copied.push(text) } });
+  });
+  const text = 'Tap for Words: Kostenlose Kommunikationshilfe für Erwachsene mit Aphasie. https://tapforwords.app/de/';
+  const button = page.getByRole('button', { name: 'App weiterempfehlen' });
+  await page.goto('/de/help/about/');
+  await button.click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { shared: unknown[] }).shared)).toEqual([{ text }]);
+  await page.goto('/de/help/about/?x');
+  await button.click();
+  await expect(page.locator('[data-app-recommend-status]')).toHaveText('Text kopiert.');
+  expect(await page.evaluate(() => (window as unknown as { copied: string[] }).copied)).toEqual([text]);
+});

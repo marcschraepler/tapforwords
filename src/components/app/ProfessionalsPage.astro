@@ -51,7 +51,7 @@ const { overview: t, design } = PROFESSIONAL_TEXTS[language];
   {t.exchange.text.map((x) => <p>{x}</p>)}
   <div data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
-      <li><Route href={f.pfade.kontakt} label={n.kontakt} symbol="ph:chats-bold" /></li>
+      <li><Route href={f.pfade.kontakt} label={n.kontakt} symbol="ph:chats-bold" {...(NATIVE ? { target: '_blank', rel: 'noopener', extern: true, externNotice: f.frame.newWindow } : {})} /></li>
     </ul>
   </div>
 </ArticlePage>

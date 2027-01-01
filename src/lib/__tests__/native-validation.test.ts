@@ -44,6 +44,8 @@ describe('Check of the web part of the app', () => {
     ['extra.html', `${HEAD}<span data-app-update-note hidden></span>`, 'hidden'],
     ['pdf/tapforwords-home-de.pdf', '', 'does not belong'],
     ['extra.js', 'fetch("/api/wort")', 'word search'],
+    ['extra.js', 'fetch("/api/simplify")', '/api/simplify'],
+    ['extra.html', `${HEAD}<form class="x" action="/api/kontakt" method="post"></form>`, 'cannot be sent'],
   ])('reports %s: %#', (path, content, word) => {
     write(path, content);
     const probleme = checkNative(folder);

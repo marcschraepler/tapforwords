@@ -372,7 +372,7 @@ export interface AboutAppTexts {
   /** Groups of the bibliography: aphasia and communication, design principles, comparable tools. */
   sources: [string, string, string];
   /** Labels of the rows, which are also the titles of the pages. */
-  nav: Record<'fachkraefte' | 'design' | 'technik' | 'kontakt' | 'rueckmeldung' | 'datenschutzerklaerung', string>;
+  nav: Record<'fachkraefte' | 'design' | 'technik' | 'kontakt' | 'rueckmeldung' | 'recommend' | 'datenschutzerklaerung', string>;
 }
 
 const ABOUT_APP: Record<Language, AboutAppTexts> = {
@@ -405,6 +405,7 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       technik: 'Technik und Datenschutz',
       kontakt: 'Kontakt aufnehmen',
       rueckmeldung: 'Rückmeldung geben',
+      recommend: 'App weiterempfehlen',
       datenschutzerklaerung: 'Datenschutzerklärung',
     },
   },
@@ -437,6 +438,7 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       technik: 'Technology and privacy',
       kontakt: 'Get in touch',
       rueckmeldung: 'Give feedback',
+      recommend: 'Recommend the app',
       datenschutzerklaerung: 'Privacy policy',
     },
   },
@@ -469,6 +471,7 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       technik: 'Technique et confidentialité',
       kontakt: 'Nous contacter',
       rueckmeldung: 'Donner son avis',
+      recommend: 'Recommander l’application',
       datenschutzerklaerung: 'Politique de confidentialité',
     },
   },
@@ -501,6 +504,7 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       technik: 'Tecnica e privacy',
       kontakt: 'Contattaci',
       rueckmeldung: 'Invia un feedback',
+      recommend: 'Consiglia l’app',
       datenschutzerklaerung: 'Informativa sulla privacy',
     },
   },
@@ -533,6 +537,7 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       technik: 'Teknik och integritet',
       kontakt: 'Kontakta oss',
       rueckmeldung: 'Lämna återkoppling',
+      recommend: 'Rekommendera appen',
       datenschutzerklaerung: 'Integritetspolicy',
     },
   },
@@ -565,6 +570,7 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       technik: 'Técnica y privacidad',
       kontakt: 'Contactar',
       rueckmeldung: 'Enviar comentarios',
+      recommend: 'Recomendar la aplicación',
       datenschutzerklaerung: 'Política de privacidad',
     },
   },
@@ -597,6 +603,7 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       technik: 'Técnica e privacidade',
       kontakt: 'Entrar em contato',
       rueckmeldung: 'Enviar comentários',
+      recommend: 'Recomendar o aplicativo',
       datenschutzerklaerung: 'Política de privacidade',
     },
   },
@@ -626,6 +633,7 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       technik: 'Techniek en privacy',
       kontakt: 'Contact opnemen',
       rueckmeldung: 'Feedback geven',
+      recommend: 'De app aanbevelen',
       datenschutzerklaerung: 'Privacyverklaring',
     },
   },
@@ -658,6 +666,7 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       technik: 'Technika i prywatność',
       kontakt: 'Skontaktuj się',
       rueckmeldung: 'Prześlij opinię',
+      recommend: 'Poleć aplikację',
       datenschutzerklaerung: 'Polityka prywatności',
     },
   },
@@ -690,6 +699,7 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       technik: 'Teknik ve gizlilik',
       kontakt: 'Bize yazın',
       rueckmeldung: 'Geri bildirim ver',
+      recommend: 'Uygulamayı tavsiye et',
       datenschutzerklaerung: 'Gizlilik bildirimi',
     },
   },
@@ -719,6 +729,7 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       technik: 'Техніка й конфіденційність',
       kontakt: 'Написати нам',
       rueckmeldung: 'Залишити відгук',
+      recommend: 'Порекомендувати застосунок',
       datenschutzerklaerung: 'Політика конфіденційності',
     },
   },
@@ -748,6 +759,7 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       technik: 'Техника и конфиденциальность',
       kontakt: 'Написать нам',
       rueckmeldung: 'Оставить отзыв',
+      recommend: 'Порекомендовать приложение',
       datenschutzerklaerung: 'Политика конфиденциальности',
     },
   },
@@ -777,6 +789,7 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       technik: '技术和隐私',
       kontakt: '联系我们',
       rueckmeldung: '提出意见',
+      recommend: '推荐这个应用',
       datenschutzerklaerung: '隐私政策',
     },
   },

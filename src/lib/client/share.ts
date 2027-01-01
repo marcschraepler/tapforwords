@@ -34,3 +34,20 @@ export async function copyText(text: string): Promise<boolean> {
     }
   }
 }
+
+/** “Recommend”: passes on the public address in `data-app-recommend`, nothing else. Without a share menu the text is copied, and shown if that fails too. */
+export function recommending(root: HTMLElement, signal: AbortSignal): void {
+  const button = root.querySelector<HTMLButtonElement>('[data-app-recommend]');
+  const status = root.querySelector<HTMLElement>('[data-app-recommend-status]');
+  button?.addEventListener(
+    'click',
+    async () => {
+      const text = button.dataset.appRecommend!;
+      if (status) status.textContent = '';
+      if (canShareText() && (await partsText(text)) !== 'fehler') return;
+      const copied = await copyText(text);
+      if (status) status.textContent = copied ? (status.dataset.copied ?? '') : text;
+    },
+    { signal },
+  );
+}

@@ -5,7 +5,8 @@ import ArticlePage from './ArticlePage.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { aboutAppTexts } from '../../lib/about';
-import { STORY_TEXTS } from '../../lib/story-texts';
+import { MAKER, MAKER_ROLE, STORY_TEXTS } from '../../lib/story-texts';
+import { PUBLIC_TEXTS } from '../../lib/public-texts';
 import { legalPaths } from '../../lib/legal';
 import { APP_VERSION, versionsText } from '../../lib/version';
 import { UPDATE_TEXTS } from '../../lib/update-texts';
@@ -48,7 +49,13 @@ const extern = NATIVE ? ({ target: '_blank', rel: 'noopener', extern: true, exte
       <li><Route href={f.pfade.geschichte} label={STORY_TEXTS[language].title} symbol="ph:lightbulb-bold" /></li>
       <li><Route href={f.pfade.fachkraefte} label={u.nav.fachkraefte} symbol="ph:users-three-bold" /></li>
       <li><Route href={f.pfade.rueckmeldung} label={u.nav.rueckmeldung} symbol="ph:chat-circle-bold" {...extern} /></li>
+      <li>
+        <button type="button" class="app-entry app-path-link" data-app-recommend={`Tap for Words: ${PUBLIC_TEXTS[language].tryIt.subline} ${f.url}`}>
+          <span class="app-entry-inner"><Icon name="ph:share-network-bold" aria-hidden="true" /><span>{u.nav.recommend}</span></span>
+        </button>
+      </li>
     </ul>
+    <p class="app-info-status" role="status" data-app-recommend-status data-copied={copied}></p>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={f.pfade.technik} label={u.nav.technik} symbol="ph:gear-six-bold" /></li>
       <li><Route href={legal.privacy} label={u.nav.datenschutzerklaerung} symbol="ph:shield-check-bold" {...extern} /></li>
@@ -118,17 +125,22 @@ const extern = NATIVE ? ({ target: '_blank', rel: 'noopener', extern: true, exte
       </dialog>
     </div>
   )}
+  <p class="app-info-footer app-info-maker">{STORY_TEXTS[language].developedBy}{MAKER}<br /><span lang="en">{MAKER_ROLE}</span></p>
 </ArticlePage>
 
 <script>
   import { onPage } from '../../lib/client/lifecycle';
+  import { recommending } from '../../lib/client/share';
   import { updateArea } from '../../lib/client/update-page';
 
   onPage('[data-app-update]', updateArea);
+  onPage('[data-app-settings]:has([data-app-recommend])', recommending);
 </script>
 
 <style>
-  .app-paths + .app-paths { margin-top: 1.25rem; }
+  .app-info-status { margin: 0.75rem 0 0; text-align: center; }
+  .app-info-status:empty { margin: 0; }
+  .app-info-status + .app-paths { margin-top: 1.25rem; }
   .app-info-footer { margin: 1rem 0 0; font-size: 1.0625rem; line-height: 1.4; text-align: center; color: var(--app-quiet); }
   .app-update [hidden] { display: none; }
   .app-update-group { margin-top: 1.25rem; }

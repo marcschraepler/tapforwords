@@ -2,7 +2,7 @@
 
 Official pages read on 2026-12-17; microphone, deadlines and D7 on 2026-12-22; D2 on 2026-12-29. No legal or regulatory assessment. Status: Done, In plan, Open, Marc, External. "Account" = needs an active account.
 
-Before the first store release: the privacy policy (German, English, French) says that the app versions are not yet in the stores. Remove that sentence.
+Before the first store release: done on 2027-01-01, the sentence that the app versions are not yet in the stores is gone from the privacy policy (German, English, French). It is live only after the next deployment of the website.
 
 ## D1. Apple
 
@@ -131,7 +131,7 @@ In this order within each group. Details in the sections named.
 **Technical**
 
 - [ ] Device tests: `device-test-checklist.md`, sections 9 and 10 first.
-- [ ] New release, then build and upload the Android bundle from it; discard the draft 1230300.
+- [ ] New release, then build and upload the Android bundle from it; discard the draft 1230300. Do not upload 1.23.3, 1.24.1 or 1.26.0: “Get in touch” leads to a form there that cannot be sent (fixed 2027-01-01).
 - [ ] Two backups of the Android upload key outside the Mac.
 - [ ] Google's automatic protection with the internal test: does the app still start after days without internet?
 - [ ] Android association file (D6); Apple signing and association file.

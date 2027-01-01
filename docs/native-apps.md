@@ -120,6 +120,22 @@ With 1.24.0 on 30.12.2026: the iOS archive builds without signing; on the iPhone
 
 Not checked: 1.24.1 on iOS, both on physical devices. The signed bundles are still to be made.
 
+## Verification (01.01.2027, store preparation P0)
+
+Code after 1.26.0, not yet released. The Android bundle builds without signing, with Java unit tests; the iOS app builds for the simulator. Inspected inside the bundle, the APK and the iOS app: no page, script, model or symbol of “Read”, no Partner Profiles, no `.so`; Android permissions are INTERNET, VIBRATE, RECORD_AUDIO and MODIFY_AUDIO_SETTINGS. On the Android emulator and the iPhone simulator “Recommend the app” opens the system's share sheet with text and address. On the Android emulator “Get in touch” leaves the app for the browser.
+
+Found and fixed: “Get in touch” opened the bundled form, which the app's security policy cannot send. `native/web/pages.ts` now treats it as a website page, and `scripts/lib/native-validation.mjs` rejects any form that posts to `/api/`.
+
+## Product variants
+
+Marc's decisions of 01.01.2027. One codebase. The store apps stay stable and permanently free of AI running costs of our own; the web app is the extended variant for institutions, co-branding and experiments. A proven feature without running costs may move to the store apps only with Marc's explicit approval.
+
+| Package | Content | Where | Status |
+|---|---|---|---|
+| P0 | Developer line, invitation to institutions, contact, recommending | Web and stores | Built, waiting for Marc's acceptance |
+| P1 | Partner Profiles, co-branding, distribution materials | Web only | Not started; needs approval |
+| P2 | “Read” with AI simplification (Cloudflare Workers AI) | Web only | Not started; needs approval, and data protection, quality and a binding cost limit first |
+
 ## Store readiness
 
 See `store-readiness.md`.

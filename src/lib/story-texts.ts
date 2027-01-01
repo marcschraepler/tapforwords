@@ -5,6 +5,8 @@
 import type { Language } from './bases';
 
 export const MAKER = 'Marc Schraepler von Gerlach';
+/** Marc's own title, the same in every language. */
+export const MAKER_ROLE = 'Digital Architect | Technology & Care';
 
 /** The profile exists in German, English and French; everybody else gets the English page. */
 export const makerLink = (language: Language) => {
@@ -20,6 +22,8 @@ export interface StoryTexts {
   sections: [Section, Section, Section, Section];
   share: string;
   creator: string;
+  /** Stands directly before MAKER, with the space where the language has one. */
+  developedBy: string;
 }
 
 export const STORY_TEXTS: Record<Language, StoryTexts> = {
@@ -49,6 +53,7 @@ export const STORY_TEXTS: Record<Language, StoryTexts> = {
     ],
     share: 'Rückmeldung geben',
     creator: 'Über den Entwickler',
+    developedBy: 'Entwickelt von ',
   },
   en: {
     title: 'Our story and purpose',
@@ -76,6 +81,7 @@ export const STORY_TEXTS: Record<Language, StoryTexts> = {
     ],
     share: 'Share your feedback',
     creator: 'About the creator',
+    developedBy: 'Developed by ',
   },
   fr: {
     title: 'Notre histoire et notre démarche',
@@ -103,6 +109,7 @@ export const STORY_TEXTS: Record<Language, StoryTexts> = {
     ],
     share: 'Donner son avis',
     creator: 'À propos du créateur',
+    developedBy: 'Développée par ',
   },
   it: {
     title: 'La nostra storia e il nostro impegno',
@@ -130,6 +137,7 @@ export const STORY_TEXTS: Record<Language, StoryTexts> = {
     ],
     share: 'Invia un feedback',
     creator: 'Chi ha creato l’app',
+    developedBy: 'Sviluppata da ',
   },
   sv: {
     title: 'Vår historia och vårt syfte',
@@ -157,6 +165,7 @@ export const STORY_TEXTS: Record<Language, StoryTexts> = {
     ],
     share: 'Lämna återkoppling',
     creator: 'Om skaparen',
+    developedBy: 'Utvecklad av ',
   },
   es: {
     title: 'Nuestra historia y nuestro propósito',
@@ -184,6 +193,7 @@ export const STORY_TEXTS: Record<Language, StoryTexts> = {
     ],
     share: 'Enviar comentarios',
     creator: 'Sobre el creador',
+    developedBy: 'Desarrollada por ',
   },
   pt: {
     title: 'Nossa história e nosso propósito',
@@ -211,6 +221,7 @@ export const STORY_TEXTS: Record<Language, StoryTexts> = {
     ],
     share: 'Enviar comentários',
     creator: 'Sobre o criador',
+    developedBy: 'Desenvolvido por ',
   },
   nl: {
     title: 'Ons verhaal en ons doel',
@@ -238,6 +249,7 @@ export const STORY_TEXTS: Record<Language, StoryTexts> = {
     ],
     share: 'Feedback geven',
     creator: 'Over de maker',
+    developedBy: 'Ontwikkeld door ',
   },
   pl: {
     title: 'Nasza historia i nasz cel',
@@ -265,6 +277,7 @@ export const STORY_TEXTS: Record<Language, StoryTexts> = {
     ],
     share: 'Prześlij opinię',
     creator: 'O twórcy',
+    developedBy: 'Twórca: ',
   },
   tr: {
     title: 'Hikâyemiz ve amacımız',
@@ -292,6 +305,7 @@ export const STORY_TEXTS: Record<Language, StoryTexts> = {
     ],
     share: 'Geri bildirim ver',
     creator: 'Geliştiren kişi hakkında',
+    developedBy: 'Geliştiren: ',
   },
   uk: {
     title: 'Наша історія та мета',
@@ -319,6 +333,7 @@ export const STORY_TEXTS: Record<Language, StoryTexts> = {
     ],
     share: 'Залишити відгук',
     creator: 'Про автора',
+    developedBy: 'Розробник: ',
   },
   ru: {
     title: 'Наша история и цель',
@@ -346,6 +361,7 @@ export const STORY_TEXTS: Record<Language, StoryTexts> = {
     ],
     share: 'Оставить отзыв',
     creator: 'Об авторе',
+    developedBy: 'Разработчик: ',
   },
   zh: {
     title: '我们的故事和目标',
@@ -357,5 +373,6 @@ export const STORY_TEXTS: Record<Language, StoryTexts> = {
     ],
     share: '提出意见',
     creator: '关于开发者',
+    developedBy: '开发者：',
   },
 };

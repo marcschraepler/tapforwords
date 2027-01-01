@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { appContent, LANGUAGES } from '../app';
 import { legalPaths } from '../legal';
-import { MAKER, STORY_TEXTS, makerLink } from '../story-texts';
+import { MAKER, MAKER_ROLE, STORY_TEXTS, makerLink } from '../story-texts';
 import { siteTexts } from '../site-shell';
 import { PUBLIC_TEXTS } from '../public-texts';
 import { PROFESSIONAL_TEXTS, notEvaluated } from '../professional-texts';
@@ -150,7 +150,7 @@ describe('Tap for Words: information pages in the app', () => {
     const u = aboutAppTexts(language);
     const legal = legalPaths(language);
     const info = mainPart(f.pfade.info);
-    expect([...info.querySelectorAll('.app-article > :is(h2, p):not(.app-info-footer)')].map((p) => p.textContent)).toEqual([u.purpose, u.paragraph1, u.approach, u.paragraph2]);
+    expect([...info.querySelectorAll('.app-article > :is(h2, p):not(.app-info-footer, .app-info-status)')].map((p) => p.textContent)).toEqual([u.purpose, u.paragraph1, u.approach, u.paragraph2]);
     expect(info.textContent).toContain(versionsText(language));
     expect(info.querySelectorAll('details, h3, img')).toHaveLength(0);
     expect(info.querySelectorAll('.app-paths')).toHaveLength(2);
@@ -162,6 +162,11 @@ describe('Tap for Words: information pages in the app', () => {
     const heading = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('h1')!.textContent!.trim();
     expect(groups.flat().map((a) => heading(a.getAttribute('href')!))).toEqual(labels);
     expect([heading(f.pfade.info), ...labels].join(' ')).not.toContain('Tap for Words');
+    // Recommending is the last row of the first group and passes on the public address only.
+    const recommend = info.querySelector('.app-paths > li:last-child > button')!;
+    expect(recommend.textContent!.trim()).toBe(u.nav.recommend);
+    expect(recommend.getAttribute('data-app-recommend')).toBe(`Tap for Words: ${PUBLIC_TEXTS[language].tryIt.subline} ${f.url}`);
+    expect(info.querySelector('.app-info-maker')!.textContent).toBe(`${STORY_TEXTS[language].developedBy}${MAKER}${MAKER_ROLE}`);
   });
 
   const texts = (path: string) => [...mainPart(path).querySelectorAll('.app-article > :is(h2, p), .app-article > ul:not([role]) > li')].map((e) => {
@@ -293,7 +298,8 @@ describe('Tap for Words: information pages in the app', () => {
     const about = website(w.ueber);
     const professionals = website(w.forschung);
     // Said in short form only, or leading to this very page.
-    const elsewhere = [u.paragraph2, ...design.references, design.link, contact.privacy, u.technology.intro[1]];
+    const madeBy = `${STORY_TEXTS[language].developedBy}${MAKER}${MAKER_ROLE}`; // the website names the maker with its story
+    const elsewhere = [madeBy, u.paragraph2, ...design.references, design.link, contact.privacy, u.technology.intro[1]];
     for (const [path, site] of [[p.info, about], [p.geschichte, about], [p.technik, about], [p.fachkraefte, professionals], [p.forschung, professionals], [p.kontakt, professionals]] as const) {
       const all = site.textContent!.replace(/\s+/g, ' ');
       expect(texts(path).filter((x) => !elsewhere.includes(x) && !all.includes(x)), path).toEqual([]);

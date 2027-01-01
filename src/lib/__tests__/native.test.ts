@@ -39,7 +39,7 @@ describe('Post-processing for the native app', () => {
   });
 
   it('separates website pages from the pages of the app', () => {
-    for (const path of ['/privacy/', '/de/contact/', '/pl/help/feedback/']) expect(isWebsite(path)).toBe(true);
+    for (const path of ['/privacy/', '/de/contact/', '/pl/help/feedback/', '/help/contact/', '/de/help/contact/']) expect(isWebsite(path)).toBe(true);
     for (const path of ['/', '/de/', '/help/licences/', '/write/']) expect(isWebsite(path)).toBe(false);
   });
 });
