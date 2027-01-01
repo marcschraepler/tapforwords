@@ -126,6 +126,10 @@ Code after 1.26.0, not yet released. The Android bundle builds without signing, 
 
 Found and fixed: “Get in touch” opened the bundled form, which the app's security policy cannot send. `native/web/pages.ts` now treats it as a website page, and `scripts/lib/native-validation.mjs` rejects any form that posts to `/api/`.
 
+## Verification (01.01.2027, signed candidate)
+
+1.26.0 (1260002) from commit `e18b090`, signed with the upload key and not uploaded. The release script checked version, code, commit, certificate, 16 KB, DEX, “Read” and partners. Inspected by hand in the build before it (1260001, `8d2614c`), same app content: signature, permissions INTERNET, VIBRATE, RECORD_AUDIO and MODIFY_AUDIO_SETTINGS, no `.so` or `.wasm`, no trace of “Read” or partners. The release APK of that build starts offline on an Android emulator. Not checked: installation through Google Play, physical devices. Steps: `store-readiness.md`, D9.
+
 ## Product variants
 
 Marc's decisions of 01.01.2027. One codebase. The store apps stay stable and permanently free of AI running costs of our own; the web app is the extended variant for institutions, co-branding and experiments. A proven feature without running costs may move to the store apps only with Marc's explicit approval.

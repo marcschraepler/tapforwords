@@ -131,7 +131,7 @@ In this order within each group. Details in the sections named.
 **Technical**
 
 - [ ] Device tests: `device-test-checklist.md`, sections 9 and 10 first.
-- [ ] New release, then build and upload the Android bundle from it; discard the draft 1230300. Do not upload 1.23.3, 1.24.1 or 1.26.0: “Get in touch” leads to a form there that cannot be sent (fixed 2027-01-01).
+- [ ] New release, then build and upload the Android bundle from it: steps in D9. Do not upload 1.23.3, 1.24.1 or a bundle from the tag 1.26.0: “Get in touch” leads to a form there that cannot be sent (fixed 2027-01-01).
 - [ ] Two backups of the Android upload key outside the Mac.
 - [ ] Google's automatic protection with the internal test: does the app still start after days without internet?
 - [ ] Android association file (D6); Apple signing and association file.
@@ -143,3 +143,30 @@ In this order within each group. Details in the sections named.
 - [x] Descriptions in all 13 languages (drafts, 2026-12-30).
 - [ ] Native-speaker check of names, short texts and descriptions.
 - [x] Marc's approval of the German and English store texts (2026-12-30).
+
+## D9. Google Play: internal test and public release (2027-01-01)
+
+Two separate steps. The internal test only shows whether the signed app installs, updates and works; only people on the tester list get it. It is no approval for the public release.
+
+**Ready.** Signed candidate 1.26.0 (1260002) from commit `e18b090`, in `~/.tapforwords/releases/android-1.26.0-1260002/`, not uploaded. Signed with the registered upload key, `app.tapforwords`, minSdk 24, targetSdk 36, no “Read”, no partners, no `.so`, DEX 7.4 MB, 45 MB. Its build 1260001 started without internet on an Android emulator. It is newer than the release 1.26.0 although it has the same version name, so better upload a bundle of the next release.
+
+### Internal test: what Marc does
+
+1. Mac: `npm run release -- minor`, then push commit and tag. Wait for green CI.
+2. Mac: `npm run deploy`. Only then are the current privacy policy and the contact page online that the app opens.
+3. Mac, not over SSH (keychain): `scripts/android-signing.sh run npm run native:release:android`
+4. Play Console, Testing, Internal testing: discard the draft 1230300, create a release, upload `app-release.aab` from the new folder in `~/.tapforwords/releases/`. The version code must be higher than 1230300.
+5. Read the warnings of the Play Console and keep them; do not skip an error.
+6. Create the tester list with your own address, publish to the internal test, open the invitation link on a real Android phone and install from Google Play.
+7. On the phone: `device-test-checklist.md`, sections 9 and 10 first. Also: airplane mode for a few days, then start the app (Google's automatic protection).
+8. Play Console, app signing: copy the SHA-256 of the **app signing key** (not of the upload key). `assetlinks.json` needs it.
+9. Copy the upload key to two places outside the Mac (`android-signing.md`).
+
+### Public release: needed in addition
+
+- Medical-device classification (D7) and the health declaration that depends on it. Google asks for the declaration from the closed test on.
+- Data safety including device backup, app content and rating, address of the privacy policy.
+- Screenshots of phone and tablet, feature graphic 1024 × 500, native-speaker check of the store texts.
+- Licence of the French male voice (CC BY-SA), rights in the tile pictures.
+- Device tests passed, large screens looked at.
+- Marc's explicit approval, then a staged rollout.
