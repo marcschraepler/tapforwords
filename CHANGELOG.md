@@ -5,10 +5,11 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 ## [Unreleased]
 
 - **New:** “Recommend the app” under “About the app”: pass on the address of Tap for Words with a short description, through your phone’s own share menu or as copied text.
-- **New:** In the web app, associations and institutions can pass on Tap for Words with a link of their own. The app then says who passed it on, and boards can be printed with their logo. You can remove the notice under “About the app”. No organisation takes part yet, so nothing changes for you now.
+- **New:** In the web app, associations and institutions can pass on Tap for Words with a link of their own. The app then says who passed it on, and boards can be printed with their logo. Links, QR codes and a page to print are ready in all 13 languages. You can remove the notice under “About the app”. Tap for Words stays independent, free and without advertising; an organisation does not learn who uses the app. No organisation takes part yet, so nothing changes for you now.
 - **Data:** If you open such a link, your browser keeps the name and logo of the organisation, and asks from time to time whether they are still right. The usage statistics learn at most how the link was passed on, for example in print, and never by which organisation. Your tiles, photos, aphasia card and backups stay as they are.
 - **Improved:** “For professionals” now invites associations, self-help groups, clinics and researchers to pass on the free app, and says how they can take part.
 - **Improved:** “About the app” now says who developed Tap for Words.
+- **Fixed:** Messages from the contact form on the website could not be delivered because of a wrong setting.
 - **Fixed:** In the apps for iPhone and Android, “Get in touch” opened a form that could not be sent. It now opens the contact page in the browser.
 
 ## [1.26.0] - 2026-12-31

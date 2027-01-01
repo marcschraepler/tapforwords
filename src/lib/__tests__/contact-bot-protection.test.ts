@@ -45,6 +45,13 @@ describe('missing Turnstile secret', () => {
   afterEach(() => vi.unstubAllGlobals());
   const without = { ...env, TURNSTILE_SECRET: undefined };
 
+  it('sends with the former name of the recipient too', async () => {
+    const retrieve = answers({ success: true, action: 'kontakt', hostname: 'tapforwords.app' });
+    const { CONTACT_RECIPIENT, ...rest } = env;
+    expect((await onRequestPost({ request: request('x'), env: { ...rest, KONTAKT_EMPFAENGER: CONTACT_RECIPIENT } })).status).toBe(200);
+    expect(String(retrieve.mock.calls[1]![1]!.body)).toContain(CONTACT_RECIPIENT);
+  });
+
   it('blocks the form on the live domain and sends nothing', async () => {
     const retrieve = answers({});
     vi.spyOn(console, 'error').mockImplementation(() => undefined);

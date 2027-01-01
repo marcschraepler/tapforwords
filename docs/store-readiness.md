@@ -148,7 +148,9 @@ In this order within each group. Details in the sections named.
 
 Two separate steps. The internal test only shows whether the signed app installs, updates and works; only people on the tester list get it. It is no approval for the public release.
 
-**On hold (Marc, 01.01.2027).** No release, no production deployment and no upload until the internal partner administration, a separate work package, is done and Marc resumes the store preparation. It is on `main` for review and waits for his acceptance (`partners/management.md`). Keep the signed bundles in `~/.tapforwords/releases/`. The steps below apply from then on, with a newly built bundle.
+**Web release only (Marc, 01.01.2027).** The partner administration is done and goes to production with the web app. This does not resume the store preparation: still no upload to a store until Marc says so.
+
+**Before that (Marc, 01.01.2027).** No release, no production deployment and no upload until the internal partner administration, a separate work package, is done and Marc resumes the store preparation. It is on `main` for review and waits for his acceptance (`partners/management.md`). Keep the signed bundles in `~/.tapforwords/releases/`. The steps below apply from then on, with a newly built bundle.
 
 **Ready.** Signed candidate 1.26.0 (1260002) from commit `e18b090`, in `~/.tapforwords/releases/android-1.26.0-1260002/`, not uploaded. Signed with the registered upload key, `app.tapforwords`, minSdk 24, targetSdk 36, no “Read”, no partners, no `.so`, DEX 7.4 MB, 45 MB. Its build 1260001 started without internet on an Android emulator. It is newer than the release 1.26.0 although it has the same version name, so better upload a bundle of the next release.
 

@@ -6,6 +6,8 @@ interface Env {
   TURNSTILE_SECRET?: string;
   // Secret, so that the private address is not in the public repo.
   CONTACT_RECIPIENT?: string;
+  /** Former name of the same secret. Production still has it, and the value of a secret cannot be read to move it. */
+  KONTAKT_EMPFAENGER?: string;
 }
 
 interface PagesContext {
@@ -91,9 +93,9 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
 
   const accountId = context.env.CLOUDFLARE_ACCOUNT_ID;
   const token = context.env.CLOUDFLARE_EMAIL_TOKEN;
-  const recipient = context.env.CONTACT_RECIPIENT;
+  const recipient = context.env.CONTACT_RECIPIENT ?? context.env.KONTAKT_EMPFAENGER;
   if (!accountId || !token || !recipient) {
-    console.error('CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_EMAIL_TOKEN or KONTAKT_EMPFAENGER missing.');
+    console.error('CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_EMAIL_TOKEN or CONTACT_RECIPIENT missing.');
     return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Email sending is currently not configured.' }] }, 500);
   }
 

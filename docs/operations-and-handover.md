@@ -35,7 +35,7 @@ GitHub switches schedules off after 60 days without activity in a public reposit
 3. Publishing: section “Deployment” in `README.md`; releases: `docs/release-management.md`.
 4. Ready-made boards and their PDF files: `docs/boards.md`.
 5. Recordings: `docs/speech-audio.md`. Without changed sentences nothing has to be generated.
-6. Names of the settings on Cloudflare Pages: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_TOKEN`, `CONTACT_RECIPIENT`, `TURNSTILE_SECRET`. The values are only there. With the partner management also the D1 database `PARTNERS_DB` and the settings `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`, which are not secret and stand in `wrangler.jsonc` (`partners/management.md`, “Production” and “Backup”).
+6. Names of the settings on Cloudflare Pages: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_TOKEN`, `CONTACT_RECIPIENT` (production still has it under its former name `KONTAKT_EMPFAENGER`, which works too), `TURNSTILE_SECRET`. The values are only there. For the partner management also the D1 database `PARTNERS_DB` and the settings `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`, which are not secret and stand in `wrangler.jsonc` (`partners/management.md`, “Production” and “Backup”).
 
 **Never change** the domain, the published paths or the storage keys without a migration: people would lose their phrases.
 

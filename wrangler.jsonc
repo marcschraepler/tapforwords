@@ -7,10 +7,19 @@
     "binding": "AI"
   },
   "vars": {
-    "CLOUDFLARE_ACCOUNT_ID": "454263bbfad90cb864984e90f722ee62"
+    "CLOUDFLARE_ACCOUNT_ID": "454263bbfad90cb864984e90f722ee62",
+    // Not secret. Who gets into /intern (docs/partners/management.md, “Production”).
+    "ACCESS_TEAM_DOMAIN": "https://msvg.cloudflareaccess.com",
+    "ACCESS_AUD": "4302e579d11f4e58edd7945fde3c0d4dd40a8e4974e96c3a6b05fea284c60d89"
   },
-  // The preview has partner profiles of its own, invented ones included. Production gets its database only with the release of partner
-  // management (docs/partners/management.md, “Production”). Settings of an environment replace those above, so they are repeated.
+  "d1_databases": [
+    {
+      "binding": "PARTNERS_DB",
+      "database_name": "tapforwords-partners",
+      "database_id": "d60172fd-a609-4f0c-813d-e7e046ab15c2"
+    }
+  ],
+  // The preview has partner profiles of its own, invented ones included. Settings of an environment replace those above, so they are repeated.
   "env": {
     "preview": {
       "ai": {

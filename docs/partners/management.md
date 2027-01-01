@@ -2,7 +2,7 @@
 
 Internal tool with which Marc creates, checks, publishes and ends partner profiles without a code change, a build or a deployment. What visitors see of a partner, and the rules for it, stand in [profiles.md](profiles.md).
 
-Status (01.01.2027): built, tested and on `main`, for review. The preview has its own database. **Production has nothing of it yet**; the steps are below under “Production” and need Marc's approval.
+Status (01.01.2027): released for production by Marc. Preview and production each have a database and an Access application of their own; production started empty.
 
 ## Decision: one D1 table, nothing else
 
@@ -115,7 +115,7 @@ Choosing a logo was also checked in Safari of the simulator: its PNG passes the 
 
 ## Cost
 
-Account of 01.01.2027: three of ten free D1 databases used before this; the preview makes it four, production five. The tariff itself could not be read.
+Account of 01.01.2027: three of ten free D1 databases used before this; the preview made it four, production five. The tariff itself could not be read.
 
 - D1, free: 5 million rows read and 100,000 written a day, 5 GB. One visit with a partner reads one row an hour at most. Above the limit D1 answers with an error and the app is neutral; on the free plan nothing is charged.
 - Pages Functions, free: 100,000 requests a day, shared with the contact form and the other functions. Visitors without a partner cause none.
@@ -145,15 +145,20 @@ node scripts/partner-seed.mjs > seed.sql && npx wrangler d1 execute PARTNERS_DB 
 
 ## Production
 
-Each step needs Marc's approval. Until step 6 nothing changes for visitors.
+`https://tapforwords.app/intern/partner/`, behind the Access application “Tap for Words intern”: it covers only `tapforwords.app/intern`, lets in only Marc's own address, and a sign-in lasts 24 hours. Database `tapforwords-partners`. `www` leads to the main address first; `tapforwords.pages.dev` and the addresses of single uploads have no Access in front and answer 403.
 
-1. Create the database: `npx wrangler d1 create tapforwords-partners --location weur`.
-2. In Cloudflare Zero Trust, add a self-hosted Access application “Tap for Words intern” for `tapforwords.app/intern`, with one rule: allow Marc's own address.
-3. In `wrangler.jsonc`, at the top level: `d1_databases` with the binding `PARTNERS_DB`, and the variables `ACCESS_TEAM_DOMAIN` (`https://msvg.cloudflareaccess.com`) and `ACCESS_AUD` (from the application). Not `TFW_DEMO_PARTNERS`.
-4. `npx wrangler d1 migrations apply PARTNERS_DB --remote`.
-5. Release and upload as in `release-management.md`. The code is on `main` since 01.01.2027, so a release before steps 1 to 4 would contain it without a database: the app stays neutral, partner links do nothing, and the administration is closed.
-6. Check: `/intern/partner/` asks for the sign-in; `tapforwords.pages.dev/intern/partner/` answers 403; `/api/partner/none-such` answers 404; the start page without a partner sends no request to `/api/partner`.
-7. First real partner only with written consent to name, logo and introduction.
+What it took, also for anyone who runs an installation of their own on Cloudflare Pages:
+
+1. A database: `npx wrangler d1 create tapforwords-partners --location weur`.
+2. In Cloudflare Zero Trust, a self-hosted Access application for `<domain>/intern` with one rule: allow the addresses of those who may publish.
+3. In `wrangler.jsonc`, at the top level: `d1_databases` with the binding `PARTNERS_DB`, and the variables `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` (from the application). Not `TFW_DEMO_PARTNERS`.
+4. `npx wrangler d1 migrations apply PARTNERS_DB --remote`. Also for every later migration, before the upload that needs it.
+5. Release and upload as in `release-management.md`.
+6. Check: `/intern/partner/` asks for the sign-in; `*.pages.dev/intern/partner/` answers 403; `/api/partner/none-such` and `/api/partner/demo-bruecke` answer 404; the start page without a partner sends no request to `/api/partner`.
+
+If the daily allowance of Pages Functions is used up, Pages serves files without functions (`fail_open`). The page of the administration could then be seen on `*.pages.dev`, but it holds no data, and its interface does not answer.
+
+A real partner only with written consent to name, logo and introduction.
 
 **Going back.** A single partner: deactivate it. The function: upload the previous release again. It does not know `tfw-partner`, ignores it and is neutral; the database stays as it is. The administration alone: delete the Access application or empty `ACCESS_AUD`, and it is closed.
 
