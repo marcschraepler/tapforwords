@@ -357,53 +357,108 @@ test('an existing partner keeps its texts in all languages', async ({ page }) =>
 test('links of the organisation: entered, sorted, looked at, published, and gone again', async ({ page, browser, baseURL }) => {
   test.slow();
   const name = unique('Linkverein');
-  const card = (n: number) => page.getByRole('group', { name: `Link ${n}`, exact: true });
-  const add = page.getByRole('button', { name: 'Add link' });
+  const dialog = page.getByRole('dialog');
+  const button = (text: string) => page.getByRole('button', { name: text, exact: true });
+  const apply = dialog.getByRole('button', { name: 'Apply' });
+  const add = button('+ Add link');
+  const rows = page.locator('.link-rows').nth(1).locator('li');
   await signIn(page);
   await fill(page, name);
   await expect(page.getByText('0 of 5', { exact: true })).toBeVisible();
-  await page.getByLabel('Website', { exact: true }).fill('http://a.example');
-  await page.getByLabel('Legal notice').fill('https://a.example/legal/');
-  for (const [n, path, de, en] of [[1, 'gruppen', 'Gruppen', 'Groups'], [2, 'beratung', 'Beratung', '']] as const) {
-    await add.click();
-    await expect(card(n).getByLabel('URL')).toBeFocused();
-    await card(n).getByLabel('URL').fill(`https://a.example/${path}`);
-    await tab(card(n), 'Deutsch').click();
-    await card(n).getByLabel('Label: Deutsch').fill(de);
-    await tab(card(n), 'English').click();
-    await card(n).getByLabel('Label: English').fill(en);
-    await tab(card(n), 'Deutsch').click();
-    await expect(card(n).getByLabel('Label: Deutsch')).toHaveValue(de);
-  }
-  for (let n = 3; n <= 5; n++) await add.click();
-  await expect(add).toBeDisabled();
-  await card(5).getByRole('button', { name: 'Remove Link 5' }).click();
-  await expect(card(4).getByRole('button', { name: 'Remove Link 4' })).toBeFocused();
+  await expect(page.getByText('Not set')).toHaveCount(3);
 
-  // By keyboard; at the end of the list the other arrow takes over.
-  await page.getByRole('button', { name: 'Move Link 2 up' }).focus();
+  // One address, by keyboard. A wrong one is named at once, and the dialog gives the focus back.
+  await button('Add Website').focus();
   await page.keyboard.press('Enter');
-  await expect(card(1).getByLabel('URL')).toHaveValue('https://a.example/beratung');
-  await expect(page.getByRole('button', { name: 'Move Link 1 down' })).toBeFocused();
+  await expect(dialog.getByRole('heading')).toHaveText('Website');
+  await expect(dialog.getByRole('tab')).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Remove link' })).toHaveCount(0);
+  await expect(dialog.getByLabel('URL')).toBeFocused();
+  await page.keyboard.type('http://a.example');
+  await page.keyboard.press('Enter');
+  await expect(dialog.getByLabel('URL')).toHaveAttribute('aria-invalid', 'true');
+  await expect(dialog.getByText(/starts with https/)).toBeVisible();
+  await dialog.getByLabel('URL').fill('https://a.example/');
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(button('Edit Website')).toBeFocused();
 
-  // A wrong address, and a mistake in a label that is not open.
-  await tab(card(2), 'English').click();
-  await card(2).getByLabel('Label: English').fill('<b>');
-  await tab(card(2), 'Deutsch').click();
-  await page.getByRole('button', { name: 'Save draft' }).click();
-  await expect(page.getByLabel('Website', { exact: true })).toBeFocused();
-  await expect(page.locator('#error-website')).toContainText('https://');
-  await expect(card(2).getByLabel('Label: English')).toHaveAttribute('aria-invalid', 'true');
+  for (const [path, de, en] of [['gruppen', 'Gruppen', 'Groups'], ['beratung', 'Beratung', '']] as const) {
+    await add.click();
+    await dialog.getByLabel('URL').fill(`https://a.example/${path}`);
+    await tab(dialog, 'Deutsch').click();
+    await dialog.getByLabel('Label: Deutsch').fill(de);
+    await tab(dialog, 'English').click();
+    await dialog.getByLabel('Label: English').fill(en);
+    await tab(dialog, 'Deutsch').click();
+    await expect(dialog.getByLabel('Label: Deutsch')).toHaveValue(de);
+    await apply.click();
+    await expect(add).toBeFocused();
+  }
+  await expect(rows).toHaveText([/Groups.*a\.example\/gruppen/, /Beratung.*a\.example\/beratung/]);
+  await expect(page.getByRole('tab')).toHaveCount(LANGUAGES.length);
+
+  // At the end of the list the other arrow takes over.
+  await button('Move Beratung up').focus();
+  await page.keyboard.press('Enter');
+  await expect(rows).toHaveText([/Beratung/, /Groups/]);
+  await expect(button('Move Beratung down')).toBeFocused();
+
+  // A label is needed, in any language; a mistake in one that is not open is opened.
+  await add.click();
+  await dialog.getByLabel('URL').fill('https://a.example/x');
+  await apply.click();
+  await expect(dialog.getByText('Please enter a label in at least one language.')).toBeVisible();
+  await tab(dialog, 'Français').click();
+  await dialog.getByLabel('Label: Français').fill('<b>');
+  await tab(dialog, 'Deutsch').click();
+  await apply.click();
+  await expect(dialog.getByLabel('Label: Français')).toBeFocused();
+  await dialog.getByLabel('Label: Français').fill('Groupes');
+  await apply.click();
+  for (let n = 4; n <= 5; n++) {
+    await add.click();
+    await dialog.getByLabel('URL').fill('https://a.example/y');
+    await dialog.getByLabel('Label: English').fill(`More ${n}`);
+    await apply.click();
+  }
+  await expect(add).toBeDisabled();
+  await expect(button('Edit More 5')).toBeFocused();
+  for (const text of ['More 5', 'More 4', 'Groupes']) {
+    await button(`Edit ${text}`).click();
+    await dialog.getByRole('button', { name: 'Remove link' }).click();
+  }
+  await expect(button('Edit Groups')).toBeFocused();
   await expect(page.getByText('2 of 5', { exact: true })).toBeVisible();
-  await card(2).getByLabel('Label: English').fill('Groups');
-  await page.getByLabel('Website', { exact: true }).fill('https://a.example/');
-  await tab(card(2), 'Deutsch').click();
-  await page.getByRole('button', { name: 'Save draft' }).click();
+
+  await button('Save draft').click();
   await expect(page.getByText('Draft saved.')).toBeVisible();
   await expect(page).toHaveURL(/#\/\d+$/);
+
+  // Nothing of a dialog that was left stays, and the form counts as unchanged.
+  for (const leave of ['Cancel', 'Escape']) {
+    await button('Edit Groups').click();
+    await dialog.getByLabel('URL').fill('https://b.example/');
+    await dialog.getByLabel('Label: English').fill('Other');
+    await (leave === 'Cancel' ? dialog.getByRole('button', { name: leave }).click() : page.keyboard.press(leave));
+    await expect(button('Edit Groups')).toBeFocused();
+  }
   await page.reload();
-  await expect(card(1).getByLabel('URL')).toHaveValue('https://a.example/beratung');
-  await expect(tab(card(2), 'Deutsch')).toHaveAccessibleName('DE, Deutsch, text available');
+  await expect(rows).toHaveText([/Beratung.*a\.example\/beratung/, /Groups.*a\.example\/gruppen/]);
+  await button('Edit Groups').click();
+  await expect(tab(dialog, 'Deutsch')).toHaveAccessibleName('DE, Deutsch, text available');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+  // What only the server refuses stands at its link.
+  await page.route('**/intern/api/partners/*', (route) => (route.request().method() === 'PUT' ? route.fulfill({ status: 422, json: { error: 'Please check.', problems: [{ field: 'linkUrl', index: 1, text: 'Not this one.' }] } }) : route.continue()));
+  await button('Save draft').click();
+  await expect(rows.nth(1)).toContainText('Not this one.');
+  await expect(button('Edit Groups')).toBeFocused();
+  await page.unroute('**/intern/api/partners/*');
+  await button('Edit Groups').click();
+  await expect(dialog.getByText('Not this one.')).toBeVisible();
+  await apply.click();
+  await expect(rows.nth(1)).not.toContainText('Not this one.');
 
   await page.getByRole('button', { name: 'Open preview' }).click();
   await page.getByRole('button', { name: 'Mobile' }).click();
@@ -422,7 +477,8 @@ test('links of the organisation: entered, sorted, looked at, published, and gone
   // A change stays a draft until it is published.
   await page.goto(page.url().replace(/#.*/, '#/'));
   await page.getByRole('link', { name: `Edit ${name}` }).click();
-  await page.getByRole('button', { name: 'Remove Link 1' }).click();
+  await button('Edit Beratung').click();
+  await dialog.getByRole('button', { name: 'Remove link' }).click();
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page.getByText('Draft saved.')).toBeVisible();
   await visitor.evaluate(() => localStorage.removeItem('tfw-partner'));
@@ -511,6 +567,8 @@ test('works by keyboard, fits from 320 px, and every target is large enough', as
       const unnamed = await page.evaluate(() => [...document.querySelectorAll<HTMLInputElement>('main :is(input, select, textarea)')].filter((e) => !e.labels?.length && !e.ariaLabel).map((e) => e.id));
       expect(unnamed).toEqual([]);
       for (const closed of await page.locator('details:not([open]) > summary').all()) await closed.click();
+      if (path === key && width >= 390) expect(await page.locator('.link-rows li').evaluateAll((all) => all.every((li) => li.querySelector('.button')!.getBoundingClientRect().left > li.querySelector('.link-words')!.getBoundingClientRect().left)), `${width}: one row each`).toBe(true);
+      if (path === key) await page.getByRole('button', { name: 'Edit Support services' }).or(page.getByRole('button', { name: 'Edit Beratungsangebote' })).click();
       if (width > 320) continue;
       await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
       const wide = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > innerWidth + 1).map((e) => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().right)} ${e.children.length ? '' : e.textContent}`));

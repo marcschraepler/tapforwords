@@ -4,7 +4,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
-- **New:** If an organisation passed on Tap for Words to you, “About the app” can now lead to its own pages, for example its website, advice or self-help groups. On a large screen its logo and name open its website. These pages open in a new window and do not learn that you came from the app. The legal notice and privacy policy of Tap for Words stay as they are.
+- **New:** If an organisation passed on Tap for Words to you, “About the app” can now lead to its own pages, for example its website, advice or self-help groups. On a large screen its logo and underlined name open its website. These pages open in a new window and do not learn that you came from the app. The legal notice and privacy policy of Tap for Words stay as they are.
 - **Improved:** If an organisation passed on Tap for Words to you, the website around the app is shorter: “About the app” shows what users and families need, and the links for professionals are left out. The app itself stays the same, and the page for professionals still opens at its address.
 - **Improved:** The logo of the organisation that passed on Tap for Words is larger, and wide logos use their full width.
 

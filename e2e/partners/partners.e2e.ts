@@ -38,7 +38,7 @@ test('a link shows name, logo and mark of the partner, and the neutral app has n
 
   await page.goto('/de/?utm_source=x&partner=demo-bruecke#top');
   await expect(notice(page)).toContainText('Brücke Kommunikation');
-  await expect(notice(page)).toContainText(`(${PARTNER_TEXTS.de.example})`);
+  await expect(notice(page)).toContainText(`${PARTNER_TEXTS.de.by} · ${PARTNER_TEXTS.de.example}`);
   await expect.poll(() => notice(page).locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   await expect(page).toHaveURL(`${baseURL}/de/?utm_source=x#top`);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://tapforwords.app/de/');
@@ -186,6 +186,7 @@ test.describe('pages of the organisation', () => {
     const site = notice(page).getByRole('link', { name: 'Brücke Kommunikation (öffnet in neuem Fenster)', exact: true });
     await expect(site).toHaveAttribute('href', 'https://bruecke.example/');
     await expect(site).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(site.locator('svg')).toHaveCount(0);
     expect(sent).toEqual([]);
     // With the mouse, because the surface of the link lies above the logo.
     const logo = (await notice(page).locator('img').boundingBox())!;

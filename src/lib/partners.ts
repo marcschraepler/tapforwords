@@ -132,23 +132,13 @@ export function readContent(raw: unknown): PartnerContent {
 export type PartnerField = 'id' | 'name' | 'language' | 'logo' | 'introductions' | 'board' | (typeof FIXED_LINKS)[number] | 'links' | 'linkUrl' | 'linkLabel';
 export interface PartnerProblem { field: PartnerField; text: string; language?: string; /** Which of the additional links. */ index?: number }
 
-/** What is wrong, in words for the administration. A draft may still lack its logo; `publish` wants it complete. The file itself is checked on the server (server/logo.ts). */
-export function partnerProblems(id: string, content: PartnerContent, { demos = false, publish = false } = {}): PartnerProblem[] {
+/** The part of the check below that the administration also asks when a single link is applied. */
+export function linkProblems(links: PartnerLinks): PartnerProblem[] {
   const problems: PartnerProblem[] = [];
   const wrong = (field: PartnerField, text: string, language?: string, index?: number) => problems.push({ field, text, ...(language && { language }), ...(index !== undefined && { index }) });
-  if (!isPartnerId(id)) wrong('id', `Please use only lower-case letters, digits and single hyphens, up to ${PARTNER_LIMITS.id} characters.`);
-  else if (isDemo(id) && !demos) wrong('id', 'IDs starting with “demo-” are reserved for invented organisations in the preview.');
-  if (!plain(content.name, PARTNER_LIMITS.name)) wrong('name', `Please enter a name of up to ${PARTNER_LIMITS.name} characters, without < and >.`);
-  if (!LANGUAGES.includes(content.language)) wrong('language', 'The app does not have this language.');
-  if (content.logo ? !content.logo.startsWith(LOGO_START) : publish) wrong('logo', content.logo ? 'The logo must be a PNG picture.' : 'A logo is needed before publishing.');
-  for (const [language, text] of Object.entries(content.introductions)) {
-    if (!(LANGUAGES as readonly string[]).includes(language)) wrong('introductions', 'The app does not have this language.', language);
-    else if (!plain(text, PARTNER_LIMITS.introduction)) wrong('introductions', `Please enter a short text of up to ${PARTNER_LIMITS.introduction} characters, without line breaks and without < and >.`, language);
-  }
-  if (content.board !== null && !BOARD_IDS.includes(content.board)) wrong('board', 'This communication board does not exist.');
   const address = `Please enter a complete address that starts with https://, up to ${PARTNER_LIMITS.url} characters, without spaces or sign-in details.`;
-  for (const field of FIXED_LINKS) if (content.links?.[field] !== undefined && !isPartnerUrl(content.links[field])) wrong(field, address);
-  const additional = content.links?.additional ?? [];
+  for (const field of FIXED_LINKS) if (links[field] !== undefined && !isPartnerUrl(links[field])) wrong(field, address);
+  const additional = links.additional ?? [];
   if (additional.length > PARTNER_LIMITS.links) wrong('links', `No more than ${PARTNER_LIMITS.links} additional links are possible.`);
   additional.forEach(({ url, labels }, index) => {
     if (!isPartnerUrl(url)) wrong('linkUrl', address, undefined, index);
@@ -159,6 +149,23 @@ export function partnerProblems(id: string, content: PartnerContent, { demos = f
     }
   });
   return problems;
+}
+
+/** What is wrong, in words for the administration. A draft may still lack its logo; `publish` wants it complete. The file itself is checked on the server (server/logo.ts). */
+export function partnerProblems(id: string, content: PartnerContent, { demos = false, publish = false } = {}): PartnerProblem[] {
+  const problems: PartnerProblem[] = [];
+  const wrong = (field: PartnerField, text: string, language?: string) => problems.push({ field, text, ...(language && { language }) });
+  if (!isPartnerId(id)) wrong('id', `Please use only lower-case letters, digits and single hyphens, up to ${PARTNER_LIMITS.id} characters.`);
+  else if (isDemo(id) && !demos) wrong('id', 'IDs starting with “demo-” are reserved for invented organisations in the preview.');
+  if (!plain(content.name, PARTNER_LIMITS.name)) wrong('name', `Please enter a name of up to ${PARTNER_LIMITS.name} characters, without < and >.`);
+  if (!LANGUAGES.includes(content.language)) wrong('language', 'The app does not have this language.');
+  if (content.logo ? !content.logo.startsWith(LOGO_START) : publish) wrong('logo', content.logo ? 'The logo must be a PNG picture.' : 'A logo is needed before publishing.');
+  for (const [language, text] of Object.entries(content.introductions)) {
+    if (!(LANGUAGES as readonly string[]).includes(language)) wrong('introductions', 'The app does not have this language.', language);
+    else if (!plain(text, PARTNER_LIMITS.introduction)) wrong('introductions', `Please enter a short text of up to ${PARTNER_LIMITS.introduction} characters, without line breaks and without < and >.`, language);
+  }
+  if (content.board !== null && !BOARD_IDS.includes(content.board)) wrong('board', 'This communication board does not exist.');
+  return [...problems, ...linkProblems(content.links ?? {})];
 }
 
 export const LOGO_START = 'data:image/png;base64,';

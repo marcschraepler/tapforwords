@@ -29,8 +29,9 @@ Optional links to what the organisation offers itself (Marc, 01.01.2027). Withou
 - Website: logo and name beside the phone frame are one link to it. “More about this” stays a link of its own into the app. Under “About the app” the website is the first row of the list.
 - Up to five more links with a label of the organisation, in its order. One without a label in the language of the app is not shown; there is no fallback, as with the introduction.
 - Legal notice and privacy policy, below the list. The app names them, and the website, itself in 13 languages, always as those “of the organisation”: they never replace those of Tap for Words, which stay where they are.
+- Under “About the app” the symbol for external pages tells them from the functions of the app. The compact notice beside the phone frame does without it: the underlined name says that it is a link, and screen readers hear that a new window opens (Marc, 01.01.2027).
 - Nowhere else: not in the header, the footer, on Home, on boards or in print.
-- They open in a new window, with the symbol for it, without referrer and without the partner in the address. Nothing is loaded from there before somebody taps. What happens there is under the privacy terms of the organisation.
+- They open in a new window, without referrer and without the partner in the address. Nothing is loaded from there before somebody taps. What happens there is under the privacy terms of the organisation.
 
 ## The shorter website
 

@@ -2,7 +2,7 @@
 import QRCode from 'qrcode';
 import type { Language } from '../lib/bases';
 import type { Channel } from '../lib/campaign';
-import { FIXED_LINKS, isDemo, needsConsent, PARTNER_LIMITS, partnerLink, partnerSlug, type PartnerContent, type PartnerLink, type PartnerProblem, type PartnerRecord } from '../lib/partners';
+import { FIXED_LINKS, isDemo, linkProblems, needsConsent, PARTNER_LIMITS, partnerLink, partnerSlug, type PartnerContent, type PartnerLink, type PartnerLinks, type PartnerProblem, type PartnerRecord } from '../lib/partners';
 import type { AdminData } from './data';
 import sheetCss from './handout.css?raw';
 import { CHANNEL_NAMES, embed, kitFile, sharingText, sheetFile } from './kit';
@@ -187,108 +187,117 @@ function translated({ id, what, field, limit, texts, first, hints = '', labelled
   };
 }
 
-/** The additional links: an ordered list of cards. */
-let linkNumber = 0;
-function linkList(saved: PartnerLink[], first: (at: number) => Language, touched: () => void) {
-  const card = (link: PartnerLink, language: Language) => {
-    const id = `link-${++linkNumber}`;
-    const url = h('input', { type: 'text', inputmode: 'url', id: `${id}-url`, value: link.url, maxlength: PARTNER_LIMITS.url, placeholder: 'https://', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', 'aria-describedby': `error-${id}-url` });
-    const error = h('p', { class: 'error', id: `error-${id}-url`, hidden: true });
-    const labels = translated({ id: `${id}-label`, what: 'Language of the link label', field: h('input', { type: 'text', autocomplete: 'off' }), limit: PARTNER_LIMITS.linkLabel, texts: { ...link.labels }, first: language, labelled: (l) => `Label: ${languageName(l)}` });
-    const title = h('h4', { id: `${id}-title` });
-    const button = (text: string, run: () => void) => h('button', { type: 'button', class: 'button', click: run }, text);
-    const up = button('↑', () => move(self, -1));
-    const down = button('↓', () => move(self, 1));
-    const remove = button('Remove', () => {
-      const at = cards.indexOf(self);
-      cards.splice(at, 1);
-      self.el.remove();
-      touched();
-      number();
-      (cards[at] ?? cards[at - 1])?.remove.focus();
-      if (!cards.length) add.focus();
-      say('Link removed.');
-    });
-    const el = h('div', { class: 'link-card', role: 'group', 'aria-labelledby': `${id}-title` },
-      h('div', { class: 'link-head' }, title, h('div', { class: 'link-actions' }, up, down, remove)),
-      h('div', { class: 'field' }, h('label', { for: `${id}-url` }, 'URL'), url, error),
-      labels.list, labels.panel);
-    const self = { el, url, labels, title, up, down, remove, fail(text: string) {
-      error.textContent = text;
-      error.hidden = !text;
-      if (text) url.setAttribute('aria-invalid', 'true');
-      else url.removeAttribute('aria-invalid');
-    } };
-    return self;
-  };
-  type Card = ReturnType<typeof card>;
-  const cards: Card[] = saved.map((link, i) => card(link, first(i)));
-  const box = h('div', { class: 'link-list' }, ...cards.map((c) => c.el));
+/** The links of the organisation as a list. Each is changed in one dialog, on a copy: only “Apply” brings it back into the form. */
+const FIXED_NAMES = { website: 'Website', legalNotice: 'Legal notice', privacyPolicy: 'Privacy policy' } as const;
+interface LinkEntry extends PartnerLink { problems: PartnerProblem[] }
+function linkManager(saved: PartnerLinks, language: () => Language, touched: () => void) {
+  const entry = (link: PartnerLink): LinkEntry => ({ url: link.url, labels: { ...link.labels }, problems: [] });
+  const fixed = FIXED_LINKS.map((field) => ({ field, ...entry({ url: saved[field] ?? '', labels: {} }) }));
+  const more = (saved.additional ?? []).map(entry);
+  const fixedRows = h('ul', { class: 'link-rows', role: 'list' });
+  const moreRows = h('ul', { class: 'link-rows', role: 'list' });
   const amount = h('span', { class: 'count', role: 'status' });
-  const add = h('button', { type: 'button', class: 'button button-wide', click: () => {
-    const one = card({ url: '', labels: {} }, first(-1));
-    cards.push(one);
-    box.append(one.el);
-    touched();
-    number();
-    one.url.focus();
-  } }, 'Add link');
-  const number = () => {
-    cards.forEach((c, i) => {
-      const name = `Link ${i + 1}`;
-      c.title.textContent = name;
-      c.up.disabled = i === 0;
-      c.down.disabled = i === cards.length - 1;
-      c.up.setAttribute('aria-label', `Move ${name} up`);
-      c.down.setAttribute('aria-label', `Move ${name} down`);
-      c.remove.setAttribute('aria-label', `Remove ${name}`);
-    });
-    amount.textContent = `${cards.length} of ${PARTNER_LIMITS.links}`;
-    add.disabled = cards.length >= PARTNER_LIMITS.links;
+  const add: HTMLButtonElement = h('button', { type: 'button', class: 'button button-wide', click: () => edit(null, add) }, '+ Add link');
+  const dialog: HTMLDialogElement = h('dialog', { 'aria-labelledby': 'link-title' });
+
+  const row = (id: string, e: LinkEntry, name: string, run: () => void, lang = '', move: HTMLElement | null = null) => {
+    const wrong = e.problems.map((p) => `${data.languages.find((l) => l.id === p.language)?.name ?? ''}: ${p.text}`.replace(/^: /, '')).join(' ');
+    const button = h('button', { type: 'button', class: `button${wrong ? ' needs-correction' : ''}`, id, 'aria-label': `${e.url ? 'Edit' : 'Add'} ${name}`, 'aria-describedby': `${id}-more`, click: run }, e.url ? 'Edit' : 'Add');
+    return h('li', {}, move, h('div', { class: 'link-words' }, h('strong', lang ? { lang } : {}, name),
+      h('span', { class: 'link-url', id: `${id}-more` }, e.url.replace(/^https:\/\//, '') || 'Not set', wrong && h('span', { class: 'problem' }, wrong))), button);
   };
-  const move = (c: Card, by: 1 | -1) => {
-    const at = cards.indexOf(c);
-    const other = cards[at + by];
-    if (!other) return;
-    cards[at] = other;
-    cards[at + by] = c;
-    // The neighbour moves, so that the button that was pressed keeps the focus.
-    if (by === 1) c.el.before(other.el);
-    else c.el.after(other.el);
-    touched();
-    number();
-    const own = by === 1 ? c.down : c.up;
-    (own.disabled ? (by === 1 ? c.up : c.down) : own).focus();
-    say(`Now link ${at + by + 1} of ${cards.length}.`);
+  const draw = () => {
+    fixedRows.replaceChildren(...fixed.map((e) => row(`edit-${e.field}`, e, FIXED_NAMES[e.field], () => edit(e, () => document.getElementById(`edit-${e.field}`)))));
+    moreRows.replaceChildren(...more.map((e, i) => {
+      const shown = [language(), 'en' as const, ...data.languages.map((l) => l.id)].find((l) => e.labels[l]);
+      const name = (shown && e.labels[shown]) || `Link ${i + 1}`;
+      const arrow = (by: 1 | -1) => h('button', { type: 'button', id: `move-${i}-${by}`, disabled: !more[i + by], 'aria-label': `Move ${name} ${by < 0 ? 'up' : 'down'}`, click: () => move(i, by) }, by < 0 ? '↑' : '↓');
+      return row(`edit-${i}`, e, name, () => edit(e, () => document.getElementById(`edit-${Math.min(more.includes(e) ? more.indexOf(e) : i, more.length - 1)}`) ?? add), shown, h('div', { class: 'link-move' }, arrow(-1), arrow(1)));
+    }));
+    amount.textContent = `${more.length} of ${PARTNER_LIMITS.links}`;
+    add.disabled = more.length >= PARTNER_LIMITS.links;
   };
-  number();
+  const move = (at: number, by: 1 | -1) => {
+    const to = at + by;
+    [more[at], more[to]] = [more[to]!, more[at]!];
+    touched();
+    draw();
+    const arrow = (d: number) => document.getElementById(`move-${to}-${d}`) as HTMLButtonElement;
+    (arrow(by).disabled ? arrow(-by) : arrow(by)).focus();
+    say(`Now link ${to + 1} of ${more.length}.`);
+  };
+
+  /** `opener` is asked after closing, because the rows are drawn anew. */
+  const edit = (e: (LinkEntry & { field?: (typeof FIXED_LINKS)[number] }) | null, opener: HTMLElement | (() => HTMLElement | null)) => {
+    const field = e?.field;
+    const url = h('input', { type: 'text', inputmode: 'url', id: 'link-url', value: e?.url ?? '', maxlength: PARTNER_LIMITS.url, placeholder: 'https://', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', 'aria-describedby': 'error-link-url' });
+    const error = h('p', { class: 'error', id: 'error-link-url', hidden: true });
+    const labels = field ? null : translated({ id: 'link-label', what: 'Language of the link label', field: h('input', { type: 'text', autocomplete: 'off' }), limit: PARTNER_LIMITS.linkLabel, texts: { ...e?.labels }, first: language(), labelled: (l) => `Label: ${languageName(l)}` });
+    const show = (problems: PartnerProblem[]) => {
+      const own = problems.find((p) => p.field !== 'linkLabel')?.text ?? '';
+      error.textContent = own;
+      error.hidden = !own;
+      if (own) url.setAttribute('aria-invalid', 'true');
+      else url.removeAttribute('aria-invalid');
+      labels?.fail(problems.filter((p) => p.field === 'linkLabel'));
+    };
+    // At once and not on the event “close”: that one comes later and would take the focus from whatever was reached by then.
+    const leave = () => {
+      dialog.close();
+      (typeof opener === 'function' ? opener() : opener.hasAttribute('disabled') ? document.getElementById(`edit-${more.length - 1}`) : opener)?.focus();
+    };
+    const close = (message: string) => {
+      draw();
+      leave();
+      if (message) say(message);
+    };
+    const apply = () => {
+      const link = { url: url.value.trim(), labels: labels?.clean() ?? {} };
+      const problems = linkProblems(field ? { [field]: link.url } : { additional: [link] });
+      show(problems);
+      if (problems.length) return dialog.querySelector<HTMLElement>('[aria-invalid]')?.focus();
+      if (!e) more.push(entry(link));
+      else if (e.url !== link.url || JSON.stringify(e.labels) !== JSON.stringify(link.labels) || e.problems.length) Object.assign(e, link, { problems: [] });
+      else return close('');
+      touched();
+      close('Applied. Not saved yet.');
+    };
+    const remove = () => {
+      if (field) Object.assign(e!, { url: '', problems: [] });
+      else more.splice(more.indexOf(e!), 1);
+      touched();
+      close('Link removed. Not saved yet.');
+    };
+    dialog.replaceChildren(h('form', { novalidate: true, submit: (event) => { event.preventDefault(); apply(); } },
+      h('h2', { id: 'link-title' }, field ? FIXED_NAMES[field] : e ? 'Edit link' : 'Add link'),
+      h('div', { class: 'field' }, h('label', { for: 'link-url' }, 'URL'), url, error),
+      labels?.list, labels?.panel,
+      labels && h('p', { class: 'hint', style: 'margin-top:.75rem' }, 'A link without a label in the app language is not displayed.'),
+      h('div', { class: 'actions' },
+        e?.url && h('button', { type: 'button', class: 'button button-danger link-remove', click: remove }, 'Remove link'),
+        h('button', { type: 'button', class: 'button', click: leave }, 'Cancel'),
+        h('button', { type: 'submit', class: 'button button-main' }, 'Apply'))));
+    dialog.oncancel = (event) => { event.preventDefault(); leave(); };
+    dialog.showModal();
+    if (e) show(e.problems);
+    (dialog.querySelector<HTMLElement>('[aria-invalid]') ?? url).focus();
+  };
+  draw();
   return {
-    box, amount, add,
-    languages: () => cards.map((c) => c.labels.language()),
-    /** Empty cards are dropped, so that the numbers in the answer of the server fit. */
-    read(): PartnerLink[] {
-      for (const c of [...cards]) {
-        if (c.url.value.trim() || c.labels.filled()) continue;
-        cards.splice(cards.indexOf(c), 1);
-        c.el.remove();
-      }
-      number();
-      return cards.map((c) => ({ url: c.url.value.trim(), labels: c.labels.clean() }));
-    },
+    fixedRows, moreRows, amount, add, dialog, draw,
+    read: () => ({ ...Object.fromEntries(fixed.map((e) => [e.field, e.url])), additional: more.map(({ url, labels }) => ({ url, labels })) }),
     fail(problems: PartnerProblem[]) {
-      cards.forEach((c, i) => {
-        const own = problems.filter((p) => p.index === i);
-        c.fail(own.find((p) => p.field === 'linkUrl')?.text ?? '');
-        c.labels.fail(own.filter((p) => p.field === 'linkLabel'));
-      });
+      for (const e of fixed) e.problems = problems.filter((p) => p.field === e.field);
+      more.forEach((e, i) => (e.problems = problems.filter((p) => p.index === i)));
+      draw();
     },
   };
 }
 
 /** Form */
 let unsaved = false;
-/** The languages that were open when the draft was saved, so that saving does not change the view. */
-let openTexts: { intro: Language; links: Language[] } | null = null;
+/** The language that was open when the draft was saved, so that saving does not change the view. */
+let openText: Language | null = null;
 async function editor(key: number | null) {
   let partner = key === null ? null : await api<PartnerRecord>(`partners/${key}`);
   const content: PartnerContent = partner ? structuredClone(partner.draft) : { name: '', language: 'en', logo: '', introductions: {}, board: null, publicPrint: true };
@@ -325,7 +334,7 @@ async function editor(key: number | null) {
       place.box.hidden = false;
       place.control()?.setAttribute('aria-invalid', 'true');
     }
-    const first = view.querySelector<HTMLElement>('[aria-invalid]');
+    const first = view.querySelector<HTMLElement>('[aria-invalid], .needs-correction');
     (first ?? alert).scrollIntoView({ block: 'center' });
     first?.focus();
   };
@@ -369,11 +378,11 @@ async function editor(key: number | null) {
   });
 
   const language = h('select', { id: 'language', 'aria-describedby': 'hint-language error-language' }, ...data.languages.map((l) => option(l.id, l.id === 'en' ? 'International: language of the device' : `Always ${l.name}`, l.id === content.language)));
-  const opened = openTexts;
-  openTexts = null;
+  const opened = openText;
+  openText = null;
   const done = h('span', { class: 'count', role: 'status' });
   const intro = translated({
-    id: 'intro', what: 'Language of the introduction text', field: h('textarea', { rows: 3 }), limit: PARTNER_LIMITS.introduction, texts: content.introductions, first: opened?.intro ?? content.language, hints: 'hint-intro',
+    id: 'intro', what: 'Language of the introduction text', field: h('textarea', { rows: 3 }), limit: PARTNER_LIMITS.introduction, texts: content.introductions, first: opened ?? content.language, hints: 'hint-intro',
     changed: () => {
       const now = `${data.languages.filter((l) => content.introductions[l.id]?.trim()).length} of ${data.languages.length} languages completed`;
       if (done.textContent !== now) done.textContent = now;
@@ -381,8 +390,8 @@ async function editor(key: number | null) {
   });
   intro.foot.append(done);
 
-  const pages = Object.fromEntries(FIXED_LINKS.map((field) => [field, h('input', { type: 'text', inputmode: 'url', id: field, value: content.links?.[field] ?? '', maxlength: PARTNER_LIMITS.url, placeholder: 'https://', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', 'aria-describedby': `hint-links error-${field}` })])) as Record<(typeof FIXED_LINKS)[number], HTMLInputElement>;
-  const links = linkList(content.links?.additional ?? [], (at) => opened?.links[at] ?? content.language, () => (unsaved = true));
+  const links = linkManager(content.links ?? {}, () => language.value as Language, () => (unsaved = true));
+  language.addEventListener('change', links.draw);
 
   const board = h('select', { id: 'board', 'aria-describedby': 'hint-board error-board' }, option('', 'None', !content.board), ...data.boards.map((b) => option(b.id, b.name, b.id === content.board)));
   const print = h('input', { type: 'checkbox', id: 'print', checked: content.publicPrint });
@@ -394,7 +403,7 @@ async function editor(key: number | null) {
       content: {
         ...content, name: name.value.trim(), language: language.value, board: board.value || null, publicPrint: print.checked,
         introductions: intro.clean(),
-        links: { ...Object.fromEntries(FIXED_LINKS.map((field) => [field, pages[field].value.trim()])), additional: links.read() },
+        links: links.read(),
       },
     };
     partner = partner ? await api<PartnerRecord>(`partners/${partner.key}`, 'PUT', { version: partner.version, ...sent }) : await api<PartnerRecord>('partners', 'POST', sent);
@@ -421,14 +430,10 @@ async function editor(key: number | null) {
           intro.list, intro.panel,
           h('div', { class: 'intro-key' }, h('p', {}, h('span', { class: 'dot', 'aria-hidden': 'true' }), 'Text available'), h('p', {}, 'If no text is available in the app language, the introduction is not displayed.')))),
       h('section', { class: 'card' }, h('h2', {}, 'Organisation links'),
-        h('p', { class: 'hint', id: 'hint-links', style: 'margin:0 0 1rem' }, 'Optional links to the organisation’s own website and legal information. These do not replace the legal information of Tap for Words.'),
-        ...([['website', 'Website'], ['legalNotice', 'Legal notice'], ['privacyPolicy', 'Privacy policy']] as const).map(([field, label]) =>
-          h('div', { class: 'field' }, h('label', { for: field }, label), pages[field], error(field, () => pages[field]))),
-        h('div', { class: 'link-part' },
-          h('div', { class: 'link-head' }, h('h3', {}, 'Additional links'), links.amount),
-          h('p', { class: 'hint' }, 'Displayed under “About the app”, in this order.'),
-          links.box, links.add, error('links', () => links.add),
-          h('p', { class: 'hint' }, 'A link without a label in the app language is not displayed.'))),
+        h('p', { class: 'hint', style: 'margin:0 0 1rem' }, 'Optional links to the organisation’s own website and services.'),
+        h('h3', {}, 'Standard links'), links.fixedRows,
+        h('div', { class: 'link-head' }, h('h3', {}, 'Additional links'), links.amount), links.moreRows,
+        links.add, error('links', () => links.add)),
       h('section', { class: 'card' }, h('h2', {}, 'Links and printouts'),
         h('div', { class: 'field' }, h('label', { for: 'language' }, 'Language of the app link'), language,
           h('p', { class: 'hint', id: 'hint-language' }, 'International works in every country: the link opens the app in the language of the device, otherwise in English. A fixed language suits regional partners.'), error('language', () => language)),
@@ -438,7 +443,7 @@ async function editor(key: number | null) {
     h('div', { class: 'actions actions-apart' },
       work('Save draft', {}, async () => {
         const saved = await save();
-        openTexts = { intro: intro.language(), links: links.languages() };
+        openText = intro.language();
         say('Draft saved.');
         if (key === null) location.replace(`#/${saved.key}`);
         else void render();
@@ -449,6 +454,7 @@ async function editor(key: number | null) {
         location.hash = `#/${saved.key}/preview`;
       }, failed),
     ),
+    links.dialog,
   ];
 }
 
