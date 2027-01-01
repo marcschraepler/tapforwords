@@ -4,6 +4,13 @@ Web app only (Marc's decision of 01.01.2027, package P1). An association or inst
 
 Status: accepted by Marc on 01.01.2027 (code of commit `308d2b2`; reduced notices of commit `e18b090`, no further design changes needed), not yet released. Two invented organisations exist for the preview and the tests. No real partner is entered, so tapforwords.app has no trace of partners.
 
+**Design acceptance (Marc, 01.01.2027).** The public co-branding is accepted and stays as it is; changes need Marc's approval. Checked on the preview build of `e18b090`, in the in-app browser of the ChatGPT app for Mac:
+
+- Passed: computer, tablet and phone down to 320 px; the German and the French profile; the reduced notice and the independence note; removing the notice, changing partner and language; the hospital board; the A4 output as a digital file, with the QR code decoded.
+- Not checked by hand in this acceptance: the native apps, that personal data of users is kept, and printing on paper.
+
+The internal administration of partners is a separate work package with its own handover. Nothing of it is built.
+
 ## What a partner can have
 
 | Place | Content |
