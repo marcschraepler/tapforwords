@@ -68,3 +68,19 @@ for (const w of [320, 344, 360, 375, 390])
       expect(wider, path).toBe(normal);
     }
   });
+
+// The same as in read/dock.e2e.ts, but with a classic scrollbar, which takes 15 px from the bar.
+for (const w of [320, 344, 360, 375, 390])
+  test(`${w} px wide: the bar at the bottom has as many rows before as after the font has loaded`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: 568 });
+    for (const path of LANGUAGES) {
+      await page.goto(path);
+      const heights: number[] = [];
+      for (const font of ["'Inter Fallback'", "Inter, 'Inter Fallback'"]) {
+        await page.addStyleTag({ content: `body, body * { font-family: ${font}, sans-serif !important; }` });
+        await page.evaluate(() => document.fonts.ready);
+        heights.push(await page.locator('.app-actions').evaluate((bar) => Math.round(bar.getBoundingClientRect().height)));
+      }
+      expect(heights[0], path).toBe(heights[1]);
+    }
+  });

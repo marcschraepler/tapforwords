@@ -35,3 +35,5 @@
    the bar and not on the screen, because a classic scrollbar takes 15 px of it. */
 @container (max-width: 21.5rem) { .app-action-pair:is(:lang(de), :lang(ru)) { flex-basis: 100%; } }
 @container (max-width: 24.2rem) { .app-action-pair:lang(uk) { flex-basis: 100%; } }
+/* A window of 320 px less a classic scrollbar: the Dutch row fits with the fallback font only. Phones keep one row. */
+@container (max-width: 19rem) { .app-action-pair:lang(nl) { flex-basis: 100%; } }
