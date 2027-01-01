@@ -1,5 +1,7 @@
 # AI services: one configuration, local first
 
+Proposal for an explanation inside the web app (P2), with costs and limits of 2027-01-01: [ai-simplification-decision.md](ai-simplification-decision.md).
+
 Status 31.12.2026. Tap for Words stays free, without advertising and without an account. Its value is the guidance for
 people with aphasia, not a language model of its own. So the app uses what phones, browsers and AI services already
 offer, and it must be able to change the service without changing the product.
