@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.27.1] - 2027-01-01
+
 - **Fixed:** On a large screen, an organisation with a long name has the name on a line of its own, with a larger logo beside it. In the dark appearance, logos of organisations stand on white, so that dark lettering can be seen.
 
 ## [1.27.0] - 2027-01-01
@@ -599,7 +601,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.27.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.27.1...HEAD
+[1.27.1]: https://github.com/marcschraepler/tapforwords/compare/v1.27.0...v1.27.1
 [1.27.0]: https://github.com/marcschraepler/tapforwords/compare/v1.26.0...v1.27.0
 [1.26.0]: https://github.com/marcschraepler/tapforwords/compare/v1.25.0...v1.26.0
 [1.25.0]: https://github.com/marcschraepler/tapforwords/compare/v1.24.1...v1.25.0
