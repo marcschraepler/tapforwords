@@ -4,8 +4,6 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
-## [1.27.2] - 2027-01-01
-
 - **Improved:** If an organisation passed on Tap for Words to you, the website around the app is shorter: “About the app” shows what users and families need, and the links for professionals are left out. The app itself stays the same, and the page for professionals still opens at its address.
 
 ## [1.27.1] - 2027-01-01
@@ -605,8 +603,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.27.2...HEAD
-[1.27.2]: https://github.com/marcschraepler/tapforwords/compare/v1.27.1...v1.27.2
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.27.1...HEAD
 [1.27.1]: https://github.com/marcschraepler/tapforwords/compare/v1.27.0...v1.27.1
 [1.27.0]: https://github.com/marcschraepler/tapforwords/compare/v1.26.0...v1.27.0
 [1.26.0]: https://github.com/marcschraepler/tapforwords/compare/v1.25.0...v1.26.0
