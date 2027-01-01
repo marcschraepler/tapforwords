@@ -301,6 +301,8 @@ test('every language shows each state completely, also on a small phone with lar
     await expect(title(page)).toHaveText(t.available);
     await expect(now(page)).toHaveText(t.now);
     await fits('available');
+    // “Version details” may now lie where “check” was: a tap there within a second counts as a trembling double tap (stray-tap.ts).
+    await page.waitForTimeout(1000);
     await page.locator('[data-app-open="version"]').click();
     await expect(page.locator('dialog[data-app-name="version"]')).toBeVisible();
     await fits('details');
