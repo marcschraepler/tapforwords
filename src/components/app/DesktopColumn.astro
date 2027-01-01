@@ -6,12 +6,14 @@
 import { NAV_ICONS, TERMS } from '../../lib/terms';
 import { Icon } from 'astro-icon/components';
 import QRCode from 'qrcode';
+import PartnerNotice from './PartnerNotice.astro';
 import { appContent, type Language } from '../../lib/app';
 import { backgroundTexts } from '../../lib/about';
 import { boardPdfPath, boardPhrases, boardsPath, type BoardId } from '../../lib/board-templates';
 import { CARD_TEXTS } from '../../lib/card-texts';
 import { BOARD_TEXTS, fillBoardText } from '../../lib/board-texts';
 import { PUBLIC_TEXTS } from '../../lib/public-texts';
+import { PARTNERS } from '../../lib/partners';
 import { READING } from '../../lib/reading-flag';
 import { readingTexts } from '../../lib/reading-texts';
 
@@ -61,6 +63,7 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
 ---
 
 <aside class="app-column" data-pagefind-ignore>
+  {PARTNERS.map((partner) => <PartnerNotice language={language} partner={partner} place="column" board={Boolean(board)} />)}
   {board && sample ? (
     <>
       <h2 class="app-column-title">{boardTexts.names[board].place}</h2>
@@ -92,7 +95,7 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
   )}
 
   <section class="app-column-qr" aria-labelledby="app-column-qr-title">
-    <span class="app-column-code" role="img" aria-label={`QR: ${address}`} set:html={qrSvg} />
+    <span class="app-column-code" role="img" aria-label={`QR: ${address}`} data-app-qr={PARTNERS.length ? qrTarget : undefined} data-app-qr-margin={PARTNERS.length ? 2 : undefined} set:html={qrSvg} />
     <div class="app-column-qr-info">
       <h3 id="app-column-qr-title" class="app-column-qr-title">{board ? boardTexts.openOnPhone : notice === 'karte' ? c.qrTitle : (home?.qr ?? d.qr)}</h3>
       <p class="app-column-qr-hint">{board ? boardTexts.scan : notice === 'karte' ? c.qrHint : (home?.scan ?? t.scan)}</p>

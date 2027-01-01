@@ -2,13 +2,16 @@
 /**
  * A ready-made board on one A4 page. It is part of the digital board, invisible on the screen: printing that page and
  * producing the PDF (scripts/generate-board-pdfs.mjs) give the same sheet, always with all nine sentences.
- * Reads nothing from the device, so nothing personal can get onto it.
+ * Reads nothing from the device, so nothing personal can get onto it. Opened through a partner's link, the foot of the printed
+ * page also names the partner; the PDF files are made without one.
  */
 import QRCode from 'qrcode';
+import PartnerNotice from './PartnerNotice.astro';
 import { Icon } from 'astro-icon/components';
 import { appContent, type Language } from '../../lib/app';
 import { boardAddress, boardPhrases, boardUrl, type BoardId } from '../../lib/board-templates';
 import { BOARD_TEXTS } from '../../lib/board-texts';
+import { PARTNERS } from '../../lib/partners';
 import { tileImage } from '../../lib/images';
 
 interface Props { language: Language; board: BoardId }
@@ -41,7 +44,8 @@ const qr = await QRCode.toString(boardUrl(language, board), { type: 'svg', margi
       <p>{t.openOnPhone}</p>
       <p class="board-sheet-address">{boardAddress(language, board)}</p>
     </div>
-    <span class="board-sheet-qr" role="img" aria-label={`QR: ${boardAddress(language, board)}`} set:html={qr} />
+    {PARTNERS.filter((p) => p.publicPrint).map((partner) => <PartnerNotice language={language} partner={partner} place="sheet" />)}
+    <span class="board-sheet-qr" role="img" aria-label={`QR: ${boardAddress(language, board)}`} data-app-qr={PARTNERS.length ? boardUrl(language, board) : undefined} data-app-qr-margin={PARTNERS.length ? 4 : undefined} set:html={qr} />
   </div>
 </section>
 

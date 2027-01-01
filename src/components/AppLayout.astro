@@ -8,6 +8,7 @@ import { Icon } from 'astro-icon/components';
 import QRCode from 'qrcode';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DesktopColumn from './app/DesktopColumn.astro';
+import PartnerContext from './app/PartnerContext.astro';
 import AppHeader from './app/AppHeader.astro';
 import AppFooter from './app/AppFooter.astro';
 import { languageAlternates, LANGUAGES, APP_BASES } from '../lib/bases';
@@ -16,6 +17,7 @@ import { hreflangPair, pagePath, appContent, cardPreviewImage, previewImage, typ
 import { BOARD_IDS, boardPath, cardAddress, myTopicPath, SITE_ORIGIN, type BoardId } from '../lib/board-templates';
 import { CARD_TEXTS } from '../lib/card-texts';
 import { NATIVE } from '../lib/native';
+import { PARTNERS } from '../lib/partners';
 import { audioDirectory } from '../lib/voice-data';
 import { FIRST_USE_ACTIVE, FIRST_USE_KNOWN } from '../lib/first-use';
 import { NEW_DEVICE_SCRIPT } from '../lib/new-device';
@@ -274,6 +276,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
   {!NATIVE && <DesktopColumn language={language} qrPath={own ? undefined : personal ? f.basis : pathOf ? pathOf(language) : page === 'karte' ? f.pfade.karte : f.basis} board={board} hinweis={own ? 'fest' : page === 'tafel' || page === 'schreiben' || page === 'zeichnen' || page === 'karte' ? page : 'keiner'} />}
   </div>
   {!own && <AppFooter language={language} onlyDesktop />}
+  {!own && PARTNERS.length > 0 && <PartnerContext />}
   </div>
 </BaseLayout>
 

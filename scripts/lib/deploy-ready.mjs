@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
@@ -34,4 +34,19 @@ export function missingInBuild(dist, voices) {
  */
 export function readingInBuild(dist) {
   return ['read/index.html', 'read-models'].filter((name) => existsSync(join(dist, name))).map((name) => `the build contains “Read” (${name})`);
+}
+
+/**
+ * Partner profiles in a build: every one of them in a build for the stores, which has none, and only the invented ones
+ * (`demo-`) in a build for tapforwords.app (docs/partners/profiles.md).
+ * @param {string} dist folder of the build
+ * @param {{ any?: boolean }} [which] `any`: real partners count too
+ * @returns {string[]}
+ */
+export function partnersInBuild(dist, { any = false } = {}) {
+  const trace = any ? /data-app-partner|tfw-partner|demo-bruecke|demo-paroles|sprechhilfe-bilder\/partner/ : /demo-bruecke|demo-paroles/;
+  return readdirSync(dist, { recursive: true })
+    .map((name) => String(name).replaceAll('\\', '/'))
+    .filter((name) => trace.test(name) || (/\.(html|js|css|json|xml|webmanifest)$/.test(name) && trace.test(readFileSync(join(dist, name), 'utf8'))))
+    .map((name) => `the build contains a partner profile (${name})`);
 }

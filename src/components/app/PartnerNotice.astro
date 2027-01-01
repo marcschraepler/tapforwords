@@ -1,0 +1,75 @@
+---
+/**
+ * Who passed on the app. Hidden until the page knows the partner of this visit (PartnerContext.astro).
+ * `column` beside the phone frame, `about` with everything else about the partner and the way to remove it, `sheet` on a printed board.
+ */
+import { Icon } from 'astro-icon/components';
+import Route from './Route.astro';
+import { appContent, type Language } from '../../lib/app';
+import { boardPath, boardSymbol, topicName } from '../../lib/board-templates';
+import { PARTNER_TEXTS } from '../../lib/partner-texts';
+import { logoPath, type PartnerProfile } from '../../lib/partners';
+import { TERMS } from '../../lib/terms';
+import { TOPIC_TEXTS } from '../../lib/topic-texts';
+
+interface Props { language: Language; partner: PartnerProfile; place: 'column' | 'about' | 'sheet'; board?: boolean }
+const { language, partner, place, board = false } = Astro.props;
+const f = appContent(language);
+const t = PARTNER_TEXTS[language];
+const own = partner.texts[language];
+const about = `partner-${partner.id}`;
+const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: f.frame.newWindow } as const;
+const links = [...(partner.website ? [{ label: partner.name, url: partner.website }] : []), ...(own?.resources ?? [])];
+const Name = place === 'about' ? 'h2' : 'p';
+const print = place === 'column' && board && partner.publicPrint;
+---
+
+{place === 'about' ? (
+  <section id={about} class="app-partner-about" data-app-partner={partner.id} aria-labelledby={`${about}-name`} hidden>
+    <Fragment>
+      <div class="app-partner">
+        <img class="app-partner-logo" data-src={logoPath(partner)} alt="" width="56" height="56" />
+        <div class="app-partner-words">
+          <p class="app-partner-by">{t.by}</p>
+          <Name id={`${about}-name`} class="app-partner-name">{partner.name}</Name>
+          {partner.status === 'demo' && <p class="app-partner-demo">{t.demo}</p>}
+        </div>
+      </div>
+      {own?.introduction && <p>{own.introduction}</p>}
+      {links.length > 0 && (
+        <div data-app-settings>
+          <ul class="app-paths app-list-group" role="list">{links.map(({ label, url }) => <li><Route href={url} label={label} {...extern} /></li>)}</ul>
+        </div>
+      )}
+      {(partner.boards.length > 0 || partner.template) && (
+        <>
+          <h3>{t.suggestions}</h3>
+          <div data-app-settings>
+            <ul class="app-paths app-list-group app-with-symbol" role="list">
+              {partner.boards.map((id) => <li><Route href={boardPath(language, id)} label={topicName(language, id)} symbol={boardSymbol(language, id)} /></li>)}
+              {partner.template && <li><Route href={f.pfade.themen} label={TERMS[language].myTopics} note={`${TOPIC_TEXTS[language].sets}: ${TOPIC_TEXTS[language].presets[partner.template].name}`} symbol="ph:list-bullets-bold" /></li>}
+            </ul>
+          </div>
+        </>
+      )}
+      <p class="app-article-quiet">{t.independent}</p>
+      <button type="button" class="app-button" data-app-partner-remove>{t.remove}</button>
+    </Fragment>
+  </section>
+) : (
+  <div class="app-partner" data-app-partner={partner.id} hidden>
+    <img class="app-partner-logo" data-src={logoPath(partner)} alt="" width="56" height="56" />
+    <div class="app-partner-words">
+      <p class="app-partner-by">{t.by}</p>
+      <Name class="app-partner-name">{partner.name}</Name>
+      {partner.status === 'demo' && <p class="app-partner-demo">{t.demo}</p>}
+      {place === 'column' && <p><a class="app-site-link" href={`${f.pfade.info}#${about}`}>{t.more}<span class="app-full"> ({partner.name})</span></a></p>}
+      {print && (
+        <button type="button" class="app-partner-print" data-app-partner-print>
+          <Icon name="ph:printer-bold" aria-hidden="true" />
+          <span>{t.print}</span>
+        </button>
+      )}
+    </div>
+  </div>
+)}

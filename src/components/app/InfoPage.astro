@@ -2,6 +2,7 @@
 /** “Über die App”: purpose, product, approach and access in one sentence each, the entries in two groups (project, then technical and legal) and the version with the app update. */
 import { Icon } from 'astro-icon/components';
 import ArticlePage from './ArticlePage.astro';
+import PartnerNotice from './PartnerNotice.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { aboutAppTexts } from '../../lib/about';
@@ -11,6 +12,8 @@ import { legalPaths } from '../../lib/legal';
 import { APP_VERSION, versionsText } from '../../lib/version';
 import { UPDATE_TEXTS } from '../../lib/update-texts';
 import { NATIVE } from '../../lib/native';
+import { PARTNERS } from '../../lib/partners';
+import { PARTNER_TEXTS } from '../../lib/partner-texts';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
@@ -125,6 +128,8 @@ const extern = NATIVE ? ({ target: '_blank', rel: 'noopener', extern: true, exte
       </dialog>
     </div>
   )}
+  {PARTNERS.map((partner) => <PartnerNotice language={language} partner={partner} place="about" />)}
+  {PARTNERS.length > 0 && <p class="app-partner-status" role="status" tabindex="-1" data-app-partner-status data-removed={PARTNER_TEXTS[language].removed}></p>}
   <p class="app-info-footer app-info-maker">{STORY_TEXTS[language].developedBy}{MAKER}<br /><span lang="en">{MAKER_ROLE}</span></p>
 </ArticlePage>
 

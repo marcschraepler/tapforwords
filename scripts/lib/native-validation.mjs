@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { isWebsite } from '../../native/web/pages.ts';
 import { BOARD_IDS } from '../../src/lib/board-ids.ts';
-import { readingInBuild } from './deploy-ready.mjs';
+import { partnersInBuild, readingInBuild } from './deploy-ready.mjs';
 import { POLICY } from './native.mjs';
 
 const LANGUAGES = ['', 'de/', 'fr/', 'it/', 'sv/', 'es/', 'pt/', 'nl/', 'pl/', 'tr/', 'uk/', 'ru/', 'zh/'];
@@ -16,7 +16,7 @@ const HEAD = `<head>${POLICY}${BRIDGE}`;
 const HIDDEN = /data-app-word-internal=|data-app-update(?:-note)?(?=[ >=])|\/api\/wort/;
 
 export function checkNative(folder) {
-  const probleme = readingInBuild(folder);
+  const probleme = [...readingInBuild(folder), ...partnersInBuild(folder, { any: true })];
   let size = 0;
   let backPages = 0;
   const files = readdirSync(folder, { withFileTypes: true, recursive: true })

@@ -39,6 +39,7 @@ import { cardOutput, cardEdit, cardPrint, adoptOldCard, forgetCardLanguage } fro
 import { cardView } from './card-view';
 import { cardSave } from './card-save';
 import { stayInOneBuild } from './same-build';
+import { partnerContext } from './partner';
 import type { Language } from '../bases';
 
 /**
@@ -124,6 +125,8 @@ function pageBehind(last: string | null): string | null {
 // Once per session and not per page: the first tap and its unwanted second one often lie on two different pages.
 discardStrayTaps();
 stayInOneBuild();
+// Written out like the condition for “Read” below, so that the bundler leaves the script out of the apps.
+if (import.meta.env.PUBLIC_TFW_NATIVE !== '1' && typeof document !== 'undefined') partnerContext();
 
 onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   showFirstUse(root, signal);

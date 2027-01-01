@@ -132,8 +132,8 @@ Marc's decisions of 01.01.2027. One codebase. The store apps stay stable and per
 
 | Package | Content | Where | Status |
 |---|---|---|---|
-| P0 | Developer line, invitation to institutions, contact, recommending | Web and stores | Built, waiting for Marc's acceptance |
-| P1 | Partner Profiles, co-branding, distribution materials | Web only | Not started; needs approval |
+| P0 | Developer line, invitation to institutions, contact, recommending | Web and stores | Accepted by Marc on 01.01.2027, not yet released |
+| P1 | Partner Profiles, co-branding, distribution materials ([partners/profiles.md](partners/profiles.md)) | Web only | Built with two invented partners, waiting for Marc's acceptance |
 | P2 | “Read” with AI simplification (Cloudflare Workers AI) | Web only | Not started; needs approval, and data protection, quality and a binding cost limit first |
 
 ## Store readiness

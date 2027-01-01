@@ -4,7 +4,7 @@
  *
  * CI spreads the same gates over several machines:
  *   --no-browser   everything except the browser tests
- *   --shard=1/8    only this part of the browser tests (web and native), with the builds they need; the PDF files are
+ *   --shard=1/8    only this part of the browser tests (web, native and partners), with the builds they need; the PDF files are
  *                  produced and checked once, with --no-browser
  */
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -24,12 +24,12 @@ if (unknown.length || (shard && noBrowser) || (shard && !(part >= 1 && part <= p
 }
 
 const npm = (gate) => ['npm', 'run', gate];
-const BASE = [npm('check'), npm('lint'), npm('build'), npm('native:web'), npm('test')];
-const PROJECTS = ['--project=web', '--project=native'];
+const BASE = [npm('check'), npm('lint'), npm('build'), npm('build:preview'), npm('native:web'), npm('test')];
+const PROJECTS = ['--project=web', '--project=native', '--project=partners'];
 const testList = shard && join(mkdtempSync(join(tmpdir(), 'tests-')), 'group.txt');
 const gates = shard
-  ? [npm('build:web'), npm('native:web'), ['npx', 'playwright', 'test', ...PROJECTS, `--test-list=${testList}`]]
-  : noBrowser ? BASE : [...BASE, npm('test:e2e'), npm('test:e2e:native')];
+  ? [npm('build:web'), npm('build:preview'), npm('native:web'), ['npx', 'playwright', 'test', ...PROJECTS, `--test-list=${testList}`]]
+  : noBrowser ? BASE : [...BASE, npm('test:e2e'), npm('test:e2e:native'), npm('test:e2e:partners')];
 
 function writeTestList() {
   const list = (...more) => listedTests(execFileSync('npx', ['playwright', 'test', ...PROJECTS, '--list', ...more], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));

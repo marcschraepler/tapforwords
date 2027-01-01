@@ -4,6 +4,7 @@ import { WORD_PROVIDER, WORD_SEARCH_INTERN } from '../../../lib/word-provider';
 import { fillProvider } from '../../../lib/find-word';
 import { appContent } from '../../../lib/app';
 import LegalLayout from './LegalLayout.astro';
+import { PARTNERS } from '../../../lib/partners';
 import { READING } from '../../../lib/reading-flag';
 import { aiFor } from '../../../lib/ai';
 import { LEGAL_PROVIDER, LEGAL_COUNTRY } from '../../../lib/legal';
@@ -74,6 +75,7 @@ const links = { feedback: appContent(Astro.props.language).pfade.rueckmeldung };
     <p>
       If you choose a language, a cookie (<code>sh_lang</code>) remembers this choice for one year. It is sent to our server at Cloudflare when you open the website and is only used to show your language. A text you have started and the page you opened last are only kept until you close the app. “Delete my data” removes your phrases, photos, voice recordings, drawing and aphasia card; settings such as voice and speed remain.
     </p>
+    {PARTNERS.length > 0 && <p>If you open Tap for Words through the link of an organisation, your browser remembers its short name (<code>tfw-partner</code>) so that the app can show name and logo. This gives the organisation no data about you, and the short name is not passed to the usage statistics. You can remove the notice under “About the app”.</p>}
     <p>
       <strong>Note for iOS/Safari:</strong> According to the browser’s documentation, Safari may delete local website data after seven days of browser use in which you did not tap anything in the app. Apps on the home screen are exempt from this rule and keep their own separate data. Data can also be lost for other reasons, for example when storage runs low. You can back up and restore your data locally in the app settings.
     </p>

@@ -1,0 +1,36 @@
+---
+/** Finds the partner of this visit and shows its notices before the first paint. Styles and script are only in builds that have partners. */
+import { partnerScript } from '../../lib/partner-context';
+import { PARTNERS } from '../../lib/partners';
+const ids = PARTNERS.map((p) => p.id);
+---
+
+<style is:inline>
+  .app-partner[hidden], .app-partner-about[hidden] { display: none; }
+  .app-partner { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem 0.875rem; }
+  .app-partner p { margin: 0; }
+  .app-partner-logo { flex: none; width: 3.5rem; height: 3.5rem; object-fit: contain; }
+  .app-partner-words { flex: 1 1 min-content; overflow-wrap: break-word; }
+  .app-partner-by, .app-partner-demo { font-size: 1rem; line-height: 1.35; color: var(--tfw-muted, #52606d); }
+  .app-partner-name { margin: 0; font-size: 1.1875rem; font-weight: 700; line-height: 1.3; }
+  .app-partner-demo { font-weight: 600; }
+  .app-column .app-partner { margin-bottom: 1rem; }
+  .app-column .app-partner-words { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75rem; }
+  .app-column .app-partner-words > :is(.app-partner-by, .app-partner-name) { flex-basis: 100%; }
+  .app-partner-print { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 44px; margin-top: 0.5rem; padding: 0.25rem 1rem; border: 1px solid #cbd2d9; border-radius: 0.375rem; background: #fff; color: var(--color-brand-blue-dark, #004a94); font: inherit; font-weight: 600; cursor: pointer; }
+  .app-partner-print:hover { background: #eef4fb; border-color: currentcolor; }
+  .app-partner-print:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; }
+  .app-partner-print svg { flex: none; width: 1.25rem; height: 1.25rem; }
+  .app-partner-about { margin-top: 1.75rem; scroll-margin-top: calc(var(--kopf-hoehe, 0px) + 1rem); }
+  .app-partner-about > p { margin: 1rem 0 0; }
+  .app-partner-about .app-partner-name { margin: 0; }
+  .app-partner-about h3 { margin: 1.25rem 0 0.5rem; font-size: 1.0625rem; }
+  .app-partner-about .app-button { width: 100%; min-height: 3.5rem; margin-top: 1.25rem; }
+  .app-partner-status { margin: 1rem 0 0; text-align: center; }
+  .app-partner-status:empty { margin: 0; }
+  .board-sheet .app-partner { flex: 0 1 75mm; flex-wrap: nowrap; align-items: center; gap: 3mm; }
+  .board-sheet .app-partner-logo { width: 16mm; height: 16mm; }
+  .board-sheet .app-partner :is(.app-partner-by, .app-partner-demo) { font-size: 10pt; color: #0f1419; }
+  .board-sheet .app-partner-name { font-size: 12pt; }
+</style>
+<script is:inline data-app-partners={ids.join(' ')} set:html={partnerScript(ids)} />

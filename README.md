@@ -57,7 +57,7 @@ npm run deploy
 
 ### Preview on the phone
 
-`npm run preview:upload` builds the current state, committed or not, and uploads it to <https://vorschau.tapforwords.pages.dev>. It needs no version, release or CI run, and it cannot overwrite production: the branch name is fixed in the script. The preview has its own storage, so tiles and photos from the live app do not appear there; the contact form does not send, and the statistics do not count it. Anyone who knows the address can open it.
+`npm run preview:upload` builds the current state, committed or not, and uploads it to <https://vorschau.tapforwords.pages.dev>. It needs no version, release or CI run, and it cannot overwrite production: the branch name is fixed in the script. The preview has its own storage, so tiles and photos from the live app do not appear there; the contact form does not send, and the statistics do not count it. It is built into `dist-preview` and also has two invented partners (`?partner=demo-bruecke`, `?partner=demo-paroles`; [docs/partners/profiles.md](docs/partners/profiles.md)). Anyone who knows the address can open it.
 
 “Read” (photograph a text and have it read aloud) is part of the web build and not of the apps for the stores; the build fetches its recognition models once. See [docs/reading.md](docs/reading.md).
 
