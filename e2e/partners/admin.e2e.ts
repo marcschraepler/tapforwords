@@ -23,6 +23,14 @@ const frame = (page: Page) => page.frameLocator('iframe');
 
 const tab = (page: Page | Locator, language: string) => page.getByRole('tab', { name: language });
 
+/** The preview stands in a tab of its own beside the editor. */
+async function openPreview(page: Page) {
+  const [shown] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('button', { name: 'Open preview' }).click()]);
+  await expect(shown.getByRole('heading', { name: /^Preview: / })).toBeVisible();
+  return shown;
+}
+const state = (page: Page) => page.locator('.bar .status');
+
 async function signIn(page: Page) {
   await page.goto('/__access');
   await expect(page.getByRole('heading', { name: 'Manage partners' })).toBeVisible();
@@ -37,10 +45,13 @@ async function fill(page: Page, name: string) {
 async function publish(page: Page, name: string) {
   await signIn(page);
   await fill(page, name);
-  await page.getByRole('button', { name: 'Open preview' }).click();
-  await page.getByLabel(/agreed in writing/).check();
-  await page.getByRole('button', { name: 'Publish' }).click();
-  await expect(page.getByRole('heading', { name })).toBeVisible();
+  const shown = await openPreview(page);
+  await shown.getByLabel(/agreed in writing/).check();
+  await shown.getByRole('button', { name: 'Publish' }).click();
+  await expect(shown.locator('.share-code svg')).toBeVisible();
+  const address = shown.url();
+  await shown.close();
+  await page.goto(address);
   await expect(page.locator('.share-code svg')).toBeVisible();
 }
 
@@ -57,7 +68,7 @@ test('from the first draft to the end, without a build', async ({ page, browser,
   await page.getByLabel('Français', { exact: true }).fill('Des aides pour parler.');
   await page.getByLabel('Communication board in the sharing kit').selectOption('hospital');
   await page.getByRole('button', { name: 'Save draft' }).click();
-  await expect(page.getByText('Draft saved.')).toBeVisible();
+  await expect(state(page)).toHaveText('Draft saved');
   await expect(page).toHaveURL(/#\/\d+$/);
 
   // Nobody sees a draft, neither through the interface nor through the link.
@@ -67,31 +78,31 @@ test('from the first draft to the end, without a build', async ({ page, browser,
   await expect(visitor.locator('.app-column')).toBeVisible();
   await expect(notice(visitor)).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Open preview' }).click();
-  await expect(frame(page).locator('.app-column .app-partner')).toContainText(name);
-  await page.getByRole('button', { name: 'Mobile' }).click();
-  await expect(frame(page).locator('.app-partner-about')).toContainText('Help with conversations.');
-  await page.getByLabel('Language').selectOption('de');
-  await expect(frame(page).locator('.app-partner-about')).toContainText('Hilfen für Gespräche.');
-  await page.getByLabel('Language').selectOption('fr');
-  await expect(frame(page).locator('.app-partner-about')).toContainText('Des aides pour parler.');
-  await page.getByLabel('Language').selectOption('it');
-  await expect(frame(page).locator('.app-partner-about')).toContainText(PARTNER_TEXTS.it.independent);
-  await page.getByLabel('Language').selectOption('de');
-  await page.getByRole('button', { name: 'Print' }).click();
-  await expect(frame(page).locator('.board-sheet .app-partner')).toContainText(name);
-  await expect(frame(page).locator('.app-column')).toBeHidden();
-  await page.getByRole('button', { name: 'Publish' }).click();
-  await expect(page.getByRole('alert')).toContainText('written consent');
+  const shown = await openPreview(page);
+  await expect(frame(shown).locator('.app-column .app-partner')).toContainText(name);
+  await shown.getByRole('button', { name: 'Mobile' }).click();
+  await expect(frame(shown).locator('.app-partner-about')).toContainText('Help with conversations.');
+  await shown.getByLabel('Language').selectOption('de');
+  await expect(frame(shown).locator('.app-partner-about')).toContainText('Hilfen für Gespräche.');
+  await shown.getByLabel('Language').selectOption('fr');
+  await expect(frame(shown).locator('.app-partner-about')).toContainText('Des aides pour parler.');
+  await shown.getByLabel('Language').selectOption('it');
+  await expect(frame(shown).locator('.app-partner-about')).toContainText(PARTNER_TEXTS.it.independent);
+  await shown.getByLabel('Language').selectOption('de');
+  await shown.getByRole('button', { name: 'Print' }).click();
+  await expect(frame(shown).locator('.board-sheet .app-partner')).toContainText(name);
+  await expect(frame(shown).locator('.app-column')).toBeHidden();
+  await shown.getByRole('button', { name: 'Publish' }).click();
+  await expect(shown.getByRole('alert')).toContainText('written consent');
   expect((await request.get(`/api/partner/${id}`)).status()).toBe(404);
-  await page.getByLabel(/agreed in writing/).check();
-  await page.getByRole('button', { name: 'Publish' }).click();
+  await shown.getByLabel(/agreed in writing/).check();
+  await shown.getByRole('button', { name: 'Publish' }).click();
 
   // One link for every country: it leads on to the language of the device and takes the partner along.
   const campaign = (medium: string) => `&utm_source=partner&utm_medium=${medium}&utm_campaign=distribution`;
   const worldwide = `${baseURL}/?partner=${id}${campaign('referral')}`;
-  await expect(page.locator('#share-address')).toHaveText(worldwide);
-  await expect(page.locator('.share-code svg')).toHaveAttribute('aria-label', `Preview QR code: ${worldwide}`);
+  await expect(shown.locator('#share-address')).toHaveText(worldwide);
+  await expect(shown.locator('.share-code svg')).toHaveAttribute('aria-label', `Preview QR code: ${worldwide}`);
   for (const [locale, path, text] of [['de-AT', '/de/', 'Hilfen für Gespräche.'], ['es-MX', '/es/', ''], ['ja-JP', '/', 'Help with conversations.'], ['en-US', '/', 'Help with conversations.']] as const) {
     const abroad = await browser.newPage({ baseURL, locale, viewport: { width: 1280, height: 900 } });
     await abroad.goto(worldwide);
@@ -104,10 +115,10 @@ test('from the first draft to the end, without a build', async ({ page, browser,
   }
 
   const link = `${baseURL}/de/?partner=${id}${campaign('email')}`;
-  await page.getByLabel('Language').selectOption('de');
-  await page.getByLabel('Distribution channel').selectOption('newsletter');
-  await expect(page.locator('#share-address')).toHaveText(link);
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download preview QR code' }).click()]);
+  await shown.getByLabel('Language').selectOption('de');
+  await shown.getByLabel('Distribution channel').selectOption('newsletter');
+  await expect(shown.locator('#share-address')).toHaveText(link);
+  const [download] = await Promise.all([shown.waitForEvent('download'), shown.getByRole('link', { name: 'Download preview QR code' }).click()]);
   const { data, info } = await sharp(await download.path()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   expect(info.width).toBeGreaterThanOrEqual(1000);
   expect(jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data).toBe(link);
@@ -128,24 +139,27 @@ test('from the first draft to the end, without a build', async ({ page, browser,
   await expect(notice(visitor).first()).toContainText('Hilfen für Gespräche.');
   await request.post('/__stoerung', { data: {} });
 
-  // A change stays a draft until it is published.
-  await page.getByRole('link', { name: 'Edit' }).click();
+  // A change stays a draft until it is published. The editor is still open and knows of the publication.
+  await expect(state(page)).toHaveText('Active');
   await expect(page.getByLabel('Partner ID')).toHaveAttribute('readonly');
   await page.getByLabel('Organisation name').fill(`${name} neu`);
+  await expect(state(page)).toHaveText('Active, unsaved changes');
   await page.getByRole('button', { name: 'Open preview' }).click();
-  await expect(frame(page).locator('.app-column .app-partner')).toContainText(`${name} neu`);
+  await expect(state(page)).toHaveText('Active, unpublished changes');
+  await expect(frame(shown).locator('.app-column .app-partner')).toContainText(`${name} neu`);
+  expect(page.context().pages()).toHaveLength(2);
   expect((await (await request.get(`/api/partner/${id}`)).json()).name).toBe(name);
-  await page.getByRole('button', { name: 'Publish changes' }).click();
-  await expect(page.getByRole('heading', { name: `${name} neu` })).toBeVisible();
+  await shown.getByRole('button', { name: 'Publish changes' }).click();
+  await expect(shown.getByRole('heading', { name: `${name} neu` })).toBeVisible();
   await visitor.goto(link);
   await expect(notice(visitor)).toContainText(`${name} neu`);
 
-  await page.getByRole('button', { name: 'Deactivate partner' }).click();
-  await page.getByRole('button', { name: 'Cancel' }).click();
+  await shown.getByRole('button', { name: 'Deactivate partner' }).click();
+  await shown.getByRole('button', { name: 'Cancel' }).click();
   expect((await request.get(`/api/partner/${id}`)).status()).toBe(200);
-  await page.getByRole('button', { name: 'Deactivate partner' }).click();
-  await page.getByRole('button', { name: 'Deactivate', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Manage partners' })).toBeVisible();
+  await shown.getByRole('button', { name: 'Deactivate partner' }).click();
+  await shown.getByRole('button', { name: 'Deactivate', exact: true }).click();
+  await expect(shown.getByRole('heading', { name: 'Manage partners' })).toBeVisible();
   await visitor.goto(link);
   await expect(notice(visitor)).toHaveCount(0);
   await expect.poll(() => visitor.evaluate(() => localStorage.getItem('tfw-partner'))).toBeNull();
@@ -166,20 +180,20 @@ test('the preview leaves the partner and the data of this browser alone', async 
   await signIn(page);
   const before = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
   await page.getByRole('link', { name: 'Edit Brücke Kommunikation' }).click();
-  await page.getByRole('button', { name: 'Open preview' }).click();
-  await expect(frame(page).locator('.app-column .app-partner')).toContainText('Brücke');
+  const shown = await openPreview(page);
+  await expect(frame(shown).locator('.app-column .app-partner')).toContainText('Brücke');
   // The same shorter page as for visitors.
-  await expect(frame(page).locator('.app-site-try')).toHaveCount(1);
-  await expect(frame(page).locator('a[href="/background/"]:visible, a[href="/de/background/"]:visible')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Mobile' }).click();
-  await frame(page).getByRole('button', { name: PARTNER_TEXTS.de.remove }).click();
-  await expect(frame(page).locator('.app-partner-about')).toBeVisible();
+  await expect(frame(shown).locator('.app-site-try')).toHaveCount(1);
+  await expect(frame(shown).locator('a[href="/background/"]:visible, a[href="/de/background/"]:visible')).toHaveCount(0);
+  await shown.getByRole('button', { name: 'Mobile' }).click();
+  await frame(shown).getByRole('button', { name: PARTNER_TEXTS.de.remove }).click();
+  await expect(frame(shown).locator('.app-partner-about')).toBeVisible();
   expect(await page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()))).toBe(before);
   await page.goto('/de/');
   await expect(notice(page)).toContainText('Paroles');
 });
 
-test('the preview opens in a tab of its own, and survives reloading', async ({ page, context }) => {
+test('the page alone opens in a full window, and survives reloading', async ({ page, context }) => {
   const id = slug(unique('verein'));
   const name = 'Verein für Schlaganfall und Aphasie Bewältigung Nord';
   await signIn(page);
@@ -188,10 +202,10 @@ test('the preview opens in a tab of its own, and survives reloading', async ({ p
   await page.getByLabel('Partner ID').fill(id);
   await page.locator('#logo').setInputFiles(LOGO);
   await expect(page.locator('img.logo')).toHaveAttribute('src', /^data:image\/png/);
-  await page.getByRole('button', { name: 'Open preview' }).click();
-  await page.locator('#preview-language').selectOption('de');
+  const shown = await openPreview(page);
+  await shown.locator('#preview-language').selectOption('de');
   const open = async () => {
-    const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('link', { name: 'Open in new tab' }).click()]);
+    const [tab] = await Promise.all([context.waitForEvent('page'), shown.getByRole('link', { name: 'Open in new tab' }).click()]);
     await tab.waitForLoadState();
     return tab;
   };
@@ -203,9 +217,108 @@ test('the preview opens in a tab of its own, and survives reloading', async ({ p
   await expect(line).toContainText(name);
   await tab.close();
 
-  await page.getByRole('button', { name: 'Mobile' }).click();
+  await shown.getByRole('button', { name: 'Mobile' }).click();
   const about = await open();
   await expect(about.locator('.app-partner-about')).toContainText(name);
+});
+
+
+test('the actions stay in sight, and the preview follows the editor', async ({ page }) => {
+  test.slow();
+  const id = slug(unique('leiste'));
+  const name = 'Verein für Schlaganfall und Aphasie Bewältigung Nord';
+  const save = page.getByRole('button', { name: 'Save draft' });
+  const look = page.getByRole('button', { name: 'Open preview' });
+  const tabs = () => page.context().pages().length;
+  await signIn(page);
+  await page.getByRole('link', { name: 'New partner' }).click();
+  await expect(state(page)).toHaveText('Not saved yet');
+
+  // A mistake is named here, and no tab opens for it.
+  await look.click();
+  await expect(page.getByLabel('Organisation name')).toBeFocused();
+  expect(tabs()).toBe(1);
+
+  await page.getByLabel('Organisation name').fill(name);
+  await page.getByLabel('Partner ID').fill(id);
+  await expect(page.locator('.bar h1')).toHaveText(name);
+  await expect(state(page)).toHaveText('Unsaved changes');
+  // Nor does one stay when the server refuses.
+  await page.route('**/intern/api/partners', (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 500, json: { error: 'Broken.' } }) : route.continue()));
+  await look.click();
+  await expect(page.getByRole('alert')).toHaveText('Broken.');
+  await expect.poll(tabs).toBe(1);
+  await expect(state(page)).toHaveText('Unsaved changes');
+  await page.unroute('**/intern/api/partners');
+
+  const shown = await openPreview(page);
+  await expect(page).toHaveURL(/#\/\d+$/);
+  await expect(state(page)).toHaveText('Draft saved');
+  await expect(page.locator('[role=alert]:visible')).toHaveCount(0);
+  await shown.getByRole('button', { name: 'Mobile' }).click();
+  await shown.locator('#preview-language').selectOption('de');
+  const about = frame(shown).locator('.app-partner-about');
+  await expect(about).toContainText(name);
+
+  // From far down in the form: same tab, same view, and the editor stays where it was. Saving alone is enough, too.
+  await tab(page, 'Deutsch').click();
+  await page.getByLabel('Deutsch', { exact: true }).fill('Hilfe für Gespräche.');
+  await page.getByLabel('Show the partner logo').scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  const place = await page.evaluate(() => scrollY);
+  expect(place).toBeGreaterThan(200);
+  await expect(look).toBeInViewport({ ratio: 1 });
+  await look.click();
+  await expect(about).toContainText('Hilfe für Gespräche.');
+  expect(tabs()).toBe(2);
+  expect(await page.evaluate(() => scrollY)).toBe(place);
+  await expect(tab(page, 'Deutsch')).toHaveAttribute('aria-selected', 'true');
+  await page.locator('#logo').setInputFiles(LOGO);
+  await expect(state(page)).toHaveText('Unsaved changes');
+  await save.click();
+  await expect(about.locator('img')).toHaveAttribute('src', /^data:image\/png/);
+  await page.getByRole('button', { name: 'Add Website' }).click();
+  await page.getByRole('dialog').getByLabel('URL').fill('https://a.example/');
+  await page.getByRole('dialog').getByRole('button', { name: 'Apply' }).click();
+  await look.click();
+  await expect(about.locator('li a')).toHaveCount(1);
+
+  // What could not be saved is not passed off as the latest.
+  await page.route('**/intern/api/partners/*', (route) => (route.request().method() === 'PUT' ? route.abort() : route.continue()));
+  await page.getByLabel('Organisation name').fill(`${name} 2`);
+  await look.click();
+  await expect(page.getByRole('alert')).toContainText('No connection');
+  await expect(shown.getByRole('alert')).toContainText('could not be saved');
+  await page.unroute('**/intern/api/partners/*');
+  await look.click();
+  await expect(about).toContainText(`${name} 2`);
+  await expect(shown.getByRole('alert')).toHaveCount(0);
+
+  // Back in the editor, a tab is enough.
+  await Promise.all([shown.waitForEvent('close'), shown.getByRole('link', { name: 'Back to editing' }).click()]);
+  // Where new tabs are blocked, a link does it.
+  await page.evaluate(() => (window.open = () => null));
+  await look.click();
+  const [late] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('link', { name: 'Open the preview' }).click()]);
+  await expect(late.getByRole('heading', { name: /^Preview: / })).toBeVisible();
+  await late.close();
+
+  // No field disappears under the bar when it is reached by keyboard, on any width.
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    const last = page.getByLabel('Show the partner logo');
+    await last.focus();
+    for (let n = 0; n < 24; n++) {
+      await page.keyboard.press('Shift+Tab');
+      const hidden = await page.evaluate(() => {
+        const at = document.activeElement!;
+        return !at.closest('.bar, .admin-bar') && at.id !== 'logo' && at !== document.body && at.getBoundingClientRect().top < document.querySelector('.bar')!.getBoundingClientRect().bottom ? at.outerHTML.slice(0, 120) : '';
+      });
+      expect(hidden, String(width)).toBe('');
+    }
+    expect(await page.locator('.bar').evaluate((e) => e.getBoundingClientRect().height), String(width)).toBeLessThan(180);
+  }
 });
 
 test('the empty margin of a logo is cut off, transparent or white, but not white lettering', async ({ page }) => {
@@ -309,15 +422,15 @@ test('a partner with a German introduction only', async ({ page, browser, baseUR
   await expect(page.getByLabel('Deutsch', { exact: true })).toHaveValue(text);
   await expect(page.getByText(`1 of ${LANGUAGES.length} languages completed`)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Open preview' }).click();
-  await page.getByRole('button', { name: 'Mobile' }).click();
-  await expect(frame(page).locator('.app-partner-about')).toContainText(text);
-  await page.locator('#preview-language').selectOption('en');
-  await expect(frame(page).locator('.app-partner-about')).toContainText(name);
-  await expect(frame(page).locator('.app-partner-about')).not.toContainText(text);
-  await page.getByLabel(/agreed in writing/).check();
-  await page.getByRole('button', { name: 'Publish' }).click();
-  await expect(page.locator('.share-code svg')).toBeVisible();
+  const shown = await openPreview(page);
+  await shown.getByRole('button', { name: 'Mobile' }).click();
+  await expect(frame(shown).locator('.app-partner-about')).toContainText(text);
+  await shown.locator('#preview-language').selectOption('en');
+  await expect(frame(shown).locator('.app-partner-about')).toContainText(name);
+  await expect(frame(shown).locator('.app-partner-about')).not.toContainText(text);
+  await shown.getByLabel(/agreed in writing/).check();
+  await shown.getByRole('button', { name: 'Publish' }).click();
+  await expect(shown.locator('.share-code svg')).toBeVisible();
 
   const visitor = await browser.newPage({ baseURL });
   await visitor.goto(`/de/help/about/?partner=${slug(name)}`);
@@ -331,11 +444,10 @@ test('a partner with a German introduction only', async ({ page, browser, baseUR
   await visitor.close();
 
   // Emptied, the language has no version any more.
-  await page.goto(page.url().replace(/#.*/, '#/'));
-  await page.getByRole('link', { name: `Edit ${name}` }).click();
+  await expect(state(page)).toHaveText('Active');
   await page.getByLabel('Deutsch', { exact: true }).fill('');
   await page.getByRole('button', { name: 'Save draft' }).click();
-  await expect(page.getByText('Draft saved.')).toBeVisible();
+  await expect(state(page)).toHaveText('Active, unpublished changes');
   await expect(page.getByText(`0 of ${LANGUAGES.length} languages completed`)).toBeVisible();
 });
 
@@ -349,8 +461,8 @@ test('an existing partner keeps its texts in all languages', async ({ page }) =>
   expect(filled).toBeGreaterThan(1);
   await expect(page.getByText(`${filled} of ${LANGUAGES.length} languages completed`)).toBeVisible();
   for (const one of await page.getByRole('tab').all()) await one.click();
-  await page.getByRole('button', { name: 'Save draft' }).click();
-  await expect(page.getByText('Draft saved.')).toBeVisible();
+  await Promise.all([page.waitForResponse((r) => r.request().method() === 'PUT' && r.ok()), page.getByRole('button', { name: 'Save draft' }).click()]);
+  await expect(state(page)).toHaveText('Active');
   expect(JSON.parse(await draft())).toEqual(JSON.parse(before));
 });
 
@@ -432,7 +544,7 @@ test('links of the organisation: entered, sorted, looked at, published, and gone
   await expect(page.getByText('2 of 5', { exact: true })).toBeVisible();
 
   await button('Save draft').click();
-  await expect(page.getByText('Draft saved.')).toBeVisible();
+  await expect(state(page)).toHaveText('Draft saved');
   await expect(page).toHaveURL(/#\/\d+$/);
 
   // Nothing of a dialog that was left stays, and the form counts as unchanged.
@@ -460,27 +572,26 @@ test('links of the organisation: entered, sorted, looked at, published, and gone
   await apply.click();
   await expect(rows.nth(1)).not.toContainText('Not this one.');
 
-  await page.getByRole('button', { name: 'Open preview' }).click();
-  await page.getByRole('button', { name: 'Mobile' }).click();
-  await page.locator('#preview-language').selectOption('de');
-  await expect(frame(page).locator('.app-partner-about li a')).toHaveText([/^\s*Website der Organisation/, /^\s*Beratung/, /^\s*Gruppen/]);
-  await page.locator('#preview-language').selectOption('en');
-  await expect(frame(page).locator('.app-partner-about li a')).toHaveText([/^\s*Organisation website/, /^\s*Groups/]);
-  await page.getByLabel(/agreed in writing/).check();
-  await page.getByRole('button', { name: 'Publish' }).click();
-  await expect(page.locator('.share-code svg')).toBeVisible();
+  const shown = await openPreview(page);
+  await shown.getByRole('button', { name: 'Mobile' }).click();
+  await shown.locator('#preview-language').selectOption('de');
+  await expect(frame(shown).locator('.app-partner-about li a')).toHaveText([/^\s*Website der Organisation/, /^\s*Beratung/, /^\s*Gruppen/]);
+  await shown.locator('#preview-language').selectOption('en');
+  await expect(frame(shown).locator('.app-partner-about li a')).toHaveText([/^\s*Organisation website/, /^\s*Groups/]);
+  await shown.getByLabel(/agreed in writing/).check();
+  await shown.getByRole('button', { name: 'Publish' }).click();
+  await expect(shown.locator('.share-code svg')).toBeVisible();
 
   const visitor = await browser.newPage({ baseURL });
   await visitor.goto(`/de/help/about/?partner=${slug(name)}`);
   await expect(visitor.locator('.app-partner-about li a')).toHaveCount(3);
 
   // A change stays a draft until it is published.
-  await page.goto(page.url().replace(/#.*/, '#/'));
-  await page.getByRole('link', { name: `Edit ${name}` }).click();
+  await expect(state(page)).toHaveText('Active');
   await button('Edit Beratung').click();
   await dialog.getByRole('button', { name: 'Remove link' }).click();
   await page.getByRole('button', { name: 'Save draft' }).click();
-  await expect(page.getByText('Draft saved.')).toBeVisible();
+  await expect(state(page)).toHaveText('Active, unpublished changes');
   await visitor.evaluate(() => localStorage.removeItem('tfw-partner'));
   await visitor.goto(`/de/help/about/?partner=${slug(name)}`);
   await expect(visitor.locator('.app-partner-about li a')).toHaveCount(3);
@@ -493,12 +604,12 @@ test('two windows do not overwrite each other', async ({ page, context }) => {
   await fill(page, name);
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page).toHaveURL(/#\/\d+$/);
-  await expect(page.getByRole('heading', { name: 'Edit partner' })).toBeVisible();
+  await expect(page.getByRole('heading', { name })).toBeVisible();
   const second = await context.newPage();
   await second.goto(page.url());
   await second.getByLabel('Organisation name').fill(`${name} b`);
   await second.getByRole('button', { name: 'Save draft' }).click();
-  await expect(second.getByText('Draft saved.')).toBeVisible();
+  await expect(state(second)).toHaveText('Draft saved');
   await page.getByLabel('Organisation name').fill(`${name} a`);
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page.getByRole('alert')).toContainText('changed in another window');

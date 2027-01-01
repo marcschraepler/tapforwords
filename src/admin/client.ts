@@ -2,7 +2,7 @@
 import QRCode from 'qrcode';
 import type { Language } from '../lib/bases';
 import type { Channel } from '../lib/campaign';
-import { FIXED_LINKS, isDemo, linkProblems, needsConsent, PARTNER_LIMITS, partnerLink, partnerSlug, type PartnerContent, type PartnerLink, type PartnerLinks, type PartnerProblem, type PartnerRecord } from '../lib/partners';
+import { FIXED_LINKS, isDemo, linkProblems, needsConsent, PARTNER_LIMITS, partnerLink, partnerProblems, partnerSlug, readContent, type PartnerContent, type PartnerLink, type PartnerLinks, type PartnerProblem, type PartnerRecord } from '../lib/partners';
 import type { AdminData } from './data';
 import sheetCss from './handout.css?raw';
 import { CHANNEL_NAMES, embed, kitFile, sharingText, sheetFile } from './kit';
@@ -58,12 +58,38 @@ function say(text: string) {
   hint = window.setTimeout(() => (el.textContent = ''), 5000);
 }
 
-const pending = (p: PartnerRecord) => p.status === 'active' && JSON.stringify(p.draft) !== JSON.stringify(p.published);
+/** As text, whatever order the languages were filled in. */
+const plainly = (content: unknown) => JSON.stringify(content, (_, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
+const pending = (p: PartnerRecord) => p.status === 'active' && plainly(p.draft) !== plainly(p.published);
 const status = (p: PartnerRecord) => h('span', { class: `status status-${p.status}` }, STATUS[p.status] + (pending(p) ? ', unpublished changes' : ''));
 const logo = (content: PartnerContent) => (content.logo ? h('img', { class: 'logo', src: content.logo, alt: '' }) : h('span', { class: 'logo logo-empty' }));
 const option = (value: string, text: string, selected: boolean) => h('option', { value, selected }, text);
 const languageName = (id: string) => data.languages.find((l) => l.id === id)?.name ?? id;
 const back = (href: string, text: string) => h('a', { class: 'back', href }, `‹ ${text}`);
+
+/** The preview has one tab of its own beside the editor. The two tell each other what was saved or published. */
+const PREVIEW_TAB = 'tfw-partner-preview';
+type News = { key: number; event: 'saved' | 'not-saved' } | { key: number; event: 'status'; from: number; partner: PartnerRecord };
+const channel = new BroadcastChannel('tfw-partners');
+const tell = (news: News) => channel.postMessage(news);
+channel.onmessage = ({ data: news }: MessageEvent<News>) => {
+  const place = view.querySelector('[data-news]');
+  if (place) place.dispatchEvent(new CustomEvent('news', { detail: news }));
+  // A preview that could not be loaded gets another chance.
+  else if (location.hash === `#/${news.key}/preview`) void render();
+};
+/** Leads to the editor: back to its tab where it is still open, so that there are not two of them. */
+const toEditor = (key: number, props: Props, text: string) => h('a', { ...props, href: `#/${key}`, click: (e) => {
+  try {
+    const editor = window.name === PREVIEW_TAB ? (window.opener as Window | null) : null;
+    if (!editor || editor.closed || editor.location.pathname !== location.pathname || editor.location.hash !== `#/${key}`) return;
+    e.preventDefault();
+    editor.focus();
+    window.close();
+  } catch {
+    // The other tab shows another website by now.
+  }
+} }, text);
 
 /** A button that waits for its work, so that nothing is sent twice, and shows what went wrong beside it. */
 function work(text: string, props: Props, run: () => Promise<unknown>, failed: (e: Error) => void = (e) => say(e.message)) {
@@ -76,6 +102,8 @@ function work(text: string, props: Props, run: () => Promise<unknown>, failed: (
       failed(error as Error);
     } finally {
       button.disabled = false;
+      // Some browsers drop the focus of a button that is switched off.
+      if (button.isConnected && document.activeElement === document.body) button.focus({ preventScroll: true });
     }
   });
   return button;
@@ -296,13 +324,30 @@ function linkManager(saved: PartnerLinks, language: () => Language, touched: () 
 
 /** Form */
 let unsaved = false;
-/** The language that was open when the draft was saved, so that saving does not change the view. */
-let openText: Language | null = null;
 async function editor(key: number | null) {
   let partner = key === null ? null : await api<PartnerRecord>(`partners/${key}`);
   const content: PartnerContent = partner ? structuredClone(partner.draft) : { name: '', language: 'en', logo: '', introductions: {}, board: null, publicPrint: true };
-  const fixed = Boolean(partner?.publishedAt);
   let ownId = Boolean(partner);
+  // The editor that was opened in the tab of the preview gets a preview of its own.
+  if (window.name === PREVIEW_TAB) window.name = '';
+  unsaved = false;
+  let edits = 0;
+  const title = h('h1');
+  const state = h('span', { role: 'status' });
+  /** One line says it all: what is not saved comes before what is not published. */
+  const draw = () => {
+    title.textContent = title.title = name.value.trim() || partner?.draft.name || 'New partner';
+    const active = partner?.status === 'active';
+    const open = unsaved || (partner !== null && pending(partner));
+    const text = (active ? 'Active' : '') + (unsaved ? (active ? ', unsaved changes' : 'Unsaved changes') : active ? (open ? ', unpublished changes' : '') : !partner ? 'Not saved yet' : partner.status === 'draft' ? 'Draft saved' : STATUS[partner.status]);
+    if (state.textContent !== text) state.textContent = text;
+    state.className = `status${open ? ' status-open' : partner ? ` status-${partner.status}` : ''}`;
+  };
+  const touched = () => {
+    edits++;
+    unsaved = true;
+    draw();
+  };
 
   const errors = new Map<string, { box: HTMLElement; control: () => HTMLElement | null }>();
   const error = (name: string, control: () => HTMLElement | null) => {
@@ -311,8 +356,10 @@ async function editor(key: number | null) {
     return box;
   };
   const alert = h('p', { class: 'note note-danger', role: 'alert', hidden: true });
+  const blocked = h('p', { class: 'note', role: 'status', hidden: true });
   const clear = () => {
     alert.hidden = true;
+    blocked.hidden = true;
     intro.fail([]);
     links.fail([]);
     for (const { box, control } of errors.values()) {
@@ -347,7 +394,14 @@ async function editor(key: number | null) {
     return el;
   };
   const name = h('input', { type: 'text', id: 'name', value: content.name, maxlength: PARTNER_LIMITS.name, autocomplete: 'off', 'aria-describedby': 'error-name' });
-  const id = h('input', { type: 'text', id: 'id', value: partner?.id ?? '', maxlength: PARTNER_LIMITS.id, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', readonly: fixed, 'aria-describedby': 'hint-id error-id' });
+  const id = h('input', { type: 'text', id: 'id', value: partner?.id ?? '', maxlength: PARTNER_LIMITS.id, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', 'aria-describedby': 'hint-id error-id' });
+  const idHint = h('p', { class: 'hint', id: 'hint-id' });
+  const lock = () => {
+    const fixed = Boolean(partner?.publishedAt);
+    id.readOnly = fixed;
+    idHint.textContent = fixed ? 'Fixed, so that links and QR codes already shared keep working.' : 'Part of the link. Cannot be changed after the first publication.';
+  };
+  lock();
   name.addEventListener('input', () => {
     if (!ownId) id.value = partnerSlug(name.value);
   });
@@ -370,7 +424,7 @@ async function editor(key: number | null) {
       content.logo = await logoFrom(file.files[0]);
       shown.replaceChildren(logo(content));
       void measure();
-      unsaved = true;
+      touched();
     } catch (e) {
       failed(new ApiError('The logo was not added.', [{ field: 'logo', text: (e as Error).message }]));
     }
@@ -378,11 +432,9 @@ async function editor(key: number | null) {
   });
 
   const language = h('select', { id: 'language', 'aria-describedby': 'hint-language error-language' }, ...data.languages.map((l) => option(l.id, l.id === 'en' ? 'International: language of the device' : `Always ${l.name}`, l.id === content.language)));
-  const opened = openText;
-  openText = null;
   const done = h('span', { class: 'count', role: 'status' });
   const intro = translated({
-    id: 'intro', what: 'Language of the introduction text', field: h('textarea', { rows: 3 }), limit: PARTNER_LIMITS.introduction, texts: content.introductions, first: opened ?? content.language, hints: 'hint-intro',
+    id: 'intro', what: 'Language of the introduction text', field: h('textarea', { rows: 3 }), limit: PARTNER_LIMITS.introduction, texts: content.introductions, first: content.language, hints: 'hint-intro',
     changed: () => {
       const now = `${data.languages.filter((l) => content.introductions[l.id]?.trim()).length} of ${data.languages.length} languages completed`;
       if (done.textContent !== now) done.textContent = now;
@@ -390,40 +442,108 @@ async function editor(key: number | null) {
   });
   intro.foot.append(done);
 
-  const links = linkManager(content.links ?? {}, () => language.value as Language, () => (unsaved = true));
+  const links = linkManager(content.links ?? {}, () => language.value as Language, touched);
   language.addEventListener('change', links.draw);
 
   const board = h('select', { id: 'board', 'aria-describedby': 'hint-board error-board' }, option('', 'None', !content.board), ...data.boards.map((b) => option(b.id, b.name, b.id === content.board)));
   const print = h('input', { type: 'checkbox', id: 'print', checked: content.publicPrint });
 
-  const save = async () => {
+  /** What the form holds. Mistakes are named before anything is sent or opened; the server checks again. */
+  const read = () => {
     clear();
     const sent = {
       id: id.value.trim(),
-      content: {
+      content: readContent({
         ...content, name: name.value.trim(), language: language.value, board: board.value || null, publicPrint: print.checked,
         introductions: intro.clean(),
         links: links.read(),
-      },
+      }),
     };
-    partner = partner ? await api<PartnerRecord>(`partners/${partner.key}`, 'PUT', { version: partner.version, ...sent }) : await api<PartnerRecord>('partners', 'POST', sent);
-    unsaved = false;
+    const problems = partnerProblems(sent.id, sent.content, { demos: true });
+    if (problems.length) throw new ApiError('Please check the marked fields.', problems);
+    return sent;
+  };
+  let saving = false;
+  const save = async (sent: ReturnType<typeof read>) => {
+    const at = edits;
+    saving = true;
+    try {
+      partner = partner ? await api<PartnerRecord>(`partners/${partner.key}`, 'PUT', { version: partner.version, ...sent }) : await api<PartnerRecord>('partners', 'POST', sent);
+    } finally {
+      saving = false;
+    }
+    // What was typed while the draft was on its way is not part of it. The page stays as it is, with its place and the open language.
+    unsaved = edits !== at;
+    // From the first saving on, a new name no longer changes the ID.
+    ownId = true;
+    if (title.isConnected && location.hash === '#/new') {
+      history.replaceState(null, '', `#/${partner.key}`);
+      shownHash = location.hash;
+    }
+    draw();
+    tell({ key: partner.key, event: 'saved' });
     return partner;
   };
+  /** The tab is opened within the click, otherwise the browser blocks it, and filled once the draft is saved. */
+  const look = async () => {
+    if (saving) return;
+    const sent = read();
+    const tab = window.open('', PREVIEW_TAB);
+    let fresh = false;
+    try {
+      fresh = tab?.location.href === 'about:blank';
+      if (fresh) tab!.document.body.textContent = tab!.document.title = 'Saving the draft …';
+    } catch {
+      // The tab shows another website by now.
+    }
+    try {
+      if (unsaved || !partner) await save(sent);
+      else tell({ key: partner.key, event: 'saved' });
+    } catch (e) {
+      if (fresh) tab!.close();
+      else if (partner) tell({ key: partner.key, event: 'not-saved' });
+      throw e;
+    }
+    const address = `${location.pathname}#/${partner!.key}/preview`;
+    if (!tab) {
+      blocked.replaceChildren('Your browser has blocked the new tab. ', h('a', { href: address, target: PREVIEW_TAB }, 'Open the preview'));
+      blocked.hidden = false;
+      blocked.scrollIntoView({ block: 'center' });
+      return;
+    }
+    let there = false;
+    try {
+      there = tab.location.pathname + tab.location.hash === address;
+    } catch {
+      // As above.
+    }
+    if (!there) tab.location.replace(location.origin + address);
+  };
+  draw();
 
   return [
-    back('#/', 'Partners'),
-    h('div', { class: 'head' }, h('h1', {}, partner ? 'Edit partner' : 'New partner'), partner ? status(partner) : h('span', { class: 'status' }, 'Draft')),
-    alert,
-    partner?.status === 'active' && h('p', { class: 'note' }, 'This partner is published. Changes become visible only when you publish again.'),
-    h('form', { novalidate: true, input: () => (unsaved = true), submit: (e) => e.preventDefault() },
+    h('div', { class: 'bar', 'data-news': true, news: (e) => {
+      const news = (e as CustomEvent<News>).detail;
+      // Published or deactivated in the other tab: this one goes on from there, unless it was behind already.
+      if (news.event !== 'status' || news.key !== partner?.key || news.from !== partner.version) return;
+      partner = news.partner;
+      lock();
+      draw();
+    } },
+      back('#/', 'Partners'), title, state,
+      h('div', { class: 'bar-actions' },
+        work('Save draft', {}, async () => {
+          if (!saving) await save(read());
+        }, failed),
+        work('Open preview', { class: 'button button-main' }, look, failed))),
+    alert, blocked,
+    h('form', { novalidate: true, input: touched, submit: (e) => e.preventDefault() },
       h('section', { class: 'card' }, h('h2', {}, 'Organisation'),
         h('div', { class: 'field' }, h('label', { for: 'name' }, 'Organisation name'), name, count(name, PARTNER_LIMITS.name), error('name', () => name)),
         h('div', { class: 'field' }, h('span', { class: 'label' }, 'Logo'),
           h('div', { class: 'upload' }, shown, file, h('label', { class: 'button', for: 'logo' }, 'Choose file')),
           h('p', { class: 'hint', id: 'hint-logo' }, 'PNG, JPEG, WebP or SVG. An empty margin around it is cut off.'), small, error('logo', () => file)),
-        h('div', { class: 'field' }, h('label', { for: 'id' }, 'Partner ID'), id,
-          h('p', { class: 'hint', id: 'hint-id' }, fixed ? 'Fixed, so that links and QR codes already shared keep working.' : 'Part of the link. Cannot be changed after the first publication.'), error('id', () => id))),
+        h('div', { class: 'field' }, h('label', { for: 'id' }, 'Partner ID'), id, idHint, error('id', () => id))),
       h('section', { class: 'card' },
         h('fieldset', { class: 'field' }, h('legend', { class: 'legend-title' }, 'Introduction text (optional)'),
           h('p', { class: 'hint', id: 'hint-intro', style: 'margin:0 0 .75rem' }, 'A short message from the organisation, displayed under “About the app”. Add text in any language.'),
@@ -440,33 +560,22 @@ async function editor(key: number | null) {
         h('div', { class: 'field' }, h('label', { for: 'board' }, 'Communication board in the sharing kit'), board, h('p', { class: 'hint', id: 'hint-board' }, 'Gets its own link and QR code. The app itself does not change.'), error('board', () => board)),
         h('div', { class: 'field' }, h('label', { class: 'check', for: 'print' }, print, 'Show the partner logo on public printouts'))),
     ),
-    h('div', { class: 'actions actions-apart' },
-      work('Save draft', {}, async () => {
-        const saved = await save();
-        openText = intro.language();
-        say('Draft saved.');
-        if (key === null) location.replace(`#/${saved.key}`);
-        else void render();
-      }, failed),
-      work('Open preview', { class: 'button button-main' }, async () => {
-        const saved = await save();
-        if (key === null) history.replaceState(null, '', `#/${saved.key}`);
-        location.hash = `#/${saved.key}/preview`;
-      }, failed),
-    ),
     links.dialog,
   ];
 }
 
 /** Preview and release */
 const VIEWS = { desktop: [1280, 800, 'Desktop'], mobile: [390, 844, 'Mobile'], print: [794, 1123, 'Print'] } as const;
+/** What was looked at last, so that a preview that is brought up to date shows the same again. */
+let seen: { key: number; shape: keyof typeof VIEWS; language: string; page: string } | null = null;
 async function preview(key: number) {
   const p = await api<PartnerRecord>(`partners/${key}`);
-  let shape: keyof typeof VIEWS = 'desktop';
+  const before = seen?.key === key ? seen : null;
+  let shape: keyof typeof VIEWS = before?.shape ?? 'desktop';
   const frame = h('iframe', { title: 'Preview of the web app' });
   const stage = h('div', { class: 'stage' }, frame);
   const tab = h('a', { class: 'button', target: '_blank' }, 'Open in new tab');
-  const language = h('select', { id: 'preview-language', change: () => load() }, ...data.languages.map((l) => option(l.id, l.name, l.id === p.draft.language)));
+  const language = h('select', { id: 'preview-language', change: () => load() }, ...data.languages.map((l) => option(l.id, l.name, l.id === (before?.language ?? p.draft.language))));
   const page = h('select', { id: 'preview-page', change: () => load() }, option('', 'Home', true), option('help/about/', 'About the app', false), ...data.boards.map((b) => option(`boards/${b.id}/`, `Board: ${b.name}`, false)));
   const board = `boards/${p.draft.board ?? 'hospital'}/`;
   const note = h('p', { class: 'note', hidden: true });
@@ -476,7 +585,13 @@ async function preview(key: number) {
     const scale = Math.min(1, (stage.parentElement?.clientWidth ?? width) / width);
     frame.style.cssText = `width:${width}px;height:${height}px;transform:scale(${scale});margin:0 ${-width * (1 - scale)}px ${-height * (1 - scale)}px 0`;
   };
+  const allow = () => {
+    for (const o of page.options) o.disabled = shape === 'print' && !o.value.startsWith('boards/');
+  };
+  if (before) page.value = before.page;
+  allow();
   const load = () => {
+    seen = { key, shape, language: language.value, page: page.value };
     const base = data.languages.find((l) => l.id === language.value)!.base;
     note.hidden = shape !== 'print' || p.draft.publicPrint;
     frame.src = tab.href = `/intern/partner/preview/${p.key}${base}${page.value}?v=${p.version}${shape === 'print' ? '&print' : ''}${page.value === 'help/about/' ? '#partner' : ''}`;
@@ -489,7 +604,7 @@ async function preview(key: number) {
       for (const b of shapes) b.setAttribute('aria-pressed', String(b === e.currentTarget));
       // On the phone the partner stands under “About the app” only, and only boards can be printed with one.
       page.value = { desktop: '', mobile: 'help/about/', print: board }[id];
-      for (const o of page.options) o.disabled = id === 'print' && !o.value.startsWith('boards/');
+      allow();
       load();
     } }, VIEWS[id][2]));
   new ResizeObserver(fit).observe(view);
@@ -500,10 +615,17 @@ async function preview(key: number) {
     problem.textContent = text;
     problem.hidden = false;
   };
+  const old = h('p', { class: 'note note-danger', role: 'alert', hidden: true }, 'The latest changes could not be saved. This preview shows the draft saved before.');
   queueMicrotask(load);
   return [
-    back(`#/${key}`, 'Edit partner'),
-    h('div', { class: 'head' }, h('h1', {}, `Preview: ${p.draft.name}`), status(p)),
+    toEditor(key, { class: 'back' }, '‹ Edit partner'),
+    old,
+    h('div', { class: 'head', 'data-news': true, news: (e) => {
+      const news = (e as CustomEvent<News>).detail;
+      if (news.key !== key) return;
+      if (news.event === 'not-saved') old.hidden = false;
+      else void render();
+    } }, h('h1', {}, `Preview: ${p.draft.name}`), status(p)),
     h('div', { class: 'controls' }, h('div', { class: 'segments', role: 'group', 'aria-label': 'View' }, ...shapes), h('label', {}, 'Language', language), h('label', {}, 'Page', page), tab),
     note,
     h('div', {}, stage),
@@ -511,7 +633,7 @@ async function preview(key: number) {
     !p.publishedAt && h('p', { class: 'quiet' }, `Once published, the link works at once and the partner ID “${p.id}” can no longer be changed.`),
     consent && h('div', { class: 'field' }, h('label', { class: 'check', for: 'consent' }, consent, 'The organisation has agreed in writing to the use of its name, logo, introduction text and links.')),
     h('div', { class: 'actions actions-apart' },
-      h('a', { class: 'button', href: `#/${key}` }, 'Back to editing'),
+      toEditor(key, { class: 'button' }, 'Back to editing'),
       same
         ? h('a', { class: 'button button-main', href: `#/${key}/share` }, 'Open sharing kit')
         : work(p.status === 'active' ? 'Publish changes' : 'Publish', { class: 'button button-main' }, async () => {
@@ -519,7 +641,7 @@ async function preview(key: number) {
               refused('Please confirm the written consent of the organisation first.');
               return consent.focus();
             }
-            await api(`partners/${key}/publish`, 'POST', { version: p.version, consent: consent?.checked });
+            tell({ key, event: 'status', from: p.version, partner: await api<PartnerRecord>(`partners/${key}/publish`, 'POST', { version: p.version, consent: consent?.checked }) });
             say('Published.');
             location.hash = `#/${key}/share`;
           }, (e) => {
@@ -637,7 +759,7 @@ async function distribution(key: number) {
     problem,
     h('div', { class: 'actions' }, h('button', { type: 'button', class: 'button', click: () => dialog.close() }, 'Cancel'),
       work('Deactivate', { class: 'button button-danger' }, async () => {
-        await api(`partners/${key}/deactivate`, 'POST', { version: p.version });
+        tell({ key, event: 'status', from: p.version, partner: await api<PartnerRecord>(`partners/${key}/deactivate`, 'POST', { version: p.version }) });
         dialog.close();
         say('Partner deactivated.');
         location.hash = '#/';
@@ -651,7 +773,7 @@ async function distribution(key: number) {
     h('section', { class: 'card' }, h('h2', {}, 'Additional materials'), materials),
     h('div', { class: 'actions' }, zip),
     h('p', { class: 'quiet', style: 'margin-top:.75rem' }, 'Contains the links, QR codes, texts, sharing sheet and website link in the chosen language, each with its own channel.'),
-    h('div', { class: 'actions actions-apart' }, h('a', { class: 'button', href: `#/${key}` }, 'Edit'), h('button', { type: 'button', class: 'button button-danger', click: () => dialog.showModal() }, 'Deactivate partner')),
+    h('div', { class: 'actions actions-apart' }, toEditor(key, { class: 'button' }, 'Edit'), h('button', { type: 'button', class: 'button button-danger', click: () => dialog.showModal() }, 'Deactivate partner')),
     dialog,
   ];
 }
