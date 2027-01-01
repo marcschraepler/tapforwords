@@ -6,6 +6,7 @@
  */
 import { adminData } from './data';
 import './admin.css';
+import sheetCss from './handout.css?raw';
 ---
 
 <!doctype html>
@@ -17,6 +18,7 @@ import './admin.css';
     <meta name="color-scheme" content="light" />
     <title>Manage partners: Tap for Words</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style is:inline media="print" set:html={sheetCss}></style>
   </head>
   <body>
     <div class="admin">

@@ -62,6 +62,7 @@
     "astro-icon": "^1.1.5",
     "esearch-ocr": "8.5.2",
     "espeak-ng": "1.0.2",
+    "fflate": "^0.8.4",
     "jose": "6.3.1",
     "onnxruntime-web": "1.31.1",
     "qrcode": "1.5.4",

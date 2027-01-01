@@ -10,7 +10,7 @@ const MAX_BODY = 128 * 1024;
  *   POST partners                     new draft
  *   GET  partners/<key>               one
  *   PUT  partners/<key>               save the draft
- *   POST partners/<key>/publish       make this draft public
+ *   POST partners/<key>/publish       make this draft public; the first time with `consent: true`
  *   POST partners/<key>/deactivate    end it
  *   GET  export                       everything as a file
  */
@@ -46,8 +46,10 @@ export async function onRequest({ request, env, params }: PartnerContext): Promi
         const { version, id, content } = await body();
         return json(await store.save(key, Number(version), String(id ?? ''), content));
       }
-      case 'POST partners/key/publish':
-        return json(await store.publish(key, Number((await body()).version)));
+      case 'POST partners/key/publish': {
+        const { version, consent } = await body();
+        return json(await store.publish(key, Number(version), consent === true));
+      }
       case 'POST partners/key/deactivate':
         return json(await store.deactivate(key, Number((await body()).version)));
       case 'GET export': {

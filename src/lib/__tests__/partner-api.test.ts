@@ -1,5 +1,6 @@
 /** The functions of partner management with a real SQLite behind them (docs/partners/management.md). */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { restore } from '../../../scripts/partner-restore.mjs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
@@ -26,6 +27,7 @@ let sign: (claims?: { issuer?: string; audience?: string; expires?: string }, ke
 let foreign: CryptoKey;
 let env: PartnerEnv;
 let logo = '';
+let sqlite: DatabaseSync;
 const picture = (width: number, height = width, colour = '#17665b') => sharp({ create: { width, height, channels: 4, background: colour } }).png().toBuffer();
 const coded = (bytes: Uint8Array) => LOGO_START + Buffer.from(bytes).toString('base64');
 
@@ -43,8 +45,8 @@ afterAll(() => server.close());
 
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
-  const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec(readFileSync('migrations/0001_partners.sql', 'utf8'));
+  sqlite = new DatabaseSync(':memory:');
+  for (const file of readdirSync('migrations').sort()) sqlite.exec(readFileSync(`migrations/${file}`, 'utf8'));
   const db: Database = {
     prepare: (sql) => ({
       bind: (...values) => ({
@@ -74,7 +76,7 @@ const publicly = async (id: string, headers: Record<string, string> = {}) => {
 };
 const content = (change: object = {}) => ({ name: 'Netzwerk', language: 'de', logo, introductions: { de: 'Ein Satz.' }, board: 'hospital', publicPrint: true, ...change });
 const create = async (id = 'netzwerk', change: object = {}) => (await call('POST', 'partners', { id, content: content(change) })).data;
-const publish = async (p: PartnerRecord) => (await call('POST', `partners/${p.key}/publish`, { version: p.version })).data;
+const publish = async (p: PartnerRecord) => (await call('POST', `partners/${p.key}/publish`, { version: p.version, consent: true })).data;
 
 describe('Who gets in', () => {
   it('nobody without a valid note from Access, for any method', async () => {
@@ -131,6 +133,20 @@ describe('From draft to end', () => {
     await publish(ended);
     expect((await publicly('netzwerk')).data).toMatchObject({ revision: 2 });
   });
+  it('needs the written consent once, before the first publication', async () => {
+    const draft = await create();
+    for (const consent of [undefined, false, 'true', 1]) {
+      const { status, data } = await call('POST', `partners/${draft.key}/publish`, { version: draft.version, consent });
+      expect([status, data.error]).toEqual([400, expect.stringContaining('written consent')]);
+    }
+    expect((await publicly('netzwerk')).status).toBe(404);
+    const active = await publish(draft);
+    expect(active.consentAt).toBe(active.publishedAt);
+    const changed = (await call('PUT', `partners/${active.key}`, { version: active.version, id: 'netzwerk', content: content({ name: 'Neu' }) })).data;
+    const again = (await call('POST', `partners/${active.key}/publish`, { version: changed.version })).data;
+    expect(again).toMatchObject({ revision: 2, consentAt: active.consentAt });
+    expect(JSON.stringify((await publicly('netzwerk')).data)).not.toContain('consent');
+  });
   it('refuses to publish without a logo, and leaves everything as it was', async () => {
     const draft = await create('ohne', { logo: '' });
     const { status, data } = await call('POST', `partners/${draft.key}/publish`, { version: draft.version });
@@ -165,6 +181,17 @@ describe('From draft to end', () => {
     expect(headers.get('Content-Disposition')).toMatch(/attachment; filename="tap-for-words-partner-\d{4}-\d\d-\d\d\.json"/);
     expect((data as unknown as { partners: PartnerRecord[] }).partners.map((p) => [p.id, p.draft.logo === logo])).toEqual([['netzwerk', true], ['zweiter', true]]);
   });
+});
+
+it('a backup brings everything back into an empty database', async () => {
+  await publish(await create('zitat', { name: `O'Neil` }));
+  await create('zweiter');
+  const before = (await call('GET', 'partners')).data;
+  const { data } = await call('GET', 'export');
+  sqlite.exec('DELETE FROM partners');
+  sqlite.exec(restore(data as unknown as { partners: PartnerRecord[] }));
+  expect((await call('GET', 'partners')).data).toEqual(before);
+  expect((await publicly('zitat')).data).toMatchObject({ name: `O'Neil`, logo });
 });
 
 describe('What comes in', () => {

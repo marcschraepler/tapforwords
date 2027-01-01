@@ -13,7 +13,7 @@ export async function onRequestGet({ request, env, params }: PartnerContext): Pr
   try {
     const partner = await partnerStore(env.PARTNERS_DB, env.TFW_DEMO_PARTNERS === '1').get(Number(params.key));
     const page = await env.ASSETS.fetch(new URL(path, url));
-    if (!page.ok) return json({ error: 'Die Seite fehlt in diesem Stand der Website.' }, 503);
+    if (!page.ok) return json({ error: 'This version of the website does not have the page.' }, 503);
     const headers = new Headers(page.headers);
     for (const name of ['Content-Length', 'Content-Encoding', 'ETag', 'Last-Modified']) headers.delete(name);
     headers.set('X-Frame-Options', 'SAMEORIGIN');

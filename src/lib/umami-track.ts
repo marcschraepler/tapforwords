@@ -5,6 +5,7 @@
 import { TILE_PATH, isTile } from './tile-count';
 import { LANGUAGES } from './bases';
 import { BOARD_IDS } from './board-ids';
+import { CHANNELS, takeCampaign } from './campaign';
 
 const SCRIPT = 'https://stats.msvg.eu/script.js';
 export const WEBSITE_ID = '7f570603-0aea-41f4-a076-038df0698b0e';
@@ -123,9 +124,9 @@ export function cleanPath(path: string): string | null {
 
 const PARAMETER: Record<string, readonly string[]> = {
   von: ['startbildschirm', 'kurzbefehl', 'kurzlink', 'desktop', 'druck', 'aufsteller', 'install'],
-  utm_source: ['qr', 'chatgpt.com'],
-  utm_medium: ['praesentation'],
-  utm_campaign: ['tapforwords'],
+  utm_source: ['qr', 'chatgpt.com', 'partner'],
+  utm_medium: ['praesentation', ...Object.values(CHANNELS)],
+  utm_campaign: ['tapforwords', 'distribution'],
 };
 
 function cleanAddress(address: unknown, base: string): string {
@@ -173,7 +174,7 @@ export function filtere(kind: string, payload: unknown, base: string): Record<st
 }
 
 type Umami = { track: (event: string, data?: Record<string, unknown>) => unknown };
-type AppWindow = typeof globalThis & { umami?: Umami; tfwBeforeSend?: (kind: string, payload: unknown) => unknown };
+type AppWindow = typeof globalThis & { umami?: Umami; tfwBeforeSend?: (kind: string, payload: unknown) => unknown; tfwPartner?: { id: string | null; asked?: string } };
 
 const reported = new Set<string>();
 /** Events from the first moments, before the tracker has loaded. */
@@ -229,14 +230,21 @@ export function countTile(id: string | undefined): void {
  */
 export function startAnalytics(): void {
   const w = globalThis as AppWindow;
-  if (w.tfwBeforeSend || objected()) return;
+  if (w.tfwBeforeSend) return;
+  // Out of the address at once, also where nothing is counted: nobody passes it on, and no other service sees it.
+  const partner = takeCampaign(location.href);
+  if (partner) history.replaceState(history.state, '', partner.address);
+  if (objected()) return;
   let lastPage = '';
   w.tfwBeforeSend = (kind, payload) => {
     const p = filtere(kind, payload, location.origin);
+    // The website a partner link stands on would name the partner, also after a reload.
+    if (p && (partner || w.tfwPartner?.id || w.tfwPartner?.asked) && !String(p.referrer).startsWith('/')) p.referrer = '';
     if (!p || p.name !== undefined) return p;
     // `#` changes within a page are not a new page view.
     const page = new URL(String((payload as { url: string }).url), location.origin).pathname;
     if (page === lastPage) return null;
+    if (!lastPage && partner?.campaign) p.url += `${String(p.url).includes('?') ? '&' : '?'}${partner.campaign}`;
     lastPage = page;
     return p;
   };

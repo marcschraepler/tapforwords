@@ -21,12 +21,14 @@ The logo is part of the profile as text (`data:image/png;base64,…`). So name a
 | Part | Place |
 |---|---|
 | Rules, checks, public form of a profile | `src/lib/partners.ts` |
-| Table | `migrations/0001_partners.sql` |
+| Table | `migrations/` |
 | Database access, logo check, sign-in check, preview page | `src/lib/server/` |
 | Gate in front of `/intern` | `functions/intern/_middleware.ts` |
 | Data of the administration | `functions/intern/api/[[path]].ts` |
 | Preview with the real pages | `functions/intern/partner/preview/[key]/[[path]].ts` |
 | Administration | `src/admin/`, added to web builds only by `scripts/lib/partner-admin.mjs` |
+| Sharing kit: texts in 13 languages, files | `src/lib/partner-kit.ts`, `src/admin/kit.ts` |
+| How a link was passed on | `src/lib/campaign.ts` |
 | Public profile, manifest for the iPhone | `functions/api/partner/[id].ts`, `functions/api/partner-manifest.ts` |
 | Browser of the visitor | `src/lib/partner-context.ts`, `src/lib/client/partner.ts` |
 
@@ -41,8 +43,29 @@ The logo is part of the profile as text (`data:image/png;base64,…`). So name a
 - The international link is the English one, `/?partner=<id>`. “/” leads a first visit on to the language of the browser and keeps the partner (`functions/_middleware.ts`); without a matching language it stays English. So one link and one QR code serve every country. Boards and the aphasia card have no such redirect; their links belong to one language.
 - A partner of one country can have a fixed language instead. Its link then stands first when passing on.
 - The id is free until the first publication and fixed afterwards, because links and printed codes are then in circulation.
+- The first publication needs a tick that the organisation agreed in writing to name, logo and introduction. The server refuses it otherwise and keeps the time (`consent_at`). The agreement itself is kept elsewhere; invented organisations need none.
 - There is no deleting. A profile that is not needed stays a draft or becomes inactive.
 - Ids with `demo-` are refused unless `TFW_DEMO_PARTNERS` is `1`, which only the preview and the tests have.
+
+## Sharing kit
+
+One choice of language and one of channel decide link, QR code and text. “International” is the English link.
+
+| Channel | `utm_medium` |
+|---|---|
+| Website | `referral` |
+| Newsletter | `email` |
+| Printed materials | `print` |
+| Social media | `social` |
+| Personal sharing | `direct_share` |
+
+- `utm_source` is always `partner`, `utm_campaign` always `distribution`. They are the same for every partner and have no effect on what is shown. What the statistics do with them: `docs/product-analytics.md`.
+- The sharing sheet always has the code for print, the website link always the one for websites, whatever is chosen. “Open” leads to the page without a channel, because opening it here is not passing it on. The address in words on the sheet is the short one, for typing.
+- The website link is a plain `<a>` without script, frame or picture from elsewhere. Its `referrerpolicy` keeps the address of the organisation's page from being sent.
+- The ZIP is made in the browser, for the chosen language: links, QR codes, texts, sharing sheet as one HTML file, website link.
+- Every QR code is read back before it is offered. With the channel a code is denser than before: print it at least 3 cm wide.
+- Logo in print: 12 mm on the sheet, 7 mm on boards. 256 pixels are about 540 and 930 dpi. Below 142 pixels (300 dpi on the sheet) the editor warns.
+- Anywhere but at `tapforwords.app`, link, code, sheet and files are marked as a preview.
 
 ## What a visitor's browser does
 
@@ -138,4 +161,5 @@ Each step needs Marc's approval. Until step 6 nothing changes for visitors.
 
 - “Download backup” in the administration saves all profiles with logos, drafts and states as one JSON file. Do it after every change that matters.
 - `npx wrangler d1 export tapforwords-partners --remote --output partners.sql` saves the whole table; `npx wrangler d1 execute … --file` reads it back into an empty database.
+- The JSON file goes back the same way: `node scripts/partner-restore.mjs backup.json > restore.sql`, then `npx wrangler d1 execute tapforwords-partners --remote --file restore.sql`. Only into an empty database with the migrations applied; an id that exists stops the import. A test does this round with every change.
 - D1 Time Travel goes back to any minute of the last 7 days on the free plan: `npx wrangler d1 time-travel restore tapforwords-partners --timestamp=…`.

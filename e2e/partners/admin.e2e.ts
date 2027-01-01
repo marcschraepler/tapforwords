@@ -1,9 +1,12 @@
 /** The internal administration from the first draft to the end of a partner (docs/partners/management.md). */
+import { readFileSync } from 'node:fs';
+import { strFromU8, unzipSync } from 'fflate';
 import jsQR from 'jsqr';
 import sharp from 'sharp';
 import type { Page } from '@playwright/test';
 import { test as base, expect, offlineReady } from '../helpers';
 import { partnerPort } from '../ports';
+import { APP_BASES, LANGUAGES } from '../../src/lib/bases';
 import { PARTNER_TEXTS } from '../../src/lib/partner-texts';
 
 const test = base.extend({
@@ -33,9 +36,10 @@ async function publish(page: Page, name: string) {
   await signIn(page);
   await fill(page, name);
   await page.getByRole('button', { name: 'Open preview' }).click();
+  await page.getByLabel(/agreed in writing/).check();
   await page.getByRole('button', { name: 'Publish' }).click();
   await expect(page.getByRole('heading', { name })).toBeVisible();
-  await expect(page.locator('#international .share-code svg')).toBeVisible();
+  await expect(page.locator('.share-code svg')).toBeVisible();
 }
 
 test('from the first draft to the end, without a build', async ({ page, browser, request, baseURL }) => {
@@ -51,7 +55,7 @@ test('from the first draft to the end, without a build', async ({ page, browser,
   await page.getByLabel('Deutsch', { exact: true }).fill('Hilfen für Gespräche.');
   await page.getByLabel('Another language').selectOption('fr');
   await page.getByLabel('Français', { exact: true }).fill('Des aides pour parler.');
-  await page.getByLabel('Public communication board').selectOption('hospital');
+  await page.getByLabel('Communication board in the sharing kit').selectOption('hospital');
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page.getByText('Draft saved.')).toBeVisible();
   await expect(page).toHaveURL(/#\/\d+$/);
@@ -78,11 +82,16 @@ test('from the first draft to the end, without a build', async ({ page, browser,
   await expect(frame(page).locator('.board-sheet .app-partner')).toContainText(name);
   await expect(frame(page).locator('.app-column')).toBeHidden();
   await page.getByRole('button', { name: 'Publish' }).click();
+  await expect(page.getByRole('alert')).toContainText('written consent');
+  expect((await request.get(`/api/partner/${id}`)).status()).toBe(404);
+  await page.getByLabel(/agreed in writing/).check();
+  await page.getByRole('button', { name: 'Publish' }).click();
 
   // One link for every country: it leads on to the language of the device and takes the partner along.
-  const worldwide = `${baseURL}/?partner=${id}`;
-  await expect(page.locator('#international .address')).toContainText(worldwide);
-  await expect(page.locator('#international .share-code svg')).toHaveAttribute('aria-label', `QR code: ${worldwide}`);
+  const campaign = (medium: string) => `&utm_source=partner&utm_medium=${medium}&utm_campaign=distribution`;
+  const worldwide = `${baseURL}/?partner=${id}${campaign('referral')}`;
+  await expect(page.locator('#share-address')).toHaveText(worldwide);
+  await expect(page.locator('.share-code svg')).toHaveAttribute('aria-label', `Preview QR code: ${worldwide}`);
   for (const [locale, path, text] of [['de-AT', '/de/', 'Hilfen für Gespräche.'], ['es-MX', '/es/', ''], ['ja-JP', '/', 'Help with conversations.'], ['en-US', '/', 'Help with conversations.']] as const) {
     const abroad = await browser.newPage({ baseURL, locale, viewport: { width: 1280, height: 900 } });
     await abroad.goto(worldwide);
@@ -94,10 +103,11 @@ test('from the first draft to the end, without a build', async ({ page, browser,
     await abroad.close();
   }
 
-  const link = `${baseURL}/de/?partner=${id}`;
+  const link = `${baseURL}/de/?partner=${id}${campaign('email')}`;
   await page.getByLabel('Language').selectOption('de');
-  await expect(page.locator('#single .address').first()).toContainText(link);
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#single').getByRole('link', { name: 'Download QR code' }).click()]);
+  await page.getByLabel('Distribution channel').selectOption('newsletter');
+  await expect(page.locator('#share-address')).toHaveText(link);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download preview QR code' }).click()]);
   const { data, info } = await sharp(await download.path()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   expect(info.width).toBeGreaterThanOrEqual(1000);
   expect(jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data).toBe(link);
@@ -191,13 +201,13 @@ test('English stands first, and a partner of one country keeps its language', as
   await signIn(page);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.getByRole('link', { name: 'New partner' }).click();
-  await expect(page.getByLabel('Link to share')).toHaveValue('en');
+  await expect(page.getByLabel('Language of the app link')).toHaveValue('en');
   await expect(page.locator('#language option').first()).toHaveAttribute('value', 'en');
   await expect(page.getByLabel('English', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: '‹ Partners' }).click();
 
   await page.getByRole('link', { name: 'Edit Paroles Ensemble' }).click();
-  await expect(page.getByLabel('Link to share')).toHaveValue('fr');
+  await expect(page.getByLabel('Language of the app link')).toHaveValue('fr');
   // A mistake in a closed translation is opened and reached.
   await page.locator('summary').click();
   await page.getByLabel('Français', { exact: true }).fill('<b>');
@@ -207,9 +217,9 @@ test('English stands first, and a partner of one country keeps its language', as
   await expect(page.getByLabel('Français', { exact: true })).toBeFocused();
   await expect(page.locator('#error-introductions-fr')).toBeVisible();
   await Promise.all([page.waitForEvent('dialog').then((d) => d.accept()), page.getByRole('link', { name: '‹ Partners' }).click()]);
-  await page.getByRole('link', { name: 'Share: Paroles Ensemble' }).click();
-  await expect(page.locator('main section').first()).toHaveAttribute('id', 'single');
-  await expect(page.locator('#single .address').first()).toContainText('/fr/?partner=demo-paroles');
+  await page.getByRole('link', { name: 'Sharing kit: Paroles Ensemble' }).click();
+  await expect(page.getByLabel('Language')).toHaveValue('fr');
+  await expect(page.locator('#share-address')).toContainText('/fr/?partner=demo-paroles');
 });
 
 test('two windows do not overwrite each other', async ({ page, context }) => {
@@ -233,23 +243,45 @@ test('the page to print is one sheet with a readable code', async ({ page, baseU
   const name = unique('Print');
   await page.addInitScript(() => (window.print = () => undefined));
   await publish(page, name);
-  for (const language of ['en', 'de', 'fr', 'es', 'pt']) {
+  for (const language of LANGUAGES) {
     await page.getByLabel('Language').selectOption(language);
-    const link = `${baseURL}${language === 'en' ? '/' : `/${language}/`}?partner=${slug(name)}`;
-    await expect(page.locator(`#${language === 'en' ? 'international' : 'single'} .share-code svg`)).toHaveAttribute('aria-label', `QR code: ${link}`);
-    await expect(page.locator('#single .share-code')).toHaveCount(language === 'en' ? 0 : 1);
-    await page.getByRole('button', { name: 'Open print template' }).click();
+    const short = `${baseURL}${APP_BASES[language]}?partner=${slug(name)}`;
+    await expect(page.locator('#share-address')).toContainText(short);
+    await page.getByRole('button', { name: 'Open: Printable sharing sheet' }).click();
+    await expect(page.locator('.handout')).toHaveAttribute('lang', language);
     await page.emulateMedia({ media: 'print' });
     await expect(page.locator('.handout')).toContainText(name);
-    await expect(page.locator('.handout-code span')).toHaveText(link);
+    await expect(page.locator('.handout-code > span')).toHaveText(short.replace('http://', ''));
     const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
     expect(pdf.match(/\/Type\s*\/Page\b(?!s)/g), language).toHaveLength(1);
     const { data, info } = await sharp(await page.locator('.handout-code svg').screenshot()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    expect(jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data).toBe(link);
+    expect(jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data).toBe(`${short}&utm_source=partner&utm_medium=print&utm_campaign=distribution`);
     await page.emulateMedia({ media: null });
   }
-  await page.getByLabel('Language').selectOption('pl');
-  await expect(page.getByRole('button', { name: 'Open print template' })).toHaveCount(0);
+});
+
+test('the kit as one file works without the administration', async ({ page, browser, baseURL }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Sharing kit: Brücke Kommunikation' }).click();
+  await page.getByLabel('Language').selectOption('uk');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download sharing kit' }).click()]);
+  expect(download.suggestedFilename()).toBe('preview-tap-for-words-demo-bruecke-uk-sharing-kit.zip');
+  const files = unzipSync(readFileSync(await download.path()));
+  const text = (name: string) => strFromU8(files[name]!);
+  expect(text('README.txt')).toContain('PREVIEW');
+  for (const [name, path] of [['qr-code.png', ''], ['qr-code-communication-board.png', 'boards/hospital/']] as const) {
+    const { data, info } = await sharp(files[name]).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    expect(jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data).toBe(`${baseURL}/uk/${path}?partner=demo-bruecke&utm_source=partner&utm_medium=print&utm_campaign=distribution`);
+  }
+  const outside = await browser.newPage();
+  const asked: string[] = [];
+  outside.on('request', (r) => /^(https?|file):/.test(r.url()) && asked.push(r.url()));
+  await outside.setContent(text('sharing-sheet.html'));
+  await expect(outside.locator('.handout h1')).toBeVisible();
+  expect(await outside.locator('img').evaluateAll((all) => all.every((i) => (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  expect((await outside.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g)).toHaveLength(1);
+  expect(asked).toEqual([]);
+  await outside.close();
 });
 
 test('works by keyboard, fits from 320 px, and every target is large enough', async ({ page }) => {

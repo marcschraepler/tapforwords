@@ -1,15 +1,21 @@
 /** Internal administration: four views behind #/, #/new, #/<key>, #/<key>/preview and #/<key>/share. What is allowed is decided by the server. */
 import QRCode from 'qrcode';
 import type { Language } from '../lib/bases';
-import { isDemo, PARTNER_LIMITS, partnerLink, partnerSlug, type PartnerContent, type PartnerProblem, type PartnerRecord } from '../lib/partners';
-import type { KitLanguage } from '../lib/partner-kit';
+import type { Channel } from '../lib/campaign';
+import { isDemo, needsConsent, PARTNER_LIMITS, partnerLink, partnerSlug, type PartnerContent, type PartnerProblem, type PartnerRecord } from '../lib/partners';
 import type { AdminData } from './data';
+import sheetCss from './handout.css?raw';
+import { CHANNEL_NAMES, embed, kitFile, sharingText, sheetFile } from './kit';
 import { logoFrom } from './logo';
 
 const data = JSON.parse(document.getElementById('admin-data')!.textContent!) as AdminData;
 const view = document.getElementById('view')!;
 /** The address on *.pages.dev shows the same website, but must not be passed on. */
 const ORIGIN = location.hostname === 'tapforwords.pages.dev' ? 'https://tapforwords.app' : location.origin;
+/** Links made here lead to a test version: everything that could be passed on says so. */
+const PREVIEW = ORIGIN !== 'https://tapforwords.app';
+/** 12 mm on the page to print at 300 dpi. */
+const LOGO_PRINT_PIXELS = 142;
 const STATUS = { draft: 'Draft', active: 'Active', inactive: 'Inactive' } as const;
 
 type Child = Node | string | null | false | undefined;
@@ -88,7 +94,7 @@ async function overview() {
             h('li', {}, logo(p.draft),
               h('div', { class: 'list-words' }, h('strong', {}, p.draft.name), h('span', { class: 'quiet' }, p.id), h('br'), status(p)),
               h('div', { class: 'list-actions' },
-                p.status === 'active' && h('a', { class: 'button', href: `#/${p.key}/share`, 'aria-label': `Share: ${p.draft.name}` }, 'Share'),
+                p.status === 'active' && h('a', { class: 'button', href: `#/${p.key}/share`, 'aria-label': `Sharing kit: ${p.draft.name}` }, 'Sharing kit'),
                 h('a', { class: 'button', href: `#/${p.key}`, 'aria-label': `Edit ${p.draft.name}` }, 'Edit')))))
         : h('p', { class: 'card quiet', style: 'margin-top:1.25rem' }, all.length ? 'No partner with this status.' : 'No partners yet.'),
     );
@@ -147,6 +153,13 @@ async function editor(key: number | null) {
     first?.focus();
   };
 
+  const count = (field: HTMLInputElement | HTMLTextAreaElement, limit: number) => {
+    const el = h('span', { class: 'count' });
+    const fill = () => (el.textContent = `${field.value.length} of ${limit} characters`);
+    field.addEventListener('input', fill);
+    fill();
+    return el;
+  };
   const name = h('input', { type: 'text', id: 'name', value: content.name, maxlength: PARTNER_LIMITS.name, autocomplete: 'off', 'aria-describedby': 'error-name' });
   const id = h('input', { type: 'text', id: 'id', value: partner?.id ?? '', maxlength: PARTNER_LIMITS.id, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', readonly: fixed, 'aria-describedby': 'hint-id error-id' });
   name.addEventListener('input', () => {
@@ -156,12 +169,21 @@ async function editor(key: number | null) {
 
   const file = h('input', { type: 'file', id: 'logo', accept: 'image/png,image/jpeg,image/webp,image/svg+xml', 'aria-describedby': 'hint-logo error-logo' });
   const shown = h('span', {}, logo(content));
+  const small = h('p', { class: 'hint hint-warning', role: 'status', hidden: true }, `This logo is small and may look blurred in print. If possible, use an SVG or a picture with at least ${PARTNER_LIMITS.logoPixels} pixels.`);
+  const measure = async () => {
+    const image = new Image();
+    image.src = content.logo;
+    await image.decode().catch(() => undefined);
+    small.hidden = !image.naturalWidth || Math.max(image.naturalWidth, image.naturalHeight) >= LOGO_PRINT_PIXELS;
+  };
+  if (content.logo) void measure();
   file.addEventListener('change', async () => {
     if (!file.files?.[0]) return;
     clear();
     try {
       content.logo = await logoFrom(file.files[0]);
       shown.replaceChildren(logo(content));
+      void measure();
       unsaved = true;
     } catch (e) {
       failed(new ApiError('The logo was not added.', [{ field: 'logo', text: (e as Error).message }]));
@@ -188,7 +210,7 @@ async function editor(key: number | null) {
           fillIntroductions();
           more.focus();
         } }, 'Remove')),
-        text, error(`introductions-${l}`, () => text));
+        text, count(text, PARTNER_LIMITS.introduction), error(`introductions-${l}`, () => text));
     };
     english.replaceChildren(field('en'));
     translations.replaceChildren(...used.map(field));
@@ -226,21 +248,24 @@ async function editor(key: number | null) {
     h('div', { class: 'head' }, h('h1', {}, partner ? 'Edit partner' : 'New partner'), partner ? status(partner) : h('span', { class: 'status' }, 'Draft')),
     alert,
     partner?.status === 'active' && h('p', { class: 'note' }, 'This partner is published. Changes become visible only when you publish again.'),
-    h('form', { class: 'card', novalidate: true, input: () => (unsaved = true), submit: (e) => e.preventDefault() },
-      h('div', { class: 'field' }, h('label', { for: 'name' }, 'Organisation name'), name, error('name', () => name)),
-      h('div', { class: 'field' }, h('label', { for: 'id' }, 'Partner ID'), id,
-        h('p', { class: 'hint', id: 'hint-id' }, fixed ? 'Fixed, so that links and QR codes already shared keep working.' : 'Part of the link. Cannot be changed after the first publication.'), error('id', () => id)),
-      h('div', { class: 'field' }, h('span', { class: 'label' }, 'Logo'),
-        h('div', { class: 'upload' }, shown, file, h('label', { class: 'button', for: 'logo' }, 'Choose file')),
-        h('p', { class: 'hint', id: 'hint-logo' }, 'PNG, JPEG, WebP or SVG. Best square and without a margin; it is reduced to 256 pixels.'), error('logo', () => file)),
-      h('fieldset', { class: 'field' }, h('legend', {}, 'Introduction (optional)'),
-        h('p', { class: 'hint', id: 'hint-intro', style: 'margin:0 0 .75rem' }, `One sentence under “About the app”, up to ${PARTNER_LIMITS.introduction} characters. In a language without a text it is left out.`),
-        english,
-        h('details', {}, summary, translations, error('introductions', () => more), h('label', { for: 'more', class: 'label' }, 'Another language'), more)),
-      h('div', { class: 'field' }, h('label', { for: 'language' }, 'Link to share'), language,
-        h('p', { class: 'hint', id: 'hint-language' }, 'International works in every country: the link opens the app in the language of the device, otherwise in English. A fixed language suits regional partners.'), error('language', () => language)),
-      h('div', { class: 'field' }, h('label', { for: 'board' }, 'Public communication board'), board, h('p', { class: 'hint', id: 'hint-board' }, 'Gets its own link under “Share”.'), error('board', () => board)),
-      h('div', { class: 'field' }, h('label', { class: 'check', for: 'print' }, print, 'Show the partner logo on public printouts')),
+    h('form', { novalidate: true, input: () => (unsaved = true), submit: (e) => e.preventDefault() },
+      h('section', { class: 'card' }, h('h2', {}, 'Organisation'),
+        h('div', { class: 'field' }, h('label', { for: 'name' }, 'Organisation name'), name, count(name, PARTNER_LIMITS.name), error('name', () => name)),
+        h('div', { class: 'field' }, h('span', { class: 'label' }, 'Logo'),
+          h('div', { class: 'upload' }, shown, file, h('label', { class: 'button', for: 'logo' }, 'Choose file')),
+          h('p', { class: 'hint', id: 'hint-logo' }, 'PNG, JPEG, WebP or SVG. Best square and without a margin; it is reduced to 256 pixels.'), small, error('logo', () => file)),
+        h('div', { class: 'field' }, h('label', { for: 'id' }, 'Partner ID'), id,
+          h('p', { class: 'hint', id: 'hint-id' }, fixed ? 'Fixed, so that links and QR codes already shared keep working.' : 'Part of the link. Cannot be changed after the first publication.'), error('id', () => id))),
+      h('section', { class: 'card' },
+        h('fieldset', { class: 'field' }, h('legend', { class: 'legend-title' }, 'Introduction text (optional)'),
+          h('p', { class: 'hint', id: 'hint-intro', style: 'margin:0 0 .75rem' }, 'One sentence from the organisation, shown under “About the app”. In a language without a text it is left out.'),
+          english,
+          h('details', {}, summary, translations, error('introductions', () => more), h('label', { for: 'more', class: 'label' }, 'Another language'), more))),
+      h('section', { class: 'card' }, h('h2', {}, 'Links and printouts'),
+        h('div', { class: 'field' }, h('label', { for: 'language' }, 'Language of the app link'), language,
+          h('p', { class: 'hint', id: 'hint-language' }, 'International works in every country: the link opens the app in the language of the device, otherwise in English. A fixed language suits regional partners.'), error('language', () => language)),
+        h('div', { class: 'field' }, h('label', { for: 'board' }, 'Communication board in the sharing kit'), board, h('p', { class: 'hint', id: 'hint-board' }, 'Gets its own link and QR code. The app itself does not change.'), error('board', () => board)),
+        h('div', { class: 'field' }, h('label', { class: 'check', for: 'print' }, print, 'Show the partner logo on public printouts'))),
     ),
     h('div', { class: 'actions actions-apart' },
       work('Save draft', {}, async () => {
@@ -294,6 +319,11 @@ async function preview(key: number) {
   new ResizeObserver(fit).observe(view);
   const problem = h('p', { class: 'note note-danger', role: 'alert', hidden: true });
   const same = p.status === 'active' && !pending(p);
+  const consent = needsConsent(p) ? h('input', { type: 'checkbox', id: 'consent' }) : null;
+  const refused = (text: string) => {
+    problem.textContent = text;
+    problem.hidden = false;
+  };
   queueMicrotask(load);
   return [
     back(`#/${key}`, 'Edit partner'),
@@ -303,32 +333,51 @@ async function preview(key: number) {
     h('div', {}, stage),
     h('div', { style: 'margin-top:1.25rem' }, problem),
     !p.publishedAt && h('p', { class: 'quiet' }, `Once published, the link works at once and the partner ID “${p.id}” can no longer be changed.`),
+    consent && h('div', { class: 'field' }, h('label', { class: 'check', for: 'consent' }, consent, 'The organisation has agreed in writing to the use of its name, logo and introduction text.')),
     h('div', { class: 'actions actions-apart' },
       h('a', { class: 'button', href: `#/${key}` }, 'Back to editing'),
       same
-        ? h('a', { class: 'button button-main', href: `#/${key}/share` }, 'Go to sharing')
+        ? h('a', { class: 'button button-main', href: `#/${key}/share` }, 'Open sharing kit')
         : work(p.status === 'active' ? 'Publish changes' : 'Publish', { class: 'button button-main' }, async () => {
-            await api(`partners/${key}/publish`, 'POST', { version: p.version });
+            if (consent && !consent.checked) {
+              refused('Please confirm the written consent of the organisation first.');
+              return consent.focus();
+            }
+            await api(`partners/${key}/publish`, 'POST', { version: p.version, consent: consent?.checked });
             say('Published.');
             location.hash = `#/${key}/share`;
           }, (e) => {
-            problem.textContent = [e.message, ...(e instanceof ApiError ? e.problems.map((x) => x.text) : [])].join(' ');
-            problem.hidden = false;
+            refused([e.message, ...(e instanceof ApiError ? e.problems.map((x) => x.text) : [])].join(' '));
           })),
   ];
 }
 
-/** Passing on */
+/** Sharing kit */
 const QR = { errorCorrectionLevel: 'M', margin: 4 } as const;
 async function code(address: string): Promise<{ svg: SVGElement; png: string }> {
   const canvas = document.createElement('canvas');
   const [svg] = await Promise.all([QRCode.toString(address, { ...QR, type: 'svg' }), QRCode.toCanvas(canvas, address, { ...QR, width: 1200 })]);
+  let picture = canvas;
+  if (PREVIEW) {
+    picture = h('canvas', { width: canvas.width, height: canvas.height + 90 });
+    const context = picture.getContext('2d')!;
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, picture.width, picture.height);
+    context.drawImage(canvas, 0, 0);
+    context.fillStyle = '#a32932';
+    context.font = '600 52px system-ui, sans-serif';
+    context.textAlign = 'center';
+    context.fillText('PREVIEW: do not pass on', picture.width / 2, canvas.height + 40);
+  }
   const { default: jsQR } = await import('jsqr');
-  const { data: pixels, width, height } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+  const { data: pixels, width, height } = picture.getContext('2d')!.getImageData(0, 0, picture.width, picture.height);
   if (jsQR(pixels, width, height)?.data !== address) throw new ApiError('The QR code could not be read back, so it is not offered.');
-  const el = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement as unknown as SVGElement;
-  return { svg: document.importNode(el, true), png: canvas.toDataURL('image/png') };
+  const el = document.importNode(new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement as unknown as SVGElement, true);
+  el.setAttribute('role', 'img');
+  el.setAttribute('aria-label', `${PREVIEW ? 'Preview QR code' : 'QR code'}: ${address}`);
+  return { svg: el, png: picture.toDataURL('image/png') };
 }
+const bytes = (png: string) => Uint8Array.from(atob(png.split(',')[1]!), (c) => c.charCodeAt(0));
 async function copy(text: string, done: string) {
   try {
     await navigator.clipboard.writeText(text);
@@ -345,45 +394,65 @@ async function distribution(key: number) {
     return [];
   }
   const partner = p.published;
-  const line = (text: string, href: string) => h('div', { class: 'row', style: 'margin-top:.75rem' }, h('p', { class: 'address' }, h('strong', {}, `${text}: `), href.replace('https://', '')), h('button', { type: 'button', class: 'button', 'aria-label': `Copy link: ${text}`, click: () => copy(href, 'Link copied.') }, 'Copy'));
-  const picture = async (address: string) => {
-    const { svg, png } = await code(address);
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', `QR code: ${address}`);
-    return { svg, png };
-  };
-  const download = (png: string, name: string) => h('a', { class: 'button', href: png, download: `tap-for-words-${name}.png` }, 'Download QR code');
+  const fileName = (language: Language, what: string) => `${PREVIEW ? 'preview-' : ''}tap-for-words-${p.id}-${language === 'en' ? 'international' : language}-${what}`;
+  const language = h('select', { id: 'share-language' }, ...data.languages.map((l) => option(l.id, l.id === 'en' ? 'International (texts in English)' : l.name, l.id === partner.language)));
+  const channel = h('select', { id: 'share-channel' }, ...Object.entries(CHANNEL_NAMES).map(([id, text]) => option(id, text, id === 'website')));
+  const main = h('div');
+  const materials = h('div');
 
-  const worldwide = partnerLink(ORIGIN, 'en', p.id);
-  const world = await picture(worldwide);
-  const international = h('section', { class: 'card', id: 'international' }, h('h2', {}, 'International link'),
-    h('p', { class: 'quiet' }, 'One link and one QR code for every country. The app opens in the language of the device, otherwise in English.'),
-    line('App', worldwide),
-    h('div', { class: 'share', style: 'margin-top:1.25rem' }, h('div', { class: 'share-code' }, world.svg), h('div', { class: 'share-actions' }, download(world.png, p.id))));
-
-  const body = h('div');
-  const fill = async (id: Language) => {
+  const fill = async () => {
+    const [id, way] = [language.value as Language, channel.value as Channel];
     const { base, card } = data.languages.find((l) => l.id === id)!;
-    const link = (path = '') => partnerLink(ORIGIN, id, p.id, path);
-    const address = link();
-    const kit = data.kit[id as KitLanguage] as AdminData['kit'][KitLanguage] | undefined;
-    const { svg, png } = id === 'en' ? world : await picture(address);
+    const texts = data.kit[id];
+    const cardPath = card.slice(base.length);
+    const link = (path = '', by?: Channel) => partnerLink(ORIGIN, id, p.id, path, by);
+    const address = link('', way);
+    const { svg, png } = await code(address);
     // The choice may have changed while the code was made.
-    if (language.value !== id) return;
-    body.replaceChildren(
-      ...[id !== 'en' && line('App', address), partner.board && line('Communication board', link(`boards/${partner.board}/`)), line('Aphasia card', link(card.slice(base.length)))].filter((e) => e instanceof Node),
-      h('div', { class: 'share', style: 'margin-top:1.25rem' }, id !== 'en' && h('div', { class: 'share-code' }, svg),
+    if (language.value !== id || channel.value !== way) return;
+    main.replaceChildren(
+      h('p', { class: 'label' }, PREVIEW ? 'Preview link' : 'App link'), h('p', { class: 'address', id: 'share-address' }, address),
+      h('button', { type: 'button', class: 'button button-wide', click: () => copy(address, 'Link copied.') }, PREVIEW ? 'Copy preview link' : 'Copy app link'),
+      h('div', { class: 'share' },
+        h('figure', { class: 'share-code' }, svg, h('figcaption', { class: 'hint' }, PREVIEW ? 'Preview QR code. Do not pass it on.' : 'Print at least 3 cm wide.')),
         h('div', { class: 'share-actions' },
-          id !== 'en' && download(png, `${p.id}-${id}`),
-          partner.board && h('a', { class: 'button', href: link(`boards/${partner.board}/`), target: '_blank', rel: 'noopener' }, 'Open communication board'),
-          kit && h('button', { type: 'button', class: 'button', click: () => handout(p, id as KitLanguage, address, svg) }, 'Open print template'),
-          kit && h('button', { type: 'button', class: 'button', click: () => copy(`${kit.text}\n\n${address}`, 'Sharing text copied.') }, 'Copy sharing text'),
-          !kit && h('p', { class: 'quiet' }, `The print template and sharing text are not available in this language yet, only in: ${Object.keys(data.kit).map(languageName).join(', ')}.`))),
+          h('a', { class: 'button', href: png, download: fileName(id, `${way}-qr-code.png`) }, PREVIEW ? 'Download preview QR code' : 'Download QR code'),
+          h('button', { type: 'button', class: 'button', click: () => copy(sharingText(texts, way, address), 'Sharing text copied.') }, 'Copy sharing text'),
+          h('p', { class: 'address', id: 'share-text', lang: id }, texts.text[way]))),
     );
+    const page = (name: string, path: string) => h('li', {}, h('strong', { class: 'list-words' }, name), h('div', { class: 'list-actions' },
+      h('button', { type: 'button', class: 'button', 'aria-label': `Copy link: ${name}`, click: () => copy(link(path, way), 'Link copied.') }, 'Copy link'),
+      // Without the channel: opened from here, it was not passed on.
+      h('a', { class: 'button', href: link(path), target: '_blank', rel: 'noopener', 'aria-label': `Open: ${name}` }, 'Open')));
+    const snippet = embed(texts, id, link('', 'website'));
+    materials.replaceChildren(h('ul', { class: 'list list-plain' },
+      ...[partner.board && page('Communication board', `boards/${partner.board}/`), page('Aphasia card', cardPath)].filter((e) => e instanceof Node),
+      h('li', {}, h('strong', { class: 'list-words' }, 'Printable sharing sheet'), h('div', { class: 'list-actions' }, work('Open', { 'aria-label': 'Open: Printable sharing sheet' }, () => handout(p, id)))),
+      h('li', {}, h('strong', { class: 'list-words' }, 'Website embed'), h('div', { class: 'list-actions' }, h('button', { type: 'button', class: 'button', 'aria-label': 'Copy code: Website embed', click: () => copy(snippet, 'Code copied.') }, 'Copy code')),
+        h('details', { class: 'list-more' }, h('summary', {}, 'Show code'), h('code', { class: 'address', id: 'share-embed' }, snippet)))));
   };
-  const language = h('select', { id: 'share-language', change: () => void fill(language.value as Language).catch((e: Error) => say(e.message)) }, ...data.languages.map((l) => option(l.id, l.name, l.id === partner.language)));
-  await fill(partner.language);
-  const single = h('section', { class: 'card', id: 'single' }, h('h2', {}, 'In a specific language'), h('div', { class: 'controls' }, h('label', {}, 'Language', language)), body);
+  const change = () => void fill().catch((e: Error) => say(e.message));
+  language.addEventListener('change', change);
+  channel.addEventListener('change', change);
+  await fill();
+
+  const zip = work('Download sharing kit (.zip)', { class: 'button button-main button-wide' }, async () => {
+    const id = language.value as Language;
+    const { base, card } = data.languages.find((l) => l.id === id)!;
+    const board = partner.board;
+    const [icon, sheet, app, boardCode] = await Promise.all([
+      fetch('/favicon.svg').then(async (r) => new Uint8Array(await r.arrayBuffer())),
+      fillHandout(p, id),
+      code(partnerLink(ORIGIN, id, p.id, '', 'print')),
+      board && code(partnerLink(ORIGIN, id, p.id, `boards/${board}/`, 'print')),
+    ]);
+    const markup = sheet.innerHTML.replace('src="/favicon.svg"', `src="data:image/svg+xml;base64,${btoa(Array.from(icon, (b) => String.fromCharCode(b)).join(''))}"`);
+    const file = kitFile({ origin: ORIGIN, id: p.id, name: partner.name, language: id, texts: data.kit[id], card: card.slice(base.length), board, sheet: sheetFile(markup, sheetCss, id), icon, code: bytes(app.png), boardCode: boardCode ? bytes(boardCode.png) : null, preview: PREVIEW });
+    const address = URL.createObjectURL(new Blob([file as BlobPart], { type: 'application/zip' }));
+    h('a', { href: address, download: fileName(id, 'sharing-kit.zip') }).click();
+    setTimeout(() => URL.revokeObjectURL(address), 60_000);
+    say('Sharing kit created.');
+  });
 
   const problem = h('p', { class: 'problem', role: 'alert' });
   const dialog: HTMLDialogElement = h('dialog', { 'aria-labelledby': 'end-title' },
@@ -399,29 +468,41 @@ async function distribution(key: number) {
       }, (e) => (problem.textContent = e.message))));
   return [
     back('#/', 'Partners'),
-    h('div', { class: 'head' }, h('div', { class: 'head-partner' }, logo(partner), h('h1', {}, partner.name)), status(p)),
+    h('div', { class: 'head' }, h('div', { class: 'head-partner' }, logo(partner), h('div', {}, h('h1', {}, partner.name), h('p', { class: 'quiet' }, 'Sharing kit'))), status(p)),
+    PREVIEW && h('p', { class: 'note' }, h('strong', {}, 'Preview. '), 'These links and QR codes lead to a test version. Do not pass them on.'),
     pending(p) && h('p', { class: 'note' }, 'There are saved changes that are not published yet. ', h('a', { href: `#/${key}/preview` }, 'Review and publish')),
-    ...(partner.language === 'en' ? [international, single] : [single, international]),
+    h('section', { class: 'card' }, h('h2', {}, 'Sharing preferences'), h('div', { class: 'controls controls-two' }, h('label', {}, 'Language', language), h('label', {}, 'Distribution channel', channel)), main),
+    h('section', { class: 'card' }, h('h2', {}, 'Additional materials'), materials),
+    h('div', { class: 'actions' }, zip),
+    h('p', { class: 'quiet', style: 'margin-top:.75rem' }, 'Contains the links, QR codes, texts, sharing sheet and website link in the chosen language, each with its own channel.'),
     h('div', { class: 'actions actions-apart' }, h('a', { class: 'button', href: `#/${key}` }, 'Edit'), h('button', { type: 'button', class: 'button button-danger', click: () => dialog.showModal() }, 'Deactivate partner')),
     dialog,
   ];
 }
 
-async function handout(p: PartnerRecord, language: KitLanguage, address: string, svg: SVGElement) {
+/** Fills the page to print. Its code always counts as printed, whatever channel is chosen. */
+async function fillHandout(p: PartnerRecord, language: Language): Promise<HTMLElement> {
   const t = data.kit[language];
   const partner = p.published!;
   const sheet = document.getElementById('handout')!;
   const icon = h('img', { src: '/favicon.svg', alt: '' });
   const mark = h('img', { src: partner.logo, alt: '' });
+  const { svg } = await code(partnerLink(ORIGIN, language, p.id, '', 'print'));
   sheet.lang = language;
   sheet.replaceChildren(
-    h('div', { class: 'handout-brand' }, icon, 'Tap for Words'), h('h1', {}, t.title.replace(/\u00ad/g, '')), h('p', {}, t.lead), h('p', {}, t.free),
-    h('div', { class: 'handout-code' }, svg.cloneNode(true), h('strong', {}, t.scan), h('span', {}, address)),
+    ...(PREVIEW ? [h('p', { class: 'handout-preview', lang: 'en' }, 'PREVIEW: do not pass on')] : []),
+    h('div', { class: 'handout-brand' }, icon, 'Tap for Words'), h('h1', {}, t.title), h('p', {}, t.lead), h('p', {}, t.free),
+    // The short address, for typing it in.
+    h('div', { class: 'handout-code' }, svg, h('strong', {}, t.scan), h('span', {}, partnerLink(ORIGIN, language, p.id).replace(/^https?:\/\//, ''))),
     h('div', { class: 'handout-foot' }, mark, h('div', {}, `${t.by} `, h('b', {}, partner.name), isDemo(p.id) && h('span', {}, t.demo))),
   );
   await Promise.all([icon, mark].map((i) => i.decode().catch(() => undefined)));
+  return sheet;
+}
+async function handout(p: PartnerRecord, language: Language) {
+  await fillHandout(p, language);
   const title = document.title;
-  document.title = `tap-for-words-${p.id}-${language}`;
+  document.title = `${PREVIEW ? 'preview-' : ''}tap-for-words-${p.id}-${language}`;
   window.print();
   document.title = title;
 }

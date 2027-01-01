@@ -1,0 +1,15 @@
+/* The page to print: on paper from the administration, and as a file of its own in the sharing kit (kit.ts). */
+@page { size: A4; margin: 20mm; }
+.handout { display: block; color: #14202b; font-size: 15pt; line-height: 1.45; }
+.handout-brand { display: flex; align-items: center; gap: 4mm; font-size: 20pt; font-weight: 700; }
+.handout-brand img { width: 14mm; }
+.handout h1 { margin: 12mm 0 4mm; font-size: 34pt; line-height: 1.15; text-wrap: balance; }
+.handout p { margin: 0 0 3mm; text-wrap: balance; }
+.handout-code { margin: 10mm 0 8mm; text-align: center; }
+.handout-code svg { display: block; width: 80mm; height: 80mm; margin: 0 auto 2mm; }
+.handout-code strong { font-size: 18pt; }
+.handout-code span { display: block; font-size: 12pt; overflow-wrap: anywhere; }
+.handout-foot { display: flex; align-items: center; gap: 5mm; margin-top: 10mm; padding-top: 6mm; border-top: 1px solid #b8c4cf; font-size: 12pt; }
+.handout-foot img { width: 12mm; height: 12mm; object-fit: contain; }
+.handout-foot span { display: block; }
+.handout-preview { margin: 0 0 6mm; color: #a32932; font-size: 12pt; font-weight: 700; }

@@ -1,5 +1,5 @@
 /** Partner profiles in D1. Every change is one statement on one row, so a profile is published completely or not at all. */
-import { nextStatus, partnerProblems, publicPartner, readContent, type PartnerContent, type PartnerProblem, type PartnerRecord, type PublicPartner } from '../partners';
+import { needsConsent, nextStatus, partnerProblems, publicPartner, readContent, type PartnerContent, type PartnerProblem, type PartnerRecord, type PublicPartner } from '../partners';
 import { logoProblem } from './logo';
 
 /** The part of D1 that is used here; the tests put SQLite behind it. */
@@ -9,7 +9,7 @@ export interface Database {
 
 interface Row {
   key: number; id: string; status: PartnerRecord['status']; draft: string; published: string | null; version: number; revision: number;
-  created_at: string; updated_at: string; published_at: string | null;
+  created_at: string; updated_at: string; published_at: string | null; consent_at: string | null;
 }
 
 export class PartnerError extends Error {
@@ -20,7 +20,7 @@ export class PartnerError extends Error {
 
 const record = (r: Row): PartnerRecord => ({
   key: r.key, id: r.id, status: r.status, draft: JSON.parse(r.draft), published: r.published ? JSON.parse(r.published) : null, version: r.version, revision: r.revision,
-  createdAt: r.created_at, updatedAt: r.updated_at, publishedAt: r.published_at,
+  createdAt: r.created_at, updatedAt: r.updated_at, publishedAt: r.published_at, consentAt: r.consent_at,
 });
 
 const now = () => new Date().toISOString();
@@ -89,12 +89,15 @@ export function partnerStore(db: Database, demos: boolean) {
     },
 
     /** `version` makes sure that exactly the draft that was checked here, and looked at in the preview, becomes public. */
-    async publish(key: number, version: number): Promise<PartnerRecord> {
+    async publish(key: number, version: number, consent: boolean): Promise<PartnerRecord> {
       const before = await get(key);
-      if (before.version === version) check(before.id, before.draft, true);
+      if (before.version === version) {
+        check(before.id, before.draft, true);
+        if (needsConsent(before) && !consent) throw new PartnerError(400, 'Please confirm the written consent of the organisation first.');
+      }
       const at = now();
       return changed(
-        await one('UPDATE partners SET published = draft, status = ?, published_at = ?, updated_at = ?, revision = revision + 1, version = version + 1 WHERE key = ? AND version = ? RETURNING *', nextStatus(before.status, 'publish'), at, at, key, version),
+        await one('UPDATE partners SET published = draft, status = ?, published_at = ?, updated_at = ?, consent_at = COALESCE(consent_at, ?), revision = revision + 1, version = version + 1 WHERE key = ? AND version = ? RETURNING *', nextStatus(before.status, 'publish'), at, at, consent ? at : null, key, version),
         key,
       );
     },

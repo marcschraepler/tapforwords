@@ -4,6 +4,7 @@
  */
 import { APP_BASES, LANGUAGES, type Language } from './bases';
 import { BOARD_IDS, type BoardId } from './board-ids';
+import { campaignOf, type Channel } from './campaign';
 
 /** What is edited and published as one piece. */
 export interface PartnerContent {
@@ -37,6 +38,8 @@ export interface PartnerRecord {
   createdAt: string;
   updatedAt: string;
   publishedAt: string | null;
+  /** When the written consent to name, logo and introduction was confirmed. */
+  consentAt: string | null;
 }
 
 /** What everybody may read: nothing of the administration except the revision, which browsers need to compare. */
@@ -92,7 +95,7 @@ export function readContent(raw: unknown): PartnerContent {
 export type PartnerField = 'id' | 'name' | 'language' | 'logo' | 'introductions' | 'board';
 export interface PartnerProblem { field: PartnerField; text: string; language?: string }
 
-/** What is wrong, in German for the administration. A draft may still lack its logo; `publish` wants it complete. The file itself is checked on the server (server/logo.ts). */
+/** What is wrong, in words for the administration. A draft may still lack its logo; `publish` wants it complete. The file itself is checked on the server (server/logo.ts). */
 export function partnerProblems(id: string, content: PartnerContent, { demos = false, publish = false } = {}): PartnerProblem[] {
   const problems: PartnerProblem[] = [];
   const wrong = (field: PartnerField, text: string, language?: string) => problems.push({ field, text, ...(language && { language }) });
@@ -119,5 +122,8 @@ export function nextStatus(status: PartnerStatus, action: 'publish' | 'deactivat
   return status === 'active' ? 'inactive' : null;
 }
 
+/** The first publication needs the written consent of the organisation; an invented one cannot give any. */
+export const needsConsent = (p: Pick<PartnerRecord, 'id' | 'consentAt'>) => !p.consentAt && !isDemo(p.id);
+
 /** Every page a partner link may lead to; `path` is the part below the language. */
-export const partnerLink = (origin: string, language: Language, id: string, path = '') => `${origin}${APP_BASES[language]}${path}?partner=${id}`;
+export const partnerLink = (origin: string, language: Language, id: string, path = '', channel?: Channel) => `${origin}${APP_BASES[language]}${path}?partner=${id}${channel ? `&${campaignOf(channel)}` : ''}`;
