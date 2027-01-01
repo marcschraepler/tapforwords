@@ -2,7 +2,7 @@
 
 Web app only (Marc's decision of 01.01.2027, package P1). An association or institution passes on Tap for Words with a link of its own; the app then says who passed it on. The app itself stays the same: no other tiles, order, colours, navigation or settings.
 
-Status: built, waiting for Marc's acceptance. Two invented organisations exist for the preview and the tests. No real partner is entered, so tapforwords.app has no trace of partners.
+Status: accepted by Marc on 01.01.2027 (code of commit `308d2b2`), not yet released. Two invented organisations exist for the preview and the tests. No real partner is entered, so tapforwords.app has no trace of partners.
 
 ## What a partner can have
 
@@ -29,7 +29,7 @@ Never: on Home, tiles, the bar, the large view, the aphasia card, personal print
 
 “Reset the app completely” also removes it. It is not part of a backup. The id does not reach the statistics (`src/lib/umami-track.ts` only lets listed parameters through), partner links or other services.
 
-An app added to the home screen of an iPhone has its own storage: it does not know a partner opened in Safari before. The notice is then missing; everything else works.
+**Known limit on iPhone and iPad.** An app added to the home screen has its own storage, separate from Safari. It does not know a partner opened in Safari before, and the parameter is already gone from the address. The notice is then missing there; tiles, boards and everything else work. Opening the partner link again helps only in Safari. Tell partners before they hand out links; not tested on a device.
 
 ## Architecture
 
@@ -46,7 +46,7 @@ An app added to the home screen of an iPhone has its own storage: it does not kn
 3. `npm run test`, `npm run build`, then look at “About the app”, a board and a printed board in the partner's languages.
 4. The partner checks the real address. Marc releases it; only then does it go live.
 5. `npm run partners:kit -- <id>` writes links, QR codes, a page to print and a text in German, French and English to `dist-partner-kits/<id>/`. Every code is read back before it is saved.
-6. Changelog entry with the first real partner: the privacy page then also names the stored id.
+6. Changelog entry with the first real partner. The privacy page then also names the stored id by itself.
 
 ## Ending a partnership
 
