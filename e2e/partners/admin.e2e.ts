@@ -35,7 +35,7 @@ async function publish(page: Page, name: string) {
   await page.getByRole('button', { name: 'Vorschau öffnen' }).click();
   await page.getByRole('button', { name: 'Veröffentlichen' }).click();
   await expect(page.getByRole('heading', { name })).toBeVisible();
-  await expect(page.locator('.share-code svg')).toBeVisible();
+  await expect(page.locator('#international .share-code svg')).toBeVisible();
 }
 
 test('from the first draft to the end, without a build', async ({ page, browser, request, baseURL }) => {
@@ -44,6 +44,10 @@ test('from the first draft to the end, without a build', async ({ page, browser,
   const id = slug(name);
   await signIn(page);
   await fill(page, name);
+  await page.getByLabel('English', { exact: true }).fill('Help with conversations.');
+  await expect(page.getByLabel('Weitere Sprache')).toBeHidden();
+  await page.getByText('Übersetzungen: noch keine').click();
+  await page.getByLabel('Weitere Sprache').selectOption('de');
   await page.getByLabel('Deutsch', { exact: true }).fill('Hilfen für Gespräche.');
   await page.getByLabel('Weitere Sprache').selectOption('fr');
   await page.getByLabel('Français', { exact: true }).fill('Des aides pour parler.');
@@ -62,6 +66,8 @@ test('from the first draft to the end, without a build', async ({ page, browser,
   await page.getByRole('button', { name: 'Vorschau öffnen' }).click();
   await expect(frame(page).locator('.app-column .app-partner')).toContainText(name);
   await page.getByRole('button', { name: 'Mobil' }).click();
+  await expect(frame(page).locator('.app-partner-about')).toContainText('Help with conversations.');
+  await page.getByLabel('Sprache').selectOption('de');
   await expect(frame(page).locator('.app-partner-about')).toContainText('Hilfen für Gespräche.');
   await page.getByLabel('Sprache').selectOption('fr');
   await expect(frame(page).locator('.app-partner-about')).toContainText('Des aides pour parler.');
@@ -73,9 +79,25 @@ test('from the first draft to the end, without a build', async ({ page, browser,
   await expect(frame(page).locator('.app-column')).toBeHidden();
   await page.getByRole('button', { name: 'Veröffentlichen' }).click();
 
+  // One link for every country: it leads on to the language of the device and takes the partner along.
+  const worldwide = `${baseURL}/?partner=${id}`;
+  await expect(page.locator('#international .address')).toContainText(worldwide);
+  await expect(page.locator('#international .share-code svg')).toHaveAttribute('aria-label', `QR-Code: ${worldwide}`);
+  for (const [locale, path, text] of [['de-AT', '/de/', 'Hilfen für Gespräche.'], ['es-MX', '/es/', ''], ['ja-JP', '/', 'Help with conversations.'], ['en-US', '/', 'Help with conversations.']] as const) {
+    const abroad = await browser.newPage({ baseURL, locale, viewport: { width: 1280, height: 900 } });
+    await abroad.goto(worldwide);
+    await expect(notice(abroad), locale).toContainText(name);
+    await expect(abroad, locale).toHaveURL(`${baseURL}${path}`);
+    await abroad.goto(`${path}help/about/`);
+    await expect(notice(abroad).first(), locale).toContainText(name);
+    await expect(abroad.locator('.app-partner-about [data-app-partner-introduction]').first(), locale).toHaveText(text);
+    await abroad.close();
+  }
+
   const link = `${baseURL}/de/?partner=${id}`;
-  await expect(page.getByText(link.replace('http://', '')).first()).toBeVisible();
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'QR-Code herunterladen' }).click()]);
+  await page.getByLabel('Sprache').selectOption('de');
+  await expect(page.locator('#single .address').first()).toContainText(link);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#single').getByRole('link', { name: 'QR-Code herunterladen' }).click()]);
   const { data, info } = await sharp(await download.path()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   expect(info.width).toBeGreaterThanOrEqual(1000);
   expect(jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data).toBe(link);
@@ -165,6 +187,30 @@ test('mistakes are named at their field, and unsaved work is not lost by acciden
   await expect(page.getByRole('heading', { name: 'Partner verwalten' })).toBeVisible();
 });
 
+test('English stands first, and a partner of one country keeps its language', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Neuer Partner' }).click();
+  await expect(page.getByLabel('Link für die Weitergabe')).toHaveValue('en');
+  await expect(page.locator('#language option').first()).toHaveAttribute('value', 'en');
+  await expect(page.getByLabel('English', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: '‹ Partner' }).click();
+
+  await page.getByRole('link', { name: 'Paroles Ensemble bearbeiten' }).click();
+  await expect(page.getByLabel('Link für die Weitergabe')).toHaveValue('fr');
+  // A mistake in a closed translation is opened and reached.
+  await page.locator('summary').click();
+  await page.getByLabel('Français', { exact: true }).fill('<b>');
+  await page.locator('summary').click();
+  await expect(page.getByLabel('Français', { exact: true })).toBeHidden();
+  await page.getByRole('button', { name: 'Entwurf speichern' }).click();
+  await expect(page.getByLabel('Français', { exact: true })).toBeFocused();
+  await expect(page.locator('#error-introductions-fr')).toBeVisible();
+  await Promise.all([page.waitForEvent('dialog').then((d) => d.accept()), page.getByRole('link', { name: '‹ Partner' }).click()]);
+  await page.getByRole('link', { name: 'Weitergabe: Paroles Ensemble' }).click();
+  await expect(page.locator('main section').first()).toHaveAttribute('id', 'single');
+  await expect(page.locator('#single .address').first()).toContainText('/fr/?partner=demo-paroles');
+});
+
 test('two windows do not overwrite each other', async ({ page, context }) => {
   const name = unique('Zwei');
   await signIn(page);
@@ -186,10 +232,11 @@ test('the page to print is one sheet with a readable code', async ({ page, baseU
   const name = unique('Druck');
   await page.addInitScript(() => (window.print = () => undefined));
   await publish(page, name);
-  for (const language of ['de', 'fr', 'en']) {
+  for (const language of ['en', 'de', 'fr']) {
     await page.getByLabel('Sprache').selectOption(language);
     const link = `${baseURL}${language === 'en' ? '/' : `/${language}/`}?partner=${slug(name)}`;
-    await expect(page.locator('.share-code svg')).toHaveAttribute('aria-label', `QR-Code: ${link}`);
+    await expect(page.locator(`#${language === 'en' ? 'international' : 'single'} .share-code svg`)).toHaveAttribute('aria-label', `QR-Code: ${link}`);
+    await expect(page.locator('#single .share-code')).toHaveCount(language === 'en' ? 0 : 1);
     await page.getByRole('button', { name: 'Druckvorlage öffnen' }).click();
     await page.emulateMedia({ media: 'print' });
     await expect(page.locator('.handout')).toContainText(name);
@@ -221,6 +268,7 @@ test('works by keyboard, fits from 320 px, and every target is large enough', as
       expect(small, `${width} ${path}`).toEqual([]);
       const unnamed = await page.evaluate(() => [...document.querySelectorAll<HTMLInputElement>('main :is(input, select, textarea)')].filter((e) => !e.labels?.length && !e.ariaLabel).map((e) => e.id));
       expect(unnamed).toEqual([]);
+      for (const closed of await page.locator('details:not([open]) > summary').all()) await closed.click();
       if (width > 320) continue;
       await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
       const wide = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > innerWidth + 1).map((e) => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().right)} ${e.children.length ? '' : e.textContent}`));

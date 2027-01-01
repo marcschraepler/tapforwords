@@ -70,6 +70,8 @@ input[readonly] { background: var(--canvas); }
 .upload input:focus-visible + .button { outline: 3px solid var(--primary-active); outline-offset: 2px; }
 .intro { margin-bottom: 1rem; }
 .intro-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; }
+details > summary { display: list-item; padding: 0.625rem 0; font-weight: 600; cursor: pointer; }
+details[open] > summary { margin-bottom: 0.5rem; }
 .link { min-height: 44px; padding: 0 0.25rem; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; }
 .field > .check { display: flex; align-items: center; gap: 0.75rem; min-height: var(--tap); margin: 0; font-weight: 400; }
 .check input { flex: none; width: 1.5rem; height: 1.5rem; accent-color: var(--primary); }

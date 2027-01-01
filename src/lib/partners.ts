@@ -8,7 +8,7 @@ import { BOARD_IDS, type BoardId } from './board-ids';
 /** What is edited and published as one piece. */
 export interface PartnerContent {
   name: string;
-  /** Language of the links made for this partner; it never changes the language of the app. */
+  /** Language of the links made for this partner; it never changes the language of the app. English is the link for every country: “/” leads on to the language of the device. */
   language: Language;
   /** PNG as a data address, so that profile and logo are always published, loaded and stored together. Empty while it is a draft. */
   logo: string;

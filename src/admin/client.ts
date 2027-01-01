@@ -112,7 +112,7 @@ async function overview() {
 let unsaved = false;
 async function editor(key: number | null) {
   let partner = key === null ? null : await api<PartnerRecord>(`partners/${key}`);
-  const content: PartnerContent = partner ? structuredClone(partner.draft) : { name: '', language: 'de', logo: '', introductions: { de: '' }, board: null, publicPrint: true };
+  const content: PartnerContent = partner ? structuredClone(partner.draft) : { name: '', language: 'en', logo: '', introductions: {}, board: null, publicPrint: true };
   const fixed = Boolean(partner?.publishedAt);
   let ownId = Boolean(partner);
 
@@ -140,6 +140,7 @@ async function editor(key: number | null) {
       place.box.textContent = p.text;
       place.box.hidden = false;
       place.control()?.setAttribute('aria-invalid', 'true');
+      place.control()?.closest('details')?.setAttribute('open', '');
     }
     const first = view.querySelector<HTMLElement>('[aria-invalid]');
     (first ?? alert).scrollIntoView({ block: 'center' });
@@ -168,27 +169,32 @@ async function editor(key: number | null) {
     file.value = '';
   });
 
-  const language = h('select', { id: 'language', 'aria-describedby': 'error-language' }, ...data.languages.map((l) => option(l.id, l.name, l.id === content.language)));
-  const introductions = h('div');
+  const language = h('select', { id: 'language', 'aria-describedby': 'hint-language error-language' }, ...data.languages.map((l) => option(l.id, l.id === 'en' ? 'International: Sprache des Geräts' : `Immer ${l.name}`, l.id === content.language)));
+  const english = h('div');
+  const translations = h('div');
+  const summary = h('summary');
   const more = h('select', { id: 'more' });
   const fillIntroductions = (focus?: string) => {
     for (const k of [...errors.keys()]) if (k.startsWith('introductions-')) errors.delete(k);
-    const used = Object.keys(content.introductions) as Language[];
-    introductions.replaceChildren(...used.map((l) => {
+    const used = data.languages.map((l) => l.id).filter((l) => l !== 'en' && Object.hasOwn(content.introductions, l));
+    const field = (l: Language) => {
       const text = h('textarea', { id: `intro-${l}`, rows: 2, maxlength: PARTNER_LIMITS.introduction, lang: l, 'aria-describedby': `hint-intro error-introductions-${l}` });
       text.value = content.introductions[l] ?? '';
       text.addEventListener('input', () => (content.introductions[l] = text.value));
       return h('div', { class: 'intro' },
-        h('div', { class: 'intro-head' }, h('label', { for: `intro-${l}` }, languageName(l)), h('button', { type: 'button', class: 'link', 'aria-label': `${languageName(l)} entfernen`, click: () => {
+        h('div', { class: 'intro-head' }, h('label', { for: `intro-${l}` }, languageName(l)), l !== 'en' && h('button', { type: 'button', class: 'link', 'aria-label': `${languageName(l)} entfernen`, click: () => {
           delete content.introductions[l];
           unsaved = true;
           fillIntroductions();
           more.focus();
         } }, 'Entfernen')),
         text, error(`introductions-${l}`, () => text));
-    }));
-    more.replaceChildren(option('', 'Sprache hinzufügen …', true), ...data.languages.filter((l) => !used.includes(l.id)).map((l) => option(l.id, l.name, false)));
-    more.hidden = used.length === data.languages.length;
+    };
+    english.replaceChildren(field('en'));
+    translations.replaceChildren(...used.map(field));
+    summary.textContent = used.length ? `Übersetzungen (${used.length}): ${used.map(languageName).join(', ')}` : 'Übersetzungen: noch keine';
+    more.replaceChildren(option('', 'Sprache hinzufügen …', true), ...data.languages.filter((l) => l.id !== 'en' && !used.includes(l.id)).map((l) => option(l.id, l.name, false)));
+    more.disabled = used.length === data.languages.length - 1;
     if (focus) document.getElementById(`intro-${focus}`)?.focus();
   };
   more.addEventListener('change', () => {
@@ -227,10 +233,12 @@ async function editor(key: number | null) {
       h('div', { class: 'field' }, h('span', { class: 'label' }, 'Logo'),
         h('div', { class: 'upload' }, shown, file, h('label', { class: 'button', for: 'logo' }, 'Datei auswählen')),
         h('p', { class: 'hint', id: 'hint-logo' }, 'PNG, JPEG, WebP oder SVG. Am besten quadratisch und ohne Rand; es wird auf 256 Pixel verkleinert.'), error('logo', () => file)),
-      h('div', { class: 'field' }, h('label', { for: 'language' }, 'Standardsprache'), language, h('p', { class: 'hint' }, 'Sprache des vorgeschlagenen Links.'), error('language', () => language)),
       h('fieldset', { class: 'field' }, h('legend', {}, 'Einführungstexte (freiwillig)'),
         h('p', { class: 'hint', id: 'hint-intro', style: 'margin:0 0 .75rem' }, `Ein Satz unter „Über die App“, höchstens ${PARTNER_LIMITS.introduction} Zeichen. In einer Sprache ohne Text entfällt er.`),
-        introductions, error('introductions', () => more), h('label', { for: 'more', class: 'label' }, 'Weitere Sprache'), more),
+        english,
+        h('details', {}, summary, translations, error('introductions', () => more), h('label', { for: 'more', class: 'label' }, 'Weitere Sprache'), more)),
+      h('div', { class: 'field' }, h('label', { for: 'language' }, 'Link für die Weitergabe'), language,
+        h('p', { class: 'hint', id: 'hint-language' }, 'International gilt für alle Länder: Der Link öffnet die App in der Sprache des Geräts, sonst auf Englisch. Eine feste Sprache passt für regionale Partner.'), error('language', () => language)),
       h('div', { class: 'field' }, h('label', { for: 'board' }, 'Öffentliche Kommunikationstafel'), board, h('p', { class: 'hint', id: 'hint-board' }, 'Bekommt in der Weitergabe einen eigenen Link.'), error('board', () => board)),
       h('div', { class: 'field' }, h('label', { class: 'check', for: 'print' }, print, 'Partnerlogo im öffentlichen Druck anzeigen')),
     ),
@@ -337,31 +345,45 @@ async function distribution(key: number) {
     return [];
   }
   const partner = p.published;
+  const line = (text: string, href: string) => h('div', { class: 'row', style: 'margin-top:.75rem' }, h('p', { class: 'address' }, h('strong', {}, `${text}: `), href.replace('https://', '')), h('button', { type: 'button', class: 'button', 'aria-label': `Link kopieren: ${text}`, click: () => copy(href, 'Link kopiert.') }, 'Kopieren'));
+  const picture = async (address: string) => {
+    const { svg, png } = await code(address);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `QR-Code: ${address}`);
+    return { svg, png };
+  };
+  const download = (png: string, name: string) => h('a', { class: 'button', href: png, download: `tap-for-words-${name}.png` }, 'QR-Code herunterladen');
+
+  const worldwide = partnerLink(ORIGIN, 'en', p.id);
+  const world = await picture(worldwide);
+  const international = h('section', { class: 'card', id: 'international' }, h('h2', {}, 'Internationaler Link'),
+    h('p', { class: 'quiet' }, 'Ein Link und ein QR-Code für alle Länder. Die App öffnet sich in der Sprache des Geräts, sonst auf Englisch.'),
+    line('App', worldwide),
+    h('div', { class: 'share', style: 'margin-top:1.25rem' }, h('div', { class: 'share-code' }, world.svg), h('div', { class: 'share-actions' }, download(world.png, p.id))));
+
   const body = h('div');
   const fill = async (id: Language) => {
     const { base, card } = data.languages.find((l) => l.id === id)!;
     const link = (path = '') => partnerLink(ORIGIN, id, p.id, path);
     const address = link();
     const kit = data.kit[id as KitLanguage] as AdminData['kit'][KitLanguage] | undefined;
-    const { svg, png } = await code(address);
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', `QR-Code: ${address}`);
-    const open = (href: string, text: string) => h('a', { class: 'button', href, target: '_blank', rel: 'noopener' }, text);
-    const line = (text: string, href: string) => h('div', { class: 'row', style: 'margin-top:.75rem' }, h('p', { class: 'address' }, h('strong', {}, `${text}: `), href.replace('https://', '')), h('button', { type: 'button', class: 'button', 'aria-label': `Link kopieren: ${text}`, click: () => copy(href, 'Link kopiert.') }, 'Kopieren'));
+    const { svg, png } = id === 'en' ? world : await picture(address);
+    // The choice may have changed while the code was made.
+    if (language.value !== id) return;
     body.replaceChildren(
-      h('section', { class: 'card' }, h('h2', {}, 'Links'), line('App', address), partner.board && line('Kommunikationstafel', link(`boards/${partner.board}/`)), line('Aphasie-Ausweis', link(card.slice(base.length)))),
-      h('section', { class: 'card' }, h('h2', {}, 'Material'),
-        h('div', { class: 'share' }, h('div', { class: 'share-code' }, svg),
-          h('div', { class: 'share-actions' },
-            h('a', { class: 'button', href: png, download: `tap-for-words-${p.id}-${id}.png` }, 'QR-Code herunterladen'),
-            partner.board && open(link(`boards/${partner.board}/`), 'Kommunikationstafel öffnen'),
-            kit && h('button', { type: 'button', class: 'button', click: () => handout(p, id as KitLanguage, address, svg) }, 'Druckvorlage öffnen'),
-            kit && h('button', { type: 'button', class: 'button', click: () => copy(`${kit.text}\n\n${address}`, 'Weitergabetext kopiert.') }, 'Weitergabetext kopieren'),
-            !kit && h('p', { class: 'quiet' }, 'Druckvorlage und Weitergabetext gibt es auf Deutsch, Französisch und Englisch.')))),
+      ...[id !== 'en' && line('App', address), partner.board && line('Kommunikationstafel', link(`boards/${partner.board}/`)), line('Aphasie-Ausweis', link(card.slice(base.length)))].filter((e) => e instanceof Node),
+      h('div', { class: 'share', style: 'margin-top:1.25rem' }, id !== 'en' && h('div', { class: 'share-code' }, svg),
+        h('div', { class: 'share-actions' },
+          id !== 'en' && download(png, `${p.id}-${id}`),
+          partner.board && h('a', { class: 'button', href: link(`boards/${partner.board}/`), target: '_blank', rel: 'noopener' }, 'Kommunikationstafel öffnen'),
+          kit && h('button', { type: 'button', class: 'button', click: () => handout(p, id as KitLanguage, address, svg) }, 'Druckvorlage öffnen'),
+          kit && h('button', { type: 'button', class: 'button', click: () => copy(`${kit.text}\n\n${address}`, 'Weitergabetext kopiert.') }, 'Weitergabetext kopieren'),
+          !kit && h('p', { class: 'quiet' }, 'Druckvorlage und Weitergabetext gibt es auf Englisch, Deutsch und Französisch.'))),
     );
   };
   const language = h('select', { id: 'share-language', change: () => void fill(language.value as Language).catch((e: Error) => say(e.message)) }, ...data.languages.map((l) => option(l.id, l.name, l.id === partner.language)));
   await fill(partner.language);
+  const single = h('section', { class: 'card', id: 'single' }, h('h2', {}, 'In einer bestimmten Sprache'), h('div', { class: 'controls' }, h('label', {}, 'Sprache', language)), body);
 
   const problem = h('p', { class: 'problem', role: 'alert' });
   const dialog: HTMLDialogElement = h('dialog', { 'aria-labelledby': 'end-title' },
@@ -379,8 +401,7 @@ async function distribution(key: number) {
     back('#/', 'Partner'),
     h('div', { class: 'head' }, h('div', { class: 'head-partner' }, logo(partner), h('h1', {}, partner.name)), status(p)),
     pending(p) && h('p', { class: 'note' }, 'Es gibt gespeicherte Änderungen, die noch nicht veröffentlicht sind. ', h('a', { href: `#/${key}/vorschau` }, 'Ansehen und veröffentlichen')),
-    h('div', { class: 'controls' }, h('label', {}, 'Sprache', language)),
-    body,
+    ...(partner.language === 'en' ? [international, single] : [single, international]),
     h('div', { class: 'actions actions-apart' }, h('a', { class: 'button', href: `#/${key}` }, 'Bearbeiten'), h('button', { type: 'button', class: 'button button-danger', click: () => dialog.showModal() }, 'Partner deaktivieren')),
     dialog,
   ];

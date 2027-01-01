@@ -1,5 +1,5 @@
 /** Words of the material a partner passes on, next to those of the app itself. Only in the three languages Marc has approved. */
-export const KIT_LANGUAGES = ['de', 'fr', 'en'] as const;
+export const KIT_LANGUAGES = ['en', 'de', 'fr'] as const;
 export type KitLanguage = (typeof KIT_LANGUAGES)[number];
 
 export const KIT_TEXTS: Record<KitLanguage, { scan: string; free: string; text: string }> = {
