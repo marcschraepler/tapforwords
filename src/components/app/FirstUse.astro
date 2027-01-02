@@ -58,9 +58,12 @@ const spoken = [t.welcome, t.lead, ...rows.flatMap((r) => [r.title, r.text])].ma
       </ul>
     </div>
     <div class="app-firstuse-foot">
-      <button type="button" class="app-button" data-app-firstuse-sound data-text={spoken} data-stop="false" hidden>
-        <span class="app-firstuse-say"><Icon name="ph:speaker-high-bold" aria-hidden="true" /><span>{f.frame.readAloud}</span></span>
-        <span class="app-firstuse-stop"><Icon name="ph:stop-bold" aria-hidden="true" /><span>{f.frame.stopp}</span></span>
+      <button type="button" class="app-button app-listen-button" data-app-firstuse-sound data-text={spoken} data-stop="false" hidden>
+        <Icon name="ph:speaker-high-bold" class="app-n-say" aria-hidden="true" />
+        <span class="app-wave" aria-hidden="true"><span></span><span></span><span></span></span>
+        <Icon name="ph:stop-bold" class="app-n-stop" aria-hidden="true" />
+        <span class="app-n-say" data-again={f.frame.replayed}>{f.frame.readAloud}</span>
+        <span class="app-n-stop">{f.frame.stopp}</span>
       </button>
       {place === 'start'
         ? <form method="dialog"><button class="app-button-main" value="start" data-app-firstuse-start>{t.start}</button></form>
@@ -106,11 +109,10 @@ const spoken = [t.welcome, t.lead, ...rows.flatMap((r) => [r.title, r.text])].ma
   /* Beside the text and not over it: the list scrolls above, the action stays in reach. */
   .app-firstuse-foot { display: flex; flex: none; flex-direction: column; gap: 0.5rem; padding: 0.625rem min(1rem, 4vw) min(1rem, 4vw); border-top: 1px solid var(--app-divider); }
   .app-firstuse-foot :is(.app-button, .app-button-main) { display: flex; box-sizing: border-box; width: 100%; line-height: 1.2; text-align: center; }
-  .app-firstuse-foot .app-button { min-height: 3rem; }
+  .app-firstuse-foot .app-button { align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; margin: 0; }
+  .app-firstuse-foot .app-button[aria-disabled='true'] { opacity: 0.6; cursor: default; }
   .app-firstuse-foot .app-button[hidden] { display: none; }
   .app-firstuse-foot .app-button-main { min-height: 3.5rem; font-size: 1.1875rem; }
-  .app-firstuse-say, .app-firstuse-stop { display: inline-flex; align-items: center; gap: 0.5rem; }
-  [data-app-firstuse-sound][data-stop='false'] .app-firstuse-stop, [data-app-firstuse-sound][data-stop='true'] .app-firstuse-say { display: none; }
   @media screen and (orientation: landscape) and (max-height: 500px) and (min-width: 30rem) {
     .app-firstuse-card { max-width: 36rem; }
     .app-firstuse-foot { flex-direction: row; align-items: stretch; }

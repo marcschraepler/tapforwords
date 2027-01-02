@@ -91,18 +91,41 @@ test.describe('first visit', () => {
     await expect(intro(page)).toBeHidden();
   });
 
-  test('“Stop” ends reading aloud; a second tap at once does not', async ({ page }) => {
+  test('reading aloud can be stopped and started again, as in the large view of a tile', async ({ page }) => {
     // A voice that goes on until it is stopped.
     await page.addInitScript(() => Object.assign(window.speechSynthesis, { speak: (a: { text: string; onstart?: () => void }) => { (window as unknown as { spoken: string[] }).spoken.push(a.text); setTimeout(() => a.onstart?.(), 0); } }));
     await page.goto('/de/');
     const sound = page.locator('[data-app-firstuse-sound]');
+    // The button holds all its labels; only what is visible counts.
+    const says = (text: string) => expect(sound).toHaveText(text, { useInnerText: true });
+    await says('Vorlesen');
+    const before = await start(page).boundingBox();
+    // The second tap of a trembling hand does not stop what the first one started.
     await sound.dblclick();
-    await expect(sound).toHaveText(/Stoppen/);
+    await says('Stoppen');
+    await expect(page.getByRole('button', { name: 'Stoppen' })).toBeVisible();
+    await expect(sound.locator('.app-wave')).toBeVisible();
     expect(await spoken(page)).toHaveLength(1);
     await page.waitForTimeout(900);
     await sound.click();
-    await expect(sound).toHaveText(/Vorlesen/);
+    await says('Noch einmal vorlesen');
+    await expect(sound.locator('.app-wave')).toBeHidden();
     expect(await spoken(page)).toHaveLength(1);
+    await sound.click();
+    await says('Stoppen');
+    expect(await spoken(page)).toHaveLength(2);
+    expect(await start(page).boundingBox()).toEqual(before);
+    await page.keyboard.press('Escape');
+    await expect(intro(page)).toBeHidden();
+    await intro(page).evaluate((d: HTMLDialogElement) => d.showModal());
+    await says('Vorlesen');
+  });
+
+  test('when reading aloud has ended by itself, it offers to read again', async ({ page }) => {
+    await page.goto('/de/');
+    const sound = page.locator('[data-app-firstuse-sound]');
+    await sound.click();
+    await expect(sound).toHaveText('Noch einmal vorlesen', { useInnerText: true });
   });
 
   test('without a voice the button for it takes no room', async ({ page }) => {
@@ -184,6 +207,9 @@ test.describe('first visit', () => {
         await page.evaluate(() => document.fonts.ready);
         const found = await page.evaluate((size) => {
           document.documentElement.style.fontSize = `${size}%`;
+          // The longest label of the button.
+          const again = document.querySelector<HTMLElement>('[data-app-firstuse-sound] [data-again]')!;
+          again.textContent = again.dataset.again!;
           const dialog = document.querySelector<HTMLDialogElement>('[data-app-firstuse]')!;
           const scroll = dialog.querySelector('[data-app-firstuse-scroll]')!;
           const text = (s: string) => document.querySelector(s)!.textContent!.trim();
@@ -234,7 +260,8 @@ test.describe('first visit', () => {
           return 0.2126 * r + 0.7152 * g + 0.0722 * b;
         };
         const ground = (e: Element | null): string => (!e ? '#fff' : /rgba\(.*, 0\)|transparent/.test(getComputedStyle(e).backgroundColor) ? ground(e.parentElement) : getComputedStyle(e).backgroundColor);
-        return [...dialog.querySelectorAll('h2, h3, p, strong, button span, svg, [data-app-firstuse-start]')].filter((e) => {
+        // The bars of the wave are painted as background, in the colour of the words beside them.
+        return [...dialog.querySelectorAll('h2, h3, p, strong, button span:not(.app-wave *), svg, [data-app-firstuse-start]')].filter((e) => {
           const [a, b] = [light(getComputedStyle(e).color), light(ground(e))];
           return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) < 4.5;
         }).map((e) => e.textContent || e.tagName);

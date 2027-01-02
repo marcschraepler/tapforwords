@@ -1,6 +1,6 @@
 import { lockAfterOpen } from './lock';
 import { alignSheet } from './sheet';
-import { canSpeakFreely, SPEAK_EVENT, speak, speaksCurrent, stop, stopMeant } from './speak';
+import { canSpeakFreely, showPlayback, soundRunning, SPEAK_EVENT, speak, speaksCurrent, stop, stopMeant } from './speak';
 import { read, write, STORAGE_KEYS } from './storage';
 
 let done = false;
@@ -57,13 +57,35 @@ export function firstUse(root: HTMLElement, signal: AbortSignal): () => void {
 
   const sound = dialog.querySelector<HTMLButtonElement>('[data-app-firstuse-sound]')!;
   const text = sound.dataset.text!;
+  const label = sound.querySelector<HTMLElement>('[data-again]')!;
+  const first = label.textContent!;
   const show = () => {
     sound.hidden = !canSpeakFreely();
-    sound.dataset.stop = String(speaksCurrent(text));
+    if (!dialog.open) return;
+    showPlayback(sound);
+    sound.setAttribute('aria-disabled', String(speaksCurrent() && !soundRunning()));
+    if (soundRunning()) label.textContent = label.dataset.again!;
   };
-  sound.addEventListener('click', (e) => (speaksCurrent(text) ? stopMeant(e) && stop() : speak(text)), { signal });
-  dialog.addEventListener('close', () => speaksCurrent(text) && stop(), { signal });
-  window.addEventListener(SPEAK_EVENT, show, { signal });
+  // The same states as in the large view of a tile: read aloud, stop, read aloud again.
+  sound.addEventListener(
+    'click',
+    (e) => {
+      if (soundRunning()) {
+        if (stopMeant(e)) stop();
+      } else if (!speaksCurrent()) speak(text);
+    },
+    { signal },
+  );
+  dialog.addEventListener(
+    'close',
+    () => {
+      if (speaksCurrent(text)) stop();
+      sound.dataset.stop = 'false';
+      label.textContent = first;
+    },
+    { signal },
+  );
+  document.addEventListener(SPEAK_EVENT, show, { signal });
   show();
   return show;
 }
