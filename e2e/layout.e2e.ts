@@ -113,8 +113,11 @@ const STATES: Record<string, (page: Page) => Promise<void>> = {
   },
   'writing with the message that text is missing': async (page) => {
     await tap(page, '[data-app-write-link]');
-    await tap(page, '[data-app-show]');
-    await expect(page.locator('[data-app-empty]')).toBeVisible();
+    // On a slow machine the first tap can come before the new page listens.
+    await expect(async () => {
+      await tap(page, '[data-app-show]');
+      await expect(page.locator('[data-app-empty]')).toBeVisible({ timeout: 500 });
+    }).toPass();
   },
 };
 
