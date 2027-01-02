@@ -306,7 +306,6 @@ export const sv: AppTexts = {
   boardPage: {
     title: 'Tap for Words | Gratis AKK-app vid afasi',
     description: 'Gratis AKK-app för vuxna med afasi: bilder som talar, skrivna meddelanden och ritande. Utan konto och reklam, direkt i webbläsaren.',
-    firstUseTap: 'Tryck på en bild.',
     firstUseResult: 'Appen talar för dig.',
     heading: 'Vad vill du säga?',
     whereAre: 'Var är du?',

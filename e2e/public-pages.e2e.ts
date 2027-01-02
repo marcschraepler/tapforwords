@@ -11,6 +11,20 @@ test('on a computer the column shows headline, description, try instruction and 
   }
 });
 
+test('the address on the start page does not look like a link, because it is none; other screens and phones are as before', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const address = page.locator('.app-column-address');
+  for (const [path, line] of [['/de/', 'none'], ['/de/write/', 'underline']] as const) {
+    await page.goto(path);
+    await expect(address).toHaveCSS('text-decoration-line', line);
+    await expect(page.locator('.app-column [data-app-copy]')).toBeVisible();
+  }
+  await page.goto('/de/');
+  expect(await address.evaluate((e) => getComputedStyle(e).color)).toBe(await page.locator('.app-column').evaluate((e) => getComputedStyle(e).color));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.app-column')).toBeHidden();
+});
+
 /** What a visitor has to see before scrolling, on the two smallest common computer screens. */
 const FIRST_SCREEN: [path: string, parts: string[]][] = [
   ['', ['.app-column-title', '.app-column-description', '.app-column-try', '.app-column-capabilities', '.app-column-features', '.app-column-qr']],

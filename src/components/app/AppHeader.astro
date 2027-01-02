@@ -319,11 +319,13 @@ const languages = languagePaths
 
 <script>
   import { onPage } from '../../lib/client/lifecycle';
+  import { tryApp } from '../../lib/client/try-app';
   import { trackUmami } from '../../lib/umami-track';
   import { rememberLanguageChoice } from '../../lib/client/language';
   import type { Language } from '../../lib/bases';
 
   onPage<HTMLElement>('[data-app-site-header]', (head, signal) => {
+    tryApp(head.querySelector<HTMLAnchorElement>('.app-site-try'), signal);
     const button = head.querySelector<HTMLButtonElement>('[data-app-languagechoice-desktop-button]');
     const menue = head.querySelector<HTMLElement>('[data-app-languagechoice-desktop]');
 

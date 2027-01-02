@@ -308,7 +308,6 @@ export const en: AppTexts = {
   boardPage: {
     title: 'Tap for Words | Free AAC App for Aphasia',
     description: 'Free AAC app for adults with aphasia. Communicate with pictures that speak, written messages and drawing. No sign-up, no ads, right in your browser.',
-    firstUseTap: 'Tap a picture.',
     firstUseResult: 'The app speaks for you.',
     heading: 'What would you like to say?',
     whereAre: 'Where are you?',

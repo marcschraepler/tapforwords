@@ -6,7 +6,7 @@ import { test as base, expect, offlineReady } from '../helpers';
 import { partnerPort } from '../ports';
 import { LANGUAGES, APP_BASES } from '../../src/lib/bases';
 import { PARTNER_TEXTS } from '../../src/lib/partner-texts';
-import { PUBLIC_TEXTS } from '../../src/lib/public-texts';
+import { homeCapabilities, PUBLIC_TEXTS } from '../../src/lib/public-texts';
 import { siteTexts } from '../../src/lib/site-shell';
 import { STORY_TEXTS } from '../../src/lib/story-texts';
 import { WEB_TEXTS } from '../../src/lib/web-texts';
@@ -83,6 +83,28 @@ test('link and codes lead to the same page with the partner, and are neutral aga
   await page.goto('/de/boards/hospital/?partner=none');
   await expect(notice(page)).toHaveCount(0);
   expect([await code.innerHTML(), await copy.getAttribute('data-app-copy')]).toEqual(neutral);
+});
+
+test('beside the start page the partner stands above the headline, goes along with code and link, and the introduction leaves the column bright', async ({ page, baseURL }) => {
+  await page.goto('/build.json');
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('/de/?partner=demo-bruecke');
+  await expect(notice(page)).toContainText('Brücke Kommunikation');
+  const column = page.locator('.app-column');
+  expect((await notice(page).boundingBox())!.y).toBeLessThan((await column.locator('.app-column-title').boundingBox())!.y);
+  await expect(column.locator('.app-column-capabilities li')).toHaveText(homeCapabilities('de', true));
+  await expect(column.locator('.app-column-professionals')).toBeHidden();
+  const code = new URL((await decoded(column.locator('[data-app-qr]')))!);
+  expect([code.origin + code.pathname, code.searchParams.get('partner')]).toEqual([`${baseURL}/de/`, 'demo-bruecke']);
+  await expect(column.locator('[data-app-copy]')).toHaveAttribute('data-app-copy', /\/de\/\?partner=demo-bruecke$/);
+  // The visit alone opens nothing.
+  const intro = page.locator('[data-app-firstuse]');
+  await expect(intro).toBeHidden();
+  const before = await column.screenshot();
+  await page.locator('.app-site-try').click();
+  await expect(intro).toBeVisible();
+  await expect(intro).not.toContainText('Brücke');
+  expect((await column.screenshot()).equals(before)).toBe(true);
 });
 
 test('the printed board stays on one page and nothing leaves it', async ({ page }) => {

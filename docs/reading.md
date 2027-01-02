@@ -179,7 +179,7 @@ would differ by a row, and the board would jump while the font loads. `e2e/read/
 
 ## 7. Editorial surfaces
 
-With “Lesen”: the help page with its row in the help overview, one sentence in the desktop column of the start page, a
+With “Lesen”: the help page with its row in the help overview, half a sentence in the desktop column of the start page, a
 section in the privacy pages (de, en, fr, after the word search; the names come from `src/lib/ai.ts`) and the glossary
 entry in `AGENTS.md`. Unchanged on purpose: About, For professionals, the page descriptions for search and sharing, and
 the help for “Schreiben”.

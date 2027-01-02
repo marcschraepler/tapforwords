@@ -148,9 +148,9 @@ The seven languages other than German and English follow the same sentences, wit
 
 ## First use: “Accessible from the first interaction” (21.12.2026)
 
-### Current solution: one introduction before the board (02.01.2027)
+### Current solution: one introduction over the board (02.01.2027)
 
-One view, one action, shown once; build and rules in `ios-hig-audit-and-design-system.md`, section 49. It replaces the spotlight described below, which was switched off on 2026-12-25 and is now removed.
+A small card over the visible board, so that it is recognised as an introduction and not taken for the app. One view, one action, shown once; build and rules in `ios-hig-audit-and-design-system.md`, section 49. It replaces the spotlight described below, which was switched off on 2026-12-25 and is now removed.
 
 Why not the spotlight again: it explained only the tap on a picture, not where topics, writing, drawing, the card and the settings are; its panel covered controls; dimmed tiles could be read as disabled; it moved.
 

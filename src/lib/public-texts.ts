@@ -22,7 +22,10 @@ export interface PublicTexts {
   /** What the column says beside the start page only, where most visitors arrive; the rest is that of `tryIt`. */
   home: {
     instruction: string;
+    /** Write or draw; adapt it. */
     capabilities: [string, string];
+    /** Takes the place of the first sentence where the build has “Lesen”. */
+    withReading: string;
     qr: string;
     scan: string;
   };
@@ -67,6 +70,7 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
     home: {
       instruction: '← Tippen Sie auf ein Bild. Die App zeigt den Satz und liest ihn vor.',
       capabilities: ['Schreiben oder zeichnen Sie.', 'Passen Sie Kacheln und Themen an Ihren Alltag an.'],
+      withReading: 'Schreiben, zeichnen oder Texte vorlesen lassen.',
       qr: 'Auf dem Handy nutzen',
       scan: 'QR-Code scannen oder Link kopieren.',
     },
@@ -107,6 +111,7 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
     home: {
       instruction: '← Tap a picture. The app shows the phrase and reads it aloud.',
       capabilities: ['Write or draw.', 'Adapt tiles and topics to your everyday life.'],
+      withReading: 'Write, draw or have texts read aloud.',
       qr: 'Use it on your phone',
       scan: 'Scan the code or copy the link.',
     },
@@ -147,6 +152,7 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
     home: {
       instruction: '← Touchez une image. L’application affiche la phrase et la lit à voix haute.',
       capabilities: ['Écrivez ou dessinez.', 'Adaptez les cases et les thèmes à votre quotidien.'],
+      withReading: 'Écrivez, dessinez ou faites-vous lire des textes.',
       qr: 'Utiliser sur votre téléphone',
       scan: 'Scannez le code ou copiez le lien.',
     },
@@ -187,6 +193,7 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
     home: {
       instruction: '← Tocchi un’immagine. L’app mostra la frase e la legge ad alta voce.',
       capabilities: ['Scriva o disegni.', 'Adatti caselle e temi alla Sua vita di ogni giorno.'],
+      withReading: 'Scriva, disegni o si faccia leggere dei testi.',
       qr: 'Usare sul telefono',
       scan: 'Inquadri il codice o copi il link.',
     },
@@ -227,6 +234,7 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
     home: {
       instruction: '← Tryck på en bild. Appen visar meningen och läser upp den.',
       capabilities: ['Skriv eller rita.', 'Anpassa rutor och ämnen efter din vardag.'],
+      withReading: 'Skriv, rita eller få texter upplästa.',
       qr: 'Använd i mobilen',
       scan: 'Skanna koden eller kopiera länken.',
     },
@@ -267,6 +275,7 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
     home: {
       instruction: '← Toque una imagen. La aplicación muestra la frase y la lee en voz alta.',
       capabilities: ['Escriba o dibuje.', 'Adapte las casillas y los temas a su día a día.'],
+      withReading: 'Escriba, dibuje o escuche textos leídos en voz alta.',
       qr: 'Usar en el móvil',
       scan: 'Escanee el código o copie el enlace.',
     },
@@ -307,6 +316,7 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
     home: {
       instruction: '← Toque em uma imagem. O aplicativo mostra a frase e a lê em voz alta.',
       capabilities: ['Escreva ou desenhe.', 'Adapte os blocos e os temas ao seu dia a dia.'],
+      withReading: 'Escreva, desenhe ou ouça textos em voz alta.',
       qr: 'Use no celular',
       scan: 'Escaneie o código ou copie o link.',
     },
@@ -347,6 +357,7 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
     home: {
       instruction: '← Tik op een afbeelding. De app toont de zin en leest hem voor.',
       capabilities: ['Schrijf of teken.', 'Pas tegels en onderwerpen aan uw dagelijks leven aan.'],
+      withReading: 'Schrijf, teken of laat teksten voorlezen.',
       qr: 'Gebruiken op uw telefoon',
       scan: 'Scan de code of kopieer de link.',
     },
@@ -387,6 +398,7 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
     home: {
       instruction: '← Dotknij obrazka. Aplikacja pokaże zdanie i je przeczyta.',
       capabilities: ['Pisz lub rysuj.', 'Dopasuj kafelki i tematy do swojej codzienności.'],
+      withReading: 'Pisz, rysuj lub słuchaj czytanych tekstów.',
       qr: 'Używaj na telefonie',
       scan: 'Zeskanuj kod lub skopiuj link.',
     },
@@ -427,6 +439,7 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
     home: {
       instruction: '← Bir resme dokunun. Uygulama cümleyi gösterir ve sesli okur.',
       capabilities: ['Yazın ya da çizin.', 'Kutucukları ve konuları günlük hayatınıza uyarlayın.'],
+      withReading: 'Yazın, çizin ya da metinleri sesli dinleyin.',
       qr: 'Telefonunuzda kullanın',
       scan: 'Kodu tarayın ya da bağlantıyı kopyalayın.',
     },
@@ -467,6 +480,7 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
     home: {
       instruction: '← Торкніться малюнка. Застосунок покаже фразу й озвучить її.',
       capabilities: ['Пишіть або малюйте.', 'Пристосуйте плитки й теми до свого щоденного життя.'],
+      withReading: 'Пишіть, малюйте або слухайте озвучені тексти.',
       qr: 'Користуйтеся на телефоні',
       scan: 'Скануйте код або скопіюйте посилання.',
     },
@@ -507,6 +521,7 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
     home: {
       instruction: '← Коснитесь картинки. Приложение покажет фразу и озвучит её.',
       capabilities: ['Пишите или рисуйте.', 'Приспособьте плитки и темы к своей повседневной жизни.'],
+      withReading: 'Пишите, рисуйте или слушайте озвученные тексты.',
       qr: 'Пользуйтесь на телефоне',
       scan: 'Отсканируйте код или скопируйте ссылку.',
     },
@@ -547,6 +562,7 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
     home: {
       instruction: '← 点一张图。应用会显示句子并读出来。',
       capabilities: ['写一写，或画一画。', '按您的日常生活调整图卡和主题。'],
+      withReading: '写一写、画一画，或让应用朗读文字。',
       qr: '在手机上使用',
       scan: '扫描二维码，或复制链接。',
     },
@@ -574,4 +590,10 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
       exchange: '欢迎言语治疗师、康复专业人员和研究人员提出意见，也欢迎独立评估。',
     },
   },
+};
+
+/** What the column beside the start page says one can do; `reading` is the flag of the navigation (reading-flag.ts). */
+export const homeCapabilities = (language: Language, reading: boolean): [string, string] => {
+  const { capabilities, withReading } = PUBLIC_TEXTS[language].home;
+  return reading ? [withReading, capabilities[1]] : capabilities;
 };

@@ -295,7 +295,8 @@ test('the actions stay in sight, and the preview follows the editor', async ({ p
   await expect(shown.getByRole('alert')).toHaveCount(0);
 
   // Back in the editor, a tab is enough.
-  await Promise.all([shown.waitForEvent('close'), shown.getByRole('link', { name: 'Back to editing' }).click()]);
+  // The window can be gone before the click is reported as done; that it closes is what counts.
+  await Promise.all([shown.waitForEvent('close'), shown.getByRole('link', { name: 'Back to editing' }).click().catch((e: Error) => { if (!/has been closed/.test(e.message)) throw e; })]);
   // Where new tabs are blocked, a link does it.
   await page.evaluate(() => (window.open = () => null));
   await look.click();

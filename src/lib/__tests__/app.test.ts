@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { aboutAppTexts, backgroundTexts } from '../about';
 import { siteTexts } from '../site-shell';
 import { WEB_TEXTS } from '../web-texts';
-import { PUBLIC_TEXTS } from '../public-texts';
+import { homeCapabilities, PUBLIC_TEXTS } from '../public-texts';
 import { TERMS } from '../terms';
 import { PROFESSIONAL_TEXTS, notEvaluated } from '../professional-texts';
 import { voicesOf } from '../voice-data';
@@ -761,7 +761,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const { tryIt: t, home } = PUBLIC_TEXTS[language];
     const features = [...column.match(/<ul class="app-column-features"[\s\S]*?<\/ul>/)![0].matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map((m) => m[1]);
     expect(features).toEqual([...t.benefits, f.desktop.languages]);
-    for (const text of [f.desktop.titel, t.subline, home.instruction, ...home.capabilities, home.qr, home.scan]) expect(column.replace(/<\/?span[^>]*>/g, '').split(text), text).toHaveLength(2);
+    for (const text of [f.desktop.titel, t.subline, home.instruction, ...homeCapabilities(language, true), home.qr, home.scan]) expect(column.replace(/<\/?span[^>]*>/g, '').split(text), text).toHaveLength(2);
     // Explanations belong on the pages of the website, not beside the working app.
     const { overview } = PROFESSIONAL_TEXTS[language];
     for (const text of [aboutAppTexts(language).paragraph1, overview.research.text[0]!, notEvaluated(language)]) expect(column).not.toContain(text);

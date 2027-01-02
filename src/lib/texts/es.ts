@@ -354,7 +354,6 @@ export const es: AppTexts = {
   boardPage: {
     title: 'Tap for Words | App de CAA gratuita para la afasia',
     description: 'App de CAA gratuita para adultos con afasia: imágenes que hablan, mensajes escritos y dibujo. Sin registro ni anuncios, en el navegador.',
-    firstUseTap: 'Toque una imagen.',
     firstUseResult: 'La app habla por usted.',
     heading: '¿Qué desea decir?',
     whereAre: '¿Dónde está?',

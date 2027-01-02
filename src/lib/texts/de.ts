@@ -344,7 +344,6 @@ export const de = {
     title: 'Tap for Words | Kostenlose App zur Kommunikation bei Aphasie',
     description: 'Kostenlose Kommunikationshilfe bei Aphasie (Unterstützte Kommunikation): Bilder vorlesen lassen, schreiben, zeichnen. Ohne Anmeldung und Werbung.',
     /** First visit only, directly below the tiles; gone after the first large view. */
-    firstUseTap: 'Tippen Sie auf ein Bild.',
     firstUseResult: 'Die App spricht für Sie.',
     heading: 'Was möchten Sie sagen?',
     whereAre: 'Wo sind Sie?',

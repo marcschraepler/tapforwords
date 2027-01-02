@@ -310,7 +310,6 @@ export const zh: AppTexts = {
   boardPage: {
     title: 'Tap for Words | 免费的失语症 AAC 沟通应用',
     description: '为成年失语症人士提供的免费 AAC 应用。会说话的图片、写字和画画。无需注册，没有广告，用浏览器就能打开。',
-    firstUseTap: '点一张图。',
     firstUseResult: '应用会替您说出来。',
     heading: '您想说什么？',
     whereAre: '您在哪里？',

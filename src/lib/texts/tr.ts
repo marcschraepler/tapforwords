@@ -309,7 +309,6 @@ export const tr: AppTexts = {
   boardPage: {
     title: 'Tap for Words | Afazi için ücretsiz ADİ uygulaması',
     description: 'Afazili yetişkinler için ücretsiz ADİ uygulaması. Konuşan resimler, yazılı mesajlar ve çizimle iletişim kurun. Kayıt yok, reklam yok, tarayıcıda çalışır.',
-    firstUseTap: 'Bir resme dokunun.',
     firstUseResult: 'Uygulama sizin yerinize konuşur.',
     heading: 'Ne söylemek istiyorsunuz?',
     whereAre: 'Neredesiniz?',

@@ -334,7 +334,6 @@ export const fr: AppTexts = {
   boardPage: {
     title: 'Tap for Words | Application CAA gratuite pour l’aphasie',
     description: 'Application CAA gratuite pour adultes aphasiques : images lues à voix haute, messages écrits et dessin. Sans inscription ni publicité.',
-    firstUseTap: 'Touchez une image.',
     firstUseResult: 'L’application parle pour vous.',
     heading: 'Que voulez-vous dire ?',
     whereAre: 'Où êtes-vous ?',

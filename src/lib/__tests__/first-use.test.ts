@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LANGUAGES } from '../bases';
 import { STORAGE_KEYS } from '../constants';
+import { DESKTOP } from '../desktop';
 import { FIRST_USE_SCRIPT } from '../first-use';
 import { FIRST_USE_TEXTS } from '../first-use-texts';
 import { NEW_DEVICE_SCRIPT, NEW_STARTS } from '../new-device';
@@ -47,6 +48,18 @@ describe('who gets the introduction', () => {
     run(NEW_DEVICE_SCRIPT);
     run(FIRST_USE_SCRIPT);
     expect(shown()).toBe(false);
+  });
+
+  it('beside the website on the computer it is only due; the installed app there opens it', () => {
+    run(NEW_DEVICE_SCRIPT);
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === DESKTOP }));
+    run(FIRST_USE_SCRIPT);
+    expect(shown()).toBe(true);
+    expect(dialog().showModal).not.toHaveBeenCalled();
+    expect(localStorage.getItem(STORAGE_KEYS.FIRST_USE)).toBeNull();
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    run(FIRST_USE_SCRIPT);
+    expect(dialog().showModal).toHaveBeenCalledTimes(1);
   });
 
   it('closing is remembered and changes nothing else', () => {

@@ -13,8 +13,6 @@ export interface ReadingTexts {
   /** Label at the bottom, page title and name of the help topic. */
   read: string;
   description: string;
-  /** One sentence for the column beside the app on a computer, after “Write or draw.” */
-  capability: string;
   intro: string;
   pasteText: string;
   recognising: string;
@@ -55,7 +53,6 @@ const RAW: Record<Language, ReadingTexts> = {
   de: {
     read: 'Lesen',
     description: 'Einen Text fotografieren oder einfügen, groß anzeigen und vorlesen lassen. Kostenlos, ohne Anmeldung.',
-    capability: 'Fotografieren Sie einen Text und lassen Sie ihn vorlesen.',
     intro: 'Fotografieren Sie einen Text oder fügen Sie ihn ein. Die App zeigt ihn groß und liest ihn vor.',
     pasteText: 'Text einfügen',
     recognising: 'Text wird erkannt …',
@@ -94,7 +91,6 @@ const RAW: Record<Language, ReadingTexts> = {
   en: {
     read: 'Read',
     description: 'Photograph or paste a text, see it large and have it read aloud. Free, no sign-up.',
-    capability: 'Photograph a text and have it read aloud.',
     intro: 'Photograph a text or paste it. The app shows it large and reads it aloud.',
     pasteText: 'Paste text',
     recognising: 'Recognising the text …',
@@ -133,7 +129,6 @@ const RAW: Record<Language, ReadingTexts> = {
   fr: {
     read: 'Lire',
     description: 'Photographier ou coller un texte, l’afficher en grand et l’écouter. Gratuit, sans inscription.',
-    capability: 'Photographiez un texte et écoutez-le.',
     intro: 'Photographiez un texte ou collez-le. L’application l’affiche en grand et le lit à voix haute.',
     pasteText: 'Coller un texte',
     recognising: 'Reconnaissance du texte …',
@@ -172,7 +167,6 @@ const RAW: Record<Language, ReadingTexts> = {
   it: {
     read: 'Leggi',
     description: 'Fotografare o incollare un testo, vederlo in grande e farlo leggere ad alta voce. Gratis, senza registrazione.',
-    capability: 'Fotografi un testo e lo ascolti.',
     intro: 'Fotografi un testo o lo incolli. L’app lo mostra in grande e lo legge ad alta voce.',
     pasteText: 'Incolla testo',
     recognising: 'Riconoscimento del testo …',
@@ -211,7 +205,6 @@ const RAW: Record<Language, ReadingTexts> = {
   es: {
     read: 'Leer',
     description: 'Fotografiar o pegar un texto, verlo en grande y escucharlo en voz alta. Gratis, sin registro.',
-    capability: 'Fotografíe un texto y escúchelo.',
     intro: 'Fotografíe un texto o péguelo. La app lo muestra en grande y lo lee en voz alta.',
     pasteText: 'Pegar texto',
     recognising: 'Reconociendo el texto …',
@@ -250,7 +243,6 @@ const RAW: Record<Language, ReadingTexts> = {
   pt: {
     read: 'Ler',
     description: 'Fotografar ou colar um texto, ver em tamanho grande e ouvir em voz alta. Grátis, sem cadastro.',
-    capability: 'Fotografe um texto e ouça-o.',
     intro: 'Fotografe um texto ou cole. O app mostra o texto grande e lê em voz alta.',
     pasteText: 'Colar texto',
     recognising: 'Reconhecendo o texto …',
@@ -289,7 +281,6 @@ const RAW: Record<Language, ReadingTexts> = {
   nl: {
     read: 'Lezen',
     description: 'Een tekst fotograferen of plakken, groot bekijken en laten voorlezen. Gratis, zonder aanmelden.',
-    capability: 'Fotografeer een tekst en laat hem voorlezen.',
     intro: 'Fotografeer een tekst of plak hem. De app toont de tekst groot en leest hem voor.',
     pasteText: 'Tekst plakken',
     recognising: 'Tekst wordt herkend …',
@@ -328,7 +319,6 @@ const RAW: Record<Language, ReadingTexts> = {
   sv: {
     read: 'Läs',
     description: 'Fotografera eller klistra in en text, se den stort och få den uppläst. Gratis, utan konto.',
-    capability: 'Fotografera en text och få den uppläst.',
     intro: 'Fotografera en text eller klistra in den. Appen visar den stort och läser upp den.',
     pasteText: 'Klistra in text',
     recognising: 'Texten känns igen …',
@@ -367,7 +357,6 @@ const RAW: Record<Language, ReadingTexts> = {
   pl: {
     read: 'Czytaj',
     description: 'Sfotografuj lub wklej tekst, zobacz go w dużym rozmiarze i posłuchaj. Bezpłatnie, bez rejestracji.',
-    capability: 'Sfotografuj tekst i posłuchaj go.',
     intro: 'Sfotografuj tekst albo go wklej. Aplikacja pokaże go w dużym rozmiarze i odczyta na głos.',
     pasteText: 'Wklej tekst',
     recognising: 'Rozpoznaję tekst …',
@@ -406,7 +395,6 @@ const RAW: Record<Language, ReadingTexts> = {
   tr: {
     read: 'Oku',
     description: 'Bir yazının fotoğrafını çekin veya yapıştırın, büyük görün ve sesli dinleyin. Ücretsiz, kayıt gerekmez.',
-    capability: 'Bir metnin fotoğrafını çekin ve dinleyin.',
     intro: 'Bir yazının fotoğrafını çekin veya yazıyı yapıştırın. Uygulama yazıyı büyük gösterir ve sesli okur.',
     pasteText: 'Metin yapıştır',
     recognising: 'Yazı tanınıyor …',
@@ -445,7 +433,6 @@ const RAW: Record<Language, ReadingTexts> = {
   uk: {
     read: 'Читати',
     description: 'Сфотографуйте або вставте текст, перегляньте його великим і послухайте. Безкоштовно, без реєстрації.',
-    capability: 'Сфотографуйте текст і послухайте його.',
     intro: 'Сфотографуйте текст або вставте його. Застосунок покаже його великим і озвучить.',
     pasteText: 'Вставити текст',
     recognising: 'Текст розпізнається …',
@@ -484,7 +471,6 @@ const RAW: Record<Language, ReadingTexts> = {
   ru: {
     read: 'Читать',
     description: 'Сфотографируйте или вставьте текст, посмотрите его крупно и послушайте. Бесплатно, без регистрации.',
-    capability: 'Сфотографируйте текст и послушайте его.',
     intro: 'Сфотографируйте текст или вставьте его. Приложение покажет его крупно и озвучит.',
     pasteText: 'Вставить текст',
     recognising: 'Текст распознаётся …',
@@ -523,7 +509,6 @@ const RAW: Record<Language, ReadingTexts> = {
   zh: {
     read: '阅读',
     description: '给文字拍照或粘贴文字，放大显示并朗读。免费，无需注册。',
-    capability: '给文字拍照，让应用读给您听。',
     intro: '给文字拍照，或者粘贴文字。应用会把文字放大显示并读出来。',
     pasteText: '粘贴文字',
     recognising: '正在识别文字……',

@@ -12,10 +12,9 @@ import { backgroundTexts } from '../../lib/about';
 import { boardPdfPath, boardPhrases, boardsPath, type BoardId } from '../../lib/board-templates';
 import { CARD_TEXTS } from '../../lib/card-texts';
 import { BOARD_TEXTS, fillBoardText } from '../../lib/board-texts';
-import { PUBLIC_TEXTS } from '../../lib/public-texts';
+import { homeCapabilities, PUBLIC_TEXTS } from '../../lib/public-texts';
 import { PARTNER_TEXTS } from '../../lib/partner-texts';
 import { READING } from '../../lib/reading-flag';
-import { readingTexts } from '../../lib/reading-texts';
 
 interface Props {
   language: Language;
@@ -33,8 +32,7 @@ const t = PUBLIC_TEXTS[language].tryIt;
 /** Only the start page introduces the product; every other screen keeps the notice that fits it. */
 const home = notice === 'tafel' ? PUBLIC_TEXTS[language].home : undefined;
 const features = [...t.benefits, d.languages];
-// Reading joins writing and drawing in the same line, so the column grows by one sentence and no entry.
-const capabilities = home && READING ? [`${home.capabilities[0]} ${readingTexts(language).capability}`, home.capabilities[1]] : (home?.capabilities ?? []);
+const capabilities = home ? homeCapabilities(language, READING) : [];
 /** The last sentence starts a new line. */
 const [, first, last] = t.description.match(/^(.*[.。]\s*)([^.。]+[.。])$/)!;
 const origin = new URL(f.url).origin;
@@ -113,7 +111,7 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
           <span data-app-copy-text>{d.copy}</span>
         </button>
         <span class="app-full" role="status" aria-live="polite" data-app-copy-status></span>
-        <p class="app-column-address"><span>{domain}</span><wbr /><span>{path}</span></p>
+        <p class:list={['app-column-address', home && 'app-column-address-home']}><span>{domain}</span><wbr /><span>{path}</span></p>
       </div>
     </div>
   </section>
@@ -245,6 +243,8 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
       hyphens: manual;
       overflow-wrap: normal;
     }
+    /* No link, so it does not look like one: the button beside it copies the address. */
+    .app-column-address-home { color: var(--tfw-ink); text-decoration: none; }
     .app-column-address span { white-space: nowrap; }
 
     .app-column-rows { margin: 1.5rem 0 0; padding: 0; border-top: 1px solid var(--tfw-divider); list-style: none; }

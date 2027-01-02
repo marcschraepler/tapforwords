@@ -12,8 +12,8 @@ export const FIRST_USE_KNOWN: readonly string[] = Object.values(STORAGE_KEYS).fi
 /**
  * Opens the introduction before the first paint, so that the board does not flash up first. New is only a device whose home
  * page is still the untouched one of a first visit. No order at all means a known device (new-device.ts) or blocked storage.
- * An address with `#` opens something of its own. On the computer the script of the page opens it, because the place of the
- * phone frame has to be measured. `data-app-firstvisit` marks it as due.
+ * An address with `#` opens something of its own. Beside the website on the computer it is only marked as due
+ * (`data-app-firstvisit`) and waits for “Try it” (client/first-use.ts); the installed app on a computer has no website around it.
  * `close` comes only after the tap, too late if the app is left at once; therefore `submit` (button)
  * and `cancel` (Escape, back button of Android) store it as well.
  */
@@ -33,5 +33,5 @@ export const FIRST_USE_SCRIPT = `(function () {
   d.addEventListener('cancel', seen);
   d.addEventListener('close', seen);
   d.setAttribute('data-app-firstvisit', '');
-  if (!matchMedia('${DESKTOP}').matches) d.showModal();
+  if (!matchMedia('${DESKTOP}').matches || matchMedia('(display-mode: standalone)').matches) d.showModal();
 })();`;

@@ -17,7 +17,7 @@ test.describe('first visit', () => {
   test('one view, one action, then the board; the first real tile shows and speaks', async ({ page }) => {
     await page.goto('/de/');
     await expect(intro(page)).toBeVisible();
-    await expect(page.getByRole('dialog', { name: 'Tap for Words' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Kurze Einführung Willkommen!' })).toBeVisible();
     // Nothing speaks by itself, and the focus is on the text.
     expect(await spoken(page)).toEqual([]);
     expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-app-firstuse-scroll'))).toBe(true);
@@ -60,6 +60,8 @@ test.describe('first visit', () => {
     await page.goto('/de/');
     await expect(page.locator('[data-app-firstuse-sound]')).toBeVisible();
     await page.keyboard.press('Tab');
+    await expect(page.locator('[data-app-firstuse-close]')).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(page.locator('[data-app-firstuse-sound]')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(start(page)).toBeFocused();
@@ -84,16 +86,62 @@ test.describe('first visit', () => {
     await page.goto('/de/');
     await page.locator('[data-app-firstuse-sound]').click();
     const [text] = await spoken(page);
-    for (const part of ['sich mitzuteilen', 'Oben', 'Aphasie-Ausweis', 'Themen', 'Schreiben und Zeichnen', 'Lesen', 'Einstellungen']) expect(text).toContain(part);
+    for (const part of ['Willkommen!', 'Bilder antippen', 'Aphasie-Ausweis', 'Themen', 'Schreiben und Zeichnen', 'Lesen', 'Einstellungen']) expect(text).toContain(part);
     await start(page).click();
     await expect(intro(page)).toBeHidden();
   });
 
-  test('without a voice there is no button for it', async ({ page }) => {
+  test('“Stop” ends reading aloud; a second tap at once does not', async ({ page }) => {
+    // A voice that goes on until it is stopped.
+    await page.addInitScript(() => Object.assign(window.speechSynthesis, { speak: (a: { text: string; onstart?: () => void }) => { (window as unknown as { spoken: string[] }).spoken.push(a.text); setTimeout(() => a.onstart?.(), 0); } }));
+    await page.goto('/de/');
+    const sound = page.locator('[data-app-firstuse-sound]');
+    await sound.dblclick();
+    await expect(sound).toHaveText(/Stoppen/);
+    expect(await spoken(page)).toHaveLength(1);
+    await page.waitForTimeout(900);
+    await sound.click();
+    await expect(sound).toHaveText(/Vorlesen/);
+    expect(await spoken(page)).toHaveLength(1);
+  });
+
+  test('without a voice the button for it takes no room', async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: undefined }));
     await page.goto('/de/');
     await expect(start(page)).toBeVisible();
-    await expect(page.locator('[data-app-firstuse-sound]')).toBeHidden();
+    await expect(page.locator('[data-app-firstuse-sound]')).toHaveCSS('display', 'none');
+    const gap = await page.locator('.app-firstuse-foot').evaluate((foot) => foot.querySelector('[data-app-firstuse-start]')!.getBoundingClientRect().top - foot.getBoundingClientRect().top);
+    expect(gap).toBeLessThan(16);
+  });
+
+  test('a card over the visible board; beside it nothing happens', async ({ page }) => {
+    for (const [width, height] of [[390, 844], [430, 932], [768, 1024]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/de/');
+      await expect(intro(page)).toBeVisible();
+      const card = (await page.locator('.app-firstuse-card').boundingBox())!;
+      // Above it the card and Topics with the first tiles, below it the bar with Write and Settings.
+      expect(card.y, `${width}`).toBeGreaterThan((await tiles(page).first().boundingBox())!.y);
+      expect(card.y + card.height, `${width}`).toBeLessThan((await page.locator('.app-actions').boundingBox())!.y);
+      for (const place of ['[data-app-card]', '[data-app-settings-link]']) {
+        const b = (await page.locator(place).boundingBox())!;
+        await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+      }
+      await expect(intro(page)).toBeVisible();
+      await expect(page).toHaveURL(/\/de\/$/);
+    }
+  });
+
+  test.describe('slow voices', () => {
+    test.use({ voicesLate: true });
+    test('the main button stays where it is when “Read aloud” appears', async ({ page }) => {
+      await page.goto('/de/');
+      const before = await start(page).boundingBox();
+      await expect(page.locator('[data-app-firstuse-sound]')).toBeHidden();
+      await page.evaluate(() => (window as unknown as { voicesThere: () => void }).voicesThere());
+      await expect(page.locator('[data-app-firstuse-sound]')).toBeVisible();
+      expect(await start(page).boundingBox()).toEqual(before);
+    });
   });
 
   test('not over pages and links that lead to something else', async ({ page }) => {
@@ -131,6 +179,9 @@ test.describe('first visit', () => {
         const where = `${path} ${width} ${size} %`;
         await page.goto(path);
         await expect(intro(page), where).toBeVisible();
+        // Android, Windows and Linux show Inter, which is wider than the font of a Mac or iPhone.
+        await page.addStyleTag({ content: "body, body * { font-family: Inter, 'Inter Fallback', sans-serif !important; }" });
+        await page.evaluate(() => document.fonts.ready);
         const found = await page.evaluate((size) => {
           document.documentElement.style.fontSize = `${size}%`;
           const dialog = document.querySelector<HTMLDialogElement>('[data-app-firstuse]')!;
@@ -193,6 +244,81 @@ test.describe('first visit', () => {
     });
 });
 
+test.describe('first visit on the computer, beside the website', () => {
+  test.use({ newDevice: true, viewport: { width: 1363, height: 936 } });
+  const tryIt = (page: Page) => page.locator('.app-site-try');
+
+  test('visiting opens and stores nothing; “Try it” opens it inside the phone frame only', async ({ page }) => {
+    for (let visit = 0; visit < 2; visit++) {
+      await page.goto('/de/');
+      await page.waitForTimeout(500);
+      await expect(intro(page)).toBeHidden();
+      expect(await page.evaluate((k) => localStorage.getItem(k), FIRST_USE)).toBeNull();
+    }
+    await tryIt(page).click();
+    await expect(intro(page)).toBeVisible();
+    const [dialog, frame] = [(await intro(page).boundingBox())!, (await page.locator('[data-app-root]').boundingBox())!];
+    expect(dialog.x).toBeGreaterThanOrEqual(frame.x);
+    expect(dialog.x + dialog.width).toBeLessThanOrEqual(frame.x + frame.width);
+    expect(await intro(page).evaluate((d) => getComputedStyle(d, '::backdrop').backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+    await page.waitForTimeout(700);
+    await start(page).click();
+    await expect(intro(page)).toBeHidden();
+    await page.waitForTimeout(1000);
+    await tiles(page).first().click();
+    await expect(large(page)).toBeVisible();
+  });
+
+  test('“Try it” on another page of the website leads to the board with the introduction, once', async ({ page }) => {
+    await page.goto('/de/about/');
+    await page.waitForLoadState('networkidle');
+    await tryIt(page).click();
+    await expect(page).toHaveURL(/\/de\/$/);
+    await expect(intro(page)).toBeVisible();
+    await page.waitForTimeout(700);
+    await page.locator('[data-app-firstuse-close]').click();
+    await expect(intro(page)).toBeHidden();
+    await page.goto('/de/about/');
+    await page.waitForLoadState('networkidle');
+    await tryIt(page).click();
+    await expect(page).toHaveURL(/\/de\/$/);
+    await expect(tiles(page).first()).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(intro(page)).toBeHidden();
+  });
+
+  test('another way to the board does not open it', async ({ page }) => {
+    await page.goto('/de/about/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('.app-site-brand').click();
+    await expect(page).toHaveURL(/\/de\/$/);
+    await expect(tiles(page).first()).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(intro(page)).toBeHidden();
+  });
+
+  test('a tile works at once, and afterwards the introduction is no longer needed', async ({ page }) => {
+    await page.goto('/de/');
+    await tiles(page).first().click();
+    await expect(large(page)).toBeVisible();
+    await page.waitForTimeout(700);
+    await page.locator('[data-app-close]').click();
+    await page.reload();
+    await tryIt(page).click();
+    await page.waitForTimeout(500);
+    await expect(intro(page)).toBeHidden();
+  });
+
+  test('a click on the website beside it closes it', async ({ page }) => {
+    await page.goto('/de/');
+    await tryIt(page).click();
+    await expect(intro(page)).toBeVisible();
+    await page.waitForTimeout(700);
+    await page.locator('.app-column-title').click({ force: true });
+    await expect(intro(page)).toBeHidden();
+  });
+});
+
 test('people who used the app before do not get it, and nothing of theirs changes', async ({ page }) => {
   for (const [key, value] of [[FIRST_USE, 'gesehen'], ['navigator-sprechhilfe-darstellung', 'dunkel'], ['navigator-sprechhilfe-saetze', '["Hallo."]'], ['navigator-sprechhilfe-tempo', 'langsam'], ['navigator-sprechhilfe-ordnung', '{"tafel":{"r":["durst","hilfe"],"aus":[],"fest":true}}']]) {
     await page.goto('/build.json');
@@ -210,7 +336,7 @@ test('the help opens the same view again; it leads back or to the board', async 
   const row = page.getByRole('button', { name: 'So funktioniert die App' });
   await row.click();
   await expect(intro(page)).toBeVisible();
-  const text = (await page.locator('.app-firstuse-inner ul, .app-firstuse-purpose').allInnerTexts()).join();
+  const text = (await page.locator('.app-firstuse ul, .app-firstuse-lead').allInnerTexts()).join();
   await page.waitForTimeout(700);
   await page.locator('[data-app-firstuse-close]').click();
   await expect(intro(page)).toBeHidden();
@@ -223,7 +349,7 @@ test('the help opens the same view again; it leads back or to the board', async 
   await expect(tiles(page).first()).toBeVisible();
   await expect(intro(page)).toBeHidden();
   await intro(page).evaluate((d: HTMLDialogElement) => d.showModal());
-  expect((await page.locator('.app-firstuse-inner ul, .app-firstuse-purpose').allInnerTexts()).join()).toBe(text);
+  expect((await page.locator('.app-firstuse ul, .app-firstuse-lead').allInnerTexts()).join()).toBe(text);
 });
 
 test('without local storage the board still works', async ({ page }) => {
@@ -253,7 +379,8 @@ for (const [w, h] of [[320, 568], [375, 667], [360, 740], [390, 844], [844, 390]
       const other = await tileBoxes(page);
       await page.evaluate((k) => localStorage.removeItem(k), FIRST_USE);
       await page.reload();
-      await start(page).click();
+      // Beside the website it waits for “Try it”.
+      if (w < 1280) await start(page).click();
       expect(await tileBoxes(page), path).toEqual(other);
       expect(other.length, path).toBe(known.length);
     }

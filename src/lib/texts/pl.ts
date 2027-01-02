@@ -354,7 +354,6 @@ export const pl: AppTexts = {
   boardPage: {
     title: 'Tap for Words | Darmowa aplikacja AAC przy afazji',
     description: 'Darmowa aplikacja AAC dla dorosłych z afazją: mówiące obrazki, pisanie wiadomości i rysowanie. Bez rejestracji i reklam, w przeglądarce.',
-    firstUseTap: 'Dotknij obrazka.',
     firstUseResult: 'Aplikacja mówi za Ciebie.',
     heading: 'Co chcesz powiedzieć?',
     whereAre: 'Gdzie jesteś?',

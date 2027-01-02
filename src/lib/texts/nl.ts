@@ -354,7 +354,6 @@ export const nl: AppTexts = {
   boardPage: {
     title: 'Tap for Words | Gratis OC-app bij afasie',
     description: 'Gratis app voor ondersteunde communicatie (OC) bij afasie: sprekende plaatjes, berichten schrijven en tekenen. Zonder registratie en reclame.',
-    firstUseTap: 'Tik op een afbeelding.',
     firstUseResult: 'De app spreekt voor u.',
     heading: 'Wat wilt u zeggen?',
     whereAre: 'Waar bent u?',
