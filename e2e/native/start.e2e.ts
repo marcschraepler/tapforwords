@@ -42,3 +42,21 @@ test('“Larger text” comes on top of the system font size and leaves the boar
   await larger.click();
   expect(await size()).toBe('120%');
 });
+
+test.describe('new device', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('first start: the introduction names only what the app has, and the back button of Android closes it', async ({ page }) => {
+    await page.goto('/de/');
+    const intro = page.locator('[data-app-firstuse]');
+    await expect(intro).toBeVisible();
+    await expect(intro).toContainText('Schreiben und Zeichnen');
+    await expect(intro).not.toContainText('Lesen');
+    await expect(intro).not.toContainText('Foto');
+    await page.evaluate(() => (window as unknown as { native: { send: (p: string, e: string, d: unknown) => void } }).native.send('App', 'backButton', { canGoBack: false }));
+    await expect(intro).toBeHidden();
+    await page.reload();
+    await expect(page.locator('[data-app-start]')).toBeVisible();
+    await expect(intro).toBeHidden();
+  });
+});

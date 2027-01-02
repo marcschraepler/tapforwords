@@ -3,6 +3,9 @@
 import AppLayout from '../AppLayout.astro';
 import { INTRO_TEXTS } from '../../lib/intro-texts';
 import Route from './Route.astro';
+import FirstUse from './FirstUse.astro';
+import { Icon } from 'astro-icon/components';
+import { FIRST_USE_TEXTS } from '../../lib/first-use-texts';
 import { appContent, type Language } from '../../lib/app';
 import { pageTitle } from '../../lib/bases';
 import { SETTINGS_TEXTS } from '../../lib/settings-texts';
@@ -32,6 +35,14 @@ const s = SETTINGS_TEXTS[language];
   gear={false}
 >
   <div data-app-settings>
+    <ul class="app-paths app-list-group app-with-symbol" role="list">
+      <li>
+        <button type="button" class="app-entry app-path-link" data-app-firstuse-open aria-haspopup="dialog">
+          <span class="app-entry-inner"><Icon name="ph:compass-bold" aria-hidden="true" /><span>{FIRST_USE_TEXTS[language].again}</span></span>
+          <Icon name="ph:caret-right-bold" class="app-entry-arrow" aria-hidden="true" />
+        </button>
+      </li>
+    </ul>
     <h2 class="app-fieldtitle">{s.groupSay}</h2>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={f.pfade.hilfeKacheln} label={n.kacheln} symbol="ph:hand-tap-bold" /></li>
@@ -53,6 +64,7 @@ const s = SETTINGS_TEXTS[language];
       <li><Route href={f.pfade.angehoerige} label={n.angehoerige} symbol="ph:users-bold" /></li>
     </ul>
   </div>
+  <FirstUse slot="blatt" language={language} place="help" />
 </AppLayout>
 
 <style>

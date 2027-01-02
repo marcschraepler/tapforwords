@@ -55,7 +55,7 @@ export function discardStrayTaps(signal?: AbortSignal): void {
         e.stopPropagation();
         return;
       }
-      // The first-use note is no control: a tap on it only uncovers what the person was aiming at, and the next tap must reach it.
+      // A tap beside all controls changes nothing, so the next one must reach its target.
       const control = e.target instanceof Element ? e.target.closest(CONTROL) : null;
       last = control && { time: e.timeStamp, x: e.clientX, y: e.clientY, control };
     },

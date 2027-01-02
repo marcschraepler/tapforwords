@@ -1,6 +1,8 @@
 /** Plays the native side in the browser: `@capacitor/core` reads both globals and calls these functions instead of the plugins. */
 import { test as base, expect, type Page } from '@playwright/test';
 import { nativePort } from '../ports';
+import { STORAGE_KEYS } from '../../src/lib/constants';
+import { NEW_START_STORED } from '../../src/lib/new-device';
 
 export type Call = { plugin: string; method: string; optionen: Record<string, unknown> };
 
@@ -83,6 +85,9 @@ export const test = base.extend<{ plattformName: 'android' | 'ios'; dateien: Rec
   dateien: async ({}, use) => use({}),
   // eslint-disable-next-line no-empty-pattern
   baseURL: async ({}, use, info) => use(`http://localhost:${nativePort(info.parallelIndex)}`),
+  // A new device whose introduction has been closed; otherwise it covers the tiles.
+  storageState: async ({ baseURL }, use) =>
+    use({ cookies: [], origins: [{ origin: baseURL!, localStorage: [{ name: STORAGE_KEYS.FIRST_USE, value: 'gesehen' }, { name: STORAGE_KEYS.ORDER, value: NEW_START_STORED }] }] }),
   page: async ({ page, context, baseURL, plattformName, dateien: files }, use) => {
     const foreign: string[] = [];
     const error: string[] = [];

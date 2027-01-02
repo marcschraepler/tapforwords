@@ -65,6 +65,8 @@ console.log(`${OUT}: ${Object.keys(GUIDES).length} PDFs, ${languages.length} tab
 async function document(language, { base, own, captions }) {
   const context = await browser.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, reducedMotion: 'reduce', serviceWorkers: 'block' });
   const page = await context.newPage();
+  // A known device: without this, the introduction of a first visit would lie over the board.
+  await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-erstinfo', 'gesehen'));
   await page.addInitScript(() => (HTMLMediaElement.prototype.play = async function () { setTimeout(() => this.dispatchEvent(new Event('ended')), 20); }));
   page.setDefaultTimeout(8000);
   const shots = [];

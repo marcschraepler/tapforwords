@@ -114,6 +114,7 @@ export const ICON_PH = [
   'chats-bold',
   'check-square-bold',
   'device-mobile-bold',
+  'compass-bold',
   'copy-bold',
   'download-simple-bold', 'export-bold', 'image-bold', 'floppy-disk-bold',
   'upload-simple-bold',

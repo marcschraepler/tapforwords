@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { appContent, LANGUAGES, type Language } from '../app';
 import { boardsPrintPath } from '../board-templates';
+import { FIRST_USE_TEXTS } from '../first-use-texts';
 import { helpTexts, TOPICS, type Topic } from '../help-texts';
 import { SETTINGS_TEXTS } from '../settings-texts';
 import { TERMS } from '../terms';
@@ -37,7 +38,10 @@ describe('Sprechhilfe: help', () => {
     const s = SETTINGS_TEXTS[language];
     expect([...dok.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([s.groupSay, s.groupSetup, s.groupDaily]);
     expect(dok.querySelectorAll('p:not(.einschub, .app-intro), details, input')).toHaveLength(0);
-    expect([...dok.querySelectorAll('.app-paths')].map((u) => [...u.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent!.trim()]))).toEqual([
+    // First the introduction, which opens over the page; the topics follow.
+    expect([...dok.querySelectorAll('button')].map((b) => b.textContent!.trim())).toEqual([FIRST_USE_TEXTS[language].again]);
+    expect(doc(f.pfade.anleitung).querySelectorAll('dialog[data-app-firstuse="help"]')).toHaveLength(1);
+    expect([...dok.querySelectorAll('.app-paths')].slice(1).map((u) => [...u.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent!.trim()]))).toEqual([
       [[f.pfade.hilfeKacheln, n.kacheln], [f.pfade.hilfeSchreiben, n.schreiben], [f.pfade.hilfeZeichnen, n.zeichnen], [readingPaths(language).help, readLabel(language)], [f.pfade.wortFinden, n.wort], [f.pfade.hilfeKarte, n.karte]],
       [[f.pfade.hilfeEigene, TERMS[language].myHome], [f.pfade.hilfeThemen, TERMS[language].myTopics], [f.pfade.install, n.install]],
       [[f.pfade.tonhilfe, n.ton], [f.pfade.angehoerige, n.angehoerige]],

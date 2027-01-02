@@ -465,7 +465,7 @@ Goal: fewer things between the person and the tiles. No new function, no change 
 - **Rejected: tab bar** with Board, Write, Draw. A third tab would add a word to learn (“board”), a selected state and narrower targets, although the board is the starting point anyway. Also rejected: floating button, “More” menu.
 - **Large view.** Back at the top left, picture and sentence in the middle, “Read again” across the full width at the bottom (at most 584 px on wide screens). “Edit” stays at the top right for tiles, because this is the only way to edit a tile. On low landscape screens the two bars keep their height when text is enlarged, so that the sentence gets the room.
 - **Pictures.** The concrete coloured pictograms stay; only controls use reduced line icons, always with a word except close buttons, which have an accessible name. A doctor's bag for “Help” or a heart with an ECG line for “Pain” could be read as something else. That is an assumption about meaning, not a tested result.
-- **First-visit guidance** (switched off since 2026-12-25, `FIRST_USE_ACTIVE` in `src/lib/first-use.ts`) lies over the page buttons instead of the header: it covers no tile, no answer and not the card. Where the gap is too small (Turkish at 320 px, strongly enlarged text) it goes over the header as before. A tap on it closes it.
+- **First-visit guidance:** the floating note of that time was switched off on 2026-12-25 and removed on 2027-01-02. The introduction replaces it (section 49).
 
 **Measured** in Chromium against 1.8.0, standard size: picture on 390 × 844 from 99 to 125 px, 360 × 640 from 61 to 79 px, 320 × 568 from 52 to 63 px, 768 × 1024 from 114 to 140 px. No vertical or horizontal scrolling at normal text size on 320 × 568, 360 × 640, 390 × 844, 430 × 932, 667 × 375, 768 × 1024 and 1024 × 768.
 
@@ -890,3 +890,16 @@ Ordered by Marc. Two switches below the choice of Light, Dark and System on the 
 ## 48. Suggesting frequent tiles: preview experiment (02.01.2027)
 
 Ordered by Marc. One switch in “My Home”, between the tile size and the tiles, and below it at most one suggested tile with two answers. Off by default, only in the preview build. It reuses the switch of section 47, the button “To home” of the large view and the draft of “My Home”: “Undo” takes an answer back, only “Done” saves. Nothing appears on the board itself. Decision, rules, data and open questions: `docs/suggestions.md`.
+
+## 49. Introduction on the first visit (02.01.2027)
+
+Ordered by Marc. One view before the first use of the board says what the app is for and where its functions are. Reasons, evidence and questions for the trial: `research-evidence.md`, “First use”. State of the product, not a permanent rule.
+
+- **Content:** purpose in one sentence, then the functions in the order of the screen: pictures, “At the top” (aphasia card, Topics), “At the bottom” (Write and Draw, Read, Settings). The words of place give orientation without a drawing of the screen. Names and symbols come from the sources of the real buttons, so they cannot drift apart. “Read” follows `READING`, the flag of the navigation; the store apps therefore do not mention it. Partners, AI services and experiments are never mentioned.
+- **Look:** sheet of the design system over the whole screen, in the phone frame on the computer, no movement. Rows have no surface, border or arrow, because they are no buttons. The one action stands below the scrolling text, at least 56 px high, and never covers it.
+- **Who gets it:** a device whose stored home page is still exactly the untouched one of a first visit (section 38) and that has no other stored value of the app. A missing order means a known device or blocked storage: no introduction. Only the board shows it, never another page or an address with `#`.
+- **Closing:** button, Escape or Android Back. `navigator-sprechhilfe-erstinfo` is then set; the first large view and the aphasia card set it too. If nothing can be stored, it stays closed until the page is loaded again.
+- **Read aloud:** the existing speech with the existing labels, only when a voice is there and never by itself. The focus starts on the text, so a screen reader reads it once.
+- **Again:** first row of Settings → Help, “How the app works”, opens the same component; there “Close” leads back to the help. Settings and home page have no new entry.
+- **Data:** the mark is a technical setting. “Delete my data” keeps it, “Reset the whole app” removes it and the introduction appears again. The backup does not contain it; loading one on a new device counts as use. The recovery copy of the apps holds it.
+- **Files:** `FirstUse.astro`, `first-use.ts` (decision before the first paint), `client/first-use.ts`, `first-use-texts.ts`. Checks: `first-use.test.ts`, `first-use.e2e.ts`, `native/start.e2e.ts`.

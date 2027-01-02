@@ -39,23 +39,14 @@ interface Props {
   ordnung?: string;
   /** Ready-made board: takes over the chosen tile size and nothing else that is stored. */
   vorlage?: boolean;
-  /** First-visit guidance floating below the tiles; shown and ended by the layout. */
-  firstUse?: { tap: string; result: string; close: string };
 }
 
-const { kacheln: tiles, skala: scale = false, ordnung: order, vorlage: template = false, firstUse } = Astro.props;
+const { kacheln: tiles, skala: scale = false, ordnung: order, vorlage: template = false } = Astro.props;
 const key = order;
 const maxTiles = order === 'tafel' || template ? 120 : 36;
 if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles, a grid holds ${maxTiles}`);
 ---
 
-{firstUse && (
-  <div class="app-firstuse" data-app-firstuse data-pagefind-ignore data-app-not-print>
-    <span class="app-firstuse-hand" aria-hidden="true"><Icon name="ph:hand-tap-bold" /></span>
-    <p class="app-firstuse-text"><strong>{firstUse.tap}</strong> <span class="app-firstuse-result">{firstUse.result}</span></p>
-    <button type="button" class="app-firstuse-close" data-app-firstuse-close aria-label={firstUse.close} title={firstUse.close}><Icon name="ph:x-bold" aria-hidden="true" /></button>
-  </div>
-)}
 <ul class:list={['app-tiles', { 'app-tiles-scale': scale }]} role="list" data-app-tiles={scale ? undefined : ''} data-app-order={key} data-app-template={template ? '' : undefined}>
   {tiles.map((k, i) => (
     <li class:list={[{ 'app-tile-landscape-li': k.landscape }]} data-app-landscape={k.landscape ? '2' : undefined} data-app-area={k.area} data-app-kind={k.art} data-app-level={k.level !== undefined ? String(k.level) : undefined} data-app-default-off={k.defaultOff ? '' : undefined} data-app-hidden={k.defaultOff ? '' : undefined} data-app-subtitle={k.subtitle} data-app-id={k.id ?? (k.href && !order ? undefined : uidFrom(k.symbol, i))} data-app-nr={key ? i : undefined}>

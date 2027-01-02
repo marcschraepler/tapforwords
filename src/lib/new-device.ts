@@ -15,6 +15,9 @@ export const NEW_START_STORED = JSON.stringify({ [BOARD]: NEW_START });
 /** What 1.21 and 1.22 stored for a new device, without `later`. */
 const NEW_START_BEFORE = JSON.stringify({ [BOARD]: { r: [...DEFAULT_START_IDS], aus: [...LATER_IDS], fest: true } });
 
+/** Every form in which the untouched home page of a new device is stored. */
+export const NEW_STARTS: readonly string[] = [NEW_START_STORED, NEW_START_BEFORE];
+
 /** Hidden tiles that nobody chose to hide. A device that started with 1.21 or 1.22 is recognised by the twelve in their first order. */
 export const waitingTiles = (e: OrderEntry): readonly string[] => e.later ?? (LATER_IDS.every((k, i) => e.aus[i] === k) ? LATER_IDS : []);
 
@@ -24,7 +27,7 @@ export function withoutWaiting(e: OrderEntry, uids: readonly string[]): OrderEnt
 }
 
 /** Nothing arranged, hidden or added yet since the first start. */
-export const untouchedStart = (order: Order): boolean => [NEW_START_STORED, NEW_START_BEFORE].includes(JSON.stringify(order));
+export const untouchedStart = (order: Order): boolean => NEW_STARTS.includes(JSON.stringify(order));
 
 /** Counter of the recovery copy in the native apps (native/web/copy.ts): there since the first start, even if nothing was changed. */
 export const COPY_COUNTER = 'tfw-kopie-nr';

@@ -1,0 +1,129 @@
+---
+/**
+ * The introduction: one view that says what the app is for and where its functions are, in the order of the screen.
+ * On a first visit it opens over the board (first-use.ts); the help opens the same view again. It explains only what the
+ * build has: “Lesen” follows the flag of the navigation. Reasons and limits: docs/research-evidence.md, “First use”.
+ * The rows have no surface, border or arrow, because they are no buttons.
+ */
+import { Icon } from 'astro-icon/components';
+import { appContent, type Language } from '../../lib/app';
+import { DRAW_TEXTS } from '../../lib/draw-texts';
+import { FIRST_USE_SCRIPT } from '../../lib/first-use';
+import { FIRST_USE_TEXTS } from '../../lib/first-use-texts';
+import { READING, READING_SYMBOL } from '../../lib/reading-flag';
+import { readingTexts } from '../../lib/reading-texts';
+import { NAV_ICONS, TERMS } from '../../lib/terms';
+interface Props {
+  language: Language;
+  /** `start`: on the board, for a first visit. `help`: opened again from the help, with a way back to it. */
+  place: 'start' | 'help';
+}
+const { language, place } = Astro.props;
+const f = appContent(language);
+const t = FIRST_USE_TEXTS[language];
+const d = DRAW_TEXTS[language];
+const gap = language === 'zh' ? '' : ' ';
+
+const pictures = { icons: ['ph:hand-tap-bold'], title: f.boardPage.firstUseTap, text: f.boardPage.firstUseResult };
+const groups = [
+  {
+    title: t.top,
+    rows: [
+      { icons: [NAV_ICONS.card], title: f.boardPage.cardShort, text: t.card },
+      { icons: [NAV_ICONS.topics], title: TERMS[language].topics, text: t.topics },
+    ],
+  },
+  {
+    title: t.bottom,
+    rows: [
+      { icons: ['ph:keyboard-bold', 'ph:pencil-simple-bold'], title: [d.schreiben, t.and, d.zeichnen].join(gap), text: t.say },
+      ...(READING ? [{ icons: [READING_SYMBOL], title: readingTexts(language).read, text: readingTexts(language).capability }] : []),
+      { icons: ['ph:gear-six-bold'], title: f.tabs.hilfe, text: t.settings },
+    ],
+  },
+];
+const sentence = (s: string) => (/[.!?。？！]$/.test(s) ? s : `${s}${language === 'zh' ? '。' : '.'}`);
+const spoken = [t.purpose, pictures.title, pictures.text, ...groups.flatMap((g) => [g.title, ...g.rows.flatMap((r) => [r.title, r.text])])].map(sentence).join(gap);
+---
+
+<dialog class="app-sheet app-firstuse" data-app-firstuse={place} aria-labelledby="app-firstuse-title" data-pagefind-ignore data-app-not-print>
+  {/* The focus starts on the text, not on a button: read from the top, and no ring around a control nobody chose. */}
+  <div class="app-firstuse-scroll" data-app-firstuse-scroll tabindex="-1" autofocus>
+    <div class="app-firstuse-inner">
+      {place === 'help' && (
+        <form method="dialog">
+          <button class="app-back" data-app-firstuse-close><Icon name="ph:x-bold" aria-hidden="true" /><span>{f.myPage.close}</span></button>
+        </form>
+      )}
+      <div class="app-firstuse-head">
+        <h2 id="app-firstuse-title">{f.name}</h2>
+        <button type="button" class="app-button" data-app-firstuse-sound data-text={spoken} data-stop="false" style="visibility: hidden">
+          <span class="app-firstuse-say"><Icon name="ph:speaker-high-bold" aria-hidden="true" /><span>{f.frame.readAloud}</span></span>
+          <span class="app-firstuse-stop"><Icon name="ph:stop-bold" aria-hidden="true" /><span>{f.frame.stopp}</span></span>
+        </button>
+      </div>
+      <p class="app-firstuse-purpose">{t.purpose}</p>
+      <ul role="list">
+        <li>
+          <span class="app-firstuse-icons" aria-hidden="true">{pictures.icons.map((name) => <Icon name={name} />)}</span>
+          <p><strong>{pictures.title}</strong> <span>{pictures.text}</span></p>
+        </li>
+      </ul>
+      {groups.map((g) => (
+        <h3>{g.title}</h3>
+        <ul role="list">
+          {g.rows.map((r) => (
+            <li>
+              <span class="app-firstuse-icons" aria-hidden="true">{r.icons.map((name) => <Icon name={name} />)}</span>
+              <p><strong>{r.title}</strong> <span>{r.text}</span></p>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+  <div class="app-firstuse-foot">
+    {place === 'start'
+      ? <form method="dialog"><button class="app-button-main" data-app-firstuse-start>{t.start}</button></form>
+      : <a href={f.pfade.tafel} class="app-button-main" data-app-firstuse-start>{t.start}</a>}
+  </div>
+</dialog>
+{place === 'start' && <script is:inline data-astro-rerun set:html={FIRST_USE_SCRIPT} />}
+
+<style is:global>
+  /* The whole screen at every size, without movement; on the computer app-sheet puts it into the phone frame. */
+  .app-sheet.app-firstuse { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border-radius: 0; overflow: hidden; }
+  dialog.app-sheet.app-firstuse.app-firstuse { transition: none; transform: none; opacity: 1; clip-path: none; }
+  .app-firstuse[open] { display: flex; flex-direction: column; }
+  .app-firstuse-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .app-firstuse-scroll:focus { outline: none; }
+  .app-firstuse-inner, .app-firstuse-foot > * { width: 100%; max-width: 34rem; margin-inline: auto; }
+  .app-firstuse-inner { box-sizing: border-box; max-width: calc(34rem + 2 * var(--app-inset)); padding: calc(env(safe-area-inset-top, 0px) + 0.75rem) max(var(--app-inset), env(safe-area-inset-right, 0px)) 0.75rem max(var(--app-inset), env(safe-area-inset-left, 0px)); }
+  .app-firstuse .app-back { margin: -0.5rem 0 0 -0.5rem; }
+  .app-firstuse-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; }
+  .app-firstuse h2 { flex: 1 1 min-content; min-width: 0; margin: 0; font-size: 1.625rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: break-word; }
+  .app-firstuse-head .app-button { flex: none; max-width: 100%; min-height: 3rem; padding: 0.375rem 0.75rem; font-size: 1rem; line-height: 1.15; }
+  .app-firstuse-say, .app-firstuse-stop { display: inline-flex; align-items: center; gap: 0.5rem; }
+  [data-app-firstuse-sound][data-stop='false'] .app-firstuse-stop, [data-app-firstuse-sound][data-stop='true'] .app-firstuse-say { display: none; }
+  .app-firstuse-purpose { margin: 0.375rem 0 0.5rem; font-size: 1.1875rem; line-height: 1.3; }
+  .app-firstuse h3 { margin: 0.5rem 0 0; padding-top: 0.625rem; border-top: 1px solid var(--app-divider); color: var(--app-quiet); font-size: 1rem; font-weight: 700; line-height: 1.2; }
+  .app-firstuse ul { margin: 0; padding: 0; list-style: none; }
+  .app-firstuse li { display: flex; align-items: center; gap: 0.25rem 0.875rem; padding-block: 0.4375rem; }
+  /* As wide as two symbols, so that all texts begin on one line. */
+  .app-firstuse-icons { display: flex; flex: none; justify-content: center; gap: 0.25rem; width: min(3.5rem, 17vw); color: var(--app-blue); }
+  .app-firstuse-icons svg { width: min(1.625rem, 7.5vw); height: min(1.625rem, 7.5vw); }
+  .app-firstuse-icons svg:only-child { width: min(2rem, 10vw); height: min(2rem, 10vw); }
+  .app-firstuse li p { flex: 1 1 min-content; min-width: 0; margin: 0; font-size: 1.0625rem; line-height: 1.25; overflow-wrap: break-word; }
+  .app-firstuse li strong { display: block; font-size: 1.1875rem; font-weight: 700; }
+  @media (min-height: 740px) {
+    .app-firstuse li { padding-block: 0.6875rem; }
+  }
+  /* Beside the text and not over it: the list scrolls above, the action stays in reach. */
+  .app-firstuse-foot { flex: none; padding: 0.625rem max(var(--app-inset), env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 0.75rem) max(var(--app-inset), env(safe-area-inset-left, 0px)); border-top: 1px solid var(--app-divider); }
+  .app-firstuse-foot > * { display: flex; box-sizing: border-box; }
+  .app-firstuse-foot .app-button-main { width: 100%; min-height: 3.5rem; font-size: 1.1875rem; line-height: 1.2; text-align: center; }
+  @media screen and (max-width: 17em) {
+    .app-firstuse li { flex-wrap: wrap; }
+    .app-firstuse li p { flex-basis: 100%; }
+  }
+</style>

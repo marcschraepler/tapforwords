@@ -32,7 +32,7 @@ import { comeBack, settingsOpenedFrom } from './return';
 import { historyGuard } from './history-guard';
 import { lockAfterOpen } from './lock';
 import { discardStrayTaps } from './stray-tap';
-import { showFirstUse, endFirstUse } from './first-use';
+import { firstUse, endFirstUse } from './first-use';
 import { installHelp } from './install';
 import { deletesUnusedData, voicesDevice } from '../install';
 import { pageTexts } from './texts';
@@ -128,7 +128,7 @@ stayInOneBuild();
 // Written out like the condition for “Read” below, so that the bundler leaves the script out of the apps.
 
 onPage<HTMLElement>('[data-app-root]', (root, signal) => {
-  showFirstUse(root, signal);
+  const showFirstUseSound = firstUse(root, signal);
   const dialog = root.querySelector<HTMLDialogElement>('[data-app-large]');
   const largeText = root.querySelector<HTMLElement>('[data-app-large-text]');
   if (largeText) keepWordSize(largeText, signal);
@@ -190,6 +190,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   adoptOldCard();
   const card = cardView(root, signal);
   const voiceChanged = () => {
+    showFirstUseSound();
     checkVoiceMissing();
     showVoices();
     if (genderValue) {
@@ -409,7 +410,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
       dialog.showModal();
       opened();
       guard.arm();
-      endFirstUse(root);
+      endFirstUse();
     }
     adjustWordSize(largeText);
     if (sentence || recording()) say(sentence);
@@ -434,7 +435,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
         return;
       }
       if (target.closest('[data-app-card]')) {
-        endFirstUse(root);
+        endFirstUse();
         trackUmami('sprechhilfe-gross', { quelle: 'karte', app: asApp() });
         shownLarge = true;
         checkVoiceMissing();

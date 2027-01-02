@@ -13,14 +13,14 @@ test.describe('Help: paths and back', () => {
     await entry(page, '/de/help/guide/').click();
     await entry(page, '/de/help/family/').click();
     await expect(title(page)).toHaveText('Für Angehörige');
-    await page.locator('.app-back').click();
+    await page.locator('a.app-back').click();
     await expect(page).toHaveURL(/\/de\/help\/guide\/$/);
     await expect(entry(page, '/de/help/family/')).toBeFocused();
     expect(await frame(page)).toBe('none');
     // As soon as a key is pressed, the ring is back.
     await page.keyboard.press('Shift');
     expect(await frame(page)).not.toBe('none');
-    await page.locator('.app-back').click();
+    await page.locator('a.app-back').click();
     await expect(page).toHaveURL(/\/de\/help\/$/);
     await expect(entry(page, '/de/help/guide/')).toBeFocused();
   });
@@ -93,7 +93,7 @@ test.describe('Help: paths and back', () => {
     await expect(page.locator('dialog[open]')).toHaveCount(0);
     await expect(page).toHaveURL(/\/de\/help\/backup\/$/);
     await expect(page.locator('[data-app-tileshare-give]')).toBeFocused();
-    await page.locator('.app-back').first().click();
+    await page.locator('a.app-back').first().click();
     await expect(page).toHaveURL(/\/de\/help\/$/);
   });
 
@@ -101,9 +101,9 @@ test.describe('Help: paths and back', () => {
     await page.goto('/de/help/about/');
     await page.locator('.app-paths a[href="/de/privacy/"]').click();
     await page.locator('.app-article a[href="/de/help/feedback/"]').first().click();
-    await page.locator('.app-back').click();
+    await page.locator('a.app-back').click();
     await expect(page).toHaveURL(/\/de\/privacy\/$/);
-    await page.locator('.app-back').click();
+    await page.locator('a.app-back').click();
     await expect(page).toHaveURL(/\/de\/help\/about\/$/);
   });
 
@@ -116,7 +116,7 @@ test.describe('Help: paths and back', () => {
         await expect(page).toHaveURL(`${base}${target}/`);
         await expect(page.locator('.app-site-header')).toBeHidden();
         expect(context.pages()).toHaveLength(1);
-        await page.locator('.app-back').click();
+        await page.locator('a.app-back').click();
         await expect(page).toHaveURL(path);
       }
     }
@@ -125,13 +125,13 @@ test.describe('Help: paths and back', () => {
   test('„Kein Ton?“ leads back to where you came from', async ({ page }) => {
     await page.goto('/de/help/guide/');
     await entry(page, '/de/help/sound-help/').click();
-    await page.locator('.app-back').click();
+    await page.locator('a.app-back').click();
     await expect(page).toHaveURL(/\/de\/help\/guide\/$/);
 
     await page.goto('/de/help/sound/');
     await page.locator('a[href="/de/help/sound-help/"]').click();
     await expect(title(page)).toHaveText('Kein Ton?');
-    await page.locator('.app-back').click();
+    await page.locator('a.app-back').click();
     await expect(page).toHaveURL(/\/de\/help\/sound\/$/);
   });
 });
@@ -172,7 +172,7 @@ test.describe('Help: “My Home” and “My topics”', () => {
       await expect(entry(page, href)).toHaveText(name);
       await entry(page, href).click();
       await expect(title(page)).toHaveText(name);
-      await page.locator('.app-back').click();
+      await page.locator('a.app-back').click();
       await expect(page).toHaveURL(/\/de\/help\/guide\/$/);
     }
     const text = async (path: string) => {

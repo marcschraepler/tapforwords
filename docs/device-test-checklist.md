@@ -144,7 +144,9 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 2. One-handed with each hand: card, Topics, page buttons, answers, Write, Settings and Draw are hit without touching a neighbour.
 3. Large view: Back, sentence and “Read again” are free in portrait and landscape, also with the largest system text and a missing device voice.
 4. VoiceOver and TalkBack read card, Settings, tiles, Previous, “Page 1 of 3”, Next, Yes, No, Don't know, Write, Draw in this order.
-5. First visit: no note appears, the first tap on a tile speaks at once.
+5. First visit (new installation, private window or “Reset the whole app”): the introduction appears once, before the board. “Try it now” leads to the board; the first tap on a tile speaks at once. After closing and opening the app it does not come back. Repeat in airplane mode.
+6. Introduction with VoiceOver and TalkBack: the name of the app is announced, then the text is read once and in order; “Read aloud” does not start by itself; the two-finger scrub (iOS) and the Back gesture (Android) close it. One-handed with each hand: “Try it now” is hit without stretching. Largest system text, portrait and landscape: everything can be reached by scrolling, the button stays visible.
+7. Update from the released version over an installation in use: no introduction, tiles and settings as before.
 
 ## 7b. Everyday reliability (after 1.11.1)
 

@@ -31,6 +31,8 @@ try {
 async function shoot(language) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, colorScheme: 'light', reducedMotion: 'reduce', serviceWorkers: 'block' });
   const page = await context.newPage();
+  // A known device: without this, the introduction of a first visit would lie over the board.
+  await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-erstinfo', 'gesehen'));
   // A device voice for the language, as phones usually have one; speech ends at once, so that every language shows the same button.
   await page.addInitScript((lang) => {
     const voice = { name: 'Device voice', lang, voiceURI: 'device', localService: true, default: true };

@@ -31,6 +31,7 @@ test('lost web storage including photos comes back from the copy', async ({ page
   );
   await page.goto('/de/');
   await expect(photos(page)).toHaveCount(1);
+  await expect(page.locator('[data-app-firstuse]')).toBeHidden();
 });
 
 for (const platform of ['android', 'ios'] as const)

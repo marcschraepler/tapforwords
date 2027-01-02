@@ -148,7 +148,32 @@ The seven languages other than German and English follow the same sentences, wit
 
 ## First use: “Accessible from the first interaction” (21.12.2026)
 
-**Status 2026-12-25:** the note, the outline and the dimming are switched off (`FIRST_USE_ACTIVE` in `src/lib/first-use.ts`); the public principle no longer mentions them. The text below describes the design as it was.
+### Current solution: one introduction before the board (02.01.2027)
+
+One view, one action, shown once; build and rules in `ios-hig-audit-and-design-system.md`, section 49. It replaces the spotlight described below, which was switched off on 2026-12-25 and is now removed.
+
+Why not the spotlight again: it explained only the tap on a picture, not where topics, writing, drawing, the card and the settings are; its panel covered controls; dimmed tiles could be read as disabled; it moved.
+
+What the decision rests on:
+- Apple HIG, Onboarding: brief, optional, and learning by doing. Hence no steps, no questions, no permissions, and the first real tile is the exercise.
+- W3C COGA, “Help users understand what things are and how to use them” and “Clear step-by-step instructions”: short sentences, familiar symbols with words, the same names as on the screen.
+- Words beside symbols and the option to listen: indirect evidence for written plus auditory presentation in aphasia, as mapped below.
+
+This is evidence-informed, not clinically validated. No study known to us tested an introduction of this kind in an AAC app with people with aphasia. Known counter-argument: introductions are often skipped and little is remembered (NN/g, below). That is why it is one view, costs one tap and can be opened again in the help.
+
+**Open: trial with people with aphasia.** Observe, without explaining beforehand:
+- Does the person understand the purpose of the app after opening it for the first time?
+- Do they find a way to communicate without explanation?
+- Can they activate a tile by themselves?
+- Do they find Topics, Write and Draw, and the aphasia card?
+- Does the introduction help, or is it one more hurdle?
+- Do they need support to read or to close it?
+
+No names, health data or communication content; no tracking was added.
+
+### Earlier solution: spotlight (21.12.2026, removed)
+
+The text below describes the design as it was.
 
 Last design (third revision, 21.12.2026 late evening, after the inline note above the tiles still read as an ordinary part of the app): a coach mark with a spotlight. A white panel with a shadow floats just above the tiles, with a tapping hand on a blue circle, “**Tap a picture.**” and “The app speaks for you.” on every screen size, a close button (48 × 48 px target) and a pointer down to the tiles. All six tiles of the page sit in a lit area with a blue outline; the rest of the board, header included, is dimmed slightly (24 % black in light mode, 35 % in dark mode; dimmed grey text stays above 4.5:1). For about three seconds the outline pulses twice while the hand taps twice; the first touch or key press stops it, and with reduced motion everything is static. Nothing takes layout space: tiles, paging, card and “Write”/“Draw” are pixel-identical to a returning visitor's board before and after (automated test, nine languages, eight sizes). The panel covers only the page buttons; in landscape it lies over the aphasia card instead, so “Yes” and “No” stay readable. Dimming and outline ignore pointers, so every control stays usable; the first large view, a tap anywhere on the panel (since 22.12.2026, before only the close button) or Escape end the guidance for good, and focus then goes to the first tile. All tiles are lit, not only the first row: dimming tiles that still work would suggest they are disabled.
 
@@ -243,9 +268,9 @@ Computer page: the link beside the phone said “Try it now. Tap a picture.” r
 - Wagemans J et al. Psychol Bull 2012;138:1172. PMID 22845751.
 - Kendrick A 2020, Mobile Tutorials, https://www.nngroup.com/articles/mobile-tutorials/ ; Laubheimer P 2023, https://www.nngroup.com/articles/onboarding-tutorials/ ; Harley A 2014, Instructional Overlays and Coach Marks, https://www.nngroup.com/articles/mobile-instructional-overlay/ ; Nielsen J 2006, Progressive Disclosure, https://www.nngroup.com/articles/progressive-disclosure/
 
-### Still to test with people with aphasia
+### Still to test with people with aphasia (earlier solution)
 
-Compare static (B0) and with halo (B1), each person seeing one, without explanation beforehand.
+Replaced by the trial questions under “Current solution”. Plan of that time: compare static (B0) and with halo (B1), each person seeing one, without explanation beforehand.
 
 Task: “Please tell me with the phone that you would like a drink.” Record only:
 - done alone, with a hint, with help, or not done;

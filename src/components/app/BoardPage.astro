@@ -1,6 +1,6 @@
 ---
 import { NAV_ICONS, TERMS } from '../../lib/terms';
-import { FIRST_USE_ACTIVE } from '../../lib/first-use';
+import FirstUse from './FirstUse.astro';
 import { NATIVE } from '../../lib/native';
 import { STORAGE_ERROR_APP } from '../../lib/native-texts';
 import AppLayout from '../AppLayout.astro';
@@ -96,7 +96,7 @@ const groups = [
   <div class="app-start" data-app-start>
     <p class="app-error" data-app-saveerror role="alert" hidden data-app-not-print>{NATIVE ? STORAGE_ERROR_APP[language] : f.myPage.storageError}</p>
     <p class="sr-only" role="status" data-app-added data-app-not-print></p>
-    <Grid language={language} kacheln={tiles} ordnung="tafel" firstUse={FIRST_USE_ACTIVE ? { tap: t.firstUseTap, result: t.firstUseResult, close: f.myPage.close } : undefined} />
+    <Grid language={language} kacheln={tiles} ordnung="tafel" />
     <Paging language={language} />
     <p class="app-intro" data-app-arrange-intro hidden data-pagefind-ignore data-app-not-print>{INTRO_TEXTS[language].tiles}</p>
     <button type="button" class="app-button app-arrange-new" data-app-tile-new hidden data-pagefind-ignore data-app-not-print>
@@ -141,6 +141,7 @@ const groups = [
       <template data-app-arrange-handle><span class="app-arrange-handle" aria-hidden="true"><Icon name="ph:dots-six-vertical-bold" is:inline /></span></template>
     </div>
   </Fragment>
+  <FirstUse slot="blatt" language={language} place="start" />
   <button slot="gross-ecke" type="button" class="app-large-edit" data-app-large-edit hidden>
     <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
     <span>{f.myPage.listenEdit}</span>
