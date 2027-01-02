@@ -106,6 +106,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
   appSymbol={own?.appSymbol ?? "/sprechhilfe-bilder/app-icon-180.png"}
   topicColour={BAR}
   ownStatisticsOnly
+  tileBoard={yesNo}
   jsonLd={jsonLd}
 >
   {/* Before every module: otherwise Chrome shows its own install bar on the first visit. */}

@@ -3,6 +3,8 @@ import type { Page } from '@playwright/test';
 
 const KEY = 'navigator-sprechhilfe-darstellung';
 const DARK = 'rgb(18, 24, 32)';
+const LARGER = 'navigator-sprechhilfe-grosse-schrift';
+const CONTRAST = 'navigator-sprechhilfe-hoher-kontrast';
 const reason = (page: Page) => page.locator('.app').evaluate((e) => getComputedStyle(e).backgroundColor);
 const choose = (page: Page, choice: string) => page.addInitScript(([k, w]) => localStorage.getItem(k!) ?? localStorage.setItem(k!, w!), [KEY, choice]);
 
@@ -89,6 +91,58 @@ for (const [width, height] of [[320, 568], [390, 844], [667, 375], [768, 1024]] 
   });
 }
 
+test('larger text and high contrast apply at once, everywhere, after reloading, and can be undone', async ({ page }) => {
+  const look = () => page.evaluate(() => [getComputedStyle(document.documentElement).fontSize, getComputedStyle(document.querySelector('.app')!).color]);
+  await page.goto('/de/help/appearance/');
+  const before = await look();
+  const [larger, contrast] = ['Größere Schrift', 'Hoher Kontrast'].map((name) => page.getByRole('switch', { name }));
+  await expect(larger!).toHaveAttribute('aria-checked', 'false');
+  await larger!.click();
+  await expect(larger!).toHaveAttribute('aria-checked', 'true');
+  expect(await look()).toEqual(['20px', before[1]]);
+  await contrast!.focus();
+  await page.keyboard.press('Space');
+  await expect(contrast!).toHaveAttribute('aria-checked', 'true');
+  expect(await look()).toEqual(['20px', 'rgb(0, 0, 0)']);
+  // The larger rows have moved: within a second a tap close to the last one counts as a double tap.
+  await page.waitForTimeout(1000);
+  await page.getByRole('radio', { name: 'Dunkel' }).click();
+  expect(await look()).toEqual(['20px', 'rgb(255, 255, 255)']);
+  await page.locator('a.app-back').click();
+  await expect(page).toHaveURL(/\/de\/help\/$/);
+  expect(await look()).toEqual(['20px', 'rgb(255, 255, 255)']);
+  await expect(page.getByRole('link', { name: /^Darstellung/ })).toContainText('Dunkel');
+  await page.goto('/de/help/appearance/');
+  await page.getByRole('radio', { name: 'Wie mein Gerät' }).click();
+  await larger!.click();
+  await contrast!.click();
+  expect(await look()).toEqual(before);
+  expect(await page.evaluate((keys) => keys.map((k) => localStorage.getItem(k)), [LARGER, CONTRAST, KEY])).toEqual([null, null, null]);
+});
+
+for (const [width, height] of [[320, 568], [360, 640], [390, 844], [667, 375], [768, 1024]] as const) {
+  test(`larger text and high contrast leave every control of the board in its place (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-erstinfo', 'gesehen'));
+    for (const base of ['/', '/de/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/', '/tr/', '/uk/', '/ru/', '/zh/']) {
+      await page.goto(base);
+      const position = async () => {
+        await page.evaluate(async () => { await document.fonts.ready; });
+        return page.locator('.app-tile:visible, .app-yn-button, .app-header-action, .app-action, .app-paging button:visible').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [e.textContent!.trim(), ...[r.x, r.y, r.width, r.height].map(Math.round)]; }));
+      };
+      const word = () => page.locator('.app-tile:visible .app-word').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+      const [before, size] = [await position(), await word()];
+      expect(before.length).toBeGreaterThan(10);
+      await page.evaluate((keys) => keys.forEach((k) => localStorage.setItem(k, 'an')), [LARGER, CONTRAST]);
+      await page.reload();
+      await expect(page.locator('html')).toHaveClass(/app-larger-text/);
+      expect(await position(), base).toEqual(before);
+      expect(await word(), base).toBeGreaterThanOrEqual(size);
+      await page.evaluate((keys) => keys.forEach((k) => localStorage.removeItem(k)), [LARGER, CONTRAST]);
+    }
+  });
+}
+
 test('images and photos keep their colours', async ({ page }) => {
   await choose(page, 'dunkel');
   await page.goto('/de/');
@@ -108,16 +162,16 @@ test('images and photos keep their colours', async ({ page }) => {
 test('printing is always light', async ({ page }) => {
   const colours = () =>
     page.evaluate(() =>
-      [...document.querySelectorAll('.sh, .sh *, body')].filter((e) => e.getClientRects().length).map((e) => { const s = getComputedStyle(e); return [e.tagName, s.color, s.backgroundColor, s.borderTopColor].join(' '); }),
+      [...document.querySelectorAll('.sh, .sh *, body')].filter((e) => e.getClientRects().length).map((e) => { const s = getComputedStyle(e); return [e.tagName, s.color, s.backgroundColor, s.borderTopColor, s.fontSize].join(' '); }),
     );
   for (const path of ['/de/help/print-board/', '/de/my-card/print/', '/de/']) {
     await page.goto(path);
-    await page.evaluate((k) => localStorage.removeItem(k), KEY);
+    await page.evaluate((keys) => keys.forEach((k) => localStorage.removeItem(k)), [KEY, LARGER, CONTRAST]);
     await page.reload();
     await page.emulateMedia({ media: 'print' });
     const light = await colours();
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(255, 255, 255)');
-    await page.evaluate((k) => localStorage.setItem(k, 'dunkel'), KEY);
+    await page.evaluate(([k, l, c]) => (localStorage.setItem(k!, 'dunkel'), localStorage.setItem(l!, 'an'), localStorage.setItem(c!, 'an')), [KEY, LARGER, CONTRAST]);
     await page.reload();
     expect(await page.locator('html').getAttribute('class')).toContain('dark');
     // With E2E_SLOW the reload drops the print mode.
@@ -141,7 +195,7 @@ test('the lock screen image is the same in both appearances', async ({ page }) =
     });
   };
   const light = await image();
-  await page.evaluate((k) => localStorage.setItem(k, 'dunkel'), KEY);
+  await page.evaluate(([k, l, c]) => (localStorage.setItem(k!, 'dunkel'), localStorage.setItem(l!, 'an'), localStorage.setItem(c!, 'an')), [KEY, LARGER, CONTRAST]);
   expect(await image()).toBe(light);
 });
 

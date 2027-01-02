@@ -275,6 +275,7 @@ S = simulator or emulator is enough for a first result, D = real device, X = sig
 | A4 | Switch Control, Voice Control, Android Switch Access | Every tile reachable | D |
 | A5 | Guided Access, screen pinning | App usable, print and share fail with a message at most | D |
 | A6 | Settings → Appearance: Dark, System (switch the device while the app is open), restart, keyboard, photo chooser, print dialog; Light on a dark device | Page, status bar, keyboard and dialogs match; pictures and photos unchanged; print is light | S, D |
+| A7 | Settings → Appearance: Larger text and High contrast, each alone and together, in Light and Dark, with the system text size at standard and at the largest; restart; VoiceOver and TalkBack on both switches | Applies at once; board keeps its places; nothing cut; state is read out | S, D |
 | T1 | iPad split view, Android split screen, folding, rotating with open sheet and half-written text | No restart, text kept, no black bars | S, D |
 | T2 | External keyboard | Tab, Enter, Escape work, focus visible | S, D |
 | D1 | AirPrint or Android print: card 86 × 54 mm | Measured size correct | D |

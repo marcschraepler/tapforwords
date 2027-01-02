@@ -7,16 +7,19 @@ test('a backup brings back speed, voice gender and vibration, and reports a dama
     localStorage.setItem('navigator-sprechhilfe-tempo', 'langsam');
     localStorage.setItem('navigator-sprechhilfe-geschlecht', 'm');
     localStorage.setItem('navigator-sprechhilfe-haptik', 'aus');
+    localStorage.setItem('navigator-sprechhilfe-grosse-schrift', 'an');
+    localStorage.setItem('navigator-sprechhilfe-hoher-kontrast', 'an');
   });
   const download = page.waitForEvent('download');
   await page.locator('[data-app-backup-save]').click();
   const content = JSON.parse(readFileSync((await (await download).path())!, 'utf8')) as Record<string, unknown>;
-  expect(content).toMatchObject({ tempo: 'langsam', geschlecht: 'm', haptik: 'aus' });
+  expect(content).toMatchObject({ tempo: 'langsam', geschlecht: 'm', haptik: 'aus', grosseSchrift: true, hoherKontrast: true });
   await page.evaluate(() => localStorage.clear());
   const load = (data: object) => restore(page, { name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   await load({ ...content, saetze: ['Hallo.'], fotos: [{ id: 'x', text: 'Anna', erstellt: 1, bild: 'kaputt' }] });
   await expect(page.locator('[data-app-backup-message]')).toContainText('Nicht alle Fotos');
-  expect(await page.evaluate(() => ['tempo', 'geschlecht', 'haptik'].map((k) => localStorage.getItem(`navigator-sprechhilfe-${k}`)))).toEqual(['langsam', 'm', 'aus']);
+  expect(await page.evaluate(() => ['tempo', 'geschlecht', 'haptik', 'grosse-schrift', 'hoher-kontrast'].map((k) => localStorage.getItem(`navigator-sprechhilfe-${k}`)))).toEqual(['langsam', 'm', 'aus', 'an', 'an']);
+  await expect(page.locator('html')).toHaveClass(/app-larger-text app-high-contrast/);
 });
 
 test('the card in a second window does not overwrite newer details', async ({ page, context }) => {

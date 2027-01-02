@@ -15,7 +15,7 @@ Capacitor 8 wraps the static Astro build. The PWA stays the single code base and
 | Light and dark for keyboard, dialogs and status bar | `followAppearance` in `native/web/bridge.ts` with the own plugin `Darstellung` on iOS and Android |
 | Recovery copy of personal data | `native/web/copy.ts` |
 | Return link from ChatGPT | `native/web/return-link.ts` |
-| System text size (iOS) | `native/web/font-size.ts` |
+| System text size, and “Larger text” from the settings on top of it | `native/web/font-size.ts` |
 | Build check, fails the build on missing or forbidden content | `scripts/lib/native-validation.mjs` |
 | iOS project (SPM, iOS 16.4+, iPhone and iPad) | `ios/App/` |
 | Android project (minSdk 24, targetSdk 36, WebView 111+) | `android/` |

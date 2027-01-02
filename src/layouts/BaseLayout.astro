@@ -32,6 +32,8 @@ interface Props {
   appSymbol?: string;
   topicColour?: string;
   language?: Language;
+  /** A page with tiles: “Larger text” leaves its measures alone (global.css). */
+  tileBoard?: boolean;
 }
 
 const {
@@ -53,6 +55,7 @@ const {
   appSymbol = '/sprechhilfe-bilder/app-icon-180.png',
   topicColour = '#F4F5F7',
   language = 'en',
+  tileBoard = false,
 } = Astro.props;
 
 const noindex = noindexProp || APP_SCREENS.test(Astro.url.pathname);
@@ -93,7 +96,7 @@ const ogLocale = OG_LOCALES[language] ?? 'de_DE';
 ---
 
 <!doctype html>
-<html lang={htmlLang}>
+<html lang={htmlLang} data-app-tile-board={tileBoard ? '' : undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />

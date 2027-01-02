@@ -1,5 +1,10 @@
+import { DISPLAY_OPTIONS } from '../../src/lib/appearance';
+
 /** 17 px is the default size of the text style; Apple asks for no more than double, nothing gets smaller. */
 export const fontFactor = (bodyPx: number): number => Math.round(Math.min(2, Math.max(1, bodyPx / 17 || 1)) * 100);
+
+/** “Larger text” in the settings comes on top of the system text size, up to Apple's double. Pages with tiles keep their measures, as in `global.css`. */
+export const withLargerText = (factor: number): number => Math.min(200, Math.round(factor * 1.25));
 
 /** The iPhone's text size applies only to text styles; it can be read off one of them. */
 export function iosFontPx(): number {
@@ -39,8 +44,9 @@ function scaleQueries(factor: number): void {
 /** Scales all rem values of the app with the system text size. */
 export function followFontSize(readPx: () => number): void {
   const place = () => {
-    const factor = fontFactor(readPx());
     const root = document.documentElement;
+    const system = fontFactor(readPx());
+    const factor = root.classList.contains(DISPLAY_OPTIONS.largerText.css) && !root.hasAttribute('data-app-tile-board') ? withLargerText(system) : system;
     root.style.fontSize = `${factor}%`;
     // For the layouts that only the native apps have with very large text.
     root.classList.toggle('app-large-font', factor >= 150);
@@ -50,6 +56,7 @@ export function followFontSize(readPx: () => number): void {
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && place());
   // Android reports a new text size from `MainActivity` without reloading the page.
   document.addEventListener('tfw:font', place);
+  document.addEventListener('app-appearance', place);
   // The style sheets come after this script.
   document.addEventListener('DOMContentLoaded', place);
   // On page changes Astro replaces the attributes of <html>.

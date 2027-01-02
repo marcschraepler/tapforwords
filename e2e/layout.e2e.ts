@@ -23,10 +23,15 @@ const VIEWS: View[] = [
   { width: 1280, height: 800 },
   { width: 320, height: 568, text: 200, inter: true },
   { width: 390, height: 844, text: 200, inter: true },
+  { width: 320, height: 568, larger: true, inter: true },
+  { width: 390, height: 844, larger: true, inter: true },
+  { width: 667, height: 375, larger: true, inter: true },
+  { width: 768, height: 1024, larger: true, inter: true },
+  { width: 390, height: 844, text: 150, larger: true, inter: true },
 ];
 
 /** For the other languages: the sizes at which a longer word runs out of space first. */
-const BRIEF = [0, 1, 2, 3, 6, 8, 9].map((i) => VIEWS[i]!);
+const BRIEF = [0, 1, 2, 3, 6, 8, 9, 11, 12].map((i) => VIEWS[i]!);
 
 /** Long words and a long sentence, as people write them; nothing about them can be shortened by the app. */
 const LONG = 'Donaudampfschifffahrtsgesellschaft: Ich möchte heute Nachmittag mit meiner Tochter in die Stadt fahren und dort in Ruhe einen Kaffee trinken.';
@@ -120,7 +125,7 @@ async function look(page: Page, where: string, views = VIEWS, ignore?: RegExp): 
     await show(page, view);
     // The widest font of all at 200 %: everything must be readable and reachable, but long words may break.
     const torn = view.wide ? /^word torn/ : undefined;
-    for (const fault of await layoutFaults(page)) if (!ignore?.test(fault) && !torn?.test(fault)) found.set(fault, [...(found.get(fault) ?? []), `${view.width}×${view.height} ${view.text ?? 100} %`]);
+    for (const fault of await layoutFaults(page)) if (!ignore?.test(fault) && !torn?.test(fault)) found.set(fault, [...(found.get(fault) ?? []), `${view.width}×${view.height} ${view.text ?? 100} %${view.larger ? ' larger' : ''}`]);
   }
   expect.soft([...found].map(([fault, at]) => `${fault} [${at.join(', ')}]`), where).toEqual([]);
 }

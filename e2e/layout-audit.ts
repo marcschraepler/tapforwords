@@ -6,6 +6,8 @@ export interface View {
   /** Root font size in percent, as with enlarged text in the browser. */
   text?: number;
   dark?: boolean;
+  /** “Larger text” in the settings, on top of `text`. */
+  larger?: boolean;
   /** A wide font, as on Linux and many Android phones; the fonts of the Mac need less room. */
   wide?: boolean;
   /** The font the app brings along: what Android and Linux show, and a little wider than the fonts of Apple. */
@@ -130,13 +132,14 @@ export const layoutFaults = (page: Page): Promise<string[]> =>
 const sessions = new WeakMap<Page, CDPSession>();
 
 /** Sets size, text size and appearance without reloading, so that one opened state can be looked at in many ways. */
-export async function show(page: Page, { width, height, text = 100, dark = false, wide = false, inter = false }: View): Promise<void> {
+export async function show(page: Page, { width, height, text = 100, dark = false, larger = false, wide = false, inter = false }: View): Promise<void> {
   await page.setViewportSize({ width, height });
   // The setting of the browser, not a style: only then do media queries in `em` see the enlarged text as well.
   const browser = sessions.get(page) ?? (await page.context().newCDPSession(page));
   sessions.set(page, browser);
-  await page.evaluate(async ([night, broad, own, wideWidth]) => {
+  await page.evaluate(async ([night, big, broad, own, wideWidth]) => {
     document.documentElement.classList.toggle('dark', night);
+    document.documentElement.classList.toggle('app-larger-text', big);
     document.documentElement.toggleAttribute('data-wide-font', broad);
     const sheet = new CSSStyleSheet();
     if (broad) {
@@ -151,10 +154,13 @@ export async function show(page: Page, { width, height, text = 100, dark = false
     if (own) sheet.replaceSync('* { font-family: Inter, sans-serif !important; }');
     document.adoptedStyleSheets = [sheet];
     await document.fonts.ready;
-  }, [dark, wide, inter, WIDE_WIDTH] as const);
+  }, [dark, larger, wide, inter, WIDE_WIDTH] as const);
   // After the font: a person changes the text size of an app that already has its font.
   await browser.send('Page.setFontSizes', { fontSizes: { standard: (16 * text) / 100, fixed: Math.round((13 * text) / 100) } });
-  await page.waitForFunction((px) => parseFloat(getComputedStyle(document.documentElement).fontSize) === px, (16 * text) / 100, { timeout: 5000 });
+  // Pages with tiles keep their measures, and the internal administration does not follow the settings of the app.
+  const grows = larger && (await page.locator('html:not([data-app-tile-board]):has([data-app-appearance-script])').count()) > 0;
+  const expected = Math.max((16 * text) / 100, grows ? Math.min((20 * text) / 100, 32) : 0);
+  await page.waitForFunction((px) => parseFloat(getComputedStyle(document.documentElement).fontSize) === px, expected, { timeout: 5000 });
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));

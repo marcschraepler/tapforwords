@@ -289,6 +289,8 @@ export const BACK_SETTINGS: readonly string[] = [
   STORAGE_KEYS.VIEW,
   STORAGE_KEYS.TILE_SIZE,
   STORAGE_KEYS.APPEARANCE,
+  STORAGE_KEYS.LARGER_TEXT,
+  STORAGE_KEYS.HIGH_CONTRAST,
 ];
 
 /** Draft, drawing and a sentence on its way to Start live in session storage, the others in localStorage. */

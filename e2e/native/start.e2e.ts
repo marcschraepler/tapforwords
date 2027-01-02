@@ -27,3 +27,18 @@ test('Android: the system font size scales the whole page', async ({ page }) => 
   await expect(page.locator('html')).toHaveClass(/app-large-font/);
   expect(await page.locator('html').evaluate((e) => e.style.fontSize)).toBe('200%');
 });
+
+test('“Larger text” comes on top of the system font size and leaves the board alone', async ({ page }) => {
+  await page.addInitScript(() => Object.assign(window, { TfwFont: { factor: () => 1.2 } }));
+  const size = () => page.locator('html').evaluate((e) => e.style.fontSize);
+  await page.goto('/de/help/appearance/');
+  expect(await size()).toBe('120%');
+  const larger = page.getByRole('switch', { name: 'Größere Schrift' });
+  await larger.click();
+  expect(await size()).toBe('150%');
+  await page.goto('/de/');
+  expect(await size()).toBe('120%');
+  await page.goto('/de/help/appearance/');
+  await larger.click();
+  expect(await size()).toBe('120%');
+});

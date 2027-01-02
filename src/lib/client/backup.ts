@@ -7,7 +7,8 @@ import { photoUid, mergeStart, loadOrder, sentenceUid } from '../order';
 import { buildBoard, brauchtBoard, unify } from '../board';
 import { loadDefaultChanges } from './inventory';
 import { addWithReport, loadCustom, loadSentenceImages } from '../sentences';
-import { readAppearance, setAppearance } from './appearance';
+import { readAppearance, readOption, setAppearance, setOption } from './appearance';
+import { DISPLAY_OPTION_NAMES } from '../appearance';
 import { readSize } from './tile-size';
 import { buildBackup, checkSpeechChoice, fileName, readBackup, type BackupPhoto, type DefaultChange } from '../backup';
 import { confirmRestore } from './restore-question';
@@ -89,10 +90,11 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
       }
       const size = readSize();
       const appearance = readAppearance();
+      const display = DISPLAY_OPTION_NAMES.filter(readOption);
       const speech = checkSpeechChoice({ tempo: read(STORAGE_KEYS.TEMPO), geschlecht: read(STORAGE_KEYS.GENDER), haptik: read(STORAGE_KEYS.HAPTICS) });
       const topics = read(STORAGE_KEYS.TOPICS) === null ? undefined : storedTopics();
-      if (!topics && sentences.length === 0 && photos.length === 0 && !ordered && !card && Object.keys(tiles).length === 0 && size === 'standard' && appearance === 'system' && Object.keys(speech).length === 0) return notify(photosMissing ? t.backupWithoutPhotos : t.backupEmpty, photosMissing);
-      const file = new File([JSON.stringify(buildBackup(sentences, photos, order, new Date(), card, loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES)), tiles, size, appearance, speech, recordings, topics))], fileName(t.backupFile), { type: 'application/json' });
+      if (!topics && sentences.length === 0 && photos.length === 0 && !ordered && !card && Object.keys(tiles).length === 0 && size === 'standard' && appearance === 'system' && display.length === 0 && Object.keys(speech).length === 0) return notify(photosMissing ? t.backupWithoutPhotos : t.backupEmpty, photosMissing);
+      const file = new File([JSON.stringify(buildBackup(sentences, photos, order, new Date(), card, loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES)), tiles, size, appearance, speech, recordings, topics, display))], fileName(t.backupFile), { type: 'application/json' });
       let way: Awaited<ReturnType<typeof partsOrLoad>>;
       try {
         way = await partsOrLoad(file);
@@ -268,6 +270,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
 
       if (content.groesse && !write(STORAGE_KEYS.TILE_SIZE, content.groesse)) complete = false;
       if (content.darstellung && !setAppearance(content.darstellung)) complete = false;
+      for (const name of content.anzeige ?? []) if (!setOption(name, true)) complete = false;
       const { tempo, geschlecht, haptik } = content.sprechen ?? {};
       if (tempo && !write(STORAGE_KEYS.TEMPO, tempo)) complete = false;
       if (geschlecht && !write(STORAGE_KEYS.GENDER, geschlecht)) complete = false;

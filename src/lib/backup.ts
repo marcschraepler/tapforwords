@@ -9,7 +9,7 @@ import { CUSTOM_MAX_COUNT } from './limits';
 import { isRecordingUrl } from './recording';
 import { migrateStartOrder, checkOrder, type Order } from './order';
 import { cleanCard, type Card } from './card';
-import { checkAppearance, type Appearance } from './appearance';
+import { checkAppearance, DISPLAY_OPTION_NAMES, DISPLAY_OPTIONS, type Appearance, type DisplayOption } from './appearance';
 import { checkSize, type TileSize } from './tile-size';
 import { checkTopics, withOrder, type TopicConfig } from './topics';
 import { TEMPO_DEFAULT, tempoName, type Gender, type TempoName } from './voice';
@@ -46,6 +46,9 @@ export interface Backup {
   groesse?: Exclude<TileSize, 'standard'>;
   /** Only set if not “hell”. */
   darstellung?: Exclude<Appearance, 'system'>;
+  /** Only set if switched on; loading never switches them off. */
+  grosseSchrift?: true;
+  hoherKontrast?: true;
   /** The voice itself is missing on purpose: its name only exists on the old device. */
   tempo?: TempoName;
   geschlecht?: Gender;
@@ -112,6 +115,7 @@ export function buildBackup(
   speech: SpeechChoice = {},
   recordings: Record<string, string> = {},
   topics?: TopicConfig,
+  display: readonly DisplayOption[] = [],
 ): Backup {
   return {
     art: BACKUP_KIND,
@@ -128,11 +132,12 @@ export function buildBackup(
     ...speech,
     ...(Object.keys(recordings).length > 0 && { aufnahmen: recordings }),
     ...(topics && { themen: withOrder(topics) }),
+    ...Object.fromEntries(display.map((name) => [DISPLAY_OPTIONS[name].field, true])),
   };
 }
 
 /** `null` if the file is not a backup; otherwise only what the Sprechhilfe itself could create. */
-export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto[]; ordnung: Order; satzbilder?: SentenceImages; karte?: Card; kacheln?: Record<string, DefaultChange>; groesse?: Exclude<TileSize, 'standard'>; darstellung?: Exclude<Appearance, 'system'>; sprechen?: SpeechChoice; aufnahmen?: Record<string, string>; aufnahmenFehlen?: true; fotosFehlen?: true; themen?: TopicConfig } | null {
+export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto[]; ordnung: Order; satzbilder?: SentenceImages; karte?: Card; kacheln?: Record<string, DefaultChange>; groesse?: Exclude<TileSize, 'standard'>; darstellung?: Exclude<Appearance, 'system'>; anzeige?: DisplayOption[]; sprechen?: SpeechChoice; aufnahmen?: Record<string, string>; aufnahmenFehlen?: true; fotosFehlen?: true; themen?: TopicConfig } | null {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -176,6 +181,7 @@ export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto
   const cleanedTiles = tiles && Object.keys(tiles).length > 0 ? tiles : undefined;
   const size = checkSize(s.groesse);
   const appearance = checkAppearance(s.darstellung);
+  const display = DISPLAY_OPTION_NAMES.filter((name) => s[DISPLAY_OPTIONS[name].field] === true);
   const speech = checkSpeechChoice(s);
   const { recordings, damaged } = checkRecordings(s.aufnahmen);
   // Anything but a list of topics is damaged and must not count as “no topics changed”.
@@ -184,7 +190,7 @@ export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto
   // A topic whose photo is damaged falls back to its symbol; the report must say so.
   const topicPhotoLost = rawTopics.filter((x) => x?.photo !== undefined).length > (topics?.topics.filter((x) => x.photo).length ?? 0);
   const missing = topicPhotoLost || photos.length < Math.min(rawPhotos.length, PHOTO_MAX_COUNT);
-  return { saetze: sentences, fotos: photos, ordnung: migrated.ordnung, ...(Object.keys(sentenceImages).length > 0 && { satzbilder: sentenceImages }), ...(card && { karte: card }), ...(cleanedTiles && { kacheln: cleanedTiles }), ...(size !== 'standard' && { groesse: size }), ...(appearance !== 'system' && { darstellung: appearance }), ...(Object.keys(speech).length > 0 && { sprechen: speech }), ...(Object.keys(recordings).length > 0 && { aufnahmen: recordings }), ...(damaged && { aufnahmenFehlen: true as const }), ...(missing && { fotosFehlen: true as const }), ...(topics && { themen: topics }) };
+  return { saetze: sentences, fotos: photos, ordnung: migrated.ordnung, ...(Object.keys(sentenceImages).length > 0 && { satzbilder: sentenceImages }), ...(card && { karte: card }), ...(cleanedTiles && { kacheln: cleanedTiles }), ...(size !== 'standard' && { groesse: size }), ...(appearance !== 'system' && { darstellung: appearance }), ...(display.length > 0 && { anzeige: display }), ...(Object.keys(speech).length > 0 && { sprechen: speech }), ...(Object.keys(recordings).length > 0 && { aufnahmen: recordings }), ...(damaged && { aufnahmenFehlen: true as const }), ...(missing && { fotosFehlen: true as const }), ...(topics && { themen: topics }) };
 }
 
 export function fileName(prefix: string, now = new Date()): string {

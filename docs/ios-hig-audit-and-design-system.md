@@ -872,3 +872,15 @@ rules for “Einfacher erklären” and “Wort finden”, the interfaces of pho
 - The order Schreiben, Zeichnen, Lesen, Einstellungen moves two learned places and is approved for the preview only.
 - Every text from a photo says that a word may be wrong and offers the original: the recognition's own confidence does
   not tell a wrong number from a right one.
+
+## 47. Larger text and high contrast (02.01.2027)
+
+Ordered by Marc. Two switches below the choice of Light, Dark and System on the page “Appearance”; no new row in the settings, whose value stays the appearance. Both are off by default and independent of the appearance and of each other.
+
+- **Why larger text, although there is a tile size:** the tile size (“My Home”) changes how many tiles a page has. It does nothing for settings, help, writing and the card, and a web app on the iPhone does not follow the system text size.
+- **Pages without tiles** grow by 25 %, on top of the text size of the browser or system and up to 200 %, the limit of section 43. Whoever already has 200 % sees no further change.
+- **Pages with tiles** (`data-app-tile-board` on `<html>`) keep all measures: bars, tiles and places stay to the pixel, as iOS tab bars do not grow either. Only the words on tiles and, where the three words are short, the answers grow into the room they have. A first version that scaled the board too broke the bottom bar into two rows and shrank the pictures by a third. Sheets opened on the board, such as the tile editor, therefore keep their text size.
+- **High contrast** replaces only the `--tfw-*` colours: text at least 7:1, lines, arrows and switches at least 3:1, and an outline around the groups of the settings. States keep their symbols; no meaning is carried by colour alone. Yes and No keep their green and red. It does not follow “Increase Contrast” of the device, so that nobody's screen changes without their doing.
+- **Never changed:** print, PDF and the lock screen picture. All rules sit in `@media screen`.
+- **Storage:** `navigator-sprechhilfe-grosse-schrift` and `navigator-sprechhilfe-hoher-kontrast`, `an` or missing. `APPEARANCE_SCRIPT` sets the classes before the first paint. In the backup `grosseSchrift` and `hoherKontrast`, only when on; loading never switches them off. “Delete my data” keeps them, resetting the whole app removes them.
+- **Checks:** `appearance.test.ts` (contrast of the tokens), `appearance.e2e.ts` (places on the board in 13 languages and five sizes), `layout.e2e.ts` (every page with larger text, also on top of 150 % browser text).

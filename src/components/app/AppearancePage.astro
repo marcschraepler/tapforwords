@@ -1,9 +1,9 @@
 ---
-/** Einstellungen → Darstellung: light, dark or like the device. A tap takes effect immediately; the page stays open. */
+/** Einstellungen → Darstellung: light, dark or like the device, and two switches for larger text and high contrast. A tap takes effect immediately; the page stays open. */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import { INTRO_TEXTS } from '../../lib/intro-texts';
-import { APPEARANCES } from '../../lib/appearance';
+import { APPEARANCES, DISPLAY_OPTION_NAMES } from '../../lib/appearance';
 import { APPEARANCE_TEXTS } from '../../lib/appearance-texts';
 import { appContent, type Language } from '../../lib/app';
 
@@ -33,4 +33,20 @@ const t = APPEARANCE_TEXTS[language];
       </li>
     ))}
   </ul>
+  <ul class="app-list-group app-display-options" role="list">
+    {DISPLAY_OPTION_NAMES.map((name) => (
+      <li>
+        <button type="button" class="app-switch-row" role="switch" aria-checked="false" data-app-display-option={name}>
+          <span>{t[name]}</span>
+          <span class="app-switch-track" aria-hidden="true"><span class="app-switch-thumb"></span></span>
+        </button>
+      </li>
+    ))}
+  </ul>
 </AppLayout>
+
+<style>
+  /* With very large text the switch moves below the label. */
+  .app-display-options :global(.app-switch-row) { flex-wrap: wrap; }
+  .app-display-options :global(.app-switch-row > span:first-child) { flex: 1 1 min-content; min-width: 0; overflow-wrap: break-word; }
+</style>

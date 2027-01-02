@@ -363,6 +363,77 @@
   html.dark :is(.app-site-header :is(a, button), .app-site-language-link, .app-site-footer a, .app-column-copy):focus-visible { box-shadow: 0 0 0 2px var(--tfw-focus-gap); }
 }
 
+/*
+ * Larger text and high contrast (Settings → Appearance), on top of light and dark. Paper and PDF stay as they are.
+ * The text size multiplies the setting of the browser, up to the 200 % the layout is made for. The native apps set theirs in
+ * `native/web/font-size.ts`.
+ * On pages with tiles only the words grow, into the room they have: navigation, tile size and places stay. The size of the
+ * tiles is chosen in “My Home”.
+ */
+@media screen {
+  html.app-larger-text:not([data-app-tile-board]) { font-size: max(100%, min(125%, 32px)); }
+  html.app-larger-text .app .app-tiles .app-tile .app-word { font-size: min(1.25em, 12.3cqw); }
+  @media (min-width: 360px) and (min-height: 601px) {
+    html.app-larger-text .app .app-yn:not(:has(.app-yn-long)) .app-yn-button { font-size: 1.1875rem; }
+  }
+  /* Long words beside a picture or symbol, and in a large heading, stay whole from 320 px on. */
+  html.app-larger-text .app .app-boards .app-path-link { font-size: min(1.1875rem, 5.2vw); }
+  html.app-larger-text .app .skd-more { font-size: min(1.0625rem, 6.4vw); }
+  html.app-larger-text .app-contact-h1 { font-size: min(2rem, 11vw); }
+  html.app-larger-text .app .app-boards .app-entry-inner .app-image { width: 3.6rem; height: 3.6rem; }
+
+  html.app-high-contrast {
+    --tfw-primary: #063C70;
+    --tfw-primary-active: #042B52;
+    --tfw-ink: #000000;
+    --tfw-muted: #2F3B47;
+    --tfw-divider: #52606D;
+    --tfw-control-border: #52606D;
+    --tfw-control-border-strong: #2F3B47;
+    --tfw-control-border-button: #14283D;
+    --tfw-switch-on: #14592A;
+    --tfw-switch-off: #52606D;
+    --tfw-chevron: #2F3B47;
+    --tfw-success-ink: #0B4526;
+    --tfw-danger-ink: #7A1620;
+    --tfw-fill: #063C70;
+    --tfw-fill-active: #042B52;
+    --tfw-card-header: #042B52;
+    --tfw-focus: #000000;
+    --color-brand-blue: var(--tfw-primary);
+    --color-brand-blue-dark: var(--tfw-primary-active);
+  }
+  html.dark.app-high-contrast {
+    --tfw-primary: #A9D2FE;
+    --tfw-primary-active: #D3E8FF;
+    --tfw-ink: #FFFFFF;
+    --tfw-muted: #E3E9EF;
+    --tfw-divider: #A9B7C6;
+    --tfw-control-border: #A9B7C6;
+    --tfw-control-border-strong: #D0D9E2;
+    --tfw-control-border-button: #D0D9E2;
+    --tfw-switch-on: #30994B;
+    --tfw-switch-off: #718297;
+    --tfw-chevron: #D0D9E2;
+    --tfw-success-ink: #B5F2CC;
+    --tfw-danger-ink: #FFC9C9;
+    --tfw-fill: #1F5A96;
+    --tfw-fill-active: #184878;
+    --tfw-card-header: #184878;
+    --tfw-focus: #FFFFFF;
+  }
+  /* The tiles stay light in dark mode, see above. */
+  html.dark.app-high-contrast .app .app-tiles .app-tile {
+    --app-ink: #000000;
+    --app-quiet: #2F3B47;
+    --app-blue: #063C70;
+    --app-blue-deep: #042B52;
+    --color-brand-blue: #063C70;
+  }
+  /* White on light grey is hard to tell apart: the groups of the settings get an outline. */
+  html.app-high-contrast .app .app-list-group { box-shadow: 0 0 0 1px var(--tfw-control-border); }
+}
+
 /* With "print backgrounds" the app’s grey would otherwise end up under the sheet. */
 @media print {
   html:root body { background: #FFFFFF; }
