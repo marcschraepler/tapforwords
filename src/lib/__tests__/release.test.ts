@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { section, hasEntries, isPrerelease, lastPublication, nextVersion, releaseNotes, cutRelease } from '../../../scripts/lib/changelog.mjs';
+import { testedBefore, withoutEffect } from '../../../scripts/lib/ci-scope.mjs';
 import { ciVerdict } from '../../../scripts/lib/ci-verdict.mjs';
 import { missingInBuild } from '../../../scripts/lib/deploy-ready.mjs';
 import { groupOf, listedTests } from '../../../scripts/lib/test-groups.mjs';
@@ -118,6 +119,34 @@ describe('Release-Management: one version everywhere, nothing missing in the upl
     expect(release.indexOf('scripts/ci-green.mjs')).toBeGreaterThan(0);
     expect(release.indexOf('scripts/ci-green.mjs')).toBeLessThan(release.indexOf('gh release create'));
     expect(readFileSync('scripts/deploy-check.mjs', 'utf8')).toContain("['release', 'view'");
+  });
+
+  it('leaves out the browser tests only for what they cannot see', () => {
+    const files = (before: string, after: string) => () => [before, after] as [string, string];
+    const never = () => { throw new Error('not needed'); };
+    for (const file of ['docs/a.md', 'docs/partners/de.md', 'CHANGELOG.md']) expect(withoutEffect(file, never), file).toBe(true);
+    for (const file of ['src/lib/library.ts', 'AGENTS.md', '.github/workflows/ci.yml', 'scripts/verify.mjs', 'e2e/boards.e2e.ts', 'docsx/a.md', 'toString']) expect(withoutEffect(file, never), file).toBe(false);
+    const pkg = (version: string, astro = '1') => JSON.stringify({ name: 'x', version, dependencies: { astro } });
+    expect(withoutEffect('package.json', files(pkg('1.0.0'), pkg('1.1.0')))).toBe(true);
+    expect(withoutEffect('package.json', files(pkg('1.0.0'), pkg('1.1.0', '2')))).toBe(false);
+    const lock = (version: string, astro = '1') => JSON.stringify({ version, packages: { '': { version }, 'node_modules/astro': { version: astro } } });
+    expect(withoutEffect('package-lock.json', files(lock('1.0.0'), lock('1.1.0')))).toBe(true);
+    expect(withoutEffect('package-lock.json', files(lock('1.0.0'), lock('1.1.0', '2')))).toBe(false);
+    expect(withoutEffect('CITATION.cff', files('title: a\nversion: 1\ndate-released: 1', 'title: a\nversion: 2\ndate-released: 2'))).toBe(true);
+    expect(withoutEffect('CITATION.cff', files('title: a\nversion: 1', 'title: b\nversion: 2'))).toBe(false);
+  });
+
+  it('never lets a change to the documentation hide an untested change to the app', () => {
+    const verdicts: Record<string, string> = { docs: 'red', app: 'running', old: 'green' };
+    const verdict = (c: string) => verdicts[c]!;
+    // docs and app are newer than old; only what came after “app” is without effect.
+    expect(testedBefore(['docs', 'app', 'old'], (c) => c !== 'old', verdict)).toBeNull();
+    expect(testedBefore(['docs', 'app', 'old'], (c) => c !== 'old', (c) => (c === 'app' ? 'green' : verdict(c)))).toBe('app');
+    expect(testedBefore(['app', 'old'], () => false, () => 'green')).toBeNull();
+    expect(testedBefore([], () => true, () => 'green')).toBeNull();
+    const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
+    expect(ci).toContain("if: needs.scope.outputs.browser != 'false'");
+    expect(readFileSync('scripts/publish.mjs', 'utf8').indexOf("'push', 'origin', `refs/tags/")).toBeGreaterThan(readFileSync('scripts/publish.mjs', 'utf8').indexOf('await Promise.all([waitForCi(repo, head)'));
   });
 
   it('runs every browser test on exactly one CI machine', () => {

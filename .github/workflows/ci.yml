@@ -1,7 +1,8 @@
 name: CI
 
 # Quality gates for every pull request and every push to main. A release does not repeat them: release.yml waits for this run.
-# The same gates as locally: scripts/verify.mjs. The browser tests take most of the time and run on eight machines.
+# The same gates as locally: scripts/verify.mjs. The browser tests take most of the time and run on eight machines. They are left
+# out when a push to main changes only docs/, the changelog or the version since a commit that is green (scripts/lib/ci-scope.mjs).
 on:
   pull_request:
   push:
@@ -9,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   # A later push must not cancel the run a release waits for.
@@ -16,6 +18,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      browser: ${{ steps.scope.outputs.browser }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 25
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-scope.mjs
+
   gates:
     runs-on: ubuntu-latest
     env:
@@ -40,6 +60,8 @@ jobs:
       - run: npm run verify -- --no-browser
 
   browser:
+    needs: scope
+    if: needs.scope.outputs.browser != 'false'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

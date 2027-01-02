@@ -45,6 +45,10 @@ No file names, no test counts, no developer terms. Development details belong in
 
 ## Cutting a release (Marc only)
 
+**In one go:** `npm run release:publish -- minor` (or `patch`, `major`, `1.2.3`; with `--dry-run` it only shows the notes). It waits until CI is green for the approved state, cuts the version, builds while CI checks the release commit, publishes tag and GitHub Release, uploads to production and checks that the live site shows the new version in every language. It stops at the first problem; until the upload nothing is live. If it stopped after cutting, `npm run release:publish` without a version goes on from there. Pre-releases are cut by hand.
+
+**Step by step:**
+
 1. `main` is current, clean and green; `[Unreleased]` is filled and proofread.
 2. Once per machine: `npx playwright install chromium`. Dry run: `npm run release -- minor --dry-run`
 3. Release: `npm run release -- minor` (or `patch`, `major`, `1.1.0-rc.1`)
@@ -65,7 +69,7 @@ Pre-releases do not change the changelog; their notes come from `[Unreleased]`.
 
 ## Checks before the release
 
-`.github/workflows/ci.yml` runs the gates of `npm run verify` for every pull request and every push to `main`; the browser tests are spread over eight machines (`--shard`), dealt out in turn so that the slow tests, which stand next to each other, do not end up on one machine (`scripts/lib/test-groups.mjs`; new tests join by themselves), everything else runs in the job “gates”. Every commit is fully checked once, there: neither the release script nor `release.yml` repeats the browser tests (Marc, 25.12.2026; before, the same commit ran through them three times). While working, run the browser tests of the area you changed, for example `npm run test:e2e -- boards`. Recommended: bind the merge into `main` to these checks (“gates” and the eight “browser” jobs) in the repository settings.
+`.github/workflows/ci.yml` runs the gates of `npm run verify` for every pull request and every push to `main`; the browser tests are spread over eight machines (`--shard`), dealt out in turn so that the slow tests, which stand next to each other, do not end up on one machine (`scripts/lib/test-groups.mjs`; new tests join by themselves), everything else runs in the job “gates”. The browser tests are left out when a push changes nothing they could see since a commit that is green: only `docs/`, `CHANGELOG.md`, or the version number and date in `package.json`, `package-lock.json` and `CITATION.cff` (`scripts/lib/ci-scope.mjs`; Marc, 02.01.2027). If that commit is red, cancelled or still running, they run. Every change to the app is fully checked once, there: neither the release script nor `release.yml` repeats the browser tests (Marc, 25.12.2026; before, the same commit ran through them three times). While working, run the browser tests of the area you changed, for example `npm run test:e2e -- boards`. Recommended: bind the merge into `main` to these checks (“gates” and the eight “browser” jobs) in the repository settings.
 
 ### Tests that fail only sometimes
 
