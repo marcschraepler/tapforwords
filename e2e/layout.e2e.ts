@@ -164,10 +164,17 @@ for (const language of LANGUAGES) {
     expect(pages.length).toBeGreaterThan(40);
     await page.addInitScript(() => {
       localStorage.setItem('navigator-sprechhilfe-erstinfo', 'gesehen');
-      const w = window as unknown as { shift: number };
+      const w = window as unknown as { shift: number; moved: string[] };
       w.shift = 0;
+      w.moved = [];
       new PerformanceObserver((list) => {
-        for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) w.shift += e.value;
+        for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean; sources: { node: Node | null; previousRect: DOMRect; currentRect: DOMRect }[] })[]) {
+          if (e.hadRecentInput) continue;
+          w.shift += e.value;
+          // Happens rarely and only on the CI machines: the report has to say what moved.
+          const box = (r: DOMRect) => `${Math.round(r.y)}/${Math.round(r.width)}×${Math.round(r.height)}`;
+          w.moved.push(`${e.value.toFixed(4)} at ${Math.round(e.startTime)} ms: ${e.sources.map((x) => `${x.node instanceof Element ? x.node.getAttribute('class') ?? x.node.nodeName : x.node?.textContent} ${box(x.previousRect)} → ${box(x.currentRect)}`).join(', ')}`);
+        }
       }).observe({ type: 'layout-shift', buffered: true });
     });
     for (const path of pages) {
@@ -175,8 +182,10 @@ for (const language of LANGUAGES) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))));
       // Only where people tap at once. On pages for reading the value depends on how fast the machine loads the font.
-      if (path === base(language))
-        expect.soft(await page.evaluate(() => (window as unknown as { shift: number }).shift), `${path} jumps while loading`).toBeLessThan(0.04);
+      if (path === base(language)) {
+        const { shift, moved } = await page.evaluate(() => { const { shift, moved } = window as unknown as { shift: number; moved: string[] }; return { shift, moved }; });
+        expect.soft(shift, `${path} jumps while loading: ${moved.join('; ')}`).toBeLessThan(0.04);
+      }
       await look(page, path, language === 'de' ? VIEWS : BRIEF);
     }
   });
