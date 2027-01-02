@@ -20,7 +20,7 @@ const isLinks = (value: unknown): value is PartnerLinks => {
   const secure = (url: unknown) => typeof url === 'string' && url.startsWith('https://');
   return (
     [website, legalNotice, privacyPolicy].every((url) => url === undefined || secure(url)) &&
-    Array.isArray(additional) && additional.every((l) => secure(l?.url) && typeof l.labels === 'object' && l.labels !== null && Object.values(l.labels).every((t) => typeof t === 'string'))
+    Array.isArray(additional) && additional.every((l) => secure(l?.url) && (l.label === undefined || typeof l.label === 'string') && typeof l.labels === 'object' && l.labels !== null && Object.values(l.labels).every((t) => typeof t === 'string'))
   );
 };
 
@@ -144,10 +144,17 @@ export function showPartner(page: Document): void {
     el.querySelectorAll<HTMLElement>('[data-app-partner-links]').forEach((list) => {
       const language = list.dataset.appPartnerLinks as keyof typeof p.introductions;
       const row = el.querySelector('template')!.content.firstElementChild!;
-      const rows = [{ url: p.links?.website, label: list.dataset.website }, ...(p.links?.additional ?? []).map(({ url, labels }) => ({ url, label: Object.hasOwn(labels, language) ? labels[language] : '' }))].flatMap(({ url, label }) => {
+      const rows = [{ url: p.links?.website, label: list.dataset.website, spoken: '' }, ...(p.links?.additional ?? []).map(({ url, label: general, labels }) => {
+        // A link is never missing for want of a translation: its own language, then the label for all, then English, then any.
+        if (general && !Object.hasOwn(labels, language)) return { url, label: general, spoken: '' };
+        const shown = [language, 'en', ...Object.keys(labels)].find((l) => Object.hasOwn(labels, l) && labels[l as typeof language]) as typeof language | undefined;
+        return { url, label: shown && labels[shown], spoken: shown && shown !== language ? shown : '' };
+      })].flatMap(({ url, label, spoken }) => {
         const item = row.cloneNode(true) as Element;
         if (!label || !leadTo(item.querySelector('a')!, url)) return [];
-        item.querySelector('.app-entry-inner > span')!.textContent = label;
+        const words = item.querySelector('.app-entry-inner > span')!;
+        words.textContent = label;
+        if (spoken) words.setAttribute('lang', spoken);
         return [item];
       });
       list.replaceChildren(...rows);

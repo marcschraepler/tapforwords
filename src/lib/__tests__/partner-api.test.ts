@@ -212,7 +212,7 @@ it('a backup brings everything back into an empty database', async () => {
 });
 
 describe('Links of the organisation', () => {
-  const links = { website: 'https://a.example/', additional: [{ url: 'https://a.example/b', labels: { de: 'Beratung' } }, { url: 'https://a.example/c', labels: { en: 'Groups' } }] };
+  const links = { website: 'https://a.example/', additional: [{ url: 'https://a.example/b', labels: { de: 'Beratung' } }, { url: 'https://a.example/c', label: 'Groups', labels: { fr: 'Groupes' } }] };
   it('reach the public with the next publication only, in their order, and can go again', async () => {
     const active = await publish(await create());
     const save = async (p: PartnerRecord, change: object) => (await call('PUT', `partners/${p.key}`, { version: p.version, id: 'netzwerk', content: content(change) })).data;

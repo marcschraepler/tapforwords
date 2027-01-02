@@ -63,7 +63,7 @@ describe('Partner profiles', () => {
   it('shows the public nothing of the administration', () => {
     expect(Object.keys(publicPartner('x', content, 3)).sort()).toEqual(['id', 'introductions', 'links', 'logo', 'name', 'publicPrint', 'revision']);
     expect(isPublicPartner(publicPartner('x', content, 3))).toBe(true);
-    for (const bad of [null, {}, { ...publicPartner('x', content, 3), logo: 'https://example.org/x.png' }, { ...publicPartner('x', content, 3), introductions: { de: 1 } }, ...[null, { website: 'javascript:alert(1)' }, { legalNotice: 1 }, { additional: {} }, { additional: [null] }, { additional: [{ url: 'http://a.example', labels: {} }] }, { additional: [{ url: 'https://a.example', labels: { de: 1 } }] }].map((links) => ({ ...publicPartner('x', content, 3), links }))]) expect(isPublicPartner(bad)).toBe(false);
+    for (const bad of [null, {}, { ...publicPartner('x', content, 3), logo: 'https://example.org/x.png' }, { ...publicPartner('x', content, 3), introductions: { de: 1 } }, ...[null, { website: 'javascript:alert(1)' }, { legalNotice: 1 }, { additional: {} }, { additional: [null] }, { additional: [{ url: 'http://a.example', labels: {} }] }, { additional: [{ url: 'https://a.example', labels: { de: 1 } }] }, { additional: [{ url: 'https://a.example', label: 1, labels: {} }] }].map((links) => ({ ...publicPartner('x', content, 3), links }))]) expect(isPublicPartner(bad)).toBe(false);
   });
 
   it.each(['https://organisation.example', 'https://www.organisation.example/a-b/?c=d&e=%20#f', 'https://müller.example/über'])('takes the address %s', (website) => expect(fields({ links: { website } })).toEqual([]));
@@ -78,6 +78,8 @@ describe('Partner profiles', () => {
     expect(problems(Array(PARTNER_LIMITS.links + 1).fill(good))).toEqual([['links', undefined, undefined]]);
     expect(problems([good, { url: 'https://a.example', labels: {} }])).toEqual([['linkLabel', 1, undefined]]);
     for (const text of ['<b>x</b>', 'x'.repeat(61), 'a\nb', 7]) expect(problems([good, { ...good, labels: { de: 'Gut', fr: text } }])).toEqual([['linkLabel', 1, 'fr']]);
+    expect(problems([{ url: 'https://a.example', label: 'Advice', labels: {} }, { ...good, label: 'Advice' }])).toEqual([]);
+    for (const label of ['<b>x</b>', 'x'.repeat(61), 'a\nb', 7]) expect(problems([good, { ...good, label }])).toEqual([['linkLabel', 1, undefined]]);
     expect(problems([{ ...good, labels: { constructor: 'x' } }])).toEqual([['linkLabel', 0, 'constructor']]);
   });
   it('leaves out empty links, so that a profile without any is the same as before there were links', () => {

@@ -568,15 +568,20 @@ test('links of the organisation: entered, sorted, looked at, published, and gone
   await expect(dialog).toBeHidden();
   await expect(button('Edit Website')).toBeFocused();
 
-  for (const [path, de, en] of [['gruppen', 'Gruppen', 'Groups'], ['beratung', 'Beratung', '']] as const) {
+  for (const [path, label, de] of [['gruppen', 'Groups', 'Gruppen'], ['beratung', 'Beratung', '']] as const) {
     await add.click();
     await dialog.getByLabel('URL').fill(`https://a.example/${path}`);
-    await tab(dialog, 'Deutsch').click();
-    await dialog.getByLabel('Label: Deutsch').fill(de);
-    await tab(dialog, 'English').click();
-    await dialog.getByLabel('Label: English').fill(en);
-    await tab(dialog, 'Deutsch').click();
-    await expect(dialog.getByLabel('Label: Deutsch')).toHaveValue(de);
+    await dialog.getByLabel('Label', { exact: true }).fill(label);
+    await expect(dialog.getByRole('tab').first()).toBeHidden();
+    if (de) {
+      await dialog.getByText('Different labels by language').click();
+      await tab(dialog, 'Deutsch').click();
+      await dialog.getByLabel('Label: Deutsch').fill(de);
+      await tab(dialog, 'English').click();
+      await expect(dialog.getByLabel('Label: English')).toHaveValue('');
+      await tab(dialog, 'Deutsch').click();
+      await expect(dialog.getByLabel('Label: Deutsch')).toHaveValue(de);
+    }
     await apply.click();
     await expect(add).toBeFocused();
   }
@@ -589,22 +594,25 @@ test('links of the organisation: entered, sorted, looked at, published, and gone
   await expect(rows).toHaveText([/Beratung/, /Groups/]);
   await expect(button('Move Beratung down')).toBeFocused();
 
-  // A label is needed, in any language; a mistake in one that is not open is opened.
+  // A label is needed; a mistake in a language that is not open is opened.
   await add.click();
   await dialog.getByLabel('URL').fill('https://a.example/x');
   await apply.click();
-  await expect(dialog.getByText('Please enter a label in at least one language.')).toBeVisible();
+  await expect(dialog.getByText(/^Please enter a label of up to/)).toBeVisible();
+  await expect(dialog.getByLabel('Label', { exact: true })).toBeFocused();
+  await dialog.getByLabel('Label', { exact: true }).fill('Groupes');
+  await dialog.getByText('Different labels by language').click();
   await tab(dialog, 'Français').click();
   await dialog.getByLabel('Label: Français').fill('<b>');
   await tab(dialog, 'Deutsch').click();
   await apply.click();
   await expect(dialog.getByLabel('Label: Français')).toBeFocused();
-  await dialog.getByLabel('Label: Français').fill('Groupes');
+  await dialog.getByLabel('Label: Français').fill('');
   await apply.click();
   for (let n = 4; n <= 5; n++) {
     await add.click();
     await dialog.getByLabel('URL').fill('https://a.example/y');
-    await dialog.getByLabel('Label: English').fill(`More ${n}`);
+    await dialog.getByLabel('Label', { exact: true }).fill(`More ${n}`);
     await apply.click();
   }
   await expect(add).toBeDisabled();
@@ -624,7 +632,7 @@ test('links of the organisation: entered, sorted, looked at, published, and gone
   for (const leave of ['Cancel', 'Escape']) {
     await button('Edit Groups').click();
     await dialog.getByLabel('URL').fill('https://b.example/');
-    await dialog.getByLabel('Label: English').fill('Other');
+    await dialog.getByLabel('Label', { exact: true }).fill('Other');
     await (leave === 'Cancel' ? dialog.getByRole('button', { name: leave }).click() : page.keyboard.press(leave));
     await expect(button('Edit Groups')).toBeFocused();
   }
@@ -650,7 +658,7 @@ test('links of the organisation: entered, sorted, looked at, published, and gone
   await shown.locator('#preview-language').selectOption('de');
   await expect(frame(shown).locator('.app-partner-about li a')).toHaveText([/^\s*Website der Organisation/, /^\s*Beratung/, /^\s*Gruppen/]);
   await shown.locator('#preview-language').selectOption('en');
-  await expect(frame(shown).locator('.app-partner-about li a')).toHaveText([/^\s*Organisation website/, /^\s*Groups/]);
+  await expect(frame(shown).locator('.app-partner-about li a')).toHaveText([/^\s*Organisation website/, /^\s*Beratung/, /^\s*Groups/]);
   await shown.getByLabel(/agreed in writing/).check();
   await shown.getByRole('button', { name: 'Publish' }).click();
   await expect(shown.locator('.share-code svg')).toBeVisible();

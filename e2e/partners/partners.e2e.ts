@@ -287,14 +287,24 @@ test.describe('pages of the organisation', () => {
       expect(await a.locator('svg').last().evaluate((e: SVGSVGElement) => e.getBBox().width)).toBeGreaterThan(0);
     }
     await page.goto('/fr/help/about/');
-    await expect(rows(page)).toHaveText(first(['Site de l’organisation', 'Services d’accompagnement', 'Groupes d’entraide']));
+    await expect(rows(page)).toHaveText(first(['Site de l’organisation', 'Services d’accompagnement', 'Groupes d’entraide', 'Information for families']));
     await page.goto('/it/help/about/');
-    await expect(rows(page)).toHaveText(first(['Sito dell’organizzazione']));
+    await expect(rows(page)).toHaveText(first(['Sito dell’organizzazione', 'Support services', 'Self-help groups', 'Information for families']));
+    // A label in another language is announced as such.
+    await expect(rows(page).filter({ hasText: 'Support services' }).locator('[lang="en"]')).toHaveText('Support services');
+    await expect(rows(page).filter({ hasText: 'Sito' }).locator('[lang]')).toHaveCount(0);
     await page.goto('/de/help/about/?partner=demo-paroles');
     await expect(page.locator('.app-partner-about')).toContainText('Paroles');
     await expect(page.locator('.app-partner-about a[href]')).toHaveCount(0);
     await page.goto('/de/help/about/?partner=demo-bruecke');
     await expect(rows(page)).toHaveCount(4);
+    await page.evaluate(() => {
+      const entry = JSON.parse(localStorage.getItem('tfw-partner')!);
+      entry.profile.links.additional = [{ url: 'https://bruecke.example/gruppen/', labels: { fr: 'Groupes' } }, { url: 'https://bruecke.example/a/', label: 'Advice', labels: { fr: 'Conseil' } }, { url: 'https://bruecke.example/b/', label: 'Home', labels: { de: 'Startseite' } }];
+      localStorage.setItem('tfw-partner', JSON.stringify(entry));
+    });
+    await page.goto('/de/help/about/');
+    await expect(rows(page)).toHaveText(first(['Website der Organisation', 'Groupes', 'Advice', 'Startseite']));
     await page.locator('[data-app-partner-remove]').click();
     await expect(page.locator('.app-partner-about a:visible')).toHaveCount(0);
     expect(asked).toEqual([]);

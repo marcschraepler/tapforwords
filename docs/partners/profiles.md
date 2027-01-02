@@ -27,7 +27,7 @@ Never: on Home, tiles, the bar, the large view, the aphasia card, personal print
 Optional links to what the organisation offers itself (Marc, 01.01.2027). Without any, everything is as before.
 
 - Website: logo and name beside the phone frame are one link to it. In the box on the start page the logo is a second `a` for the mouse only (no tab stop, hidden from screen readers), so that the space around both is no link. “More about this” stays a link of its own into the app. Under “About the app” the website is the first row of the list.
-- Up to five more links with a label of the organisation, in its order. One without a label in the language of the app is not shown; there is no fallback, as with the introduction.
+- Up to five more links with a label of the organisation, in its order. The label is shown in every language; a label for a single language takes its place there (Marc, 02.01.2027). Links from before that have only labels by language: where the language of the app has none, the English one is shown, otherwise the first there is, marked with its language for screen readers. The address is the same in every language. The introduction has no such fallback.
 - Legal notice and privacy policy, below the list. The app names them, and the website, itself in 13 languages, always as those “of the organisation”: they never replace those of Tap for Words, which stay where they are.
 - Under “About the app” the symbol for external pages tells them from the functions of the app. The compact notice beside the phone frame does without it: the underlined name says that it is a link, and screen readers hear that a new window opens (Marc, 01.01.2027).
 - Nowhere else: not in the header, the footer, on Home, on boards or in print.

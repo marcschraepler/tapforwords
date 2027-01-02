@@ -14,7 +14,7 @@ export const DEMO: readonly { id: string; content: Omit<PartnerContent, 'logo'> 
       },
       board: 'hospital',
       publicPrint: true,
-      // Addresses under .example lead nowhere, on purpose. The last link has no French label.
+      // Addresses under .example lead nowhere, on purpose. The last link has no French label: the English one is shown.
       links: {
         website: 'https://bruecke.example/',
         legalNotice: 'https://bruecke.example/impressum/',

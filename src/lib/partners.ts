@@ -6,8 +6,8 @@ import { APP_BASES, LANGUAGES, type Language } from './bases';
 import { BOARD_IDS, type BoardId } from './board-ids';
 import { campaignOf, type Channel } from './campaign';
 
-/** A page of the organisation with a label of its own. Shown only in the languages that have one. */
-export interface PartnerLink { url: string; labels: Partial<Record<Language, string>> }
+/** A page of the organisation. `label` is shown in every language; one in `labels` takes its place in that language. Links from before there was a `label` have only those. */
+export interface PartnerLink { url: string; label?: string; labels: Partial<Record<Language, string>> }
 /** Pages of the organisation, all optional. The app names the first three itself, in its own language. */
 export interface PartnerLinks { website?: string; legalNotice?: string; privacyPolicy?: string; additional?: PartnerLink[] }
 export const FIXED_LINKS = ['website', 'legalNotice', 'privacyPolicy'] as const;
@@ -107,8 +107,8 @@ function readLinks(raw: unknown): PartnerLinks | undefined {
   for (const name of FIXED_LINKS) if (r[name]) links[name] = textOf(r[name]) || '?';
   const additional = (Array.isArray(r.additional) ? r.additional : [])
     .map(fieldsOf)
-    .map(({ url, labels }) => ({ url: textOf(url), labels: Object.fromEntries(Object.entries(fieldsOf(labels)).filter(([, v]) => v !== '').map(([l, v]) => [l, textOf(v)])) }))
-    .filter(({ url, labels }) => url || Object.keys(labels).length);
+    .map(({ url, label, labels }) => ({ url: textOf(url), ...(label !== undefined && label !== '' && { label: textOf(label) || '<' }), labels: Object.fromEntries(Object.entries(fieldsOf(labels)).filter(([, v]) => v !== '').map(([l, v]) => [l, textOf(v)])) }))
+    .filter(({ url, label, labels }) => url || label || Object.keys(labels).length);
   if (additional.length) links.additional = additional;
   return Object.keys(links).length ? links : undefined;
 }
@@ -140,12 +140,13 @@ export function linkProblems(links: PartnerLinks): PartnerProblem[] {
   for (const field of FIXED_LINKS) if (links[field] !== undefined && !isPartnerUrl(links[field])) wrong(field, address);
   const additional = links.additional ?? [];
   if (additional.length > PARTNER_LIMITS.links) wrong('links', `No more than ${PARTNER_LIMITS.links} additional links are possible.`);
-  additional.forEach(({ url, labels }, index) => {
+  additional.forEach(({ url, label, labels }, index) => {
+    const limits = `Please enter a label of up to ${PARTNER_LIMITS.linkLabel} characters, without < and >.`;
     if (!isPartnerUrl(url)) wrong('linkUrl', address, undefined, index);
-    if (!Object.keys(labels).length) wrong('linkLabel', 'Please enter a label in at least one language.', undefined, index);
+    if (label ? !plain(label, PARTNER_LIMITS.linkLabel) : !Object.keys(labels).length) wrong('linkLabel', limits, undefined, index);
     for (const [language, text] of Object.entries(labels)) {
       if (!(LANGUAGES as readonly string[]).includes(language)) wrong('linkLabel', 'The app does not have this language.', language, index);
-      else if (!plain(text, PARTNER_LIMITS.linkLabel)) wrong('linkLabel', `Please enter a label of up to ${PARTNER_LIMITS.linkLabel} characters, without < and >.`, language, index);
+      else if (!plain(text, PARTNER_LIMITS.linkLabel)) wrong('linkLabel', limits, language, index);
     }
   });
   return problems;

@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** If an organisation passed on Tap for Words to you, its links under “About the app” now appear in every language. Where a link has no name in your language, it shows the general one.
+
 ## [1.28.1] - 2027-01-02
 
 - **Improved:** In the internal administration, partner organisations that are drafts or no longer active can be deleted. Nothing changes in the app.
