@@ -338,7 +338,8 @@ test('all views share one header, and all of it stays while scrolling', async ({
     for (const [hash, title, back, actions] of views) {
       await page.evaluate((to) => (location.hash = to), hash);
       const heading = head.getByRole('heading', { name: title, exact: true });
-      await expect(heading).toBeVisible();
+      // The page scrolls to the top after each change of view and then focuses the heading; scrolling earlier would be undone.
+      await expect(heading).toBeFocused();
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(head.locator('.head-actions > *')).toHaveText([...actions]);
       await expect(head.locator('#head-back a')).toHaveText(back ? [`‹ ${back}`] : []);
