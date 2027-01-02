@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.28.1] - 2027-01-02
+
 - **Improved:** In the internal administration, partner organisations that are drafts or no longer active can be deleted. Nothing changes in the app.
 
 ## [1.28.0] - 2027-01-02
@@ -617,7 +619,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.28.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.28.1...HEAD
+[1.28.1]: https://github.com/marcschraepler/tapforwords/compare/v1.28.0...v1.28.1
 [1.28.0]: https://github.com/marcschraepler/tapforwords/compare/v1.27.2...v1.28.0
 [1.27.2]: https://github.com/marcschraepler/tapforwords/compare/v1.27.1...v1.27.2
 [1.27.1]: https://github.com/marcschraepler/tapforwords/compare/v1.27.0...v1.27.1
