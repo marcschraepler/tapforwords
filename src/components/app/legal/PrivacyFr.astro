@@ -5,6 +5,8 @@ import { fillProvider } from '../../../lib/find-word';
 import LegalLayout from './LegalLayout.astro';
 import { NATIVE } from '../../../lib/native';
 import { READING } from '../../../lib/reading-flag';
+import { SUGGESTIONS } from '../../../lib/suggestions-flag';
+import { SUGGESTION_TEXTS } from '../../../lib/suggestion-texts';
 import { aiFor } from '../../../lib/ai';
 import { LEGAL_PROVIDER, LEGAL_COUNTRY } from '../../../lib/legal';
 const intern = WORD_SEARCH_INTERN.active;
@@ -72,6 +74,7 @@ interface Props { language: Language }
     <p>
       Si vous choisissez une langue, un cookie (<code>sh_lang</code>) garde ce choix pendant un an. Il est transmis à notre serveur chez Cloudflare à l’ouverture du site et sert uniquement à afficher votre langue. Un texte commencé et la dernière page ouverte ne sont conservés que jusqu’à la fermeture de l’application. « Supprimer mes données » efface vos phrases, vos photos, vos enregistrements de voix, votre dessin et votre carte d’aphasie ; les réglages comme la voix et la vitesse restent.
     </p>
+    {SUGGESTIONS && <p>{SUGGESTION_TEXTS.fr.privacy}</p>}
     {!NATIVE && <p>Si vous ouvrez Tap for Words par le lien d’une organisation, l’application charge son nom, son logo et un court texte depuis notre serveur chez Cloudflare. Votre navigateur les enregistre avec le nom abrégé (<code>tfw-partner</code>), les affiche et demande de temps en temps au serveur s’ils sont toujours valables. L’organisation ne reçoit ainsi aucune donnée sur vous, et rien n’en est repris dans les statistiques d’utilisation. Vous pouvez retirer la mention sous « À propos de l’application » ; elle est alors effacée de votre appareil.</p>}
     <p>
       <strong>Remarque pour iOS/Safari :</strong> selon la documentation du navigateur, Safari peut supprimer les données locales d’un site après sept jours d’utilisation du navigateur sans aucune action de votre part dans l’application. Les applications sur l’écran d’accueil sont exemptées de cette règle et ont leurs propres données, séparées. Des données peuvent aussi être perdues pour d’autres raisons, par exemple si l’espace de stockage est insuffisant. Vous pouvez sauvegarder et restaurer vos données localement dans les réglages de l’application.

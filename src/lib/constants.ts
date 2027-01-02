@@ -33,6 +33,8 @@ export const STORAGE_KEYS = {
   NEW_SENTENCE: 'navigator-sprechhilfe-neuer-satz',
   HAPTICS: 'navigator-sprechhilfe-haptik',
   TILE_SIZE: 'navigator-sprechhilfe-kachelgroesse',
+  /** Only there while “Suggest frequent tiles” is on (suggestions.ts); not in the backup and not in the recovery copy of the apps. */
+  SUGGESTIONS: 'navigator-sprechhilfe-vorschlaege',
   APPEARANCE: 'navigator-sprechhilfe-darstellung',
   LARGER_TEXT: 'navigator-sprechhilfe-grosse-schrift',
   HIGH_CONTRAST: 'navigator-sprechhilfe-hoher-kontrast',

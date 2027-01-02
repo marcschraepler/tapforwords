@@ -884,3 +884,7 @@ Ordered by Marc. Two switches below the choice of Light, Dark and System on the 
 - **Never changed:** print, PDF and the lock screen picture. All rules sit in `@media screen`.
 - **Storage:** `navigator-sprechhilfe-grosse-schrift` and `navigator-sprechhilfe-hoher-kontrast`, `an` or missing. `APPEARANCE_SCRIPT` sets the classes before the first paint. In the backup `grosseSchrift` and `hoherKontrast`, only when on; loading never switches them off. “Delete my data” keeps them, resetting the whole app removes them.
 - **Checks:** `appearance.test.ts` (contrast of the tokens), `appearance.e2e.ts` (places on the board in 13 languages and five sizes), `layout.e2e.ts` (every page with larger text, also on top of 150 % browser text).
+
+## 48. Suggesting frequent tiles: preview experiment (02.01.2027)
+
+Ordered by Marc. One switch in “My Home”, between the tile size and the tiles, and below it at most one suggested tile with two answers. Off by default, only in the preview build. It reuses the switch of section 47, the button “To home” of the large view and the draft of “My Home”: “Undo” takes an answer back, only “Done” saves. Nothing appears on the board itself. Decision, rules, data and open questions: `docs/suggestions.md`.

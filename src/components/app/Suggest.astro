@@ -1,0 +1,51 @@
+---
+/** “My Home”: switch for suggesting tiles that are often used under “Topics”, and below it the one tile suggested now. Part of the draft, like size and places (client/arrange.ts). */
+import { Icon } from 'astro-icon/components';
+import type { Language } from '../../lib/bases';
+import { HOME_TEXTS } from '../../lib/home-texts';
+import { SUGGESTION_TEXTS } from '../../lib/suggestion-texts';
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const t = SUGGESTION_TEXTS[language];
+const home = HOME_TEXTS[language];
+---
+
+<div class="app-suggest" data-app-suggest data-added={home.there} hidden data-pagefind-ignore data-app-not-print>
+  <button type="button" class="app-switch-row" role="switch" aria-checked="false" aria-describedby="app-suggest-text" data-app-suggest-switch>
+    <span>{t.label}</span>
+    <span class="app-switch-track" aria-hidden="true"><span class="app-switch-thumb"></span></span>
+  </button>
+  <p id="app-suggest-text">{t.text}</p>
+  <div class="app-suggest-tile" role="group" aria-labelledby="app-suggest-word" tabindex="-1" data-app-suggest-tile hidden>
+    <p class="app-suggest-word" id="app-suggest-word" data-app-suggest-word></p>
+    <div class="app-suggest-buttons">
+      <button type="button" class="app-button" data-app-suggest-add data-label={home.addLabel}>
+        <Icon name="ph:plus-bold" aria-hidden="true" />
+        <span>{home.add}</span>
+      </button>
+      <button type="button" class="app-button" data-app-suggest-decline data-label={t.decline}>
+        <span>{t.decline}</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .app-suggest { overflow: hidden; margin-bottom: 0.625rem; border-radius: var(--app-radius); background: var(--app-surface); }
+  .app-suggest[hidden], .app-suggest-tile[hidden] { display: none; }
+  .app-suggest .app-switch-row { flex-wrap: wrap; padding-bottom: 0.25rem; }
+  .app-suggest .app-switch-row > span:first-child { flex: 1 1 min-content; min-width: 0; overflow-wrap: break-word; }
+  .app-suggest .app-switch-row:focus-visible, .app-suggest-tile:focus-visible { outline-offset: -4px; box-shadow: none; }
+  .app-suggest > p { margin: 0; padding: 0 1rem 0.75rem; color: var(--app-quiet); font-size: 0.9375rem; line-height: 1.4; }
+  :global(html.app-large-font) .app-suggest :is(.app-switch-row, p, .app-button) { font-size: 18px; }
+  .app-suggest-tile { padding: 0.75rem 1rem; border-top: 1px solid var(--app-divider); }
+  .app-suggest-word { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin: 0 0 0.625rem; color: var(--app-ink); font-size: 1.125rem; font-weight: 700; line-height: 1.2; }
+  .app-suggest-word > :global(span:last-child) { flex: 1 1 min-content; min-width: 0; overflow-wrap: break-word; }
+  .app-suggest-word > :global(:is(svg, .app-scale-field)) { flex: none; width: 2.75rem; height: 2.75rem; color: var(--color-brand-blue); }
+  .app-suggest-word > :global(.app-image) { mix-blend-mode: multiply; }
+  .app-suggest-word > :global(.app-scale-field) { display: grid; place-items: center; }
+  .app-suggest-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 0.5rem; }
+  .app-suggest-buttons .app-button { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.25rem; }
+  .app-suggest-buttons svg { flex: none; width: 1.25rem; height: 1.25rem; }
+</style>

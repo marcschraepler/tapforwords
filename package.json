@@ -36,6 +36,7 @@
     "voices:fetch": "node scripts/fetch-voices.mjs",
     "voices:audio": "node scripts/audio.mjs",
     "test:e2e": "playwright test --project=web",
+    "test:e2e:suggestions": "PUBLIC_TFW_SUGGESTIONS=1 astro build --outDir dist-preview && E2E_WEB_DIST=dist-preview playwright test --project=web suggestions arrange tile-size start-page",
     "test:e2e:native": "playwright test --project=native",
     "partners:dev": "node scripts/partner-dev.mjs",
     "test:e2e:partners": "playwright test --project=partners",

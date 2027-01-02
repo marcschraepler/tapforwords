@@ -5,6 +5,8 @@ import { fillProvider } from '../../../lib/find-word';
 import LegalLayout from './LegalLayout.astro';
 import { NATIVE } from '../../../lib/native';
 import { READING } from '../../../lib/reading-flag';
+import { SUGGESTIONS } from '../../../lib/suggestions-flag';
+import { SUGGESTION_TEXTS } from '../../../lib/suggestion-texts';
 import { aiFor } from '../../../lib/ai';
 import { LEGAL_PROVIDER } from '../../../lib/legal';
 const intern = WORD_SEARCH_INTERN.active;
@@ -70,6 +72,7 @@ interface Props { language: Language }
     <p>
       Wenn Sie eine Sprache wählen, merkt sich ein Cookie (<code>sh_lang</code>) diese Wahl ein Jahr lang. Es wird beim Aufruf der Website an unseren Server bei Cloudflare übertragen und nur für die Anzeige in Ihrer Sprache genutzt. Ein begonnener Text und die zuletzt geöffnete Seite bleiben nur gespeichert, bis Sie die App schließen. „Eigene Daten löschen“ entfernt Ihre Sätze, Fotos, Sprachaufnahmen, Ihre Zeichnung und Ihren Aphasie-Ausweis; Einstellungen wie Stimme und Tempo bleiben.
     </p>
+    {SUGGESTIONS && <p>{SUGGESTION_TEXTS.de.privacy}</p>}
     {!NATIVE && <p>Wenn Sie Tap for Words über den Link einer Organisation öffnen, lädt die App Name, Logo und einen kurzen Text der Organisation von unserem Server bei Cloudflare. Ihr Browser speichert diese Angaben zusammen mit der Kurzbezeichnung (<code>tfw-partner</code>), zeigt sie an und fragt den Server gelegentlich, ob sie noch gelten. Die Organisation erhält dadurch keine Daten über Sie. Die Angaben werden nicht in die Nutzungsstatistik übernommen. Sie können den Hinweis unter „Über die App“ entfernen; dann werden sie auf Ihrem Gerät gelöscht.</p>}
     <p>
       <strong>Hinweis für iOS/Safari:</strong> Laut Dokumentation des Browsers kann Safari lokale Website-Daten nach sieben Tagen Browser-Nutzung löschen, an denen Sie in der App nichts angetippt haben. Apps auf dem Startbildschirm sind von dieser Regel ausgenommen und haben eigene, getrennte Daten. Auch aus anderen Gründen können Daten verloren gehen, etwa bei wenig Speicherplatz. Sie können Ihre Daten in den Einstellungen der App lokal sichern und wiederherstellen.

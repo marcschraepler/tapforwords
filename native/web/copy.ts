@@ -43,7 +43,7 @@ export const OPEN = 'tfw-kopie-offen';
 const OWN = ['saetze', 'satzbilder', 'kacheln', 'ordnung', 'karte', 'themen'].map((n) => `navigator-sprechhilfe-${n}`).concat('navigator-kommunikationskarte');
 
 export const belongsToCopy = (k: string): boolean =>
-  k === 'sh_lang' || k === 'navigator-kommunikationskarte' || (k.startsWith('navigator-sprechhilfe-') && k !== 'navigator-sprechhilfe-verlauf');
+  k === 'sh_lang' || k === 'navigator-kommunikationskarte' || (k.startsWith('navigator-sprechhilfe-') && k !== 'navigator-sprechhilfe-verlauf' && k !== STORAGE_KEYS.SUGGESTIONS);
 
 function uid(text: string): string {
   let h = 0x811c9dc5;

@@ -57,7 +57,7 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
     const card = read(STORAGE_KEYS.APP_CARD) !== null;
     const topics = ownTopics(storedTopics()).length > 0;
     const content = z.n > 0 || z.m > 0 || recordings > 0 || card;
-    const rest = [STORAGE_KEYS.DRAFT, STORAGE_KEYS.DRAWING, STORAGE_KEYS.NEW_SENTENCE, STORAGE_KEYS.COMMUNICATION_CARD].some(hasRest) || hasUnsavedDraft();
+    const rest = [STORAGE_KEYS.DRAFT, STORAGE_KEYS.DRAWING, STORAGE_KEYS.NEW_SENTENCE, STORAGE_KEYS.COMMUNICATION_CARD, STORAGE_KEYS.SUGGESTIONS].some(hasRest) || hasUnsavedDraft();
     const empty = !content && !topics && !rest && !photosUnclear && Object.keys(loadDefaultChanges()).length === 0;
     own.hidden = empty;
     emptyText.hidden = !empty;

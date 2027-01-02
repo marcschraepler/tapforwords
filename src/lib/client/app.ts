@@ -19,6 +19,7 @@ import { SPEAK_EVENT, SOUND_ERROR_EVENT, SOUND_START_EVENT, activeGender, initVo
 import { recordingUrl } from './recordings';
 import { announce } from './announcement';
 import { addToHome, isOnHome } from './inventory';
+import { countTileUse } from './suggestions';
 import { staysStored, remove, read, write, STORAGE_KEYS } from './storage';
 import { settingsValues, arrowChoice } from './choice';
 import { appearanceChoice, readAppearance } from './appearance';
@@ -416,6 +417,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     trackUmami('sprechhilfe-gross', { quelle: areaGroup(sourceFrom(from)), app: asApp() });
     shownLarge = true;
     checkVoiceMissing();
+    countTileUse(shownTile);
     countTile(from.dataset.appCount ?? from.closest<HTMLElement>('[data-app-start] li')?.dataset.appId);
   };
 

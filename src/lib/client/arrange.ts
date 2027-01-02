@@ -4,6 +4,7 @@ import { announce, clearAnnouncement } from './announcement';
 import { fill } from './texts';
 import { keepInView, swapping } from './drag';
 import type { HistoryGuard } from './history-guard';
+import type { SuggestionDraft } from '../suggestions';
 
 export const ARRANGE = '#kacheln-anordnen';
 const TILE = '.app-arrange-tile';
@@ -14,7 +15,7 @@ interface Visible {
   li: HTMLElement;
 }
 
-type Step = { paar: [string, string] } | { groesse: TileSize };
+type Step = { paar: [string, string] } | { groesse: TileSize } | { vorschlagen: boolean } | { dazu: Visible } | { nicht: Visible };
 
 interface Services {
   grid: HTMLElement;
@@ -22,10 +23,13 @@ interface Services {
   bereit: () => Promise<void>;
   /** Size the board is currently showing. */
   groesse: () => TileSize;
-  /** Visible tiles, split as on the board in this size. */
-  pages: (size: TileSize) => Visible[][];
+  /** Visible tiles and behind them the added ones, split as on the board in this size. */
+  pages: (size: TileSize, added: readonly string[]) => Visible[][];
   /** Takes all or nothing; `false` if the browser refuses to save. Without `groesse` it stays untouched. */
-  save: (pairs: [string, string][], size?: TileSize) => boolean;
+  save: (pairs: [string, string][], size?: TileSize, suggestions?: SuggestionDraft) => boolean;
+  suggestionsOn: () => boolean;
+  /** Next tile to suggest, without those already answered in this draft. */
+  suggested: (decided: readonly string[]) => Visible | undefined;
   swapped: string;
   /** Number of tiles that can be brought back. */
   ausgeblendet: () => number;
@@ -84,11 +88,13 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
 
   const tileFrom = (k: string) => overview.querySelector<HTMLElement>(`${TILE}[data-uid="${CSS.escape(k)}"]`);
 
+  const pictureOf = (li: HTMLElement) => [...li.querySelectorAll<HTMLElement | SVGElement>('.app-image, .app-scale-field, img')].find((b) => b.style.display !== 'none');
+
   const buildTile = ({ uid, wort: word, li }: Visible) => {
     const el = Object.assign(document.createElement('button'), { type: 'button', className: TILE.slice(1) });
     el.dataset.uid = el.dataset.swap = uid;
     el.dataset.swapItem = '';
-    const image = [...li.querySelectorAll<HTMLElement | SVGElement>('.app-image, .app-scale-field, img')].find((b) => b.style.display !== 'none');
+    const image = pictureOf(li);
     el.append(handle.cloneNode(true));
     if (image) el.append(image.cloneNode(true));
     el.append(Object.assign(document.createElement('span'), { className: 'app-arrange-word', textContent: word }));
@@ -100,9 +106,13 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
   const pairs = () => steps.flatMap((s) => ('paar' in s ? [s.paar] : []));
   const newSize = () => steps.flatMap((s) => ('groesse' in s ? [s.groesse] : [])).at(-1);
   const size = () => newSize() ?? d.groesse();
+  const added = () => steps.flatMap((s) => ('dazu' in s ? [s.dazu.uid] : []));
+  const declined = () => steps.flatMap((s) => ('nicht' in s ? [s.nicht.uid] : []));
+  const suggesting = () => steps.flatMap((s) => ('vorschlagen' in s ? [s.vorschlagen] : [])).at(-1) ?? d.suggestionsOn();
+  const suggestionsChanged = () => suggesting() !== d.suggestionsOn() || added().length + declined().length > 0;
 
   const draft = (): Visible[][] => {
-    const pages = d.pages(size()).map((s) => [...s]);
+    const pages = d.pages(size(), added()).map((s) => [...s]);
     for (const pair of pairs()) {
       const [a, b] = pair.map((k) => {
         const page = pages.find((s) => s.some((x) => x.uid === k));
@@ -115,7 +125,52 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
 
   const sequence = (pages: Visible[][]) => pages.flat().map((k) => k.uid).join();
   /** Compares the result, not the steps: swapping two tiles back is no change. */
-  const changed = () => size() !== d.groesse() || (pairs().length > 0 && sequence(draft()) !== sequence(d.pages(d.groesse())));
+  const changed = () => size() !== d.groesse() || suggestionsChanged() || (pairs().length > 0 && sequence(draft()) !== sequence(d.pages(d.groesse(), [])));
+
+  const suggestBox = root.querySelector<HTMLElement>('[data-app-suggest]');
+  const suggestSwitch = suggestBox?.querySelector<HTMLElement>('[data-app-suggest-switch]');
+  const suggestTile = suggestBox?.querySelector<HTMLElement>('[data-app-suggest-tile]');
+  let suggestion: Visible | undefined;
+  /** One tile at a time: one question, two answers. */
+  const drawSuggestion = () => {
+    if (!suggestBox || !suggestSwitch || !suggestTile) return;
+    suggestSwitch.setAttribute('aria-checked', String(suggesting()));
+    suggestion = suggesting() ? d.suggested([...added(), ...declined()]) : undefined;
+    suggestTile.hidden = !suggestion;
+    if (!suggestion) return;
+    const { wort: word, li } = suggestion;
+    const image = pictureOf(li);
+    suggestTile.querySelector('[data-app-suggest-word]')!.replaceChildren(...(image ? [image.cloneNode(true)] : []), Object.assign(document.createElement('span'), { textContent: word }));
+    for (const button of suggestTile.querySelectorAll<HTMLElement>('[data-label]')) button.setAttribute('aria-label', `${button.dataset.label}: ${word}`);
+  };
+  const answer = (step: Step, text: string) => {
+    steps = [...steps, step];
+    draw();
+    haptics('leicht');
+    announce(text);
+  };
+  suggestSwitch?.addEventListener('click', () => answer({ vorschlagen: !suggesting() }, ''), { signal });
+  suggestBox?.querySelector('[data-app-suggest-add]')?.addEventListener(
+    'click',
+    () => {
+      if (!suggestion) return;
+      const { uid, wort: word } = suggestion;
+      answer({ dazu: suggestion }, `${word}: ${suggestBox.dataset.added}`);
+      // Shows where it went, and from there it can be swapped.
+      tileFrom(uid)?.focus({ preventScroll: true });
+      tileFrom(uid)?.scrollIntoView?.({ block: 'center' });
+    },
+    { signal },
+  );
+  suggestBox?.querySelector('[data-app-suggest-decline]')?.addEventListener(
+    'click',
+    () => {
+      if (!suggestion) return;
+      answer({ nicht: suggestion }, '');
+      (suggestion ? suggestTile : suggestSwitch)?.focus({ preventScroll: true });
+    },
+    { signal },
+  );
 
   const draw = (updated = false) => {
     const pages = draft();
@@ -143,6 +198,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
       if (focus) tileFrom(focus)?.focus({ preventScroll: true });
     }
     order.mark();
+    drawSuggestion();
     for (const el of levels) el.setAttribute('aria-checked', String(el.dataset.appSizeChoice === size()));
     back.setAttribute('aria-disabled', String(steps.length === 0));
     if (changed()) d.guard.arm();
@@ -216,6 +272,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     root.dataset.appMode = 'anordnen';
     field.hidden = notice.hidden = leaveLink.hidden = choice.hidden = overview.hidden = false;
     if (updated) updated.hidden = false;
+    if (suggestBox) suggestBox.hidden = false;
     if (intro) intro.hidden = false;
     header.classList.add('app-bar-below');
     title.textContent = field.dataset.title ?? '';
@@ -241,6 +298,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     delete root.dataset.appMode;
     field.hidden = notice.hidden = leaveLink.hidden = choice.hidden = overview.hidden = hidden.hidden = true;
     if (updated) updated.hidden = true;
+    if (suggestBox) suggestBox.hidden = true;
     if (resetHome) resetHome.hidden = true;
     if (intro) intro.hidden = true;
     overview.replaceChildren();
@@ -302,6 +360,17 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
         tileFrom(last.paar[0])?.scrollIntoView?.({ block: 'nearest' });
         return;
       }
+      if (!('groesse' in last)) {
+        steps = rest;
+        draw();
+        haptics('leicht');
+        // What comes back is above the tiles; the page may be scrolled down to them.
+        suggestBox?.scrollIntoView?.({ block: 'center' });
+        // Focus on the switch itself reads its name and new state aloud, without words of its own for “on” and “off”.
+        if ('vorschlagen' in last) suggestSwitch?.focus({ preventScroll: true });
+        else announce(suggestion?.wort ?? '');
+        return;
+      }
       setSize(rest);
       moveUp();
       announce(`${choice.dataset.title}: ${perPage(size())}`);
@@ -313,7 +382,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     () => {
       // A second click before the page has changed would go back one more level, out of the app.
       if (!active || leaving) return;
-      if (!d.save(pairs(), newSize())) {
+      if (!d.save(pairs(), newSize(), suggestionsChanged() ? { on: suggesting(), added: added(), declined: declined() } : undefined)) {
         root.querySelector('[data-app-saveerror]:not([hidden])')?.scrollIntoView?.({ block: 'center' });
         return;
       }

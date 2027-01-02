@@ -8,6 +8,11 @@ const swapped = (r: string[], a: string, b: string) => r.map((k) => (k === a ? b
 /** Provisional order in the overview; the board itself only changes with “Fertig”. */
 const draft = (page: Page) => page.locator('.app-arrange-tile').evaluateAll((all) => all.map((k) => (k as HTMLElement).dataset.uid ?? ''));
 
+// The preview build has one card more above the tiles (docs/suggestions.md). Without this room Playwright scrolls between two
+// quick taps, both land on the same spot of the screen, and the app rightly discards the second as a double tap.
+const MORE = process.env.E2E_WEB_DIST ? 160 : 0;
+test.use({ viewport: { width: 390, height: 844 + MORE } });
+
 const tile = (page: Page, id: string) => page.locator(`.app-arrange-tile[data-uid="${id}"]`);
 const sh = (page: Page) => page.locator('[data-app-root]');
 const leave = (page: Page) => page.locator('[data-app-arrange-leave]');
@@ -79,7 +84,7 @@ test('Mouse: dragging swaps only two places, after “Fertig” it stays, also a
 });
 
 test('Finger: hold, drag from page 3 to page 1, the view scrolls along at the edge', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 667 });
+  await page.setViewportSize({ width: 375, height: 667 + MORE });
   await open(page);
   const before = await sequence(page);
   const [a, b] = [before[16], before[1]];

@@ -13,6 +13,7 @@ if (partners && !existsSync('dist/index.html')) throw new Error('dist is missing
 const partnerPorts = Array.from({ length: WORKERS }, (_, i) => partnerPort(i));
 const partnerServer = { command: 'node scripts/partner-dev.mjs', port: partnerPorts.at(-1)!, timeout: 120_000, env: { PARTNER_PORTS: partnerPorts.join(','), PARTNER_INNER_PORT: '4272' } };
 
+// E2E_WEB_DIST=dist-preview: the build of the preview, for experiments that exist only there (docs/suggestions.md).
 const server = (port: number, dist: string) => ({ command: 'node e2e/server.mjs', port, env: { E2E_DIST: dist, E2E_PORT: String(port) } });
 
 export default defineConfig({
@@ -29,5 +30,5 @@ export default defineConfig({
     { name: 'native', testDir: 'e2e/native', use: { serviceWorkers: 'block' } },
     { name: 'partners', testDir: 'e2e/partners' },
   ],
-  webServer: [...Array.from({ length: WORKERS }, (_, i) => [server(webPort(i), 'dist'), ...(native ? [server(nativePort(i), 'dist-native')] : [])]).flat(), ...(partners ? [partnerServer] : [])],
+  webServer: [...Array.from({ length: WORKERS }, (_, i) => [server(webPort(i), process.env.E2E_WEB_DIST ?? 'dist'), ...(native ? [server(nativePort(i), 'dist-native')] : [])]).flat(), ...(partners ? [partnerServer] : [])],
 });

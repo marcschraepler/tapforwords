@@ -14,10 +14,12 @@ import { cleanSentence, cleanWord, imageFrom, replaceSentence, loadCustom, loadS
 import { pastedImage } from './paste-image';
 import { shrink } from './shrink-image';
 import { haptics } from './haptics';
-import { createImageSvg, createScaleSpan, loadDefaultChanges, loadBoard, loadBoardOrDefault, type DefaultChange } from './inventory';
+import { createImageSvg, createScaleSpan, atEndOfHome, loadDefaultChanges, loadBoard, loadBoardOrDefault, type DefaultChange } from './inventory';
 import { orderTiles, setCustomTiles } from './custom-tiles';
 import { imageNameFromHref, photoTile, sentenceTile, showChange, span } from './own-tiles';
 import { storedTopics, updateTopics } from './topic-store';
+import { saveSuggestionDraft, suggestedTile, suggestionsOn } from './suggestions';
+import type { SuggestionDraft } from '../suggestions';
 import { allPhotos, deletePhoto, newPhoto, refusesFiles, savePhoto, type Photo } from './photos';
 import { recordingSheet } from './recording-sheet';
 import { deleteRecording, loadRecordings, recordingOf, saveRecording, storedRecording } from './recordings';
@@ -280,14 +282,16 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     grid.querySelector(`li[data-app-id="${CSS.escape(uid)}"]`)?.classList.add('app-new-there');
     focusTile(uid);
   };
-  const saveSwap = (pairs: [string, string][]): boolean => {
+  const saveSwap = (pairs: [string, string][], added: readonly string[] = []): boolean => {
     inventory.check();
-    const there = tiles().filter((k) => !k.aus);
+    const all = tiles();
+    const fresh = added.filter((uid) => all.some((k) => k.uid === uid && k.aus));
+    const there = all.filter((k) => !k.aus || fresh.includes(k.uid));
     const valid = pairs.filter((p) => p.every((k) => there.some((x) => x.uid === k)));
-    if (!valid.length) return true;
+    if (!valid.length && !fresh.length) return true;
     const before = withSequence(board());
     const alreadyDenied = denied.has(STORAGE_KEYS.ORDER);
-    saveBoard(valid.reduce((o, [a, b]) => swap(o, a, b), before));
+    saveBoard(valid.reduce((o, [a, b]) => swap(o, a, b), fresh.reduce(atEndOfHome, before)));
     if (denied.has(STORAGE_KEYS.ORDER)) {
       boardState = before;
       if (!alreadyDenied) denied.delete(STORAGE_KEYS.ORDER);
@@ -296,11 +300,13 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     everything();
     return true;
   };
-  /** Size and order only apply together: if one half stayed, a second “Fertig” would swap the tiles back. */
-  const saveAdjustment = (pairs: [string, string][], size?: TileSize): boolean => {
+  /** Size, order and answered suggestions only apply together: if one half stayed, a second “Fertig” would swap the tiles back. */
+  const saveAdjustment = (pairs: [string, string][], size?: TileSize, suggestions?: SuggestionDraft): boolean => {
     const before = readSize();
-    if ((size && !saveSize(size)) || !saveSwap(pairs)) {
+    const takeSuggestionsBack = suggestions ? saveSuggestionDraft(suggestions) : undefined;
+    if (takeSuggestionsBack === null || (size && !saveSize(size)) || !saveSwap(pairs, suggestions?.added)) {
       if (size) saveSize(before);
+      takeSuggestionsBack?.();
       if (storageError) storageError.hidden = false;
       return false;
     }
@@ -477,11 +483,19 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     grid,
     bereit: () => photosReady,
     groesse: () => checkSize(grid.dataset.appSize),
-    pages: (size) => {
-      const there = new Map(tiles().filter((k) => !k.aus).map((k) => [k.uid, { uid: k.uid, wort: short(k.wort), li: k.li }]));
+    pages: (size, added) => {
+      const all = tiles();
+      const shown = [...all.filter((k) => !k.aus), ...added.flatMap((uid) => all.filter((k) => k.uid === uid && k.aus))];
+      const there = new Map(shown.map((k) => [k.uid, { uid: k.uid, wort: short(k.wort), li: k.li }]));
       return buildPages([...there.keys()], perPage(size)).map((s) => s.map((k) => there.get(k)!));
     },
     save: saveAdjustment,
+    suggestionsOn,
+    suggested: (decided) => {
+      const uid = suggestedTile(decided);
+      const k = uid ? tiles().find((x) => x.uid === uid) : undefined;
+      return k && { uid: k.uid, wort: short(k.wort), li: k.li };
+    },
     swapped: t.swapped,
     ausgeblendet: () => hiddenItems().length,
     wieNeu: () => bundledShown().join() === NEW_START.r.filter((k) => !NEW_START.aus.includes(k)).join(),

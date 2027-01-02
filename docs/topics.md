@@ -50,7 +50,7 @@ A topic is a list of tile ids and nothing else. Word, sentence, picture and reco
 
 ## Order never changes by itself
 
-Only the person changes the order, of the topics as well as of the tiles in a topic. New tiles and new topics go to the end, also ready-made ones that a later version brings. Hiding, showing, renaming, a new picture, or applying a template moves nothing: a hidden topic keeps its place.
+Only the person changes the order, of the topics as well as of the tiles in a topic. The experiment that suggests frequent tiles for the home page ([suggestions.md](suggestions.md)) moves nothing either and does not touch topics. New tiles and new topics go to the end, also ready-made ones that a later version brings. Hiding, showing, renaming, a new picture, or applying a template moves nothing: a hidden topic keeps its place.
 
 Both lists use the common pattern of the app (`swapping` in `drag.ts`, design document section 41): a grip on the left of every row; tapping two grips or dragging one onto another row swaps the two, across pages as well, and nothing else moves (`swapTopics`, `swapTiles`). Removing or hiding a tile moves the following ones up, as on the home page; the editor shows the pages as they will be, before “Übernehmen”, and has “Undo”.
 
