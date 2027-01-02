@@ -2,16 +2,15 @@ import { lockAfterOpen } from './lock';
 import { alignSheet } from './sheet';
 import { canSpeakFreely, SPEAK_EVENT, speak, speaksCurrent, stop, stopMeant } from './speak';
 import { read, write, STORAGE_KEYS } from './storage';
-import { TRY_EVENT, triedApp } from './try-app';
 
 let done = false;
 
 /**
- * The introduction (FirstUse.astro). On a first visit it is open already; beside the website it waits for “Try it”; in the help a row opens it.
+ * The introduction (FirstUse.astro). On a first visit it is open already; a link beside the app on the
+ * computer and a row in the help open it at any time.
  * Closing needs no script: the button belongs to a form of the dialog. Returns what to call when the voices change.
  */
 export function firstUse(root: HTMLElement, signal: AbortSignal): () => void {
-  const tried = triedApp();
   const dialog = root.querySelector<HTMLDialogElement>('[data-app-firstuse]');
   if (!dialog) return () => undefined;
   const align = () => {
@@ -24,16 +23,15 @@ export function firstUse(root: HTMLElement, signal: AbortSignal): () => void {
   };
   const opened = lockAfterOpen(dialog, signal);
   const open = () => {
+    dialog.returnValue = '';
     if (!dialog.open) dialog.showModal();
     align();
     opened();
     dialog.querySelector('[data-app-firstuse-scroll]')?.scrollTo(0, 0);
   };
-  const due = () => dialog.hasAttribute('data-app-firstvisit');
-  if (due() && tried) open();
   align();
-  document.addEventListener(TRY_EVENT, () => due() && open(), { signal });
-  root.querySelector('[data-app-firstuse-open]')?.addEventListener(
+  const link = document.querySelector<HTMLElement>('[data-app-firstuse-open]');
+  link?.addEventListener(
     'click',
     () => {
       open();
@@ -41,6 +39,8 @@ export function firstUse(root: HTMLElement, signal: AbortSignal): () => void {
     },
     { signal },
   );
+  // “Close” gives the focus back to the link; “Try it now” beside the website does what “Try it” in the header does.
+  dialog.addEventListener('close', () => dialog.returnValue === 'start' && link && document.querySelector<HTMLElement>('.app-site-try')?.click(), { signal });
   // On the computer the website beside the phone frame stays bright, so a click there must do something: it closes the
   // introduction. Beside the card but inside the app nothing happens, for hands that shake.
   dialog.addEventListener(
@@ -72,5 +72,7 @@ export function firstUse(root: HTMLElement, signal: AbortSignal): () => void {
 export function endFirstUse(): void {
   if (done) return;
   done = true;
+  // Also for this visit, if nothing can be stored.
+  (window as Window & { appIntroSeen?: boolean }).appIntroSeen = true;
   if (read(STORAGE_KEYS.FIRST_USE) === null) write(STORAGE_KEYS.FIRST_USE, 'gesehen');
 }

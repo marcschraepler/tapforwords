@@ -97,14 +97,46 @@ test('beside the start page the partner stands above the headline, goes along wi
   const code = new URL((await decoded(column.locator('[data-app-qr]')))!);
   expect([code.origin + code.pathname, code.searchParams.get('partner')]).toEqual([`${baseURL}/de/`, 'demo-bruecke']);
   await expect(column.locator('[data-app-copy]')).toHaveAttribute('data-app-copy', /\/de\/\?partner=demo-bruecke$/);
-  // The visit alone opens nothing.
+  // As without a partner: neither the visit nor “Try it” opens the introduction, its link does.
   const intro = page.locator('[data-app-firstuse]');
   await expect(intro).toBeHidden();
-  const before = await column.screenshot();
   await page.locator('.app-site-try').click();
+  await expect(page.locator('[data-app-root]')).toBeFocused();
+  await expect(intro).toBeHidden();
+  const link = column.locator('[data-app-firstuse-open]');
+  for (let time = 0; time < 2; time++) {
+    await link.click();
+    await expect(intro).toBeVisible();
+    await expect(intro).not.toContainText('Brücke');
+    await page.keyboard.press('Escape');
+    await expect(link).toBeFocused();
+  }
+  await page.mouse.move(0, 0);
+  await link.blur();
+  const before = await column.screenshot();
+  await link.evaluate((b: HTMLElement) => b.click());
   await expect(intro).toBeVisible();
-  await expect(intro).not.toContainText('Brücke');
   expect((await column.screenshot()).equals(before)).toBe(true);
+});
+
+test.describe('introduction on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test('a partner neither holds it back nor brings it again', async ({ page }) => {
+    await page.goto('/build.json');
+    await page.evaluate(() => localStorage.clear());
+    await page.goto('/de/?partner=demo-bruecke');
+    const intro = page.locator('[data-app-firstuse]');
+    await expect(intro).toBeVisible();
+    await expect.poll(() => stored(page)).toBe('demo-bruecke');
+    await page.locator('[data-app-firstuse-start]').click();
+    await expect(intro).toBeHidden();
+    for (const address of ['/de/', '/de/?partner=demo-paroles', '/de/?partner=none']) {
+      await page.goto(address);
+      await expect(page.locator('[data-app-start] .app-tile').first()).toBeVisible();
+      await page.waitForTimeout(300);
+      await expect(intro, address).toBeHidden();
+    }
+  });
 });
 
 test('the printed board stays on one page and nothing leaves it', async ({ page }) => {

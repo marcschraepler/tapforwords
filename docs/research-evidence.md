@@ -159,7 +159,7 @@ What the decision rests on:
 - W3C COGA, “Help users understand what things are and how to use them” and “Clear step-by-step instructions”: short sentences, familiar symbols with words, the same names as on the screen.
 - Words beside symbols and the option to listen: indirect evidence for written plus auditory presentation in aphasia, as mapped below.
 
-This is evidence-informed, not clinically validated. No study known to us tested an introduction of this kind in an AAC app with people with aphasia. Known counter-argument: introductions are often skipped and little is remembered (NN/g, below). That is why it is one view, costs one tap and can be opened again in the help.
+This is evidence-informed, not clinically validated. No study known to us tested an introduction of this kind in an AAC app with people with aphasia. Known counter-argument: introductions are often skipped and little is remembered (NN/g, below). That is why it is one view, costs one tap and can be opened again in the help. Beside the website on a computer it is only offered as a link: the page already says what the app is, and “Try it” has to lead to trying.
 
 **Open: trial with people with aphasia.** Observe, without explaining beforehand:
 - Does the person understand the purpose of the app after opening it for the first time?

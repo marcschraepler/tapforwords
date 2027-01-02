@@ -1,7 +1,7 @@
 ---
 /**
  * The introduction: a small welcome card over the app that says what it can do, in the order of the screen behind it.
- * On a first visit it opens over the board (first-use.ts); the help opens the same card again. It explains only what the
+ * On a first visit it opens over the board (first-use.ts); beside the website only its link opens it; the help opens the same card again. It explains only what the
  * build has: “Lesen” follows the flag of the navigation. Reasons and limits: docs/research-evidence.md, “First use”.
  * The rows have no border or arrow of a control, because they are no buttons.
  */
@@ -63,7 +63,7 @@ const spoken = [t.welcome, t.lead, ...rows.flatMap((r) => [r.title, r.text])].ma
         <span class="app-firstuse-stop"><Icon name="ph:stop-bold" aria-hidden="true" /><span>{f.frame.stopp}</span></span>
       </button>
       {place === 'start'
-        ? <form method="dialog"><button class="app-button-main" data-app-firstuse-start>{t.start}</button></form>
+        ? <form method="dialog"><button class="app-button-main" value="start" data-app-firstuse-start>{t.start}</button></form>
         : <a href={f.pfade.tafel} class="app-button-main" data-app-firstuse-start>{t.start}</a>}
     </div>
   </div>

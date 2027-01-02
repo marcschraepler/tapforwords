@@ -244,78 +244,158 @@ test.describe('first visit', () => {
     });
 });
 
-test.describe('first visit on the computer, beside the website', () => {
+test.describe('on the computer, beside the website', () => {
   test.use({ newDevice: true, viewport: { width: 1363, height: 936 } });
   const tryIt = (page: Page) => page.locator('.app-site-try');
+  const link = (page: Page) => page.getByRole('button', { name: 'Kurze Einführung' });
+  const frame = (page: Page) => page.locator('[data-app-root]');
 
-  test('visiting opens and stores nothing; “Try it” opens it inside the phone frame only', async ({ page }) => {
+  test('neither visiting nor “Try it” opens it or stores anything; “Try it” leads the focus to the app', async ({ page }) => {
     for (let visit = 0; visit < 2; visit++) {
       await page.goto('/de/');
       await page.waitForTimeout(500);
       await expect(intro(page)).toBeHidden();
-      expect(await page.evaluate((k) => localStorage.getItem(k), FIRST_USE)).toBeNull();
     }
+    await page.evaluate(() => scrollTo(0, 200));
     await tryIt(page).click();
-    await expect(intro(page)).toBeVisible();
-    const [dialog, frame] = [(await intro(page).boundingBox())!, (await page.locator('[data-app-root]').boundingBox())!];
-    expect(dialog.x).toBeGreaterThanOrEqual(frame.x);
-    expect(dialog.x + dialog.width).toBeLessThanOrEqual(frame.x + frame.width);
-    expect(await intro(page).evaluate((d) => getComputedStyle(d, '::backdrop').backgroundColor)).toBe('rgba(0, 0, 0, 0)');
-    await page.waitForTimeout(700);
-    await start(page).click();
+    await expect(frame(page)).toBeFocused();
+    await expect(frame(page)).toHaveCSS('outline-style', 'solid');
+    await expect(page.getByRole('group', { name: 'Tap for Words' })).toBeVisible();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await page.waitForTimeout(500);
     await expect(intro(page)).toBeHidden();
-    await page.waitForTimeout(1000);
+    await expect(large(page)).toBeHidden();
+    expect(await spoken(page)).toEqual([]);
+    expect(await page.evaluate((k) => localStorage.getItem(k), FIRST_USE)).toBeNull();
+    await expect(page).toHaveURL(/\/de\/$/);
     await tiles(page).first().click();
     await expect(large(page)).toBeVisible();
+    await expect.poll(() => spoken(page)).toHaveLength(1);
+    await expect(frame(page)).not.toHaveAttribute('tabindex');
   });
 
-  test('“Try it” on another page of the website leads to the board with the introduction, once', async ({ page }) => {
-    await page.goto('/de/about/');
-    await page.waitForLoadState('networkidle');
+  test('“Try it” by keyboard: Enter again activates nothing, Tab goes on inside the app', async ({ page }) => {
+    await page.goto('/de/');
+    await tryIt(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(frame(page)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(large(page)).toBeHidden();
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement !== document.body && Boolean(document.activeElement?.closest('[data-app-root]')))).toBe(true);
+    await expect(frame(page)).not.toHaveAttribute('data-app-focused');
+  });
+
+  test('“Try it” and the product name on another page lead to the board without the introduction', async ({ page }) => {
+    for (const way of ['.app-site-try', '.app-site-brand']) {
+      await page.goto('/de/about/');
+      await page.waitForLoadState('networkidle');
+      await page.locator(way).click();
+      await expect(page).toHaveURL(/\/de\/$/);
+      await expect(tiles(page).first()).toBeVisible();
+      await page.waitForTimeout(500);
+      await expect(intro(page), way).toBeHidden();
+    }
+  });
+
+  test('while arranging, “Try it” leads back to the board', async ({ page }) => {
+    await page.goto('/de/#kacheln-anordnen');
+    await expect(frame(page)).toHaveAttribute('data-app-mode', 'anordnen');
     await tryIt(page).click();
-    await expect(page).toHaveURL(/\/de\/$/);
-    await expect(intro(page)).toBeVisible();
-    await page.waitForTimeout(700);
-    await page.locator('[data-app-firstuse-close]').click();
-    await expect(intro(page)).toBeHidden();
-    await page.goto('/de/about/');
-    await page.waitForLoadState('networkidle');
-    await tryIt(page).click();
-    await expect(page).toHaveURL(/\/de\/$/);
     await expect(tiles(page).first()).toBeVisible();
-    await page.waitForTimeout(500);
+    await expect(page).toHaveURL(/\/de\/$/);
     await expect(intro(page)).toBeHidden();
   });
 
-  test('another way to the board does not open it', async ({ page }) => {
-    await page.goto('/de/about/');
-    await page.waitForLoadState('networkidle');
-    await page.locator('.app-site-brand').click();
-    await expect(page).toHaveURL(/\/de\/$/);
-    await expect(tiles(page).first()).toBeVisible();
-    await page.waitForTimeout(500);
-    await expect(intro(page)).toBeHidden();
-  });
-
-  test('a tile works at once, and afterwards the introduction is no longer needed', async ({ page }) => {
+  test('without reloading: first a tile, then “Try it”, and the introduction can still be opened', async ({ page }) => {
     await page.goto('/de/');
     await tiles(page).first().click();
     await expect(large(page)).toBeVisible();
+    expect(await page.evaluate((k) => [localStorage.getItem(k), (window as unknown as { appIntroSeen: boolean }).appIntroSeen], FIRST_USE)).toEqual(['gesehen', true]);
     await page.waitForTimeout(700);
     await page.locator('[data-app-close]').click();
-    await page.reload();
     await tryIt(page).click();
+    await expect(frame(page)).toBeFocused();
     await page.waitForTimeout(500);
     await expect(intro(page)).toBeHidden();
+    await link(page).click();
+    await expect(intro(page)).toBeVisible();
+    await page.waitForTimeout(700);
+    await start(page).click();
+    await expect(intro(page)).toBeHidden();
+    await expect(frame(page)).toBeFocused();
+    await expect(large(page)).toBeHidden();
+    await page.waitForTimeout(1000);
+    await tiles(page).nth(1).click();
+    await expect(large(page)).toBeVisible();
+  });
+
+  test('the link opens it inside the phone frame, again and again, and gets the focus back', async ({ page }) => {
+    await page.goto('/de/');
+    expect((await link(page).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    for (const key of ['Enter', 'Space', 'Enter']) {
+      await link(page).press(key);
+      await expect(page.getByRole('dialog', { name: 'Kurze Einführung Willkommen!' })).toBeVisible();
+      const [dialog, around] = [(await intro(page).boundingBox())!, (await frame(page).boundingBox())!];
+      expect(dialog.x).toBeGreaterThanOrEqual(around.x);
+      expect(dialog.x + dialog.width).toBeLessThanOrEqual(around.x + around.width);
+      expect(await intro(page).evaluate((d) => getComputedStyle(d, '::backdrop').backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+      await page.keyboard.press('Escape');
+      await expect(intro(page)).toBeHidden();
+      await expect(link(page)).toBeFocused();
+    }
+    await page.reload();
+    await expect(tiles(page).first()).toBeVisible();
+    await expect(intro(page)).toBeHidden();
+    await link(page).click();
+    await page.waitForTimeout(700);
+    await page.locator('[data-app-firstuse-close]').click();
+    await expect(link(page)).toBeFocused();
+    // Closing after “Try it now” was used once must not count as “Try it now” again.
+    await link(page).click();
+    await page.waitForTimeout(700);
+    await start(page).click();
+    await expect(frame(page)).toBeFocused();
+    await link(page).click();
+    await page.keyboard.press('Escape');
+    await expect(link(page)).toBeFocused();
   });
 
   test('a click on the website beside it closes it', async ({ page }) => {
     await page.goto('/de/');
-    await tryIt(page).click();
+    await link(page).click();
     await expect(intro(page)).toBeVisible();
     await page.waitForTimeout(700);
     await page.locator('.app-column-title').click({ force: true });
     await expect(intro(page)).toBeHidden();
+  });
+
+  test('if nothing can be stored, a used app stays without it for this visit', async ({ page }) => {
+    await page.goto('/de/');
+    await page.evaluate(() => (Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }));
+    await tiles(page).first().click();
+    await expect(large(page)).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { appIntroSeen: boolean }).appIntroSeen)).toBe(true);
+    await page.waitForTimeout(700);
+    await page.locator('[data-app-close]').click();
+    await link(page).click();
+    await expect(intro(page)).toBeVisible();
+  });
+
+  test('the link is there in every language, on the start page only, and never on a phone', async ({ page }) => {
+    const all = page.locator('.app-column [data-app-firstuse-open]');
+    for (const path of LANGUAGES) {
+      await page.goto(path);
+      await expect(all, path).toBeVisible();
+      await expect(all, path).toHaveText((await page.locator('#app-firstuse-tag').textContent())!);
+      // “Lesen” is part of this build.
+      await expect(page.locator('.app-firstuse li'), path).toHaveCount(6);
+    }
+    await page.goto('/de/write/');
+    await expect(all).toHaveCount(0);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/de/');
+    await expect(all).toBeHidden();
   });
 });
 
@@ -379,7 +459,7 @@ for (const [w, h] of [[320, 568], [375, 667], [360, 740], [390, 844], [844, 390]
       const other = await tileBoxes(page);
       await page.evaluate((k) => localStorage.removeItem(k), FIRST_USE);
       await page.reload();
-      // Beside the website it waits for “Try it”.
+      // Beside the website it does not open by itself.
       if (w < 1280) await start(page).click();
       expect(await tileBoxes(page), path).toEqual(other);
       expect(other.length, path).toBe(known.length);

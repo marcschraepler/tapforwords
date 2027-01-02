@@ -111,6 +111,8 @@ const languages = languagePaths
 
   @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
     html:root .app-site-only-desktop { display: block; }
+    /* “Try it” beside the app: shows after a mouse click too where the focus went. */
+    html:root .app[data-app-focused]:focus { outline: 4px solid var(--tfw-focus); outline-offset: 4px; }
   }
 
   .app-site-header {

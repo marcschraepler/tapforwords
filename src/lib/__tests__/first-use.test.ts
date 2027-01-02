@@ -9,7 +9,7 @@ import { NEW_DEVICE_SCRIPT, NEW_STARTS } from '../new-device';
 
 const run = (script: string) => new Function(script)() as void;
 const dialog = () => document.querySelector('dialog')!;
-const shown = () => dialog().hasAttribute('data-app-firstvisit');
+const shown = () => vi.mocked(dialog().showModal).mock.calls.length > 0;
 
 beforeEach(() => {
   localStorage.clear();
@@ -50,14 +50,24 @@ describe('who gets the introduction', () => {
     expect(shown()).toBe(false);
   });
 
-  it('beside the website on the computer it is only due; the installed app there opens it', () => {
+  it('beside the website on the computer it never opens by itself; the installed app there opens it', () => {
     run(NEW_DEVICE_SCRIPT);
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === DESKTOP }));
     run(FIRST_USE_SCRIPT);
-    expect(shown()).toBe(true);
-    expect(dialog().showModal).not.toHaveBeenCalled();
+    expect(shown()).toBe(false);
     expect(localStorage.getItem(STORAGE_KEYS.FIRST_USE)).toBeNull();
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    run(FIRST_USE_SCRIPT);
+    expect(dialog().showModal).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([['tfw-partner', '{}'], ['tfw-partner-installed', '1']])('a partner changes nothing: %s', (key, value) => {
+    run(NEW_DEVICE_SCRIPT);
+    localStorage.setItem(key, value);
+    run(FIRST_USE_SCRIPT);
+    expect(shown()).toBe(true);
+    dialog().dispatchEvent(new Event('close'));
+    localStorage.removeItem(key);
     run(FIRST_USE_SCRIPT);
     expect(dialog().showModal).toHaveBeenCalledTimes(1);
   });

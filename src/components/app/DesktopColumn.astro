@@ -14,6 +14,7 @@ import { CARD_TEXTS } from '../../lib/card-texts';
 import { BOARD_TEXTS, fillBoardText } from '../../lib/board-texts';
 import { homeCapabilities, PUBLIC_TEXTS } from '../../lib/public-texts';
 import { PARTNER_TEXTS } from '../../lib/partner-texts';
+import { FIRST_USE_TEXTS } from '../../lib/first-use-texts';
 import { READING } from '../../lib/reading-flag';
 
 interface Props {
@@ -74,6 +75,7 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
       <h2 class="app-column-title">{d.titel}</h2>
       <p class="app-column-description app-column-description-home">{t.subline}</p>
       <p class="app-column-try app-column-try-home" data-app-try>{noticeText}</p>
+      <p class="app-column-intro"><button type="button" class="app-site-link" data-app-firstuse-open aria-haspopup="dialog">{FIRST_USE_TEXTS[language].tag}</button></p>
       <ul class="app-column-capabilities" role="list">
         {capabilities.map((text) => <li>{text}</li>)}
       </ul>
@@ -168,6 +170,9 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
     }
     .app-column-try-large { font-size: 1.75rem; line-height: 1.3; }
     .app-column-try-home { font-size: 1.375rem; line-height: 1.35; text-wrap: balance; }
+    .app-column .app-column-try-home { margin-bottom: 0; }
+    .app-column-intro { margin: 0 0 0.25rem; }
+    .app-column-intro button { padding: 0; border: 0; background: none; font: inherit; font-size: 1.125rem; font-weight: 600; text-align: start; cursor: pointer; }
     .app-column-capabilities { margin: 0 0 0.75rem; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.5; }
     .app-column-try[data-empty] { visibility: hidden; }
     .app-column-features { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; color: var(--tfw-muted); }
