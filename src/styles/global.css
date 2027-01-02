@@ -341,7 +341,8 @@
   html.dark .app .app-picture .app-large-image { border-radius: 0.5rem; background: #FFFFFF; mix-blend-mode: normal; }
   /* Square instead of tile-wide, otherwise the light area would stretch as a bar across large tiles. Height and text stay where they are. */
   html.dark .app .app-tiles:not(.app-tiles-scale) .app-tile .app-image { width: auto; aspect-ratio: 1; }
-  html.dark .app ::placeholder { color: var(--tfw-muted); opacity: 1; }
+  /* In light mode too: the half-transparent default of the framework stays below 4.5:1. */
+  html .app ::placeholder { color: var(--tfw-muted); opacity: 1; }
 
   /* Feedback via the surface instead of `filter`, which would also tint images and photos. */
   html.dark [data-app-root] :is(button:not(:disabled), a[href], summary, label:has(> input)):is(:hover, :active) { filter: none; }

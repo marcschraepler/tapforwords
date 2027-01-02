@@ -120,6 +120,36 @@ test('larger text and high contrast apply at once, everywhere, after reloading, 
   expect(await page.evaluate((keys) => keys.map((k) => localStorage.getItem(k)), [LARGER, CONTRAST, KEY])).toEqual([null, null, null]);
 });
 
+test('example texts in empty fields are readable, in light and dark, with and without high contrast', async ({ page }) => {
+  for (const contrast of [false, true]) {
+    await page.goto('/de/help/appearance/');
+    if (contrast) await page.getByRole('switch', { name: 'Hoher Kontrast' }).click();
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      for (const [path, field] of [['/de/', '#app-new-sentence'], ['/de/read/', '#app-readfield'], ['/de/write/', '#app-writefield']] as const) {
+        await page.goto(path);
+        const ratio = await page.locator(field).evaluate((e) => {
+          const canvas = document.createElement('canvas').getContext('2d')!;
+          const draw = (...colors: string[]) => {
+            for (const c of colors) {
+              canvas.fillStyle = c;
+              canvas.fillRect(0, 0, 1, 1);
+            }
+            const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+            return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+          };
+          const ground = getComputedStyle(e).backgroundColor;
+          const text = getComputedStyle(e, '::placeholder');
+          if (text.opacity !== '1') return 0;
+          const [low, high] = [draw(ground), draw(ground, text.color)].sort((a, b) => a - b);
+          return (high! + 0.05) / (low! + 0.05);
+        });
+        expect(ratio, `${path} ${colorScheme} ${contrast}`).toBeGreaterThanOrEqual(contrast ? 7 : 4.5);
+      }
+    }
+  }
+});
+
 for (const [width, height] of [[320, 568], [360, 640], [390, 844], [667, 375], [768, 1024]] as const) {
   test(`larger text and high contrast leave every control of the board in its place (${width}×${height})`, async ({ page }) => {
     await page.setViewportSize({ width, height });
