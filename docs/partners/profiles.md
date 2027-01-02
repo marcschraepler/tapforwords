@@ -15,7 +15,7 @@ How profiles are created, checked, published and ended, and how it works technic
 
 | Place | Content |
 |---|---|
-| Column beside the phone frame (computer) | Logo 56 px high and as wide as it is, up to 176 px, so that lettering can be read (Marc, 01.01.2027); beside it “Passed on by”, below that the name, link “More about this”; on boards also “Print board with logo”, below the PDF link |
+| Column beside the phone frame (computer) | Logo 56 px high and as wide as it is, up to 176 px, so that lettering can be read (Marc, 01.01.2027); beside it “Passed on by”, below that the name, link “More about this”; on boards also “Print board with logo”, below the PDF link. On the start page all this stands in a box across the column, so that the origin is seen at once (02.01.2027): white or dark surface, neutral border, no colours of the partner, no “recommended by”. Every other screen keeps the line without a box |
 | “About the app” (every device) | Logo, name, one sentence of introduction, pages of the organisation, independence note, “Remove this notice” |
 | Foot of a public board printed from the browser | One line below Tap for Words and the address: small logo and name; the QR code has the partner |
 | QR code and “Copy link” in the column | Lead to the same page with the partner |
@@ -26,7 +26,7 @@ Never: on Home, tiles, the bar, the large view, the aphasia card, personal print
 
 Optional links to what the organisation offers itself (Marc, 01.01.2027). Without any, everything is as before.
 
-- Website: logo and name beside the phone frame are one link to it. “More about this” stays a link of its own into the app. Under “About the app” the website is the first row of the list.
+- Website: logo and name beside the phone frame are one link to it. In the box on the start page the logo is a second `a` for the mouse only (no tab stop, hidden from screen readers), so that the space around both is no link. “More about this” stays a link of its own into the app. Under “About the app” the website is the first row of the list.
 - Up to five more links with a label of the organisation, in its order. One without a label in the language of the app is not shown; there is no fallback, as with the introduction.
 - Legal notice and privacy policy, below the list. The app names them, and the website, itself in 13 languages, always as those “of the organisation”: they never replace those of Tap for Words, which stay where they are.
 - Under “About the app” the symbol for external pages tells them from the functions of the app. The compact notice beside the phone frame does without it: the underlined name says that it is a link, and screen readers hear that a new window opens (Marc, 01.01.2027).

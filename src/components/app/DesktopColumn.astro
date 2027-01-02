@@ -61,8 +61,8 @@ const [domain, path] = cut < 0 ? [address, ''] : [address.slice(0, cut), address
 const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' });
 ---
 
-<aside class="app-column" data-pagefind-ignore>
-  <PartnerNotice language={language} place="column" />
+<aside class="app-column" data-home={home ? '' : undefined} data-pagefind-ignore>
+  <PartnerNotice language={language} place="column" framed={Boolean(home)} />
   {board && sample ? (
     <>
       <h2 class="app-column-title">{boardTexts.names[board].place}</h2>
@@ -261,6 +261,14 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
     .app-column-rows svg { flex: none; width: 1.5rem; height: 1.5rem; color: var(--tfw-ink); }
     .app-column-rows .app-column-chevron { width: 1.125rem; height: 1.125rem; color: var(--tfw-chevron, #8e8e93); }
     .app-column-professionals { margin: 0.75rem 0 0; }
+
+    /* The start page says the most, and a partner adds a line: the lower part is tighter here. */
+    .app-column[data-home] .app-column-qr { margin-top: 1rem; padding-top: 1rem; }
+    .app-column[data-home] .app-column-code { width: 7rem; height: 7rem; }
+    .app-column[data-home] .app-column-qr-hint { margin-bottom: 0.5rem; }
+    .app-column[data-home] .app-column-qr-action { column-gap: 0.75rem; }
+    .app-column[data-home] .app-column-rows { margin-top: 0.75rem; }
+    .app-column[data-home] .app-column-rows a { min-height: 3rem; }
   }
 
   /* On low screens (1280 × 720) the QR code should stay visible without scrolling even with the longest texts. */
@@ -270,7 +278,7 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
     .app-column-try { margin: 0.5rem 0; }
     .app-column-capabilities { margin-bottom: 0.5rem; }
     .app-column-qr { margin-top: 1rem; padding-top: 1rem; }
-    .app-column-code { width: 6.5rem; height: 6.5rem; }
+    .app-column .app-column-code, .app-column[data-home] .app-column-code { width: 6.5rem; height: 6.5rem; }
     .app-column-rows { margin-top: 1rem; }
   }
 </style>

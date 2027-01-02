@@ -97,6 +97,9 @@ test('beside the start page the partner stands above the headline, goes along wi
   const code = new URL((await decoded(column.locator('[data-app-qr]')))!);
   expect([code.origin + code.pathname, code.searchParams.get('partner')]).toEqual([`${baseURL}/de/`, 'demo-bruecke']);
   await expect(column.locator('[data-app-copy]')).toHaveAttribute('data-app-copy', /\/de\/\?partner=demo-bruecke$/);
+  // The line of the partner pushes nothing out of a common laptop window.
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(column.locator('.app-column-code')).toBeInViewport({ ratio: 1 });
   // As without a partner: neither the visit nor “Try it” opens the introduction, its link does.
   const intro = page.locator('[data-app-firstuse]');
   await expect(intro).toBeHidden();
@@ -213,11 +216,20 @@ test('offline, the notice and its logo are there', async ({ page, request }) => 
   await expect.poll(() => page.locator('.app-partner-about:visible img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
 });
 
-test('beside the phone frame it is no higher than the logo, and without links it leads nowhere but to “About the app”', async ({ page }) => {
+test('beside the phone frame it is a box on the start page and no higher than the logo elsewhere, and without links it leads nowhere but to “About the app”', async ({ page }) => {
   for (const id of ['demo-bruecke', 'demo-paroles']) {
     await page.goto(`/de/?partner=${id}`);
     await expect(notice(page)).toHaveCount(1);
+    const box = (await notice(page).boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(88);
+    expect(box.height).toBeLessThanOrEqual(100);
+    expect(Math.round(box.width)).toBe(Math.round((await page.locator('.app-column').boundingBox())!.width));
+    await expect(notice(page)).toHaveCSS('border-top-style', 'solid');
+    if (id !== 'demo-bruecke') for (const link of await page.locator('.app-column [data-app-partner-website]').all()) await expect(link).not.toHaveAttribute('href');
+    await page.goto('/de/write/');
+    await expect(notice(page)).toHaveCount(1);
     expect((await notice(page).boundingBox())!.height).toBeLessThanOrEqual(57);
+    await expect(notice(page)).toHaveCSS('border-top-width', '0px');
     await page.goto('/de/help/about/');
     await expect(page.locator('.app-partner-about:visible')).toContainText(PARTNER_TEXTS.de.demo);
     if (id === 'demo-bruecke') continue;
@@ -242,7 +254,12 @@ test.describe('pages of the organisation', () => {
     await expect(site).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(site.locator('svg')).toHaveCount(0);
     expect(sent).toEqual([]);
-    // With the mouse, because the surface of the link lies above the logo.
+    // The logo is the same link for the mouse only; the space around both, up to the border, is none.
+    await expect(notice(page).getByRole('link')).toHaveCount(2);
+    expect(await notice(page).locator('a').evaluateAll((all) => all.map((a) => (a as HTMLElement).tabIndex))).toEqual([-1, 0, 0]);
+    const frame = (await notice(page).boundingBox())!;
+    const linked = (x: number, y: number) => page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)!.closest('a') !== null, [x, y]);
+    for (const [x, y] of [[frame.x + 6, frame.y + 6], [frame.x + 6, frame.y + frame.height / 2], [frame.x + frame.width * 0.7, frame.y + frame.height / 2], [frame.x + frame.width - 6, frame.y + frame.height - 6]] as const) expect(await linked(x, y), `${x - frame.x}, ${y - frame.y}`).toBe(false);
     const logo = (await notice(page).locator('img').boundingBox())!;
     const [opened] = await Promise.all([context.waitForEvent('page'), page.mouse.click(logo.x + logo.width / 2, logo.y + logo.height / 2)]);
     await opened.waitForLoadState();
@@ -346,7 +363,8 @@ test('the logo fills its place, square or wide, with every length of name and in
         await expect.poll(async () => Math.round((await notice(page).locator('img').boundingBox())!.width), { message: where }).toBe(logoWidth);
         expect((await notice(page).locator('img').boundingBox())!.height, where).toBe(56);
         expect(await notice(page).evaluate((e) => e.scrollWidth <= e.clientWidth), where).toBe(true);
-        expect((await notice(page).boundingBox())!.height, where).toBeLessThanOrEqual(150);
+        // Up to three lines of name with “More about this” below; a long name is shown whole, not cut.
+        expect((await notice(page).boundingBox())!.height, where).toBeLessThanOrEqual(170);
       }
   }
 });
@@ -447,6 +465,13 @@ test('the partner on the device shows at once, is asked for again after an hour,
   await expect(notice(page)).toHaveCount(0);
   expect(await stored(page)).toBeNull();
   expect(await everythingElse(page)).toBe(before);
+});
+
+test('without a partner the start page has neither the box nor room for it', async ({ page }) => {
+  await page.goto('/de/');
+  await expect(page.locator('.app-column .app-partner')).toBeHidden();
+  const [column, title] = await Promise.all(['.app-column', '.app-column-title'].map((part) => page.locator(part).boundingBox()));
+  expect(title!.y).toBe(column!.y);
 });
 
 test('nothing moves when the notice appears', async ({ page }) => {

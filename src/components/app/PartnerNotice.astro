@@ -9,8 +9,13 @@ import { PARTNER_TEXTS } from '../../lib/partner-texts';
 import ExternalNotice from './content/ExternalNotice.astro';
 import Route from './Route.astro';
 
-interface Props { language: Language; place: 'column' | 'about' | 'sheet' }
-const { language, place } = Astro.props;
+interface Props {
+  language: Language;
+  place: 'column' | 'about' | 'sheet';
+  /** In a box of its own across the column, on the start page beside the phone frame. */
+  framed?: boolean;
+}
+const { language, place, framed = false } = Astro.props;
 const t = PARTNER_TEXTS[language];
 const { newWindow } = appContent(language).frame;
 /** The website of the organisation learns neither the address nor the partner it was opened from. */
@@ -39,8 +44,11 @@ const out = { target: '_blank', rel: 'noopener noreferrer' };
     <button type="button" class="app-site-link app-partner-action" data-app-partner-remove>{t.remove}</button>
   </section>
 ) : (
-  <div class="app-partner" data-app-partner={place} hidden>
-    <img class="app-partner-logo" alt="" width="56" height="56" />
+  <div class:list={['app-partner', { 'app-partner-framed': framed }]} data-app-partner={place} hidden>
+    {/* The name beside it is the link for keyboard and screen readers; the logo is the same one for the mouse. */}
+    {framed
+      ? <a class="app-partner-logo-link" {...out} data-app-partner-website tabindex="-1" aria-hidden="true"><img class="app-partner-logo" alt="" width="56" height="56" /></a>
+      : <img class="app-partner-logo" alt="" width="56" height="56" />}
     <div class="app-partner-words">
       <p><span class="app-partner-phrase">{t.by}{place === 'column' && <span data-app-partner-demo hidden> · {t.example}</span>}</span> {place === 'column' ? <a class="app-partner-site" {...out} data-app-partner-website><strong data-app-partner-name></strong><span class="app-partner-out sr-only"> ({newWindow})</span></a> : <><strong data-app-partner-name></strong><span class="app-partner-demo" data-app-partner-demo hidden> ({t.example})</span></>}</p>
       {place === 'column' && <a class="app-site-link" href={`${appContent(language).pfade.info}#partner`}>{t.more}<span class="app-full"> (<span data-app-partner-name></span>)</span></a>}
