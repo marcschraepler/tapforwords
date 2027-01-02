@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.28.0] - 2027-01-02
+
 - **New:** “Larger text” and “High contrast” under Settings → Appearance. Each can be switched on and off by itself and works with Light, Dark and Same as my device. Larger text enlarges the settings, help, writing and your aphasia card by about a quarter. On the boards only the words grow, where there is room; the tiles and buttons keep their size and their places. You still choose the size of the tiles in “My Home”. Prints stay as they are. Both are off until you switch them on.
 - **New:** When you open Tap for Words for the first time, a small welcome card over your home page shows what the app can do: pictures, Topics, your aphasia card, Write, Draw and Settings. You can have it read aloud, stop it and hear it again. One tap on “Try it now” leads to your home page. If you already use the app, it does not appear. On a computer it does not open by itself; the link “Quick introduction” beside the app shows it whenever you want. You can open it any time under Settings → Help → “How the app works”.
 - **Improved:** On a computer, the text beside the app on the start page is shorter, and the part with the QR code takes up less room. If an organisation passed on the app, its logo and name now stand in a box of their own above the headline.
@@ -613,7 +615,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.27.2...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.28.0...HEAD
+[1.28.0]: https://github.com/marcschraepler/tapforwords/compare/v1.27.2...v1.28.0
 [1.27.2]: https://github.com/marcschraepler/tapforwords/compare/v1.27.1...v1.27.2
 [1.27.1]: https://github.com/marcschraepler/tapforwords/compare/v1.27.0...v1.27.1
 [1.27.0]: https://github.com/marcschraepler/tapforwords/compare/v1.26.0...v1.27.0
