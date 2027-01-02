@@ -12,6 +12,7 @@ const MAX_BODY = 128 * 1024;
  *   PUT  partners/<key>               save the draft
  *   POST partners/<key>/publish       make this draft public; the first time with `consent: true`
  *   POST partners/<key>/deactivate    end it
+ *   POST partners/<key>/delete        remove a draft or an ended partner for good
  *   GET  export                       everything as a file
  */
 export async function onRequest({ request, env, params }: PartnerContext): Promise<Response> {
@@ -52,6 +53,8 @@ export async function onRequest({ request, env, params }: PartnerContext): Promi
       }
       case 'POST partners/key/deactivate':
         return json(await store.deactivate(key, Number((await body()).version)));
+      case 'POST partners/key/delete':
+        return json(await store.remove(key, Number((await body()).version)));
       case 'GET export': {
         const at = new Date().toISOString();
         return json({ format: 'tap-for-words-partners', exportedAt: at, partners: await store.list() }, 200, { 'Content-Disposition': `attachment; filename="tap-for-words-partner-${at.slice(0, 10)}.json"` });

@@ -81,7 +81,7 @@ const publish = async (p: PartnerRecord) => (await call('POST', `partners/${p.ke
 describe('Who gets in', () => {
   it('nobody without a valid note from Access, for any method', async () => {
     const bad = [null, 'a.b.c', await sign({ issuer: 'https://other.cloudflareaccess.com' }), await sign({ audience: 'another application' }), await sign({ expires: '-1m' }), await sign({}, foreign)];
-    for (const token of bad) for (const [method, path] of [['GET', 'partners'], ['GET', 'export'], ['POST', 'partners'], ['PUT', 'partners/1'], ['POST', 'partners/1/publish'], ['POST', 'partners/1/deactivate']]) expect((await call(method!, path!, method === 'GET' ? undefined : {}, { token })).status, `${method} ${path}`).toBe(403);
+    for (const token of bad) for (const [method, path] of [['GET', 'partners'], ['GET', 'export'], ['POST', 'partners'], ['PUT', 'partners/1'], ['POST', 'partners/1/publish'], ['POST', 'partners/1/deactivate'], ['POST', 'partners/1/delete']]) expect((await call(method!, path!, method === 'GET' ? undefined : {}, { token })).status, `${method} ${path}`).toBe(403);
     expect((await call('GET', 'partners')).status).toBe(200);
   });
   it('nobody at all where Access is not set up', async () => {
@@ -132,6 +132,23 @@ describe('From draft to end', () => {
     expect((await call('POST', `partners/${active.key}/deactivate`, { version: ended.version })).status).toBe(409);
     await publish(ended);
     expect((await publicly('netzwerk')).data).toMatchObject({ revision: 2 });
+  });
+  it('deletes a draft and an ended partner, never an active one', async () => {
+    const remove = (p: PartnerRecord, version = p.version) => call('POST', `partners/${p.key}/delete`, { version });
+    const other = await create('bleibt');
+    const draft = await create();
+    expect((await remove(draft, draft.version + 1)).status).toBe(409);
+    expect((await remove(draft)).status).toBe(200);
+    expect((await remove(draft)).status).toBe(404);
+    const active = await publish(await create());
+    expect((await remove(active)).status).toBe(409);
+    const tag = (await publicly('netzwerk')).headers.get('ETag')!;
+    const ended = (await call('POST', `partners/${active.key}/deactivate`, { version: active.version })).data;
+    expect((await remove(ended)).status).toBe(200);
+    expect((await call('GET', 'partners')).data).toEqual([other]);
+    // The id is free again, and a browser that knew the first partner gets the new one.
+    await publish(await create('netzwerk', { name: 'Anderer Verein' }));
+    expect(await publicly('netzwerk', { 'If-None-Match': tag })).toMatchObject({ status: 200, data: { name: 'Anderer Verein', revision: 1 } });
   });
   it('needs the written consent once, before the first publication', async () => {
     const draft = await create();

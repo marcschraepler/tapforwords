@@ -363,7 +363,30 @@ async function editor(key: number | null) {
     const text = (active ? 'Active' : '') + (unsaved ? (active ? ', unsaved changes' : 'Unsaved changes') : active ? (open ? ', unpublished changes' : '') : !partner ? 'Not saved yet' : partner.status === 'draft' ? 'Draft saved' : STATUS[partner.status]);
     if (state.textContent !== text) state.textContent = text;
     state.className = `status${open ? ' status-open' : partner ? ` status-${partner.status}` : ''}`;
+    remove.hidden = !partner || active;
+    activeHint.hidden = !active;
+    if (partner) activeHint.querySelector('a')!.setAttribute('href', `#/${partner.key}/share`);
   };
+  /** Only what the public cannot see can be deleted; an active partner is deactivated first. */
+  const removeProblem = h('p', { class: 'problem', role: 'alert' });
+  const removeTitle = h('h2', { id: 'remove-title' });
+  const removeText = h('p');
+  const removeDialog: HTMLDialogElement = h('dialog', { 'aria-labelledby': 'remove-title' }, removeTitle, removeText, removeProblem,
+    h('div', { class: 'actions' }, h('button', { type: 'button', class: 'button', click: () => removeDialog.close() }, 'Cancel'),
+      work('Delete', { class: 'button button-danger' }, async () => {
+        await api<PartnerRecord>(`partners/${partner!.key}/delete`, 'POST', { version: partner!.version });
+        removeDialog.close();
+        unsaved = false;
+        say('Partner deleted.');
+        location.hash = '#/';
+      }, (e) => (removeProblem.textContent = e.message))));
+  const remove = h('button', { type: 'button', class: 'button button-danger', click: () => {
+    removeTitle.textContent = `Delete ${partner!.draft.name}?`;
+    removeText.textContent = `Name, logo, texts and links are deleted for good.${partner!.publishedAt ? ' So is the date of the written consent. Links and QR codes already shared keep leading to the neutral app. If you use this partner ID again, they will lead to the new partner.' : ''}`;
+    removeProblem.textContent = '';
+    removeDialog.showModal();
+  } }, 'Delete partner');
+  const activeHint = h('p', { class: 'quiet' }, 'To delete this partner, deactivate it first in the ', h('a', { href: '#/' }, 'sharing kit'), '.');
   const touched = () => {
     edits++;
     unsaved = true;
@@ -581,7 +604,8 @@ async function editor(key: number | null) {
         h('div', { class: 'field' }, h('label', { for: 'board' }, 'Communication board in the sharing kit'), board, h('p', { class: 'hint', id: 'hint-board' }, 'Gets its own link and QR code. The app itself does not change.'), error('board', () => board)),
         h('div', { class: 'field' }, h('label', { class: 'check', for: 'print' }, print, 'Show the partner logo on public printouts'))),
     ),
-    links.dialog,
+    h('div', { class: 'actions' }, remove, activeHint),
+    links.dialog, removeDialog,
   ] };
 }
 

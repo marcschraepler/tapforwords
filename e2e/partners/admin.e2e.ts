@@ -166,6 +166,41 @@ test('from the first draft to the end, without a build', async ({ page, browser,
   await visitor.close();
 });
 
+test('a draft and an ended partner can be deleted, an active one only after it was deactivated', async ({ page, request }) => {
+  const row = (name: string) => page.locator('.list li').filter({ hasText: name });
+  const remove = page.getByRole('button', { name: 'Delete partner' });
+  await signIn(page);
+  const draft = unique('Entwurf');
+  await fill(page, draft);
+  await expect(remove).toBeHidden();
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await page.getByLabel('Organisation name').fill(`${draft} neu`);
+  await remove.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+  await expect(remove).toBeFocused();
+  await remove.click();
+  await expect(page.getByRole('dialog')).toContainText(`Delete ${draft}?`);
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Manage partners' })).toBeVisible();
+  await expect(row(draft)).toHaveCount(0);
+
+  const name = unique('Ende');
+  await publish(page, name);
+  await page.getByRole('link', { name: 'Edit' }).click();
+  await expect(state(page)).toHaveText('Active');
+  await expect(remove).toBeHidden();
+  await page.getByRole('link', { name: 'sharing kit' }).click();
+  await page.getByRole('button', { name: 'Deactivate partner' }).click();
+  await page.getByRole('button', { name: 'Deactivate', exact: true }).click();
+  await page.getByRole('link', { name: `Edit ${name}` }).click();
+  await remove.click();
+  await expect(page.getByRole('dialog')).toContainText('keep leading to the neutral app');
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Manage partners' })).toBeVisible();
+  await expect(row(name)).toHaveCount(0);
+  expect((await request.get(`/api/partner/${slug(name)}`)).status()).toBe(404);
+});
+
 test('nobody gets in without signing in, and the page itself says nothing', async ({ page, request }) => {
   for (const path of ['/intern/partner/', '/intern/api/partners', '/intern/api/export', '/intern/partner/preview/1/de/']) expect((await request.get(path, { headers: { 'Cf-Access-Jwt-Assertion': 'a.b.c' } })).status(), path).toBe(403);
   for (const path of ['/%69ntern/partner/', '/intern%2Fpartner/', '/%69ntern/api/partners']) expect((await request.get(path)).status(), path).toBe(404);

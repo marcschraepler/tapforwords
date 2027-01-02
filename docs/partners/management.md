@@ -48,7 +48,7 @@ The logo is part of the profile as text (`data:image/png;base64,…`). So name a
 - A partner of one country can have a fixed language instead. Its link then stands first when passing on.
 - The id is free until the first publication and fixed afterwards, because links and printed codes are then in circulation.
 - The first publication needs a tick that the organisation agreed in writing to name, logo, introduction and links. The server refuses it otherwise and keeps the time (`consent_at`). The agreement itself is kept elsewhere; invented organisations need none.
-- There is no deleting. A profile that is not needed stays a draft or becomes inactive.
+- Deleting is possible at the end of the editor, for a draft or an inactive partner, and is final (Marc, 02.01.2027). An active one is deactivated first. The row goes, with the time of the consent; only a backup or D1 Time Travel brings it back. The id is free again: links and codes that were passed on earlier then lead to the new partner, which the dialog says. The `ETag` of the public profile holds the key of the row, so a browser that knew the earlier partner does not keep it.
 - Ids with `demo-` are refused unless `TFW_DEMO_PARTNERS` is `1`, which only the preview and the tests have.
 
 ## Sharing kit

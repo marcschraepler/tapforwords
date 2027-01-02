@@ -109,10 +109,17 @@ export function partnerStore(db: Database, demos: boolean) {
       return changed(await one('UPDATE partners SET status = ?, updated_at = ?, version = version + 1 WHERE key = ? AND version = ? AND status = ? RETURNING *', status, now(), key, version, before.status), key);
     },
 
-    /** The only way to the public: active, and only what was published. */
-    async published(id: string): Promise<PublicPartner | null> {
-      const row = await db.prepare("SELECT published, revision FROM partners WHERE id = ? AND status = 'active' AND published IS NOT NULL").bind(id).first<{ published: string; revision: number }>();
-      return row && publicPartner(id, JSON.parse(row.published), row.revision);
+    /** For good, and only what the public cannot see: an active partner is deactivated first. The id is free again afterwards. */
+    async remove(key: number, version: number): Promise<PartnerRecord> {
+      const before = await get(key);
+      if (before.status === 'active') throw new PartnerError(409, 'An active partner cannot be deleted. Please deactivate it first.');
+      return changed(await one("DELETE FROM partners WHERE key = ? AND version = ? AND status <> 'active' RETURNING *", key, version), key);
+    },
+
+    /** The only way to the public: active, and only what was published. `state` is different for every publication, also when an id is used again. */
+    async published(id: string): Promise<{ partner: PublicPartner; state: string } | null> {
+      const row = await db.prepare("SELECT key, published, revision FROM partners WHERE id = ? AND status = 'active' AND published IS NOT NULL").bind(id).first<{ key: number; published: string; revision: number }>();
+      return row && { partner: publicPartner(id, JSON.parse(row.published), row.revision), state: `${row.key}-${row.revision}` };
     },
   };
 }

@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** In the internal administration, partner organisations that are drafts or no longer active can be deleted. Nothing changes in the app.
+
 ## [1.28.0] - 2027-01-02
 
 - **New:** “Larger text” and “High contrast” under Settings → Appearance. Each can be switched on and off by itself and works with Light, Dark and Same as my device. Larger text enlarges the settings, help, writing and your aphasia card by about a quarter. On the boards only the words grow, where there is room; the tiles and buttons keep their size and their places. You still choose the size of the tiles in “My Home”. Prints stay as they are. Both are off until you switch them on.

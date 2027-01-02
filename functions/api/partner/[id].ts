@@ -10,9 +10,10 @@ export async function onRequestGet({ request, env, params }: PartnerContext): Pr
   if (!isPartnerId(id) || (isDemo(id) && !demos)) return unknown();
   if (!env.PARTNERS_DB) return json({ error: 'unavailable' }, 503);
   try {
-    const partner = await partnerStore(env.PARTNERS_DB, demos).published(id);
-    if (!partner) return unknown();
-    const tag = `"${id}-${partner.revision}"`;
+    const found = await partnerStore(env.PARTNERS_DB, demos).published(id);
+    if (!found) return unknown();
+    const { partner, state } = found;
+    const tag = `"${id}-${state}"`;
     // The browser asks every time, but gets name and logo again only when they have changed.
     const headers = { 'Cache-Control': 'private, no-cache', ETag: tag };
     const known = request.headers.get('If-None-Match')?.split(',').map((t) => t.trim().replace(/^W\//, ''));
