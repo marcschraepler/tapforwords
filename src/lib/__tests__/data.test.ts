@@ -12,7 +12,7 @@ import { SETTINGS_TEXTS } from '../settings-texts';
 import { TILE_SHARE_TEXTS } from '../tile-share-texts';
 import { TERMS } from '../terms';
 
-/** Settings: the approved groups of AGENTS.md, “Settings information architecture”; „Meine Daten“ holds only backup, restore and reset. */
+/** Settings: the groups of AGENTS.md, “Information architecture and navigation”; „Meine Daten“ holds only backup, restore and reset. */
 const page = (path: string) => readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8');
 const mainPart = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('.app-content')!;
 const title = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('h1')!.textContent!.trim();
@@ -22,7 +22,7 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     const f = appContent(language);
     const dok = mainPart(f.pfade.hilfe);
     const groups = [...dok.querySelectorAll('.app-paths')];
-    // A product decision, not a description of the page: if this fails, correct the page, or ask Marc first.
+    // A deliberate structure, not a description of the page: if this fails, correct the page, unless the task changes the structure.
     const customizing = [f.pfade.karteVerwalten, `${f.pfade.tafel}#kacheln-anordnen`, f.pfade.themen];
     const preferences = [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung];
     const print = boardsPrintPath(language);

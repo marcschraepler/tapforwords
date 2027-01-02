@@ -2,17 +2,19 @@
 
 Tap for Words is published like a store app: a version is a deliberately assembled package that users can understand. Single commits are not releases.
 
-## Product principles (Marc, 23.12.2026)
+## Product principles for releases
+
+They decide what goes into a release. They do not limit what may be researched, prototyped or tried in the preview (`AGENTS.md`, “Mandate”).
 
 - Simplicity is a product feature in its own right.
 - Reliability comes before range of functions.
-- Existing ways to communicate come before new ones.
-- That something is technically possible does not justify building it in.
-- A new feature needs a plausible additional benefit in everyday life.
+- Existing ways to communicate must keep working well when new ones are added.
+- A new feature needs a plausible additional benefit in everyday life; that it is technically possible is not enough for a release.
+- New evidence, technology or user needs are good reasons to reconsider an earlier decision.
 - A stable version may stay unchanged for a long time.
-- The pace of development and the pace of releases are independent.
+- The pace of development and the pace of releases are independent. A release freeze is temporary and stops no development.
 - Commits document technical work, releases bundle tested states of the product, and the public changelog describes what matters to users.
-- Experiments and research prototypes stay out of productive releases until their integration is approved.
+- Experiments stay behind a flag and out of productive releases until Marc approves their integration. Web-only is a status, not a permanent classification; what proves itself can move to the store apps.
 
 ## Levels
 

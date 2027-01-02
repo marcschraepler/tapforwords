@@ -1,6 +1,6 @@
 /**
  * The product vocabulary: one concept, one name, one symbol, in the navigation and in the settings alike.
- * Glossary and rules: AGENTS.md. New synonyms and changed names need Marc's approval.
+ * Glossary and rules: AGENTS.md. No synonyms; rename only deliberately and everywhere at once.
  */
 import type { Language } from './bases';
 

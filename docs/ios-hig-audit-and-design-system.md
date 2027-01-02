@@ -162,6 +162,8 @@ Navigation bar, tab bar and sheet background are opaque without glass effect; th
 
 ## 13. Find a Word directly in the App (word search, switched off)
 
+**What is allowed:** research, model comparisons, technical tests and isolated experiments, also in the preview. Switching it on in production is a deliberate release decision by Marc. Since 31.12.2026 `WORD_SEARCH_INTERN.active` follows `AI_CHOICE['word-finding']` in `src/lib/ai.ts`, which stays on the hand-over ([ai-providers.md](ai-providers.md)).
+
 **As of 15.12.2026:** Switch in the repo set to `false`, none of this is live; the ChatGPT handover runs online. Deliberately deferred until device testing and feedback show that the detour via ChatGPT is a problem. Workers plan is Paid (expires on 27.12.2026); overage beyond 10,000 neurons per day would be billed. To switch on: set the switch to `true`, adjust the guard test, changelog entry (suggestion below), build, deploy.
 
 **Flow:** `src/lib/client/word-internal.ts` (POST `{sprache, beschreibung}`, 10 s timeout, late responses discarded, words only via `textContent`). Tapping a word opens the existing word card (read aloud, „Wort speichern“ (Save word)); Back leads to the same list, „Anderes Wort suchen“ (Search another word) and a changed description clear it. Nothing is spoken or saved automatically.
@@ -214,7 +216,7 @@ People with aphasia and professionals use the same app with separate information
 - **In the app no studies, figures, seals or effects**; clinical effectiveness is only named to say that it has not been shown. The scientific documentation is the research page of the website (`/<language>/background/`): all sources, what suits the app and what does not, open questions. Its bibliography keeps apart research on aphasia and communication, on single design principles and on digital tools and communication aids (`studiesByKind` in `about.ts`); an evaluation of the app itself would be the fourth group and does not exist. It is stored for offline use; the store apps open it in the browser.
 - **Former pages** (`science`, `scope`, `origin`, and since 30.12.2026 `guide-arrange`, which shows “My Home”) keep their addresses and show the page that took over their content: Design and evidence, For professionals, the story. No redirect, because it would work neither offline nor in the store apps. The anchors `#uh-first-use`, `#uh-word-finding` and `#uh-aphasia-card` remain.
 - Text pages share `ArticlePage.astro` (section 31). Labels of the rows live in `AboutAppTexts.nav`.
-- **The website is not a mirror of the app** (Marc, 27.12.2026; replaces the word-for-word rule of 26.12.2026, which had turned the website into documentation). Both share facts, terminology, positioning and evidence, but the website says them in fewer words. Its short copy is in `public-texts.ts`; English is Marc's wording, the other languages say the same in their own words. The full texts keep their sources and stand in closed sections (`SiteDisclosure.astro`). Binding rules: `AGENTS.md`, “Public website editorial quality”.
+- **The website is not a mirror of the app** (Marc, 27.12.2026; replaces the word-for-word rule of 26.12.2026, which had turned the website into documentation). Both share facts, terminology, positioning and evidence, but the website says them in fewer words. Its short copy is in `public-texts.ts`; English is Marc's wording, the other languages say the same in their own words. The full texts keep their sources and stand in closed sections (`SiteDisclosure.astro`). Rules: `AGENTS.md`, “Help, website and marketing”.
 
 | Page | Visible, in this order | Closed sections | Visible words, English |
 | --- | --- | --- | --- |
@@ -672,7 +674,7 @@ The hidden long press on the version is replaced by a visible area at the end of
 
 ## 37. Structure of the settings (27.12.2026)
 
-Marc's decision of 27.12.2026. This is the reference for the groups of the settings; it replaces the groups named in sections 16, 23 and 24. The binding rules for agents are in `AGENTS.md`, “Settings information architecture”.
+Marc's decision of 27.12.2026. This is the reference for the groups of the settings; it replaces the groups named in sections 16, 23 and 24. Rules for changes: `AGENTS.md`, “Information architecture and navigation”.
 
 | Group | Entries | Purpose |
 |---|---|---|
@@ -687,7 +689,7 @@ Marc's decision of 27.12.2026. This is the reference for the groups of the setti
 - **It stays directly in the settings**, without a further level, and is the only entry for printing there (section 29). The links on the public “About” page, for professionals and in “Design and evidence” stay.
 - **No visible headings.** Every group has a name for screen readers only; a group with one row has the name of that row. All groups look the same.
 - **Two entries instead of “My tiles” (Marc, 30.12.2026).** “My tiles” held two tasks: arranging the home page and choosing topics. “My Home” and “My topics” now stand side by side, one tap away, without a page in between and without a link from one to the other. The number of tiles per page stays in “My Home”, because its effect is visible there; it also applies to the topics. The address `#kacheln-anordnen` stays.
-- **Changes need Marc's explicit approval first**, with exact place and reason: another entry, group, order or name. People with aphasia find their way by place; a moved row has to be learned again. The tests in `data.test.ts` and `boards.e2e.ts` protect this decision.
+- **Changes need a concrete benefit**, because people with aphasia find their way by place and a moved row has to be learned again. A commissioned feature may bring the change it needs; say exactly what moved and why. The tests in `data.test.ts` and `boards.e2e.ts` protect the structure against accidental changes.
 
 ## 38. A home page that can be small (27.12.2026)
 
@@ -730,7 +732,7 @@ Ordered by Marc. Architecture, data and open questions: [topics.md](topics.md).
 
 ## 41. Arranging: one symbol, one meaning (30.12.2026)
 
-Ordered by Marc. Binding for every view in which a person puts something in order, now and later.
+Ordered by Marc. The common pattern for every view in which a person puts something in order.
 
 - **The six dots mean: this can change places.** They stand on the left, before picture and name, and nowhere else in the app, also not as decoration.
 - **Two change places, all others stay.** Tapping two grips one after the other and dragging one onto the other do the same. Nothing moves up, so learned positions stay learned. It works across pages.
@@ -835,7 +837,7 @@ The finding of 22.12.2026 (long words broke at 200 % text and 320 px) is resolve
 
 ## 44. One product, said the same way everywhere (30.12.2026)
 
-Ordered by Marc before the first store release, because help and website had fallen behind the app. Rules: `AGENTS.md`, “Product communication”.
+Ordered by Marc before the first store release, because help and website had fallen behind the app. Rules: `AGENTS.md`, “Help, website and marketing”.
 
 - **Help follows the settings.** “My Home” (`guide-own-tiles`) takes in “Create your own tiles” and “Arrange tiles”; “My topics” (`guide-topics`) is new. The number of entries stays the same. Both carry the name and symbol of their settings entry. `guide-arrange` stays reachable and shows “My Home”, without a redirect, because one would work neither offline nor in the store apps.
 - **Names of buttons** in the help are filled in from the labels of the app, so they cannot drift.

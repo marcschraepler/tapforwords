@@ -1,6 +1,6 @@
 /**
  * How things change places, in the same words everywhere: the first sentence stands above the list, the help adds the second.
- * Only the noun differs (AGENTS.md, “Arranging and sorting”).
+ * Only the noun differs (docs/ios-hig-audit-and-design-system.md, section 41).
  */
 import type { Language } from './bases';
 

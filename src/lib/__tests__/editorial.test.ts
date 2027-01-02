@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** App, help, website and professional pages say the same (AGENTS.md, “Product communication”). */
+/** App, help, website and professional pages say the same (AGENTS.md, “Help, website and marketing”). */
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';

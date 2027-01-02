@@ -132,7 +132,7 @@ Found and fixed: “Get in touch” opened the bundled form, which the app's sec
 
 ## Product variants
 
-Marc's decisions of 01.01.2027. One codebase. The store apps stay stable and permanently free of AI running costs of our own; the web app is the extended variant for institutions, co-branding and experiments. A proven feature without running costs may move to the store apps only with Marc's explicit approval.
+Marc's decisions of 01.01.2027. One codebase. The store apps stay stable and permanently free of AI running costs of our own; the web app is the extended variant for institutions, co-branding and experiments. A proven feature can move to the store apps later; “Web only” below is the current status, not a permanent classification. Marc decides when a release takes it in.
 
 | Package | Content | Where | Status |
 |---|---|---|---|

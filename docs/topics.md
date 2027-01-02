@@ -1,6 +1,6 @@
 # Personal topics and communication sets
 
-“Topics” can be adapted to one person: choose which topics are shown, change what stands in them, create own topics, put them in order, start from a template. All of it is optional and happens under Settings → My topics. While communicating, nothing was added: no switch, no search, no edit button. As of 30.12.2026.
+“Topics” can be adapted to one person: choose which topics are shown, change what stands in them, create own topics, put them in order, start from a template. All of it is optional and happens under Settings → My topics. While communicating, nothing was added: no switch, no search, no edit button. That is the design of this version, chosen to keep the boards calm; other ways may be tried. As of 30.12.2026.
 
 **A topic is a topic.** For the person it makes no difference who made it: ready-made and own topics stand in one list, without a label, and are sorted, shown and hidden in the same way. Only the code tells them apart, for resetting, deleting and translating.
 
@@ -50,7 +50,7 @@ A topic is a list of tile ids and nothing else. Word, sentence, picture and reco
 
 ## Order never changes by itself
 
-Only the person changes the order, of the topics as well as of the tiles in a topic. The experiment that suggests frequent tiles for the home page ([suggestions.md](suggestions.md)) moves nothing either and does not touch topics. New tiles and new topics go to the end, also ready-made ones that a later version brings. Hiding, showing, renaming, a new picture, or applying a template moves nothing: a hidden topic keeps its place.
+This describes the default and what is built today; adaptive behaviour the person switches on is possible (`AGENTS.md`, “Stability and adaptive personalization”). Only the person changes the order, of the topics as well as of the tiles in a topic. The experiment that suggests frequent tiles for the home page ([suggestions.md](suggestions.md)) moves nothing either and does not touch topics. New tiles and new topics go to the end, also ready-made ones that a later version brings. Hiding, showing, renaming, a new picture, or applying a template moves nothing: a hidden topic keeps its place.
 
 Both lists use the common pattern of the app (`swapping` in `drag.ts`, design document section 41): a grip on the left of every row; tapping two grips or dragging one onto another row swaps the two, across pages as well, and nothing else moves (`swapTopics`, `swapTiles`). Removing or hiding a tile moves the following ones up, as on the home page; the editor shows the pages as they will be, before “Übernehmen”, and has “Undo”.
 
@@ -74,7 +74,7 @@ On the screen they are called “templates” (Marc, 30.12.2026).
 
 Tapping a template applies it to the draft of “My topics” (`applySelection`) and leads straight back to that list, which is preview and editor in one: show, hide, swap, open and undo work there as always, and only “Fertig” saves (Marc, 30.12.2026). Until then a separate view listed the same topics with ticks and without grips; two ways of handling the same content are gone with it. Only the visibility of ready-made topics changes; own topics, contents, photos, order, home page, tile size, voice and language stay.
 
-Not planned: templates saved by users, patient profiles, communication modes.
+Not part of the product so far: templates saved by users, patient profiles, communication modes. They were left out to keep one list and one place to adapt it; that is the scope of this version, not a judgement that they are unsuitable.
 
 The sets are editorial suggestions. They are not clinically validated, are not assigned to a severity of aphasia, and the app recommends none.
 
@@ -105,6 +105,8 @@ A public board is something else and needs its own decision; see [boards.md](boa
 - A new own tile also stands at the end of the home page, as every own tile does. The page says so.
 
 ## Decisions and deviations (30.12.2026)
+
+Moved here from `AGENTS.md`: “My Home” and “My topics” are each one tap away in the settings and do not link to each other. A template changes only which ready-made topics are shown, in the draft of “My topics”, and has no editor of its own. Nothing was sorted, shown, hidden or suggested by usage; since 02.01.2027 this is allowed if the person switches it on.
 
 Marc’s decisions: one list for all topics; the order is set by the person and never changes by itself; “Fertig” in the list is the only place that saves; the visibility of a topic is switched only in the list; changed tiles look the same in every topic; public boards stay as they are.
 

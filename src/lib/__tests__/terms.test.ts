@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** Product glossary (AGENTS.md): one concept, one name, one symbol, in every language. Changes need Marc's approval. */
+/** Product glossary (AGENTS.md): one concept, one name, one symbol, in every language. If a name changes on purpose, it changes everywhere. */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';

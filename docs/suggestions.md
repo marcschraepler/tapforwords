@@ -10,8 +10,8 @@ The app can count on the device which tiles from “Topics” and the boards are
 
 | Option | Result |
 |---|---|
-| Sort the home page by usage | rejected: destroys learned places |
-| A row of frequent tiles on the board | rejected: one more area while communicating, and its content changes |
+| Sort the home page by usage | not in this experiment: changes learned places without being asked; could be tried later as an option the person switches on |
+| A row of frequent tiles on the board | not in this experiment: one more area while communicating, and its content changes |
 | Only the existing button “To home” in the large view | exists and stays; but somebody has to notice the repetition and think of it during a conversation |
 | **Suggest in “My Home”, the person decides** | built |
 
